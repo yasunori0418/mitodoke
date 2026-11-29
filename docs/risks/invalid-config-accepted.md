@@ -15,7 +15,7 @@ threatens:
   - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:08:00+09:00"
+  at: "2026-11-30T06:41:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -28,14 +28,17 @@ verified:
 設定の例は次のものである。
 
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
-  `likelihood` と `impact` の 9 通りの組に満たない導出表
+  すべての採点の軸の値の組を過不足なく並べない導出表、組み込みの軸を持たない導出表、risk のフィールドに
+  無い軸を名指す導出表、採点の軸を追加したのに導出表を定めない設定
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
   区分の一覧と risk の `section` の値が食い違うなど、区分の一覧の誤り
 - [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` の
   書き方として成り立たない独自の定義
 
-どの向きも、誤った前提での検査になる点で同じ重さである。9 通りに満たない導出表では、表に無い組の risk の
-`level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。組み込みの値の
+どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
+`level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。軸を追加したのに
+導出表を定めない設定を受け付けると、追加した軸が何の報告も無いまま採点から外れ、利用者は追加した軸を
+含むつもりで組み込みの 2 軸だけの結果を受け取る。組み込みの値の
 集合を変える設定は
 [設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる](config-alters-builtin-definitions.md)
 が持ち、正しい独自の定義を受け付けない懸念は
