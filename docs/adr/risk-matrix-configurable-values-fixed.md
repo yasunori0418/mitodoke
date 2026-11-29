@@ -4,7 +4,7 @@ type: adr
 name: "level の導出表を設定で変えられるようにし、値の集合は固定する"
 description: "likelihood と impact の組から level への対応を設定で変えられるようにし、設定に無ければ既定の 9 通りの表を使い、low・medium・high の値の集合は製品で固定する。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -16,14 +16,20 @@ references:
   - "ADR-7f1ac4f7-75b3-4837-9825-025a23f1673b"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-11-21T18:24:29+09:00"
+  at: "2026-11-29T23:57:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:39:49+09:00"
 ---
 # level の導出表を設定で変えられるようにし、値の集合は固定する
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 導出表を設定で変えられ、設定が無ければ既定の表を使う → [level の導出表を設定で変えられるようにし、設定が無ければ既定の表を使う](risk-matrix-configurable-with-default.md)
+> - 設定で変えられるのは likelihood と impact の組から level への対応だけ → [適用先の製品が risk の採点の軸を追加できるようにする](risk-score-axes-added-by-product.md)
+> - likelihood・impact・level の値の集合を low・medium・high に固定する → [採点の軸と level の値を low・medium・high に固定する](risk-score-values-fixed-to-three.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする](default-strength-fail-structure-report-gaps.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q33）で確定
