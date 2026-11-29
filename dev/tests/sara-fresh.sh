@@ -992,8 +992,7 @@ g add -A
 g commit -q -m base
 printf '\n本文 の 行。\n' >>"$grepo/docs/tc-j-idle.md"
 run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
-assert_eq "base と比べない対の JSON は読めなくても exit 2 にしない" yes \
-  "$([ "$status_capture" -ne 2 ] && echo yes || echo "no: $status_capture")"
+assert_eq "base と比べない対の JSON は読めなくても exit 2 にせず、列挙があるので exit 1 で終える" 1 "$status_capture"
 assert_has "Markdown だけを変えた test_condition は、変わっていない対の JSON を読まずに挙げる" "^$TC_J_IDLE"$'\t' \
   "$(section_body "$h_gen" "$stdout_capture")"
 
