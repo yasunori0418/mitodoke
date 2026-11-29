@@ -4,7 +4,7 @@ type: adr
 name: "test_case の target を resource に改名する"
 description: "test_case のテスト資産の正準表記を OKF の resource キーで持ち、値はリポジトリ根からのパスのままにする"
 section: frontmatter-fields
-status: stable
+status: deprecated
 sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
@@ -14,14 +14,24 @@ justifies:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-30T06:45:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T22:01:06+09:00"
 ---
 # test_case の target を resource に改名する
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - test_case のテスト資産を `resource` に持つ → [test_case はテスト資産の識別子を resource に持つ](test-case-resource-holds-asset-identifier.md)
+> - `target` を `resource` に改名する → 後継なし（完了した一回限りの作業）
+> - 値をリポジトリ根からのパス（ディレクトリは末尾にスラッシュ）にする → [test_case はテスト資産の識別子を resource に持つ](test-case-resource-holds-asset-identifier.md)
+> - 値に特定のビルドツールの検査名の形を許す → 後継なし（撤回。特定のビルドツールに縛られる。ファイルで表せない資産の識別子の形は、後継で適用先の製品が決める）
+> - 値は URI ではなく、根はリポジトリ根とする → [test_case はテスト資産の識別子を resource に持つ](test-case-resource-holds-asset-identifier.md)
+> - この違いを型の説明の文書に書く → 後継なし（完了した一回限りの作業）
+> - test_case 以外の型には `resource` を足さない → [test_case はテスト資産の識別子を resource に持つ](test-case-resource-holds-asset-identifier.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-07
 - 関連: GitHub Issue #662, `docs/model.md`, `dev/tests/test-doc-map.sh`
 - 起点: epic #662 の grilling（2026-11-07）で確定
