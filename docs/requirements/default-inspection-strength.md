@@ -32,6 +32,13 @@ specification: |
   inspection SHALL regard `generated.at` as not changed. In a
   run given no base revision, mitodoke SHALL NOT perform the inspection of missing `generated`
   updates, and check and fresh SHALL record in the result that the inspection was not performed.
+  For a test_condition, the body SHALL also include its paired JSON of test design, and a change
+  of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
+  even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
+  keys and whitespace but not the order of arrays. When the paired JSON cannot be read as JSON,
+  the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
+  paired JSON of the old path.
 
   A file that the sara-core loader skips (a scan warning) and a model that cannot be read SHALL
   be treated as preconditions of loading, not as inspections, and SHALL NOT be subject to the
@@ -67,6 +74,11 @@ specification_ja: |
   指しているときは、検査は `generated.at` が変わっていないとみなさなければならない。基準のリビジョンを渡さない実行では、mitodoke は
   generated の更新漏れの検査をしてはならず、check と fresh は、検査しなかったことを結果に記録しなければ
   ならない。
+  test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
+  削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
+  数えずに配列の順の差を数えて比べなければならない。対の JSON を JSON として読めないときは、検査を失敗に
+  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、改名した
+  test_condition の対の JSON は旧パスの対の JSON と比べなければならない。
 
   sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
   読み込みの前提として扱わなければならず、強さの設定の対象にしてはならない。ファイルが読み飛ばされた
@@ -85,7 +97,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T12:28:36+09:00"
+  at: "2026-11-29T13:49:02+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -138,9 +150,13 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 generated の更新漏れの本文は、frontmatter の外の行に、frontmatter の `specification` と
 `specification_<言語>` を加えたものとする。`name`・`description`・`status`・relation・OKF のキーの変更は、
 本文の変更に数えない。`generated.at` の表記だけを書き換えて同じ時刻を指しているときは、`generated.at` が
-変わっていないとみなす。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
+変わっていないとみなす。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、
+対の JSON の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の
+差を数えずに配列の順の差を数えて比べ、JSON として読めないときは検査を失敗にする。git が追跡していない
+対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
+比べる。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較で除く行（今の規則は
-[generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+[generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
 にある）を固定にするか設定から導くかは、再確認と人の確認の epic が決め、この要件では定めない。
 
 `human_judgement` を持つ test_condition の一覧は、人が判断する範囲を示す情報で、3 つの分類のどれにも
@@ -180,7 +196,7 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
-- [generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+- [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 
