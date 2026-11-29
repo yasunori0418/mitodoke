@@ -82,12 +82,12 @@ type になる。使えるプレースホルダは `{prefix}` / `{id}` / `{seq[:
 
 ### `test_case` の `resource`
 
-正準表記は次の 2 規則だけで、`dev/tests/test-doc-map.sh` が
+正準表記は、テスト資産の列挙が出す識別子と同じ文字列にする。`dev/tests/test-doc-map.sh` が
 CASE とテスト資産を比べて 1:1 かを確かめる。テスト資産の列挙は `dev/scripts/test-inventory.sh` が持つ。
 本文の `## 対象` 節は人向けの補足で、比較の対象にしない。
 
-- ファイルが実在するもの: リポジトリ相対パス（ディレクトリは末尾にスラッシュを付ける）
-- flake check: `checks.<name>` の形（`checks.` 接頭辞）
+- ファイルが実在するもの: リポジトリの根からのパス（ディレクトリは末尾にスラッシュを付ける）
+- ファイルで表せない資産: 形は適用先が決める
 
 ### `test_condition` の対の JSON
 
@@ -180,14 +180,13 @@ sources:
   `https://github.com/yasunori0418/mitodoke/issues/N`、他のリポジトリの `owner/repo#N` は
   `https://github.com/owner/repo/issues/N` にする
 - `id` は `issue-N`（他のリポジトリなら `issue-<repo>-N`）の形にし、1 つの item の中で一意にする
-- `title` には Issue のタイトルを書く。`issues` から移したエントリだけは、元の文字列（`#N` /
-  `owner/repo#N`）を `title` にする
+- `title` には Issue のタイトルを書く
 - `origin` は散文のまま mitodoke の拡張キーとして残し、`sources` には入れない
 - layat から写した ADR は、写した時点の `sources` をそのまま持つ。多くは layat の Issue の URL と `issue-N` の形の `id` で、PR のレビューコメントを指す要素もある
 
 ### `resource`
 
-値は「`test_case` の `resource`」節の 2 規則に従う。OKF の `resource` は URI を想定するが、
+値は「`test_case` の `resource`」節の規則に従う。OKF の `resource` は URI を想定するが、
 mitodoke の値は URI ではない。根もリポジトリ根で、index.md のバンドル根（`docs/`）とは異なる。
 
 ### 検証の分担
