@@ -28,8 +28,8 @@ verified:
 設定の例は次のものである。
 
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
-  すべての採点の軸の値の組を過不足なく並べない導出表、組み込みの軸を持たない導出表、risk のフィールドに
-  無い軸を名指す導出表、採点の軸を追加したのに導出表を定めない設定
+  すべての採点の軸の値の組を過不足なく並べない導出表、risk のフィールドに無い軸を名指す導出表、採点の軸を
+  追加したのに導出表を定めない設定
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
   区分の一覧と risk の `section` の値が食い違うなど、区分の一覧の誤り
 - [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` の
@@ -39,7 +39,7 @@ verified:
 `level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。軸を追加したのに
 導出表を定めない設定を受け付けると、追加した軸が何の報告も無いまま採点から外れ、利用者は追加した軸を
 含むつもりで組み込みの 2 軸だけの結果を受け取る。組み込みの値の
-集合を変える設定は
+集合を変える設定や、組み込みの採点の軸を導出表から外す設定は
 [設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる](config-alters-builtin-definitions.md)
 が持ち、正しい独自の定義を受け付けない懸念は
 [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](custom-definitions-rejected-or-out-of-scope.md)
