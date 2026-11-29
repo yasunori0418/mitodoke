@@ -17,7 +17,7 @@ references:
   - "ADR-270b0b46-232c-41a9-a3cf-549880554af3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T13:02:13+09:00"
+  at: "2026-11-29T13:05:05+09:00"
 ---
 # テスト設計の因子を、test_condition と同じ slug の対の JSON に置く
 
@@ -67,7 +67,9 @@ generated:
   | | `flows` | `{path, effect}` の配列。`path` は評価の順に並べた `{cause, class}` の配列で、`effect` は結果の名前 |
   | | `coverage` | 規則を選ぶ基準を書いた文字列 |
 
-- 配列は `combinatorial` の `constraints` を除いて空を誤りにする。名前の文字列も名前の配列の要素を含めて空を誤りにする
+- 配列は `combinatorial` の `constraints` を除いて空を誤りにする。名前の文字列も空を誤りにする。名前の文字列は、各要素の
+  `name`、`initial`、`transitions` の `from`・`event`・`to`、`path` の `cause`・`class`、`flows` の `effect`、名前の配列の
+  要素とする。`rules` の `when` のキー、`guard`、`coverage`、`constraints` の要素は含めない
 - 形は JSON Schema の `dev/schemas/test-design.schema.json` の 1 ファイルで定める
 
 ## 根拠
@@ -78,7 +80,7 @@ sara は拡張子が `md` と `markdown` のファイルだけを item として
 `technique` で中身を見分けて同じ階層に並べる形は、Rust の enum を serde の内部タグで読む形に合う。宣言して
 いないキーを誤りにするのは、frontmatter の宣言の無いキーを誤りにする決定と揃えるためである。
 
-空の表と空の名前を誤りにするのは、JSON の欠けを失敗にする決定を、空の JSON で迂回させないためである。JSON の
+空の表と空の名前を誤りにするのは、JSON の欠けを失敗にする決定を、表が空の JSON で迂回させないためである。JSON の
 欠けを失敗にするのは、因子の表を伴わない `technique` の宣言を残さないためで、空の表を通すとこの理由が成り立たない。
 
 JSON が ID を持たなくても、Markdown とのずれは孤立した JSON と JSON の欠けの検査で検出できる。別の条件の
@@ -117,4 +119,4 @@ JSON を直し忘れた場合だけのために、ID の置き場所の決定を
 
 ### 因子の表と名前を空でも許す
 
-空の JSON を置けば JSON の欠けの検査を通り、因子の表を伴わない `technique` の宣言が残る。
+表が空の JSON を置けば JSON の欠けの検査を通り、因子の表を伴わない `technique` の宣言が残る。
