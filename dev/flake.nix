@@ -190,6 +190,8 @@
                 pkgs.jq
                 # dev/tests/term-avoid.sh が avoid の綴りを検出する。
                 textlint
+                # dev/tests/test-design-pair.sh が対の JSON を Schema で確かめる。
+                pkgs.check-jsonschema
               ];
               env.TERM = "dumb";
             };
