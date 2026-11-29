@@ -12,7 +12,7 @@ origin: "Issue #499 の grilling（2026-11-01）で確定。ADR-0048 §2 を書�
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 references:
-  - "ADR-3ff9f355-a667-476e-b10d-087248cdbfcf"
+  - "ADR-da15d310-2a19-44f4-af58-afcf91950380"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T07:29:31+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-01
-- 関連: [ADR の失効は supersedes と 廃止 で表す](adr-supersedes-and-deprecated-status.md), GitHub Issue #499
+- 関連: [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md), GitHub Issue #499
 - 起点: Issue #499 の grilling（2026-11-01）で確定。ADR-0048 §2 を書き直した
 
 ## 背景
@@ -32,7 +32,7 @@ verified:
 ADR のステータス行には「採用（2026-06-14 改訂: … → 後継の ADR）」のようなカッコ書きの改訂注記が
 付いていた。enum の値に収まらないので、frontmatter に `status_note` フィールドを設けて受け皿にしていた。
 
-[ADR の失効は supersedes と 廃止 で表す](adr-supersedes-and-deprecated-status.md) と決めたので、ADR は
+[ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md) と決めたので、ADR は
 部分改訂を受けなくなる。
 
 ## 決定

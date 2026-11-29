@@ -19,8 +19,8 @@ justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "QA-83707ee2-5937-405d-ba7c-2d19109155d0"
 references:
-  - "ADR-a0095ee8-570c-4f77-a6c9-bbc162a5c4cb"
-  - "ADR-34916a83-0cff-4524-a8ff-5a3195af52c3"
+  - "ADR-42c43dd0-3393-40f5-97cb-05159ae4e3b0"
+  - "ADR-96c9e105-7468-46f2-a786-99425fc510c1"
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
@@ -33,7 +33,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md), [テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
+- 関連: [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md), [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §3a を書き直した
 
 ## 背景
@@ -55,9 +55,9 @@ design を満たす。これで infrastructure は root から外れる。
 
 ## 根拠
 
-quality を設けた（[テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md)）ことで、開発の基盤にも接続先ができた。
-quality と design のどちらかを経由して solution の木へ届くので、root の型を solution と ADR 系に絞れる
-（[root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md)）。
+quality を設けた（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）ことで、開発の基盤にも接続先ができた。
+quality と design のどちらかを経由して solution の木へ届くので、根の型を solution・adr・ubiquitous_term に限れる
+（[親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md)）。
 
 品質系の文書が quality へ移ったため、infrastructure は技術基盤だけを受ける型として定義し直せる。
 配信やクラウドまで含めるのは、稼働の形態が違う製品でも同じ型で受けられるようにするため。

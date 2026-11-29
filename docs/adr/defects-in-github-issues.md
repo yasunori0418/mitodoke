@@ -21,12 +21,12 @@ origin: "Issue #268（epic #203 残ブロッカー）の判断（2026-08-09）�
 justifies:
   - "QA-87b7776a-9ece-42ac-9a56-78daacb42217"
 references:
-  - "ADR-a0095ee8-570c-4f77-a6c9-bbc162a5c4cb"
+  - "ADR-42c43dd0-3393-40f5-97cb-05159ae4e3b0"
   - "ADR-bf25a81b-d588-4c7e-9365-fe514ee4d626"
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:25:35+09:00"
@@ -35,7 +35,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md), [sara check を strict モードで回す](sara-check-strict-mode.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #268, #203, #267, `docs/model.yaml`, `docs/agents/issue-tracker.md`
+- 関連: [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md), [sara check を strict モードで回す](sara-check-strict-mode.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #268, #203, #267, `docs/model.yaml`, `docs/agents/issue-tracker.md`
 - 起点: Issue #268（epic #203 残ブロッカー）の判断（2026-08-09）で確定。ADR-0051 §1・§2 を書き直した
 
 ## 背景

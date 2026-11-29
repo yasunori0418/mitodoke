@@ -36,7 +36,7 @@ item は複数の型にある。行末に
 ステータスが出るのは `adr` だけで、ほかの型では行を見ても有効かどうか分からない。
 
 deprecated の item には、後の決定に置き換えられた決定のほかに、棄却した提案も含まれる
-（→ [棄却した提案の要件と設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated.md)）。
+（→ [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated-including-use-cases.md)）。
 `section` の節に分ける型では、deprecated の item も主題の `section` を持つので、有効な item と
 同じ節に並ぶ。
 

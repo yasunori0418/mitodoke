@@ -22,10 +22,10 @@ justifies:
 supersedes:
   - "ADR-f5443db0-6407-41c0-9ab5-55f22dc4de5e"
 references:
-  - "ADR-722ce265-2aaf-4a90-915d-32d26b7a38bb"
+  - "ADR-45ec90f9-db2d-4e2b-9e82-79c53da9a073"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T09:15:32+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:41:40+09:00"
@@ -34,7 +34,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-08
-- 関連: [ID はフル UUID に統一し 8 文字省略形を使わない](full-uuid-ids-no-short-form.md), GitHub Issue #366, #364, #692
+- 関連: [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md), GitHub Issue #366, #364, #692
 - 起点: epic #692 の grilling（2026-11-08）で確定。[sara-id を廃止し sara init を包む起票ラッパーを使う](sara-new-wrapper-replaces-sara-id.md) を書き直した
 
 ## 背景
@@ -43,7 +43,7 @@ verified:
 prefix への写像・ファイル名素材の組み立てを担っていた。item ファイルの作成は `sara init` が担当した。
 
 sara 0.10.0 から、`sara init` が `id_format` に従って UUIDv4 を採番するようになった。
-[ID はフル UUID に統一し 8 文字省略形を使わない](full-uuid-ids-no-short-form.md) ので、8 文字の重複の確認と
+[フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md) ので、8 文字の重複の確認と
 省略形の出力も要らない。
 
 ## 決定

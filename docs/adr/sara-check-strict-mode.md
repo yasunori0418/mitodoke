@@ -18,11 +18,11 @@ origin: "epic #203 の移行完了（Batch 2・2026-08-08）を受けた残論�
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:
-  - "ADR-a0095ee8-570c-4f77-a6c9-bbc162a5c4cb"
+  - "ADR-42c43dd0-3393-40f5-97cb-05159ae4e3b0"
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T22:44:41+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:41:32+09:00"
@@ -31,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #255, #203, `sara.toml`
+- 関連: [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #255, #203, `sara.toml`
 - 起点: epic #203 の移行完了（Batch 2・2026-08-08）を受けた残論点判断（Issue #255）で確定。ADR-0050 §1・§3 を書き直した
 
 ## 背景
@@ -40,7 +40,7 @@ verified:
 正常に存在し、接続漏れを error にすると移行そのものが止まるためである。
 
 移行が終わり、`sara check` は warning 0 件で通るようになった。「張り忘れ = 接続漏れの warning」は全型で
-成り立つ（[root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md)）が、それを担保する仕組みは無く、張り忘れの item を
+成り立つ（[親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md)）が、それを担保する仕組みは無く、張り忘れの item を
 足しても警告だけで通っていた。
 
 ## 決定

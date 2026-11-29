@@ -76,7 +76,7 @@ ADR は決定の理由を残す記録で、`justifies` は寄与した item を�
 
 `verified` を持たない item が多いうちは、上流との新旧に関わらずその全てが挙がり、
 上流が変わったために読み直すべき item が埋もれる。人の確認の有無は、level が high の risk について
-[level が high の risk に人の verified を求める](human-verified-required-for-high-risk.md) で扱う。
+[level が high の risk と、有効な solution と use_case に人の verified を求める](human-verified-required-for-high-risk-and-upper-layers.md) で扱う。
 
 ### `verified` が無い下流を対象から外す
 

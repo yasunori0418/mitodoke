@@ -16,7 +16,7 @@ justifies:
 supersedes:
   - "ADR-a28f6eb7-f0ab-4a3c-9a94-c8a0d0a6a66f"
 references:
-  - "ADR-12bab183-d9d7-4210-a45b-c4e6568f297b"
+  - "ADR-45ec90f9-db2d-4e2b-9e82-79c53da9a073"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T07:29:31+09:00"
@@ -28,12 +28,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-09
-- 関連: [フル ID は frontmatter だけに書き、item にはリンクで触れる](full-ids-in-frontmatter-only.md), GitHub Issue #692
+- 関連: [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md), GitHub Issue #692
 - 起点: H1 見出しの ID の要否の見直し（2026-11-09）で確定。[ID の書き場所と省略形の禁止は起票の機械化と契約テストで担保する](id-placement-enforced-by-contract-test.md) を書き直した
 
 ## 背景
 
-フル ID の書き場所と 8 文字省略形の禁止は、[フル ID は frontmatter だけに書き、item にはリンクで触れる](full-ids-in-frontmatter-only.md) が決めている。本 ADR は、この規則をどう担保するかだけを決める。
+フル ID の書き場所と 8 文字省略形の禁止は、[フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md) が決めている。本 ADR は、この規則をどう担保するかだけを決める。
 
 規則に反する ID が書かれる場面は、人が手でファイルを作るときと、文章やコードに手で書くときの 2 つある。
 `sara check` が見るのは frontmatter の relation なので、本文のコードスパンやコードブロック、コードの文字列にある ID は検出しない。

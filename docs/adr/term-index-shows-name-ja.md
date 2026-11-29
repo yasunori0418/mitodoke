@@ -30,7 +30,7 @@ verified:
 
 ## 背景
 
-用語の item は英語の正名を `name` に、日本語の正名を `name_ja` に持つ（[用語を ubiquitous_term の item で管理する](ubiquitous-term-type.md)）。
+用語の item は英語の正名を `name` に、日本語の正名を `name_ja` に持つ（[用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)）。
 [OKF の index.md を sara check の出力から生成してコミットする](okf-index-generation.md) で生成する
 `docs/ubiquitous-language/index.md` は、リンク文字列に `name` だけを使う。そのため日本語の正名からは
 語を引けない。
