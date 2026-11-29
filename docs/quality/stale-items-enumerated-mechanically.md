@@ -18,8 +18,8 @@ specification: |
   or deleted between the two sides SHALL NOT be compared, and a renamed item SHALL be
   compared with the content at its old path. For a test_condition, a change of its paired JSON
   of test design SHALL also count as a change of the body: a change of its content disregarding
-  the order of keys and whitespace, or adding or removing it, a JSON that git does not track
-  included. The paired JSON of a renamed test_condition SHALL be compared with the paired JSON
+  the order of keys and whitespace but not the order of arrays, or adding or removing it, a JSON
+  that git does not track included. The paired JSON of a renamed test_condition SHALL be compared with the paired JSON
   at its old path, and a paired JSON that cannot be read as JSON SHALL end the enumeration with
   an error. An item whose `status` is not `deprecated` and
   whose `stale_after` is earlier than the current time SHALL be enumerated as expired, and
@@ -41,7 +41,7 @@ specification_ja: |
   `generated` の更新漏れとして列挙されなければならない。本文は frontmatter の外の行とし、`# ` で
   始まる H1 の行、`- ステータス:` で始まる行、空白だけの差を除かなければならない。2 点の間で
   足した item と削除した item は比べてはならず、改名した item は旧パスの内容と比べなければ
-  ならない。test_condition では、対の JSON の変化（キーの順と空白の差を除いた中身の変化と、git が追跡して
+  ならない。test_condition では、対の JSON の変化（キーの順と空白の差を除き配列の順の差を含む中身の変化と、git が追跡して
   いないものを含む JSON の追加と削除）も本文の変化に数えなければならず、改名した test_condition の
   対の JSON は旧パスの対の JSON と比べなければならない。JSON として読めない対の JSON があれば、
   列挙を誤りで終えなければならない。`status` が `deprecated` でなく、`stale_after` が現在時刻より前の item は、期限切れと
