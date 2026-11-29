@@ -40,8 +40,6 @@ risk の `impact` は、脅威が実現して誰かが気付いた後に、ど�
 - `medium` と `low` の分界の例外は、自動検証の形骸化に当てる引き継ぎの規則
   （[自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](check-decay-inherits-guarded-impact.md)）だけとする
 
-行の定義は規範 [risk の level は likelihood と impact から導き、手で決めない](../quality/risk-level-derived-from-likelihood-and-impact.md) が持つ。
-
 ## 根拠
 
 回復できるか（利用者の環境や実データを壊すか、再実行で戻せるか、開発の中に閉じるか）は、どの製品でも
