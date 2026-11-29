@@ -4,7 +4,7 @@ type: adr
 name: "構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる"
 description: "検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、3 つの分類に当たる検査を閉じた列挙で決め、どの検査も設定で強さを変えられるようにする。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
@@ -21,14 +21,18 @@ references:
   - "ADR-bf25a81b-d588-4c7e-9365-fe514ee4d626"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T11:38:16+09:00"
+  at: "2026-11-29T12:27:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:24:51+09:00"
 ---
 # 構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-design-pair.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする](default-strength-fail-structure-report-gaps.md), [sara check を strict モードで回す](sara-check-strict-mode.md), GitHub Issue #72, GitHub Issue #4
 - 起点: issue #72 の grilling（2026-11-22）で確定。構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする ADR を書き直した
