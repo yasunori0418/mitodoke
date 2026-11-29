@@ -3,7 +3,7 @@ id: "ADR-3ff9f355-a667-476e-b10d-087248cdbfcf"
 type: adr
 name: "ADR の失効は supersedes と 廃止 で表す"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-499"
     resource: "https://github.com/yasunori0418/layat/issues/499"
@@ -15,14 +15,23 @@ references:
   - "ADR-1afa3a31-224d-492d-96d9-d3f6c9cb20cd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-29T23:58:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:57+09:00"
 ---
 # ADR の失効は supersedes と 廃止 で表す
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 失効を後継からの `supersedes` と失効した側のステータスで表す（値は `deprecated`） → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)
+> - 新しく起こす ADR は `revises` と改訂注記を持たない → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)
+> - 改訂を伴わない参照は `references` で表す → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)
+> - 全決定に後継が揃うまで失効させない（棄却した代替案の節に書いた決定） → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)
+> - 失効にできる条件・`supersedes` を張る時期・失効した ADR に残すものを置く場所 → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)（細目はこの ADR が justifies する規範が持つ）
+> - 失効と `supersedes` の対応を契約テストで確かめる → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-design-pair.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-01
 - 関連: [ADR は単独で覆せる 1 つの決定だけを書く](adr-one-decision-granularity.md), GitHub Issue #499, `docs/agents/adr-rules.md`, `docs/adr/README.md`
 - 起点: Issue #499 の grilling（2026-11-01）で確定。ADR-0048 §2・§3 を書き直した

@@ -3,7 +3,7 @@ id: "ADR-3e5b9994-a905-44d8-8256-2bd65b12b87e"
 type: adr
 name: "ADR は UUID だけで採番する"
 section: ids-and-filenames
-status: stable
+status: deprecated
 sources:
   - id: "issue-558"
     resource: "https://github.com/yasunori0418/layat/issues/558"
@@ -18,14 +18,21 @@ supersedes:
   - "ADR-e093c6b2-75fd-4c91-a8f0-5a89e005e4ed"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T00:12:45+09:00"
+  at: "2026-11-29T23:58:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:23:03+09:00"
 ---
 # ADR は UUID だけで採番する
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - ADR を UUID だけで採番する → [ADR も UUID で採番する](adr-numbered-by-uuid.md)
+> - `revises` / `is_revised_by` relation を持たない → [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md)
+> - 連番の旧 ADR を削除して `legacy_adr` 型を持たない → 後継なし（完了した一回限りの移行の作業）
+> - 旧 ADR の番号を来歴として `origin` と「起点:」行に残す → 後継なし（完了した一回限りの移行の作業）
+
+- ステータス: deprecated
 - 日付: 2026-11-04
 - 関連: GitHub Issue #558, #492, `docs/adr/README.md`
 - 起点: Issue #558 の分解（job adr-finish・2026-11-03）で確定。[ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](adr-uuid-ids-and-legacy-type.md) を書き直した
