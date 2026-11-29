@@ -268,7 +268,7 @@ relation（`sara query`）を使う。mitodoke の item の出典は次の 3 つ
 - layat から写した item。layat の同じ slug の item へ、写した時点のコミット `97ec53ae` のリンクを張る。layat での経緯は原本の出典が持つ
 
 layat から写した ADR の本文は、layat で文書を item に分割した時点のパス（`docs/spec.md`・`docs/design.md` など）を
-名指しすることがある（→ [item の出典は分割した時点のパスのまま残す](adr/provenance-keeps-split-time-paths.md)）。
+名指しすることがある（→ [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](adr/citations-kept-as-written.md)）。
 これらの文書も、文書を item へのリンク集に縮退させたコミット（→ [概要文書は item へのリンク集に縮退させる](adr/overview-docs-as-link-index.md)）も、
 mitodoke の履歴には無い。
 原文は layat のリポジトリで、縮退させたコミットの親を `git show <コミット>^:<パス>` で開いて読む。どの文書をどのコミットで

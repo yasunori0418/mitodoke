@@ -4,7 +4,7 @@ type: adr
 name: "item の出典は分割した時点のパスのまま残す"
 description: "item の `## 出典` にある分割した時点の文書のパスは書き換えず、出典の読み方は `docs/model.md` の 1 か所に置く"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
@@ -14,14 +14,19 @@ justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T16:29:14+09:00"
+  at: "2026-11-29T23:59:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:37:01+09:00"
 ---
 # item の出典は分割した時点のパスのまま残す
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 出典の旧パスを書き換えない・読み方を `docs/model.md` の節に置く → [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](citations-kept-as-written.md)
+> - README.md の書き方の規約が `docs/model.md` の節を指す 1 行を持つ → 後継なし（README.md を置かないので撤回）
+
+- ステータス: deprecated
 - 日付: 2026-11-13
 - 関連: GitHub Issue #719, `docs/model.md`
 - 起点: epic #719 の grilling（2026-11-13）で確定
