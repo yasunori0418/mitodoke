@@ -908,8 +908,10 @@ TC_J_FMT="TC-33330006-0000-4000-8000-000000000064"
 TC_J_ORDER="TC-33330007-0000-4000-8000-000000000065"
 TC_J_REN="TC-33330008-0000-4000-8000-000000000066"
 TC_J_UNTRACKED="TC-33330009-0000-4000-8000-000000000067"
+TC_J_RENEDIT="TC-3333000a-0000-4000-8000-000000000068"
+TC_J_MDONLY="TC-3333000b-0000-4000-8000-000000000069"
 for t in edit:$TC_J_EDIT:cfd gen:$TC_J_GEN:cfd add:$TC_J_ADD: del:$TC_J_DEL:cfd fmt:$TC_J_FMT:cfd \
-  order:$TC_J_ORDER:cfd ren:$TC_J_REN:cfd untracked:$TC_J_UNTRACKED:; do
+  order:$TC_J_ORDER:cfd ren:$TC_J_REN:cfd untracked:$TC_J_UNTRACKED: renedit:$TC_J_RENEDIT:cfd mdonly:$TC_J_MDONLY:cfd; do
   IFS=: read -r slug id tech <<<"$t"
   tcond "$jrepo" "tc-j-$slug" "$id" "$tech"
   [[ -z "$tech" ]] || tjson "$jrepo" "tc-j-$slug" <<<'.'
@@ -924,6 +926,7 @@ tjson "$jrepo" tc-j-gen <<<'.coverage = "経路の半分"'
 sed -i 's/^  at: "2026-04-15T00:00:00+09:00"$/  at: "2026-04-16T00:00:00+09:00"/' "$jrepo/docs/tc-j-gen.md"
 sed -i 's/^status: stable$/status: stable\ntechnique: cfd/' "$jrepo/docs/tc-j-add.md"
 tjson "$jrepo" tc-j-add <<<'.'
+# tc-j-add と同じ中身の JSON を消し、git が改名とみなす組でも消した側を数えることを確かめる。
 sed -i '/^technique: cfd$/d' "$jrepo/docs/tc-j-del.md"
 g rm -q docs/tc-j-del.test-design.json
 jq --tab '{coverage, flows, effects, causes, technique}' "$jrepo/docs/tc-j-fmt.test-design.json" >"$jrepo/docs/fmt.tmp"
@@ -933,6 +936,12 @@ g add -A
 g commit -q -m topic
 g mv docs/tc-j-ren.md docs/tc-j-renamed.md
 g mv docs/tc-j-ren.test-design.json docs/tc-j-renamed.test-design.json
+g mv docs/tc-j-renedit.md docs/tc-j-renedited.md
+g mv docs/tc-j-renedit.test-design.json docs/tc-j-renedited.test-design.json
+tjson "$jrepo" tc-j-renedited <<<'.coverage = "経路の半分"'
+g mv docs/tc-j-mdonly.md docs/tc-j-mdmoved.md
+# test_condition でない item の隣の JSON は数えない。
+tjson "$jrepo" req-equal <<<'.'
 sed -i 's/^status: stable$/status: stable\ntechnique: cfd/' "$jrepo/docs/tc-j-untracked.md"
 tjson "$jrepo" tc-j-untracked <<<'.'
 
@@ -946,13 +955,33 @@ assert_lacks "対の JSON のキーの順と空白だけを変えた test_condit
 assert_has "対の JSON の配列の順を変えた test_condition を挙げる" "^$TC_J_ORDER"$'\t' "$sec_gen"
 assert_lacks "Markdown と対の JSON を一緒に改名して中身が同じ test_condition を挙げない" "^$TC_J_REN" "$sec_gen"
 assert_has "git が追跡していない対の JSON を置いた test_condition を挙げる" "^$TC_J_UNTRACKED"$'\t' "$sec_gen"
+assert_has "Markdown と対の JSON を一緒に改名して JSON の中身を変えた test_condition を挙げる" "^$TC_J_RENEDIT"$'\t' "$sec_gen"
+assert_has "Markdown だけを改名して対の JSON を旧パスに残した test_condition を挙げる" "^$TC_J_MDONLY"$'\t' "$sec_gen"
+assert_lacks "test_condition でない item の隣の JSON を数えない" "^$REQ_EQUAL" "$sec_gen"
 
 printf '{"technique":' >"$jrepo/docs/tc-j-fmt.test-design.json"
 expect_exit2 "JSON として読めない対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
 assert_has "読めない対の JSON は stderr にパスを挙げる" 'tc-j-fmt\.test-design\.json' \
   "$(env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main 2>&1 >/dev/null)"
+: >"$jrepo/docs/tc-j-fmt.test-design.json"
+expect_exit2 "空の対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
+printf '{}{}' >"$jrepo/docs/tc-j-fmt.test-design.json"
+expect_exit2 "値を 2 つ持つ対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
 
-# --- 8. 引数-------------------------------------------------------------------
+# merge-base 側の対の JSON が読めない。
+grepo="$work/jsonbroken"
+make_graph "$grepo"
+tcond "$grepo" tc-j-broken "$TC_J_EDIT" cfd
+printf '{"technique":' >"$grepo/docs/tc-j-broken.test-design.json"
+g init -q -b main
+g add -A
+g commit -q -m base
+tjson "$grepo" tc-j-broken <<<'.'
+expect_exit2 "merge-base 側で JSON として読めない対の JSON" env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
+assert_has "merge-base 側の読めない対の JSON は stderr にパスを挙げる" 'merge-base の docs/tc-j-broken\.test-design\.json' \
+  "$(env SARA_FRESH_ROOT="$grepo" sara-fresh --base main 2>&1 >/dev/null)"
+
+# --- 8. 引数 -------------------------------------------------------------------
 
 run_fresh sara-fresh --help
 assert_eq "--help は exit 0" 0 "$status_capture"
