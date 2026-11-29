@@ -39,7 +39,7 @@ verified:
 
 ## 背景
 
-`sara-id` は devShell 同梱の採番コマンドで、UUIDv4 の採番・8 文字の重複の確認・省略形の出力・型名から
+`sara-id` は採番コマンドで、UUIDv4 の採番・8 文字の重複の確認・省略形の出力・型名から
 prefix への写像・ファイル名素材の組み立てを担っていた。item ファイルの作成は `sara init` が担当した。
 
 sara 0.10.0 から、`sara init` が `id_format` に従って UUIDv4 を採番するようになった。

@@ -18,7 +18,7 @@ references:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T16:42:24+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:30:49+09:00"
@@ -33,15 +33,15 @@ verified:
 ## 背景
 
 [index.md の節は item の section から生成する](index-sections-from-item-section.md) は、`requirement`・
-`design`・`ubiquitous_term` の index.md を `section` の節に分けた。`adr`（272 件）・`sara_adr`（64 件）・
-`risk`（51 件）の index.md は、まだ item をファイル名順の 1 本で並べており、主題ごとに読めない（#743）。
+`design`・`ubiquitous_term` の index.md を `section` の節に分けた。`adr`・`sara_adr`・
+`risk` の index.md は、まだ item をファイル名順の 1 本で並べており、主題ごとに読めない。
 
 3 型には、節立ての元になる手書きの文書が無い。`adr` と `sara_adr` の主題は relation からは決まらない。
 `justifies` は複数の型の item を指し、指す相手の節は主題と一致しないことがある。`risk` の区分も
 `test_condition` の置き場所からは決まらない。1 本の `risk` を確かめる `test_condition` が、複数の区分に
 分かれていることがある。
 
-元の SDR の根拠には、`sara-new` が `--section` を省くと enum の先頭の値を入れて起票を終える、とある。
+元の ADR の根拠には、`sara-new` が `--section` を省くと enum の先頭の値を入れて起票を終える、とある。
 節に分ける型が 6 つに増えると、値を渡し忘れた item が気づかないうちに先頭の節へ入る。
 
 ## 決定
@@ -80,7 +80,7 @@ enum にすると、`section` の無い frontmatter と綴りの誤った値を 
 
 ### 節に分ける型を元の 3 型のまま据え置く
 
-`adr` は 272 件あり、ファイル名順の 1 本の並びでは関連する決定を探せない。
+`adr` は件数が多く、ファイル名順の 1 本の並びでは関連する決定を探せない。
 
 ### `sara-new` で `--section` の省略を許し、enum の先頭の値を入れる
 
