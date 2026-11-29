@@ -32,8 +32,7 @@ verified:
 
 [OKF の index.md を sara check の出力から生成してコミットする](okf-index-generation.md) で生成する
 index.md は、`status` が `deprecated` の item を有効な item と同じ並びに置いている。deprecated の
-item は複数の型にある。行末に
-ステータスが出るのは `adr` だけで、ほかの型では行を見ても有効かどうか分からない。
+item は複数の型にある。行末にステータスが出るのは `adr` だけで、ほかの型では行を見ても有効かどうか分からない。
 
 deprecated の item には、後の決定に置き換えられた決定のほかに、棄却した提案も含まれる
 （→ [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated-including-use-cases.md)）。
@@ -63,8 +62,8 @@ deprecated の item は後継の決定や棄却した理由を辿るときに読
 item の一覧は生成した index.md だけが持つので、一覧から外すと、その item へ辿れなくなる。
 
 振り分けは、生成スクリプトが frontmatter の `status` を見て行う。`status` は item が既に持つ値なので、
-item を deprecated にするときに書き換える値は 1 つで済む。末尾の節に入る item は 1 本の index.md あたり
-少なく、主題ごとの小見出しを付けると 1〜2 件の節が並ぶ。
+item を deprecated にするときに書き換える値は 1 つで済む。末尾の節に入る item に
+主題ごとの小見出しを付けると、1〜2 件の節が並ぶ。
 
 `draft` の item は置き換えられても棄却されてもいないので、主題の並びに残す。
 

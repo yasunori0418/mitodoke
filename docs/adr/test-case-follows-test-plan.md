@@ -54,7 +54,7 @@ relation `follows`（inverse は `is_followed_by`、upstream の primary）を�
 
 ### `test_condition` から `test_plan` へ辺を張る
 
-`test_condition` は検証テーマの単位で、束ねる `test_case` の `resource` が テストファイルとテストシナリオに分かれることがある。その場合、`test_condition` の単位では主担当の `test_plan` が決まらない。
+`test_condition` は検証テーマの単位で、束ねる `test_case` の `resource` がテストファイルとテストシナリオに分かれることがある。その場合、`test_condition` の単位では主担当の `test_plan` が決まらない。
 
 ### `derives_from` を再利用する
 
