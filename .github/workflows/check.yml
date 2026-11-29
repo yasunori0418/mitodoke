@@ -116,6 +116,9 @@ jobs:
       - name: Run risk-matrix contract test
         run: nix develop '.?dir=dev#sara' -c bash dev/tests/risk-matrix.sh
 
+      - name: Run test-design-pair contract test
+        run: nix develop '.?dir=dev#sara' -c bash dev/tests/test-design-pair.sh
+
       - name: Run okf-index contract test
         run: nix develop '.?dir=dev#sara' -c bash dev/tests/okf-index.sh
 
