@@ -3,7 +3,7 @@ id: "ADR-34916a83-0cff-4524-a8ff-5a3195af52c3"
 type: adr
 name: "テスト計画の型を品質方針の型から分けて設ける"
 section: graph-model
-status: stable
+status: deprecated
 sources:
   - id: "issue-583"
     resource: "https://github.com/yasunori0418/layat/issues/583"
@@ -21,14 +21,21 @@ references:
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T22:44:41+09:00"
+  at: "2026-11-30T06:44:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:37:10+09:00"
 ---
 # テスト計画の型を品質方針の型から分けて設ける
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - test_plan と quality を別々の型として設ける → [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)
+> - どちらも solution を親に `derives_from` で張り、`specification` / `specification_ja` を持つ → [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)
+> - `specification` は英語の規範文で書く → [specification は英語で必須にし、ほかの言語は設定で選ぶ](specification-english-required-other-languages-configured.md)
+> - RFC2119 キーワードの検証は `requirement` だけが対象なので、2 型の様式はレビューで守る → 後継なし（撤回。事実の誤りで、検証は型を問わない）
+
+- ステータス: deprecated
 - 日付: 2026-11-03
 - 関連: [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §2a・§2c を書き直した
