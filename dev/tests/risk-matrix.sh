@@ -142,6 +142,7 @@ scan_matrix() {
 }
 
 # risk の item の軸と level を、scan_matrix が読んだ表と比べる。対象は frontmatter に type: risk を持つファイルだけ。
+# どのフィールドが軸かは表しか知らないため、表に無いフィールドを item が持っていても違反にしない。
 scan_risks() {
   local risks_dir=$1 f name expr axis i key want fields bad
   local -a risk_files vals
@@ -235,6 +236,58 @@ set_line "$t" "$(row_line "$t" 2)" $'high\t\tmedium\thigh'
 set_line "$t" "$(row_line "$t" 3)" $'high\thigh\tlow\textreme'
 expect_case "空のセルと値の外のセルを value にする" "$(printf 'value\trisk-matrix.tsv:%s %s\n' \
   "$(row_line "$t" 2)" "impact=" "$(row_line "$t" 3)" "level=extreme")" "$d"
+
+d="$self/no-header" && cp -r "$self/two-axes" "$d"
+t="$d/risk-matrix.tsv" && n=$(row_line "$t" 0)
+set_line "$t" "$n" ""
+expect_case "ヘッダの無い表を no-header にする" "$(printf 'no-header\trisk-matrix.tsv:%s' "$n")" "$d"
+
+d="$self/header-missing" && make_fixture "$d"
+t="$d/risk-matrix.tsv" && n=$(row_line "$t" 0)
+set_line "$t" "$n" $'likelihood\tsilence\tlevel'
+expect_case "組み込みの軸が欠けたヘッダを header にする" "$(printf 'header\trisk-matrix.tsv:%s missing=impact' "$n")" "$d"
+
+d="$self/header-shape" && make_fixture "$d"
+t="$d/risk-matrix.tsv" && n=$(row_line "$t" 0)
+set_line "$t" "$n" $'likelihood\timpact\tlikelihood\tsilence'
+expect_case "最後の列が level でないヘッダと軸の名前の重複を header にする" \
+  "$(printf 'header\trisk-matrix.tsv:%s %s\n' "$n" last=silence "$n" duplicate=likelihood)" "$d"
+
+d="$self/missing-combo" && make_fixture "$d"
+t="$d/risk-matrix.tsv"
+set_line "$t" "$(row_line "$t" 27)" ""
+expect_case "1 行消した表の欠けた組を missing-combo にする" $'missing-combo\trisk-matrix.tsv low:low:low' "$d"
+
+d="$self/duplicate" && make_fixture "$d"
+t="$d/risk-matrix.tsv"
+printf 'high\thigh\thigh\tmedium\n' >>"$t"
+expect_case "同じ組を 2 回書いた表を duplicate にする" \
+  "$(printf 'duplicate\trisk-matrix.tsv:%s high:high:high' "$(row_line "$t" 28)")" "$d"
+
+d="$self/columns" && make_fixture "$d"
+t="$d/risk-matrix.tsv" && n=$(row_line "$t" 5)
+set_line "$t" "$n" $'high\tmedium\thigh'
+expect_case "列の数がヘッダと違う行を columns にする" "$(printf 'columns\trisk-matrix.tsv:%s' "$n")" "$d"
+
+d="$self/missing-field" && make_fixture "$d"
+sed -i '/^silence:/d' "$d/risks/level-kept-with-low-silence.md"
+expect_case "追加した軸を持たない item を missing-field にする" \
+  $'missing-field\tlevel-kept-with-low-silence.md silence' "$d"
+
+d="$self/enum" && make_fixture "$d"
+sed -i 's/^silence: .*/silence: severe/' "$d/risks/level-capped-at-high.md"
+expect_case "追加した軸の値が enum の外の item を enum にする" $'enum\tlevel-capped-at-high.md silence=severe' "$d"
+
+d="$self/mismatch" && make_fixture "$d"
+sed -i 's/^level: .*/level: medium/' "$d/risks/level-raised-by-silence.md"
+expect_case "level が表と違う item を mismatch にする" \
+  $'mismatch\tlevel-raised-by-silence.md medium:medium:high→high level=medium' "$d"
+
+# type: risk を持たない文書だけのディレクトリは、risk が 0 件として扱う。
+d="$self/none" && make_fixture "$d"
+rm "$d"/risks/*.md
+printf -- '---\ntype: index\n---\n' >"$d/risks/index.md"
+expect_case "risk が 0 件のディレクトリを none にする" $'none\trisks' "$d"
 
 if [ "$fail" -ne 0 ]; then
   echo
