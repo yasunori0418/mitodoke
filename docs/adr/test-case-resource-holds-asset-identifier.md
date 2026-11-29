@@ -24,7 +24,7 @@ generated:
 
 - ステータス: stable
 - 日付: 2026-11-30
-- 関連: [test_case の target を resource に改名する](test-case-resource-field.md), [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), GitHub Issue #27
+- 関連: [test_case の target を resource に改名する](test-case-resource-field.md), [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。test_case の target を resource に改名する ADR を書き直した
 
 ## 背景

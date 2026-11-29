@@ -31,7 +31,7 @@ generated:
 
 - ステータス: stable
 - 日付: 2026-11-30
-- 関連: [sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる](operational-norms-held-by-quality-items.md), GitHub Issue #27
+- 関連: [sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる](operational-norms-held-by-quality-items.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる ADR を書き直した
 
 ## 背景
