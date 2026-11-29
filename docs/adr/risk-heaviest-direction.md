@@ -18,10 +18,10 @@ origin: "Issue #303 の着手前 grilling（2026-08-12）で確定。ADR-0052 §
 justifies:
   - "QA-b14e0a14-b9c9-4cc6-9b7a-0ce95d30d289"
 references:
-  - "ADR-0fd284d6-60dc-4c04-a413-3d7926ae10ac"
+  - "ADR-75e3064c-1565-445a-b7e5-706ee5801eb4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-30T06:39:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:39:04+09:00"
@@ -30,12 +30,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md), GitHub Issue #583, #303, #292, `docs/agents/sara-graph.md`
+- 関連: [risk の impact を気付いた後に回復できるかで採点する](risk-impact-scored-by-recoverability.md), GitHub Issue #583, #303, #292
 - 起点: Issue #303 の着手前 grilling（2026-08-12）で確定。ADR-0052 §1b を書き直した
 
 ## 背景
 
-[risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md) と決めた。1 つの
+[risk の impact を気付いた後に回復できるかで採点する](risk-impact-scored-by-recoverability.md) と決めた。1 つの
 risk が複数の失敗の仕方を持ち、方向によって回復できる度合いが違うとき、どの方向で採点するかを決める
 必要があった。
 
