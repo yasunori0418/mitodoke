@@ -12,6 +12,7 @@ sources:
 origin: "issue #113 の grilling（2026-11-29）で確定"
 justifies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
+  - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 references:
   - "ADR-270b0b46-232c-41a9-a3cf-549880554af3"
 generated:

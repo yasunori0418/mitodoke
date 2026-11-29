@@ -18,6 +18,7 @@ sources:
 origin: "issue #113 の grilling（2026-11-29）で確定。構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる ADR を書き直した"
 justifies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
+  - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 supersedes:
   - "ADR-4209761c-9d82-4f6c-ac1b-206558491425"
 references:

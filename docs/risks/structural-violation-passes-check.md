@@ -18,9 +18,10 @@ threatens:
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
   - "REQ-a69187a5-ad91-4cee-bf29-efa34e79f812"
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
+  - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:28:24+09:00"
+  at: "2026-11-29T12:28:57+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:59+09:00"
@@ -48,6 +49,8 @@ verified:
   既存の item の拒む値
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
   導出表と合わない `level`
+- [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](../requirements/test-design-json-pair.md):
+  孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON
 
 最も重い向きは、`deprecated` の item に構造の契約を働かせない向きで、この risk はこの向きで採点する。
 `gap` と `fresh` が `deprecated` の item を数えないことに引きずられて、`check` も外すと、`deprecated` の
@@ -56,7 +59,7 @@ item の壊れた frontmatter はどの検査にも掛からない。違反を�
 
 ## 実現性
 
-likelihood は high とした。変わりやすさは高い。構造の契約は 13 項目あり、`deprecated` を外す `gap` と
+likelihood は high とした。変わりやすさは高い。構造の契約は 14 項目あり、`deprecated` を外す `gap` と
 `fresh` とは逆の扱いをし、拒む値の判定を `new` と共有する。見逃しやすさも高い。写した契約テストのうち
 `dev/tests/okf-frontmatter.sh` は OKF のキーの形・未来の時刻・リストでない `verified`・`generated` の欠けを、
 `dev/tests/risk-matrix.sh` は `level` の導出を確かめている。宣言の無いキー、`covers` と `follows` の両方、

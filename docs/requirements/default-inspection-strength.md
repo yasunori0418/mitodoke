@@ -10,8 +10,8 @@ specification: |
   correspondence between test_case items and test assets, the derivation of a risk's `level`,
   the `deprecated` status of a `supersedes` target, the difference in `index.md`, the `covers`
   and `follows` of a test_case, an undeclared frontmatter key, the shape and the values of the
-  OKF keys, the constraints on top of OKF that are inspected as structural contracts, the match between a type and its location, and a
-  duplicated test asset. By default, a connection gap and a review obligation SHALL be reported
+  OKF keys, the constraints on top of OKF that are inspected as structural contracts, the match between a type and its location, a
+  duplicated test asset, and the paired JSON of test design. By default, a connection gap and a review obligation SHALL be reported
   without failing. The connection gaps SHALL be the following: a test_condition that is not
   covered, a risk that is not mitigated, a requirement that is not threatened, a quality that is
   not satisfied, an active use_case without an active requirement, an active requirement all of whose
@@ -50,7 +50,7 @@ specification_ja: |
   `sara check`（`solution` の `stale_after` の欠けを含む）、frontmatter の形、ID の置き場所、test_case と
   テスト資産の 1:1、risk の `level` の導出、`supersedes` の先が `deprecated` であること、`index.md` の差分、
   test_case の `covers` と `follows`、宣言の無い frontmatter のキー、OKF のキーの形と値、OKF に重ねる制約の
-  うち構造の契約として検査するもの、型と置き場所の一致、テスト資産の重複でなければならない。既定では、つながりの欠けと見直しの義務は、失敗にせずに報告
+  うち構造の契約として検査するもの、型と置き場所の一致、テスト資産の重複、テスト設計の対の JSON でなければならない。既定では、つながりの欠けと見直しの義務は、失敗にせずに報告
   しなければならない。つながりの欠けは、covers されない test_condition、
   mitigates されない risk、threatens されない requirement、satisfies されない quality、有効な requirement
   を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たない
@@ -85,7 +85,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T20:22:00+09:00"
+  at: "2026-11-29T12:28:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -114,6 +114,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - OKF に重ねる制約のうち構造の契約として検査するもの
 - 型と置き場所の一致
 - テスト資産の重複
+- テスト設計の対の JSON
 
 つながりの欠けは次のものとする。
 
@@ -176,7 +177,7 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 
 根拠の決定は次の ADR が持つ。
 
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる](../adr/default-strength-with-closed-lists.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
@@ -193,3 +194,4 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](constraints-on-top-of-okf.md)
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](type-locations-in-config.md)
 - [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](test-asset-inventory-sources.md)
+- [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](test-design-json-pair.md)
