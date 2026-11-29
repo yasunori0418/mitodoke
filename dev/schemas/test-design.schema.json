@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test design factors paired with a test_condition",
+  "description": "The shape of <slug>.test-design.json placed next to a test_condition that carries technique. The value of technique selects the keys of the technique.",
+  "type": "object",
+  "required": ["technique"],
+  "properties": {
+    "technique": {
+      "enum": [
+        "equivalence_partitioning",
+        "boundary_value_analysis",
+        "decision_table",
+        "state_transition",
+        "combinatorial",
+        "cfd"
+      ]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/equivalence_partitioning" },
+    { "$ref": "#/$defs/boundary_value_analysis" },
+    { "$ref": "#/$defs/decision_table" },
+    { "$ref": "#/$defs/state_transition" },
+    { "$ref": "#/$defs/combinatorial" },
+    { "$ref": "#/$defs/cfd" }
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/name" }
+    },
+    "equivalence_partitioning": {
+      "type": "object",
+      "required": ["technique", "factors"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "equivalence_partitioning" },
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "classes"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "classes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "valid"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": { "$ref": "#/$defs/name" },
+                    "valid": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "boundary_value_analysis": {
+      "type": "object",
+      "required": ["technique", "factors"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "boundary_value_analysis" },
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "min", "max"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "min": { "type": "number" },
+              "max": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "decision_table": {
+      "type": "object",
+      "required": ["technique", "conditions", "actions", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "decision_table" },
+        "conditions": { "$ref": "#/$defs/names" },
+        "actions": { "$ref": "#/$defs/names" },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["when", "then"],
+            "additionalProperties": false,
+            "properties": {
+              "when": {
+                "description": "Maps a condition name to Y, N or - (does not matter).",
+                "type": "object",
+                "additionalProperties": { "enum": ["Y", "N", "-"] }
+              },
+              "then": { "$ref": "#/$defs/names" }
+            }
+          }
+        }
+      }
+    },
+    "state_transition": {
+      "type": "object",
+      "required": ["technique", "states", "initial", "events", "transitions"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "state_transition" },
+        "states": { "$ref": "#/$defs/names" },
+        "initial": { "$ref": "#/$defs/name" },
+        "events": { "$ref": "#/$defs/names" },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["from", "event", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "$ref": "#/$defs/name" },
+              "event": { "$ref": "#/$defs/name" },
+              "to": { "$ref": "#/$defs/name" },
+              "guard": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "combinatorial": {
+      "type": "object",
+      "required": ["technique", "factors", "constraints", "strength"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "combinatorial" },
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "levels"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "levels": { "$ref": "#/$defs/names" }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "strength": {
+          "description": "2 means pairwise.",
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "cfd": {
+      "type": "object",
+      "required": ["technique", "causes", "effects", "flows", "coverage"],
+      "additionalProperties": false,
+      "properties": {
+        "technique": { "const": "cfd" },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "classes"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "classes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "kind"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": { "$ref": "#/$defs/name" },
+                    "kind": { "enum": ["valid", "invalid", "other"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "valid"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "valid": { "type": "boolean" }
+            }
+          }
+        },
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "effect"],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "description": "The causes in the order of evaluation.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["cause", "class"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cause": { "$ref": "#/$defs/name" },
+                    "class": { "$ref": "#/$defs/name" }
+                  }
+                }
+              },
+              "effect": { "$ref": "#/$defs/name" }
+            }
+          }
+        },
+        "coverage": {
+          "description": "The criterion for choosing the rules.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -65,6 +65,7 @@ type になる。使えるプレースホルダは `{prefix}` / `{id}` / `{seq[:
 | `risk` | `likelihood` / `impact` / `level` | `high` / `medium` / `low`。採点規約と `level` の導出は [risk の level は likelihood と impact から導き、手で決めない](quality/risk-level-derived-from-likelihood-and-impact.md) |
 | `risk` | `quality_characteristic` | ISO/IEC 25010:2023 の 9 つの品質特性のうち、この risk が脅かす 1 つ。必須の enum。2 つの特性にまたがるリスクは risk を分ける。値と日本語名の対応は [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](quality/risk-carries-one-quality-characteristic.md) が持つ |
 | `test_condition` | `human_judgement` | 人が最終的に合否を判断する理由を 1 文で書く。任意。書かなければ機械で確かめる `test_condition` として読む。値を持つものは人が判断するものの一覧に載る（→ [人が最終的に判断する test_condition は、human_judgement に理由を書いて一覧にする](quality/human-judgement-marked-on-test-condition.md)） |
+| `test_condition` | `technique` | この `test_condition` をテストケースへ展開する[テスト設計の技法](ubiquitous-language/test-design-technique.md)。`equivalence_partitioning` / `boundary_value_analysis` / `decision_table` / `state_transition` / `combinatorial` / `cfd` の任意の enum で、1 つだけ書く。`human_judgement` の有無に関わらず書ける。値を持つ `test_condition` は因子を対の JSON に書く（→ [テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く](quality/technique-declared-on-test-condition.md)） |
 | `test_case` | `resource` | 対応するテスト資産の正準表記（単一値）|
 | `ubiquitous_term` | `name_ja` | 日本語の正名。英語のまま使う語では省く。英語の正名は sara の組み込みフィールドの `name` に置く |
 | `ubiquitous_term` | `avoid` | 執筆で使わない綴りのリスト。任意。綴りだけを書き、説明は本文に置く |
@@ -87,6 +88,15 @@ CASE とテスト資産を比べて 1:1 かを確かめる。テスト資産の�
 
 - ファイルが実在するもの: リポジトリ相対パス（ディレクトリは末尾にスラッシュを付ける）
 - flake check: `checks.<name>` の形（`checks.` 接頭辞）
+
+### `test_condition` の対の JSON
+
+`technique` を持つ `test_condition` と同じディレクトリに、同じ slug の `<slug>.test-design.json` を置く。
+JSON は `technique` と技法ごとの因子のキーを同じ階層に持ち、形は `dev/schemas/test-design.schema.json` が
+定める。JSON は `test_condition` の ID を持たず、対は同じディレクトリの同じ slug だけで決まる。sara は拡張子が
+`md` と `markdown` のファイルだけを item として読むので、JSON は item にならない。
+孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON は、
+`dev/tests/test-design-pair.sh` が検出する。
 
 ## OKF 互換の frontmatter
 
@@ -136,7 +146,8 @@ item の**基準時刻**はその item の `generated.at` と、`generated.at` �
 
 - 再確認待ち: 上流の relation のうち `justifies` を除く 7 種で指している item の `generated.at` が、
   自身の基準時刻より新しい item を挙げる。peer の relation は対象にしない（→ [上流より古い item と generated の更新漏れは機械的に列挙する](quality/stale-items-enumerated-mechanically.md)）
-- `generated` の更新漏れ: base との差分で本文が変わったのに `generated.at` が変わっていない item を挙げる
+- `generated` の更新漏れ: base との差分で本文（`test_condition` ではテスト設計の対の JSON を含む）が変わったのに
+  `generated.at` が変わっていない item を挙げる
   （→ 同上）
 - 人の確認が無い high の risk: `level` が high の risk のうち、`generated.at` 以降の `human:` の `verified` を
   持たないものを挙げる（→ [level が high の risk と、有効な solution と use_case は人が確かめた記録を持つ](quality/high-risk-verified-by-human.md)）

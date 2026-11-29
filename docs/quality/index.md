@@ -25,6 +25,7 @@
 * [sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](./sara-version-upgrade-policy.md) - sara のタグを上げる時機と、上げるときに組み込む版と配る版を同じタグに揃えて確かめる手順を定める。
 * [specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](./specification-shall-family-and-matching-auxiliaries.md) - specification は SHALL 系で書き、specification_ja は同じ強度の規範助動詞で終える
 * [上流より古い item と generated の更新漏れは機械的に列挙する](./stale-items-enumerated-mechanically.md) - 上流より基準時刻が古い下流の item、本文を変えたのに generated を更新していない item、stale_after の期限切れと間隔の超過を機械的に列挙し、結果は報告に留める
+* [テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く](./technique-declared-on-test-condition.md) - test_condition は展開に使うテスト設計の技法を任意の technique に 1 つだけ書き、因子は同じ slug の対の JSON に書く。technique の無い test_condition は欠けとして報告しない。
 * [テスト系 item は、テスト資産・検証テーマ・脅威の 3 段の粒度で起こす](./test-items-three-tier-granularity.md) - テスト系 item は CASE をテスト資産・TC を検証テーマ・RISK を脅威の単位で起こし、人が行うテストも CASE にする
 * [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](./version-from-single-source-with-automated-tags.md) - mitodoke のバージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作ると定める。
 * [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](./workflows-least-privilege-and-pinned-actions.md) - workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定すると定める。

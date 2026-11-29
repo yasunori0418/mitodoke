@@ -877,6 +877,125 @@ expect_exit2 "HEAD との merge-base が無い --base の ref" env SARA_FRESH_RO
 assert_has "merge-base が無いときは stderr でその旨を知らせる" 'merge-base' \
   "$(env SARA_FRESH_ROOT="$diffrepo" sara-fresh --base lonely 2>&1 >/dev/null)"
 
+# --- 7b. 節 2: test_condition の対の JSON ----------------------------------------
+
+cfd_json='{"technique":"cfd","causes":[{"name":"入力","classes":[{"name":"文字","kind":"valid"},{"name":"空","kind":"invalid"}]}],"effects":[{"name":"受理","valid":true},{"name":"拒否","valid":false}],"flows":[{"path":[{"cause":"入力","class":"文字"}],"effect":"受理"},{"path":[{"cause":"入力","class":"空"}],"effect":"拒否"}],"coverage":"すべての経路"}'
+
+# <リポジトリ> <slug> <ID> <technique> の test_condition を書く。technique が空なら書かない。
+tcond() {
+  item "$1" "$2" "$3" test_condition "対の JSON の $2" <<YAML
+status: stable
+${4:+technique: $4}
+mitigates:
+  - "$RISK_NONE"
+generated:
+  by: "claude-code/fixture"
+  at: "2026-04-15T00:00:00+09:00"
+YAML
+}
+
+# <リポジトリ> <slug> の対の JSON を、標準入力の jq のフィルタで cfd_json から作る。
+tjson() { jq "$(cat)" <<<"$cfd_json" >"$1/docs/$2.test-design.json"; }
+
+jrepo="$work/jsonrepo"
+grepo="$jrepo"
+make_graph "$jrepo"
+TC_J_EDIT="TC-33330002-0000-4000-8000-000000000060"
+TC_J_GEN="TC-33330003-0000-4000-8000-000000000061"
+TC_J_ADD="TC-33330004-0000-4000-8000-000000000062"
+TC_J_DEL="TC-33330005-0000-4000-8000-000000000063"
+TC_J_FMT="TC-33330006-0000-4000-8000-000000000064"
+TC_J_ORDER="TC-33330007-0000-4000-8000-000000000065"
+TC_J_REN="TC-33330008-0000-4000-8000-000000000066"
+TC_J_UNTRACKED="TC-33330009-0000-4000-8000-000000000067"
+TC_J_RENEDIT="TC-3333000a-0000-4000-8000-000000000068"
+TC_J_MDONLY="TC-3333000b-0000-4000-8000-000000000069"
+for t in edit:$TC_J_EDIT:cfd gen:$TC_J_GEN:cfd add:$TC_J_ADD: del:$TC_J_DEL:cfd fmt:$TC_J_FMT:cfd \
+  order:$TC_J_ORDER:cfd ren:$TC_J_REN:cfd untracked:$TC_J_UNTRACKED: renedit:$TC_J_RENEDIT:cfd mdonly:$TC_J_MDONLY:cfd; do
+  IFS=: read -r slug id tech <<<"$t"
+  tcond "$jrepo" "tc-j-$slug" "$id" "$tech"
+  [[ -z "$tech" ]] || tjson "$jrepo" "tc-j-$slug" <<<'.'
+done
+g init -q -b main
+g add -A
+g commit -q -m base
+g checkout -q -b topic
+
+tjson "$jrepo" tc-j-edit <<<'.coverage = "経路の半分"'
+tjson "$jrepo" tc-j-gen <<<'.coverage = "経路の半分"'
+sed -i 's/^  at: "2026-04-15T00:00:00+09:00"$/  at: "2026-04-16T00:00:00+09:00"/' "$jrepo/docs/tc-j-gen.md"
+sed -i 's/^status: stable$/status: stable\ntechnique: cfd/' "$jrepo/docs/tc-j-add.md"
+tjson "$jrepo" tc-j-add <<<'.'
+# tc-j-add と同じ中身の JSON を消し、git が改名とみなす組でも消した側を数えることを確かめる。
+sed -i '/^technique: cfd$/d' "$jrepo/docs/tc-j-del.md"
+g rm -q docs/tc-j-del.test-design.json
+jq --tab '{coverage, flows, effects, causes, technique}' "$jrepo/docs/tc-j-fmt.test-design.json" >"$jrepo/docs/fmt.tmp"
+mv "$jrepo/docs/fmt.tmp" "$jrepo/docs/tc-j-fmt.test-design.json"
+tjson "$jrepo" tc-j-order <<<'.flows |= reverse'
+g add -A
+g commit -q -m topic
+g mv docs/tc-j-ren.md docs/tc-j-renamed.md
+g mv docs/tc-j-ren.test-design.json docs/tc-j-renamed.test-design.json
+g mv docs/tc-j-renedit.md docs/tc-j-renedited.md
+g mv docs/tc-j-renedit.test-design.json docs/tc-j-renedited.test-design.json
+tjson "$jrepo" tc-j-renedited <<<'.coverage = "経路の半分"'
+g mv docs/tc-j-mdonly.md docs/tc-j-mdmoved.md
+# test_condition でない item の隣の JSON は数えない。
+tjson "$jrepo" req-equal <<<'.'
+sed -i 's/^status: stable$/status: stable\ntechnique: cfd/' "$jrepo/docs/tc-j-untracked.md"
+tjson "$jrepo" tc-j-untracked <<<'.'
+
+run_fresh env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
+sec_gen="$(section_body "$h_gen" "$stdout_capture")"
+assert_has "対の JSON だけを変えた test_condition を挙げる" "^$TC_J_EDIT"$'\t' "$sec_gen"
+assert_lacks "対の JSON を変えて generated.at も変えた test_condition を挙げない" "^$TC_J_GEN" "$sec_gen"
+assert_has "対の JSON を加えた test_condition を挙げる" "^$TC_J_ADD"$'\t' "$sec_gen"
+assert_has "対の JSON を消した test_condition を挙げる" "^$TC_J_DEL"$'\t' "$sec_gen"
+assert_lacks "対の JSON のキーの順と空白だけを変えた test_condition を挙げない" "^$TC_J_FMT" "$sec_gen"
+assert_has "対の JSON の配列の順を変えた test_condition を挙げる" "^$TC_J_ORDER"$'\t' "$sec_gen"
+assert_lacks "Markdown と対の JSON を一緒に改名して中身が同じ test_condition を挙げない" "^$TC_J_REN" "$sec_gen"
+assert_has "git が追跡していない対の JSON を置いた test_condition を挙げる" "^$TC_J_UNTRACKED"$'\t' "$sec_gen"
+assert_has "Markdown と対の JSON を一緒に改名して JSON の中身を変えた test_condition を挙げる" "^$TC_J_RENEDIT"$'\t' "$sec_gen"
+assert_has "Markdown だけを改名して対の JSON を旧パスに残した test_condition を挙げる" "^$TC_J_MDONLY"$'\t' "$sec_gen"
+assert_lacks "test_condition でない item の隣の JSON を数えない" "^$REQ_EQUAL" "$sec_gen"
+
+printf '{"technique":' >"$jrepo/docs/tc-j-fmt.test-design.json"
+expect_exit2 "JSON として読めない対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
+assert_has "読めない対の JSON は stderr にパスを挙げる" 'tc-j-fmt\.test-design\.json' \
+  "$(env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main 2>&1 >/dev/null)"
+: >"$jrepo/docs/tc-j-fmt.test-design.json"
+expect_exit2 "空の対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
+printf '{}{}' >"$jrepo/docs/tc-j-fmt.test-design.json"
+expect_exit2 "値を 2 つ持つ対の JSON" env SARA_FRESH_ROOT="$jrepo" sara-fresh --base main
+
+# merge-base 側の対の JSON が読めない。
+grepo="$work/jsonbroken"
+make_graph "$grepo"
+tcond "$grepo" tc-j-broken "$TC_J_EDIT" cfd
+printf '{"technique":' >"$grepo/docs/tc-j-broken.test-design.json"
+g init -q -b main
+g add -A
+g commit -q -m base
+tjson "$grepo" tc-j-broken <<<'.'
+expect_exit2 "merge-base 側で JSON として読めない対の JSON" env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
+assert_has "merge-base 側の読めない対の JSON は stderr にパスを挙げる" 'merge-base の docs/tc-j-broken\.test-design\.json' \
+  "$(env SARA_FRESH_ROOT="$grepo" sara-fresh --base main 2>&1 >/dev/null)"
+
+# base と比べない対の JSON は、読めなくても読まない。Markdown だけを変えた item で確かめる。
+TC_J_IDLE="TC-3333000c-0000-4000-8000-00000000006a"
+grepo="$work/jsonidle"
+make_graph "$grepo"
+tcond "$grepo" tc-j-idle "$TC_J_IDLE" cfd
+printf '{"technique":' >"$grepo/docs/tc-j-idle.test-design.json"
+g init -q -b main
+g add -A
+g commit -q -m base
+printf '\n本文 の 行。\n' >>"$grepo/docs/tc-j-idle.md"
+run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
+assert_eq "base と比べない対の JSON は読めなくても exit 2 にせず、列挙があるので exit 1 で終える" 1 "$status_capture"
+assert_has "Markdown だけを変えた test_condition は、変わっていない対の JSON を読まずに挙げる" "^$TC_J_IDLE"$'\t' \
+  "$(section_body "$h_gen" "$stdout_capture")"
+
 # --- 8. 引数 -------------------------------------------------------------------
 
 run_fresh sara-fresh --help

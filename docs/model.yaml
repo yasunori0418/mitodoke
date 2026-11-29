@@ -415,6 +415,19 @@ item_types:
         display_name: Human Judgement
         field_type: text
         required: false
+      # テストケースへ展開するテスト設計の技法。値を持つ test_condition は、因子を同じ slug の対の JSON に書く。
+      # 規範は docs/quality/technique-declared-on-test-condition.md が持つ。
+      - name: technique
+        display_name: Technique
+        field_type: !enum
+          values:
+            - equivalence_partitioning
+            - boundary_value_analysis
+            - decision_table
+            - state_transition
+            - combinatorial
+            - cfd
+        required: false
       - *status_field
       - *stale_after_field
     allowed_targets:

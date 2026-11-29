@@ -10,8 +10,8 @@ specification: |
   correspondence between test_case items and test assets, the derivation of a risk's `level`,
   the `deprecated` status of a `supersedes` target, the difference in `index.md`, the `covers`
   and `follows` of a test_case, an undeclared frontmatter key, the shape and the values of the
-  OKF keys, the constraints on top of OKF that are inspected as structural contracts, the match between a type and its location, and a
-  duplicated test asset. By default, a connection gap and a review obligation SHALL be reported
+  OKF keys, the constraints on top of OKF that are inspected as structural contracts, the match between a type and its location, a
+  duplicated test asset, and the paired JSON of test design. By default, a connection gap and a review obligation SHALL be reported
   without failing. The connection gaps SHALL be the following: a test_condition that is not
   covered, a risk that is not mitigated, a requirement that is not threatened, a quality that is
   not satisfied, an active use_case without an active requirement, an active requirement all of whose
@@ -32,6 +32,14 @@ specification: |
   inspection SHALL regard `generated.at` as not changed. In a
   run given no base revision, mitodoke SHALL NOT perform the inspection of missing `generated`
   updates, and check and fresh SHALL record in the result that the inspection was not performed.
+  For a test_condition, the body SHALL also include its paired JSON of test design, and a change
+  of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
+  even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
+  keys and whitespace but not the order of arrays. When a paired JSON compared with the base (of a
+  test_condition that is not deprecated and has an old path in the base: one in the git diff, one
+  of a renamed test_condition, or one in the working tree but not in the base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
+  paired JSON of the old path.
 
   A file that the sara-core loader skips (a scan warning) and a model that cannot be read SHALL
   be treated as preconditions of loading, not as inspections, and SHALL NOT be subject to the
@@ -50,7 +58,7 @@ specification_ja: |
   `sara check`（`solution` の `stale_after` の欠けを含む）、frontmatter の形、ID の置き場所、test_case と
   テスト資産の 1:1、risk の `level` の導出、`supersedes` の先が `deprecated` であること、`index.md` の差分、
   test_case の `covers` と `follows`、宣言の無い frontmatter のキー、OKF のキーの形と値、OKF に重ねる制約の
-  うち構造の契約として検査するもの、型と置き場所の一致、テスト資産の重複でなければならない。既定では、つながりの欠けと見直しの義務は、失敗にせずに報告
+  うち構造の契約として検査するもの、型と置き場所の一致、テスト資産の重複、テスト設計の対の JSON でなければならない。既定では、つながりの欠けと見直しの義務は、失敗にせずに報告
   しなければならない。つながりの欠けは、covers されない test_condition、
   mitigates されない risk、threatens されない requirement、satisfies されない quality、有効な requirement
   を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たない
@@ -67,6 +75,13 @@ specification_ja: |
   指しているときは、検査は `generated.at` が変わっていないとみなさなければならない。基準のリビジョンを渡さない実行では、mitodoke は
   generated の更新漏れの検査をしてはならず、check と fresh は、検査しなかったことを結果に記録しなければ
   ならない。
+  test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
+  削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
+  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（base に旧パスがあり
+  deprecated でない test_condition の対の JSON のうち、git の差分に出たもの、改名した test_condition の
+  もの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
+  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
+  改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。
 
   sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
   読み込みの前提として扱わなければならず、強さの設定の対象にしてはならない。ファイルが読み飛ばされた
@@ -85,7 +100,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T20:22:00+09:00"
+  at: "2026-11-29T15:27:53+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -114,6 +129,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - OKF に重ねる制約のうち構造の契約として検査するもの
 - 型と置き場所の一致
 - テスト資産の重複
+- テスト設計の対の JSON
 
 つながりの欠けは次のものとする。
 
@@ -137,9 +153,14 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 generated の更新漏れの本文は、frontmatter の外の行に、frontmatter の `specification` と
 `specification_<言語>` を加えたものとする。`name`・`description`・`status`・relation・OKF のキーの変更は、
 本文の変更に数えない。`generated.at` の表記だけを書き換えて同じ時刻を指しているときは、`generated.at` が
-変わっていないとみなす。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
+変わっていないとみなす。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、
+対の JSON の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の
+差を数えずに配列の順の差を数えて比べ、base と比べる対の JSON を JSON として読めないときは検査を失敗に
+する。git が追跡していない
+対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
+比べる。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較で除く行（今の規則は
-[generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+[generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
 にある）を固定にするか設定から導くかは、再確認と人の確認の epic が決め、この要件では定めない。
 
 `human_judgement` を持つ test_condition の一覧は、人が判断する範囲を示す情報で、3 つの分類のどれにも
@@ -176,10 +197,10 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 
 根拠の決定は次の ADR が持つ。
 
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる](../adr/default-strength-with-closed-lists.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
-- [generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+- [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 
@@ -193,3 +214,4 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](constraints-on-top-of-okf.md)
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](type-locations-in-config.md)
 - [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](test-asset-inventory-sources.md)
+- [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](test-design-json-pair.md)

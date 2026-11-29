@@ -21,7 +21,15 @@ specification: |
   the configured strength.
   In the missing `generated` update, the body SHALL be the lines outside the frontmatter together
   with `specification` and `specification_<language>` in the frontmatter, and a change of `name`,
-  `description`, `status`, a relation or an OKF key SHALL NOT count as a change of the body. In a
+  `description`, `status`, a relation or an OKF key SHALL NOT count as a change of the body.
+  For a test_condition, the body SHALL also include its paired JSON of test design, and a change
+  of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
+  even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
+  keys and whitespace but not the order of arrays. When a paired JSON compared with the base (of a
+  test_condition that is not deprecated and has an old path in the base: one in the git diff, one
+  of a renamed test_condition, or one in the working tree but not in the base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
+  paired JSON of the old path. In a
   run given no base revision, mitodoke SHALL NOT perform the inspection of missing `generated`
   updates, and check and fresh SHALL record in the result that the inspection was not performed.
   The headings of the default text output and the diagnostic messages
@@ -43,7 +51,15 @@ specification_ja: |
   するかを設定の強さで決めなければならない。
   generated の更新漏れの本文は、frontmatter の外の行に、frontmatter の `specification` と
   `specification_<言語>` を加えたものでなければならず、`name`・`description`・`status`・relation・
-  OKF のキーの変更は、本文の変更に数えてはならない。基準のリビジョンを渡さない実行では、mitodoke は
+  OKF のキーの変更は、本文の変更に数えてはならない。
+  test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
+  削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
+  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（base に旧パスがあり
+  deprecated でない test_condition の対の JSON のうち、git の差分に出たもの、改名した test_condition の
+  もの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
+  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
+  改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。基準のリビジョンを渡さない
+  実行では、mitodoke は
   generated の更新漏れの検査をしてはならず、check と fresh は、検査しなかったことを結果に記録しなければ
   ならない。
   既定の text 出力の見出しと、診断の文は、英語でなければならない。item の `name` と `description` は、
@@ -57,7 +73,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:24:39+09:00"
+  at: "2026-11-29T15:27:53+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -90,9 +106,14 @@ verified:
 
 generated の更新漏れの本文は、frontmatter の外の行に、frontmatter の `specification` と
 `specification_<言語>` を加えたものとする。`name`・`description`・`status`・relation・OKF のキーの変更は、
-本文の変更に数えない。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
+本文の変更に数えない。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、対の JSON
+の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の差を数えずに
+配列の順の差を数えて比べ、base と比べる対の JSON を JSON として読めないときは検査を失敗にする。git が
+追跡していない対の JSON も、
+作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と比べる。基準の
+リビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較で除く行（今の規則は
-[generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+[generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
 にある）を固定にするか設定から導くかは、再確認と人の確認の epic が決め、この要件では定めない。
 
 ## 出典
@@ -101,4 +122,4 @@ generated の更新漏れの本文は、frontmatter の外の行に、frontmatte
 
 - [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](../adr/subcommands-split-with-init.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
-- [generated の更新漏れの検査は、frontmatter の specification も本文に数える](../adr/generated-update-check-includes-specification.md)
+- [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)

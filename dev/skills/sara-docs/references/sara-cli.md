@@ -178,6 +178,10 @@ item はどの節でも扱わない。
 節 2 の本文は frontmatter の外の行で、`# ` で始まる H1 の行と `- ステータス:` で始まる行を除き、空白だけの差は
 数えない。コードフェンスの中の `# ` で始まる行は H1 として除かず、本文として比べる。2 点の間で足した item と削除した item は比べない。base に同じパスが無い item は、同じ ID を持つ
 base 側のファイルを旧パスとみなして比べる。未コミットの変更も比べる対象に入る。
+`test_condition` では、同じ slug の `<slug>.test-design.json` も本文に数える。JSON の中身の変化（キーの順と
+空白の差は数えず、配列の順の差は数える）と、JSON を加えたこと・消したことを本文の変化とみなす。git が追跡して
+いない JSON も数え、改名した `test_condition` は旧パスの JSON と比べる。比べる JSON を JSON として読めなければ
+exit 2 で終わる。
 
 `stale` の `--json` の要素は `{id, name, file, upstreams}` で、`upstreams` は上流ごとの
 `{id, relation, at}`（`at` は上流の `generated.at`）。節 2〜6 の要素は `{id, name, file}`。`--base` を
@@ -192,7 +196,7 @@ base 側のファイルを旧パスとみなして比べる。未コミットの
 exit code は、出力したどの節も空なら 0、いずれかの節に item があれば 1。引数の誤り、`sara check` の失敗、
 JSON 形状の異常、frontmatter を YAML として読めない item、`verified` がリストでない item、`generated.at`・
 `verified` の `at`・`stale_after` を時刻として読めない item があるとき、`SARA_FRESH_NOW` を時刻として読めない
-とき、`--base` の ref を解決できないとき、`--base` の ref と
+とき、`--base` で比べる対の JSON を JSON として読めないとき、`--base` の ref を解決できないとき、`--base` の ref と
 HEAD の merge-base が無いときは、一覧を出さずに 2 を返す。結果は報告に留め、`verified` は人が内容を確かめた
 ときにだけ、`sara-verify` か手で足す。CI の `sara` ジョブは pull_request で base ブランチを `--base` に渡して実行し、exit 1 では
 落ちない。
