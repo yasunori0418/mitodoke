@@ -981,6 +981,22 @@ expect_exit2 "merge-base 側で JSON として読めない対の JSON" env SARA_
 assert_has "merge-base 側の読めない対の JSON は stderr にパスを挙げる" 'merge-base の docs/tc-j-broken\.test-design\.json' \
   "$(env SARA_FRESH_ROOT="$grepo" sara-fresh --base main 2>&1 >/dev/null)"
 
+# base と比べない対の JSON は、読めなくても読まない。Markdown だけを変えた item で確かめる。
+TC_J_IDLE="TC-3333000c-0000-4000-8000-00000000006a"
+grepo="$work/jsonidle"
+make_graph "$grepo"
+tcond "$grepo" tc-j-idle "$TC_J_IDLE" cfd
+printf '{"technique":' >"$grepo/docs/tc-j-idle.test-design.json"
+g init -q -b main
+g add -A
+g commit -q -m base
+printf '\n本文 の 行。\n' >>"$grepo/docs/tc-j-idle.md"
+run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
+assert_eq "base と比べない対の JSON は読めなくても exit 2 にしない" yes \
+  "$([ "$status_capture" -ne 2 ] && echo yes || echo "no: $status_capture")"
+assert_has "Markdown だけを変えた test_condition は、変わっていない対の JSON を読まずに挙げる" "^$TC_J_IDLE"$'\t' \
+  "$(section_body "$h_gen" "$stdout_capture")"
+
 # --- 8. 引数 -------------------------------------------------------------------
 
 run_fresh sara-fresh --help
