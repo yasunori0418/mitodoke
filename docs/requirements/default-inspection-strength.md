@@ -35,8 +35,8 @@ specification: |
   For a test_condition, the body SHALL also include its paired JSON of test design, and a change
   of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
   even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
-  keys and whitespace but not the order of arrays. When the paired JSON cannot be read as JSON,
-  the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  keys and whitespace but not the order of arrays. When a paired JSON compared with the base
+  cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
   in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
   paired JSON of the old path.
 
@@ -76,9 +76,9 @@ specification_ja: |
   ならない。
   test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
   削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
-  数えずに配列の順の差を数えて比べなければならない。対の JSON を JSON として読めないときは、検査を失敗に
-  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、改名した
-  test_condition の対の JSON は旧パスの対の JSON と比べなければならない。
+  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON を JSON として読めないときは、
+  検査を失敗にしなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
+  改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。
 
   sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
   読み込みの前提として扱わなければならず、強さの設定の対象にしてはならない。ファイルが読み飛ばされた
@@ -97,7 +97,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T13:49:02+09:00"
+  at: "2026-11-29T15:13:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -152,7 +152,8 @@ generated の更新漏れの本文は、frontmatter の外の行に、frontmatte
 本文の変更に数えない。`generated.at` の表記だけを書き換えて同じ時刻を指しているときは、`generated.at` が
 変わっていないとみなす。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、
 対の JSON の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の
-差を数えずに配列の順の差を数えて比べ、JSON として読めないときは検査を失敗にする。git が追跡していない
+差を数えずに配列の順の差を数えて比べ、base と比べる対の JSON を JSON として読めないときは検査を失敗に
+する。git が追跡していない
 対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
 比べる。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較で除く行（今の規則は
