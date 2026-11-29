@@ -20,9 +20,9 @@ justifies:
   - "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
 supersedes:
   - "ADR-c291c77e-7e40-4b89-a2c2-0dfec4c911f9"
+  - "ADR-7967c58b-2d03-40d6-89b4-680be30fa5d1"
 references:
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
-  - "ADR-7967c58b-2d03-40d6-89b4-680be30fa5d1"
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:
   by: "claude-code/claude-opus-5-5"
