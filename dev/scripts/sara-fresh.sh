@@ -5,7 +5,8 @@
 #   sara-fresh [--json] [--base <ref>]
 #
 # exit code は 0 = 列挙なし / 1 = 列挙あり / 2 = 引数の誤り・sara check の失敗・JSON の形の異常・
-# frontmatter を読めない item・SARA_FRESH_NOW を時刻として読めない・--base の ref を解決できないか merge-base が無い。
+# frontmatter を読めない item・対の JSON を読めない・SARA_FRESH_NOW を時刻として読めない・
+# --base の ref を解決できないか merge-base が無い。
 
 set -euo pipefail
 
@@ -19,7 +20,10 @@ sara ドキュメントグラフの item を generated / verified で確かめ�
   2. generated の更新漏れ（--base を渡したときだけ）: git merge-base <ref> HEAD のコミットと
      作業ツリーを比べ、本文が変わったのに generated.at が変わっていない item。本文は frontmatter の外の
      行から、"# " で始まる H1 の行・"- ステータス:" で始まる行・空白だけの差を除いたもの。
-     新規と削除の item は比べず、改名した item は同じ ID を持つ旧パスの内容と比べる
+     test_condition では、同じ slug の <slug>.test-design.json の中身の変化と、その JSON を
+     加えたこと・消したことも本文の変化に数える。JSON はキーの順と空白の差を数えず、配列の順の差は
+     数える。未追跡の JSON も数える。新規と削除の item は比べず、改名した item は同じ ID を持つ
+     旧パスの内容と、その旧パスの対の JSON と比べる
   3. level が high の risk のうち、generated.at 以降の human: の verified を持たないもの
   4. solution と use_case のうち、generated.at 以降の human: の verified を持たないもの
   5. stale_after が現在時刻より前の item（期限切れ）
@@ -36,7 +40,7 @@ exit code:
   0  出力したどの節も空
   1  いずれかの節が空でない
   2  引数の誤り・sara check の失敗・JSON の形の異常・frontmatter を読めない item・
-     SARA_FRESH_NOW を時刻として読めない・
+     --base で比べる対の JSON を JSON として読めない・SARA_FRESH_NOW を時刻として読めない・
      --base の ref を解決できないか HEAD との merge-base が無い
 EOF
 }
@@ -242,6 +246,11 @@ body_of() {
   '
 }
 
+# 標準入力の JSON 1 つを、キーを並べ替えて空白を除いた形で出す。配列の順は保つ。値が 1 つでなければ失敗する。
+json_norm() {
+  jq -S -c -s 'if length == 1 then .[0] else error("not a single JSON value") end' 2>/dev/null
+}
+
 # 標準入力の item の generated.at を値の文字列のまま出す。
 generated_at_of() {
   awk 'NR == 1 { if ($0 != "---") exit; next } $0 == "---" { exit } { print }' | yq '.generated.at // ""'
@@ -249,7 +258,7 @@ generated_at_of() {
 
 if [ "$base_set" -eq 1 ]; then
   if ! base_paths=$(git ls-tree -r -z --name-only "$merge_base" | tr '\0' '\n') ||
-    ! changed_paths=$(git diff -z --name-only "$merge_base" -- | tr '\0' '\n'); then
+    ! changed_paths=$(git diff -z --no-renames --name-only "$merge_base" -- | tr '\0' '\n'); then
     echo "sara-fresh: merge-base $merge_base と作業ツリーの差分を取れない" >&2
     exit 2
   fi
@@ -258,10 +267,9 @@ if [ "$base_set" -eq 1 ]; then
   while IFS= read -r p; do [ -n "$p" ] && changed[$p]=1; done <<<"$changed_paths"
 
   rows=''
-  while IFS=$'\t' read -r id name file; do
+  while IFS=$'\t' read -r id name file type; do
     [ -n "$id" ] || continue
     if [ -n "${in_base[$file]-}" ]; then
-      [ -n "${changed[$file]-}" ] || continue
       old=$file
     else
       # base に同じパスが無い item は、同じ ID を持つ base のファイルを旧パスとみなす。見つからなければ新規。
@@ -270,12 +278,32 @@ if [ "$base_set" -eq 1 ]; then
       old=${old#"${merge_base}:"}
       [ -n "$old" ] || continue
     fi
+    json_changed=0
+    if [ "$type" = test_condition ]; then
+      old_json=${old%.md}.test-design.json new_json=${file%.md}.test-design.json
+      # 未追跡の JSON は git diff に出ないため、base に無く作業ツリーにあるものも比べる。
+      if [ "$old_json" != "$new_json" ] || [ -n "${changed[$new_json]-}" ] ||
+        { [ -z "${in_base[$old_json]-}" ] && [ -f "$new_json" ]; }; then
+        old_norm='' new_norm=''
+        if [ -n "${in_base[$old_json]-}" ] &&
+          ! old_norm=$(git show "${merge_base}:${old_json}" | json_norm); then
+          echo "sara-fresh: merge-base の $old_json を JSON として読めない" >&2
+          exit 2
+        fi
+        if [ -f "$new_json" ] && ! new_norm=$(json_norm <"$new_json"); then
+          echo "sara-fresh: $new_json を JSON として読めない" >&2
+          exit 2
+        fi
+        [ "$old_norm" = "$new_norm" ] || json_changed=1
+      fi
+    fi
+    [ "$json_changed" -eq 1 ] || [ "$old" != "$file" ] || [ -n "${changed[$file]-}" ] || continue
     if ! old_content=$(git show "${merge_base}:${old}"); then
       echo "sara-fresh: merge-base の $old を読めない" >&2
       exit 2
     fi
     new_content=$(<"$file")
-    [ "$(body_of <<<"$old_content")" != "$(body_of <<<"$new_content")" ] || continue
+    [ "$json_changed" -eq 1 ] || [ "$(body_of <<<"$old_content")" != "$(body_of <<<"$new_content")" ] || continue
     if ! old_at=$(generated_at_of <<<"$old_content") || ! new_at=$(generated_at_of <<<"$new_content"); then
       echo "sara-fresh: frontmatter を YAML として読めない item がある:" >&2
       echo "  $file" >&2
@@ -283,7 +311,7 @@ if [ "$base_set" -eq 1 ]; then
     fi
     [ "$old_at" = "$new_at" ] || continue
     rows+="${id}"$'\t'"${name}"$'\t'"${file}"$'\n'
-  done < <(printf '%s' "$graph" | jq -r '.items[] | select(.fields.status? != "deprecated") | [.id, .name, (.file | ltrimstr("./"))] | @tsv')
+  done < <(printf '%s' "$graph" | jq -r '.items[] | select(.fields.status? != "deprecated") | [.id, .name, (.file | ltrimstr("./")), .type] | @tsv')
 
   # result は引数長の上限を超えうるため標準入力で渡す。
   result=$(printf '%s' "$result" | jq --rawfile rows <(printf '%s' "$rows") '

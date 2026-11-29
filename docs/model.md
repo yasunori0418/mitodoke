@@ -146,7 +146,8 @@ item の**基準時刻**はその item の `generated.at` と、`generated.at` �
 
 - 再確認待ち: 上流の relation のうち `justifies` を除く 7 種で指している item の `generated.at` が、
   自身の基準時刻より新しい item を挙げる。peer の relation は対象にしない（→ [上流より古い item と generated の更新漏れは機械的に列挙する](quality/stale-items-enumerated-mechanically.md)）
-- `generated` の更新漏れ: base との差分で本文が変わったのに `generated.at` が変わっていない item を挙げる
+- `generated` の更新漏れ: base との差分で本文（`test_condition` ではテスト設計の対の JSON を含む）が変わったのに
+  `generated.at` が変わっていない item を挙げる
   （→ 同上）
 - 人の確認が無い high の risk: `level` が high の risk のうち、`generated.at` 以降の `human:` の `verified` を
   持たないものを挙げる（→ [level が high の risk と、有効な solution と use_case は人が確かめた記録を持つ](quality/high-risk-verified-by-human.md)）
