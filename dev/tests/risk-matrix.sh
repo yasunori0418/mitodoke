@@ -34,6 +34,17 @@ trap 'rm -rf "$work"' EXIT
 VALUES=(high medium low)
 is_value() { [[ "$1" == high || "$1" == medium || "$1" == low ]]; }
 
+# <行> をタブ 1 個ずつで分けて cells に入れる。IFS の read と違い、連続するタブの間の空のセルを残す。
+split_tab() {
+  local rest=$1
+  cells=()
+  while [[ "$rest" == *$'\t'* ]]; do
+    cells+=("${rest%%$'\t'*}")
+    rest=${rest#*$'\t'}
+  done
+  cells+=("$rest")
+}
+
 # 導出表と risk の違反を「<種別>\t<対象>」で出し、違反があれば 1 を返す。表の違反があれば item を見ない。
 # 表の種別は no-header・header・columns・value・duplicate・missing-combo、
 # item の種別は none・unreadable・missing-field・enum・mismatch。
@@ -55,7 +66,7 @@ scan_matrix() {
   while IFS= read -r line || [ -n "$line" ]; do
     lineno=$((lineno + 1))
     [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
-    IFS=$'\t' read -r -a cells <<<"$line"
+    split_tab "$line"
     if [ "$header" -eq 0 ]; then
       header=1
       if [ "${cells[-1]}" != level ]; then
@@ -144,11 +155,12 @@ scan_risks() {
   for axis in "${AXES[@]}" level; do expr+="${expr:+, }(.$axis // \"\")"; done
   for f in "${risk_files[@]}"; do
     name=${f##*/}
-    if ! fields=$(yq --front-matter=extract -r "[$expr] | @tsv" "$f" 2>/dev/null); then
+    # 1 行 1 値で受け、途中のフィールドが空でも位置がずれないようにする。
+    if ! fields=$(yq --front-matter=extract -r "[$expr] | .[]" "$f" 2>/dev/null); then
       printf 'unreadable\t%s\n' "$name"
       continue
     fi
-    IFS=$'\t' read -r -a vals <<<"$fields"
+    mapfile -t vals <<<"$fields"
     bad=0
     for i in "${!AXES[@]}"; do
       if [ -z "${vals[$i]:-}" ]; then
@@ -210,6 +222,20 @@ risk2 "$d/risks/high.md" high medium high
 risk2 "$d/risks/low.md" low medium low
 expect_case "2 軸 9 行の表と 2 軸の item を成功にする" "" "$d"
 
+# <表> のデータの <k> 行目のファイル上の行番号を出す。
+row_line() { echo $(($(grep -n -m1 -v -E '^[[:space:]]*(#|$)' "$1" | cut -d: -f1) + $2)); }
+# <表> の <行番号> の行を <行> に置き換える。<行> が空ならその行を消す。
+set_line() {
+  awk -v n="$2" -v s="$3" 'NR == n { if (s != "") print s; next } { print }' "$1" >"$1.new" && mv "$1.new" "$1"
+}
+
+d="$self/value" && make_fixture "$d"
+t="$d/risk-matrix.tsv"
+set_line "$t" "$(row_line "$t" 2)" $'high\t\tmedium\thigh'
+set_line "$t" "$(row_line "$t" 3)" $'high\thigh\tlow\textreme'
+expect_case "空のセルと値の外のセルを value にする" "$(printf 'value\trisk-matrix.tsv:%s %s\n' \
+  "$(row_line "$t" 2)" "impact=" "$(row_line "$t" 3)" "level=extreme")" "$d"
+
 if [ "$fail" -ne 0 ]; then
   echo
   printf 'risk-matrix: 自己検証に失敗したため実物の docs/risks の検査へ進まない\n' >&2
@@ -218,12 +244,17 @@ fi
 
 # --- 実物の docs/risks --------------------------------------------------------
 
-repo_root=$(testdoc_repo_root)
-matrix_tsv="$here/risk-matrix.tsv"
-
-# 走査対象 docs/risks は RISK_DOCS_DIR を優先し、無ければリポジトリルート基準で引く。
-risks_dir="${RISK_DOCS_DIR:-}"
-[[ -d "$risks_dir" ]] || risks_dir="$repo_root/docs/risks"
+# 表は RISK_MATRIX_TSV、走査先は RISK_DOCS_DIR で差し替えられる。指定したパスが無ければ既定へ戻らず止める。
+matrix_tsv="${RISK_MATRIX_TSV-$here/risk-matrix.tsv}"
+risks_dir="${RISK_DOCS_DIR-$(testdoc_repo_root)/docs/risks}"
+if [ ! -f "$matrix_tsv" ]; then
+  echo "risk-matrix.sh: 導出表が無い（$matrix_tsv）" >&2
+  exit 1
+fi
+if [ ! -d "$risks_dir" ]; then
+  echo "risk-matrix.sh: risk item のディレクトリが無い（$risks_dir）" >&2
+  exit 1
+fi
 
 out=$(check_matrix "$matrix_tsv" "$risks_dir")
 rc=$?
