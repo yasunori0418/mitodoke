@@ -20,8 +20,9 @@ specification: |
   of test design SHALL also count as a change of the body: a change of its content disregarding
   the order of keys and whitespace but not the order of arrays, or adding or removing it, a JSON
   that git does not track included. The paired JSON of a renamed test_condition SHALL be compared with the paired JSON
-  at its old path, and a paired JSON compared with the base that cannot be read as JSON SHALL end
-  the enumeration with an error. An item whose `status` is not `deprecated` and
+  at its old path. When a paired JSON compared with the base (one in the git diff, one of a
+  renamed test_condition, or one in the working tree but not in the base) cannot be read as
+  JSON, the enumeration SHALL end with an error. An item whose `status` is not `deprecated` and
   whose `stale_after` is earlier than the current time SHALL be enumerated as expired, and
   it SHALL be cleared only when a person rewrites `stale_after` to a later time. For a type
   with a configured interval of N days, an item whose `status` is not `deprecated` and whose
@@ -43,7 +44,8 @@ specification_ja: |
   足した item と削除した item は比べてはならず、改名した item は旧パスの内容と比べなければ
   ならない。test_condition では、対の JSON の変化（キーの順と空白の差を除き配列の順の差を含む中身の変化と、git が追跡して
   いないものを含む JSON の追加と削除）も本文の変化に数えなければならず、改名した test_condition の
-  対の JSON は旧パスの対の JSON と比べなければならない。base と比べる対の JSON を JSON として読めなければ、
+  対の JSON は旧パスの対の JSON と比べなければならない。base と比べる対の JSON（git の差分に出たもの、
+  改名した test_condition のもの、base に無く作業ツリーにあるもの）を JSON として読めなければ、
   列挙を誤りで終えなければならない。`status` が `deprecated` でなく、`stale_after` が現在時刻より前の item は、期限切れと
   して列挙されなければならず、期限切れは人が `stale_after` を先の時刻に書き換えたときにだけ
   解けなければならない。日数 N の間隔を決めた型では、`status` が `deprecated` でなく、
@@ -56,7 +58,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:13:03+09:00"
+  at: "2026-11-29T15:22:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"

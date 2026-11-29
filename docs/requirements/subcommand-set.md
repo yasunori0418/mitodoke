@@ -25,8 +25,9 @@ specification: |
   For a test_condition, the body SHALL also include its paired JSON of test design, and a change
   of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
   even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
-  keys and whitespace but not the order of arrays. When a paired JSON compared with the base
-  cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  keys and whitespace but not the order of arrays. When a paired JSON compared with the base (one
+  in the git diff, one of a renamed test_condition, or one in the working tree but not in the
+  base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
   in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
   paired JSON of the old path. In a
   run given no base revision, mitodoke SHALL NOT perform the inspection of missing `generated`
@@ -53,8 +54,9 @@ specification_ja: |
   OKF のキーの変更は、本文の変更に数えてはならない。
   test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
   削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
-  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON を JSON として読めないときは、
-  検査を失敗にしなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
+  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（git の差分に出たもの、改名した
+  test_condition のもの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
+  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
   改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。基準のリビジョンを渡さない
   実行では、mitodoke は
   generated の更新漏れの検査をしてはならず、check と fresh は、検査しなかったことを結果に記録しなければ
@@ -70,7 +72,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:13:03+09:00"
+  at: "2026-11-29T15:22:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"

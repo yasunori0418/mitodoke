@@ -23,7 +23,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:13:03+09:00"
+  at: "2026-11-29T15:22:32+09:00"
 ---
 # generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える
 
@@ -54,6 +54,8 @@ base との差分で本文が変わったのに `generated.at` が変わって�
   いなくても本文が変わったとみなす。JSON を加えた場合と消した場合も、本文が変わったとみなす
 - 対の JSON はキーの順と空白の差を数えず、配列の順の差は数える。base と比べる対の JSON を JSON として
   読めないときは、検査を失敗にする。base と比べない対の JSON は読まない
+- base と比べる対の JSON は、git の差分に出た対の JSON、改名した `test_condition` の対の JSON、base に
+  無く作業ツリーにある対の JSON とする
 - git が追跡していない対の JSON も、作業ツリーにあれば数える
 - 比べる 2 点は、`git merge-base <base> HEAD` のコミットと作業ツリーとする
 - frontmatter の外の行では、`# ` で始まる H1 の行、`- ステータス:` で始まる行、空白だけの差を除いて差が
