@@ -1,0 +1,113 @@
+---
+id: "ADR-ccf336c8-561f-436a-95c5-e42bc4fc3451"
+type: adr
+name: "generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える"
+description: "base との差分で、frontmatter の外の行、specification・specification_<言語>、test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。"
+section: verification
+status: stable
+sources:
+  - id: "issue-113"
+    resource: "https://github.com/yasunori0418/mitodoke/issues/113"
+    title: "epic: test_condition にテスト設計の技法を表すフィールドを加える — technique と対の JSON、その検査"
+  - id: "issue-74"
+    resource: "https://github.com/yasunori0418/mitodoke/issues/74"
+    title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
+origin: "issue #113 の grilling（2026-11-29）で確定。generated の更新漏れの検査は、frontmatter の specification も本文に数える ADR を書き直した"
+justifies:
+  - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
+  - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
+  - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
+supersedes:
+  - "ADR-50a84bb0-0aba-42bc-b96b-9c7be48d69fe"
+references:
+  - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-11-29T13:46:43+09:00"
+---
+# generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える
+
+- ステータス: stable
+- 日付: 2026-11-29
+- 関連: [generated の更新漏れの検査は、frontmatter の specification も本文に数える](generated-update-check-includes-specification.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #113, GitHub Issue #74
+- 起点: issue #113 の grilling（2026-11-29）で確定。generated の更新漏れの検査は、frontmatter の specification も本文に数える ADR を書き直した
+
+## 背景
+
+本文を変えたら `generated` を更新する規約がある。`generated.at` が古いまま残ると、上流の relation を辿る
+鮮度の比較が、本文の変更を見落とす。そのため、base との差分で本文が変わったのに `generated.at` が
+変わっていない item を、更新漏れとして挙げている。本文は、frontmatter の外の行に `specification` と
+`specification_<言語>` を加えたものとしていた。
+
+`technique` を持つ `test_condition` は、因子の表を同じ slug の対の JSON に置く。因子の表はその条件から
+どのテストケースを展開するかを決める中身で、Markdown の本文と同じく下流が前提にする。本文を Markdown と
+frontmatter に限ると、JSON だけを直した変更は更新漏れに挙がらない。
+
+## 決定
+
+base との差分で本文が変わったのに `generated.at` が変わっていない item を、更新漏れとして挙げる。時刻は
+比べない。
+
+- 本文は、frontmatter の外の行に、frontmatter の `specification` と `specification_<言語>` を加えたもの
+  とする。`name`・`description`・`status`・relation・OKF のキーの変更は、本文の変更に数えない
+- `test_condition` では、対の JSON も本文に数える。対の JSON の中身が変わったら、Markdown が変わって
+  いなくても本文が変わったとみなす。JSON を加えた場合と消した場合も、本文が変わったとみなす
+- 対の JSON はキーの順と空白の差を数えず、配列の順の差は数える。JSON として読めないときは、検査を
+  失敗にする
+- git が追跡していない対の JSON も、作業ツリーにあれば数える
+- 比べる 2 点は、`git merge-base <base> HEAD` のコミットと作業ツリーとする
+- frontmatter の外の行では、`# ` で始まる H1 の行、`- ステータス:` で始まる行、空白だけの差を除いて差が
+  あれば、本文が変わったとみなす
+- 新しく足した item と削除した item は対象にしない。改名した item は旧パスの内容と比べる。改名した
+  `test_condition` の対の JSON は旧パスの対の JSON と比べる。Markdown と JSON を一緒に改名して中身が
+  同じなら、本文が変わったとみなさない
+- 挙げた結果は報告に留める
+- 基準のリビジョンを渡さない実行では、この検査をしない。`check` と `fresh` は、検査しなかったことを
+  結果に記録する。基準のリビジョンを暗黙に決めることはしない
+
+## 根拠
+
+`specification` は item の規範そのものなので、それを変えたら下流が再確認待ちに挙がるべきである。
+`name`・`description`・`status`・relation・OKF のキーは、規範の中身ではなく、item の見出しや状態や
+つながりなので、数えない。対の JSON の因子の表はテストケースへ展開する中身そのものなので、
+`specification` と同じく数える。
+
+JSON のキーの順と空白は意味を持たないので数えない。配列の順は数える。`cfd` の `path` のように、評価の順に
+並べた配列が順に意味を持つためである。読めない JSON は比べる相手が決まらないので、更新漏れが無いと
+報告せずに失敗にする。
+
+更新漏れは本文を変えるその変更の中で起きる。PR の差分を見れば、変更した item ごとに本文と
+`generated.at` が一緒に変わったかを判定でき、時刻の精度に左右されない。H1 と `- ステータス:` の行は
+frontmatter の `name` と `status` を写した行で、写しただけの変更では `generated` を更新しない。空白だけの
+差は意味を変えない。新しく足した item は起票時に `generated` が付き、削除した item は残らないので、比べる
+相手が無い。改名は `generated` を更新しない変更なので、旧パスの内容と旧パスの対の JSON と比べて、中身の差
+だけを見る。起こしたばかりでコミットしていない JSON も、手元の実行で検査に掛かる。
+
+基準のリビジョンが無ければ、比べる 2 点が決まらない。暗黙に決めると、実行する場所や時点で比べる相手が
+変わる。検査しなかったことを結果に残せば、更新漏れが無かったのか、検査しなかったのかを読み分けられる。
+
+## 棄却した代替案
+
+### 改名は消して加えたと数え、未追跡の JSON は見ない
+
+slug を直すだけの変更で `generated` の更新を求めることになり、Markdown の改名の扱いと食い違う。また、
+起こしたばかりでコミットしていない JSON が、手元の実行で検査に掛からない。
+
+### 決定だけを書き、検査の実装は変えない。または別の issue に分ける
+
+対の JSON を起こした後、JSON だけを直す変更が更新漏れの検査に掛からない期間ができる。
+
+### `generated`・`verified`・`status` のほかの frontmatter をすべて本文に数える
+
+規則は単純になるが、relation を 1 本加えただけでも `generated` の更新が要るようになる。
+
+### 全履歴で、本文を変えたコミットの時刻と `generated.at` を比べる
+
+規約どおりに書いた item でも、`generated.at` はコミットの author date より数分古くなる。本文を書いた時刻に
+`generated` を付け、その後にコミットするためである。機械的な一括書き換えのコミットも履歴に並び、
+更新漏れを見分けられない。
+
+### 許容幅を付けて時刻を比べる
+
+書いてからコミットするまでの時間には上限が無く、幅をいくつにしても規約どおりの item が外れるか、
+更新漏れを見逃す。一括書き換えのコミットは幅では除けない。

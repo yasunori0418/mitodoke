@@ -4,7 +4,7 @@ type: adr
 name: "generated の更新漏れの検査は、frontmatter の specification も本文に数える"
 description: "base との差分で、frontmatter の外の行と `specification`・`specification_<言語>` が変わったのに `generated.at` が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
@@ -17,14 +17,18 @@ supersedes:
   - "ADR-5ef8ab39-cefe-4c6f-b743-730316d96568"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:51:39+09:00"
+  at: "2026-11-29T13:47:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:28:26+09:00"
 ---
 # generated の更新漏れの検査は、frontmatter の specification も本文に数える
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-includes-paired-test-design-json.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-23
 - 関連: [generated の更新漏れは PR の差分で確かめる](generated-update-checked-in-pr-diff.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定。generated の更新漏れは PR の差分で確かめる ADR を書き直した
