@@ -1,0 +1,31 @@
+# 採点の軸を 1 本追加した導出表の例。dev/tests/risk-matrix.sh の自己検証が読む。
+# silence が low・medium なら既定の表と同じ level、high なら 1 段重い level にする（上限は high）。
+# この値の対応は例で、規範ではない。追加した軸の読み方は軸を追加した製品の規範が持つ。
+likelihood	impact	silence	level
+high	high	high	high
+high	high	medium	high
+high	high	low	high
+high	medium	high	high
+high	medium	medium	high
+high	medium	low	high
+high	low	high	high
+high	low	medium	medium
+high	low	low	medium
+medium	high	high	high
+medium	high	medium	high
+medium	high	low	high
+medium	medium	high	high
+medium	medium	medium	medium
+medium	medium	low	medium
+medium	low	high	medium
+medium	low	medium	low
+medium	low	low	low
+low	high	high	high
+low	high	medium	medium
+low	high	low	medium
+low	medium	high	medium
+low	medium	medium	low
+low	medium	low	low
+low	low	high	medium
+low	low	medium	low
+low	low	low	low
