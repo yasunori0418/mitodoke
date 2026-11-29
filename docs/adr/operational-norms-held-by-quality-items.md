@@ -4,7 +4,7 @@ type: adr
 name: "sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる"
 description: "sara の運用規範を規約文書の散文から 1 主張 1 本の quality item へ移し、規約文書は図と item への索引だけにする。"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-649"
     resource: "https://github.com/yasunori0418/layat/issues/649"
@@ -23,14 +23,24 @@ supersedes:
   - "ADR-441fb006-a2f4-44f2-bc69-bb0eeee81893"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T14:34:03+09:00"
+  at: "2026-11-30T06:42:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:34:58+09:00"
 ---
 # sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 規範を 1 主張 1 本の quality の item に起こし、規範文は `specification`、判定の手引きは本文に置く → [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md)
+> - 既存の quality の item の `specification` を変えない → 後継なし（完了した一回限りの作業）
+> - 規約文書を図と索引に縮退させ、規約文書とスキルの規範の節をリンクに置き換える → 後継なし（完了した一回限りの作業）。規範を書き写さずリンクするという一般形は [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md)
+> - ADR の汎用の規則を quality の 2 本が持つ → [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md)
+> - ADR の規則の規約文書を 2 本への索引に縮退させる → 後継なし（完了した一回限りの作業）
+> - ADR の規則の製品への当てはめを ADR のディレクトリの README が持つ → 後継なし（撤回。その文書は無く、型とディレクトリの対応は model の定義と説明が持つ）
+> - 規範を決めた ADR の `justifies` を規範の quality の item へ張る → [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-11
 - 関連: GitHub Issue #649, `docs/agents/sara-graph.md`, `docs/agents/adr-rules.md`, `docs/adr/README.md`
 - 起点: Issue #649 の grilling で確定
