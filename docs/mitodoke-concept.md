@@ -371,7 +371,7 @@ elements of mitodoke.
 | Test planning | `test_plan`, `risk`, and the declaration of out-of-scope quality characteristics |
 | Test monitoring and test control | Outside the graph. The uncovered and freshness reports serve as input |
 | Test analysis | `risk`, `test_condition`, `human_judgement`. Review of the test basis is done through review questions and human verification |
-| Test design and test implementation | Folded into a single `test_case` |
+| Test design and test implementation | The test design technique and its factors are held by `technique` of `test_condition` and its paired JSON. Test cases and their implementation are folded into a single `test_case` |
 | Test execution | Outside the graph (CI logs) |
 | Test completion | Outside the graph. Only the lessons return upstream, through the backfill after defects and feedback |
 
