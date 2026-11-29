@@ -87,6 +87,8 @@
 * [sara の挙動の回帰は別のレベルにせず、mitodoke の結果で確かめる](./sara-behavior-checked-through-mitodoke-results.md) - sara の挙動の回帰を別のテストのレベルにせず、#6 のコメントの 3.1 節の実験の入力を受け入れテストの fixture にして mitodoke の結果を期待にし、sara-core 自体が何を返すかは確かめない。 (stable)
 * [沈黙性を risk のスコア軸にせず本文に書く](./silence-not-a-score-axis.md) - [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md) と決め、`impact` から沈黙の不整合を外した。気づけるかどうかは脅威の性質として重要な情報で、捨てるには惜しい。これをどこに残すかを決める必要があった。 (stable)
 * [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](./test-condition-human-judgement.md) - test_condition に任意の text の human_judgement を足して理由の 1 文を書かせ、機械で確かめるのを既定にして、人が最終的に判断するものだけを一覧にする。 (stable)
+* [test_condition に、テストケースへ展開するテスト設計の技法を technique で持たせる](./test-condition-technique.md) - test_condition に、因子の表を持つ 6 つの技法から 1 つを選ぶ任意の enum の technique を足し、technique を持たない test_condition は報告しない。 (stable)
+* [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](./test-design-factors-in-paired-json.md) - technique を持つ test_condition の因子を、同じディレクトリの同じ slug の <slug>.test-design.json に、技法ごとに決めたキーで書き、形を 1 つの JSON Schema で定める。 (stable)
 * [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](./test-items-in-three-tiers-with-human-tests-from-any-source.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす。手順書とテストチャーターは、列挙のコマンドの出力か一覧のファイルからテスト資産の一覧に載せ、置き場所は製品が自分で決める (stable)
 * [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](./two-test-levels-unit-and-acceptance.md) - mitodoke 自身のテストのレベルを、crate の中のモジュールを cargo test で確かめる単体のテストと、ビルドしたバイナリを fixture のリポジトリに対して実行する受け入れテストの 2 つにし、別のモデルを使うテストはプロセスを分け、端末からの実行が要る受け入れテストは疑似端末で流す。 (stable)
 
@@ -120,7 +122,7 @@
 
 * [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](./active-items-and-edges-counted-in-gap-and-fresh.md) - status が deprecated でない item を有効な item と 1 か所で定義し、gap と fresh はすべての節で有効な item と両端が有効な辺だけを数え、check の構造の契約は deprecated の item にも働かせる。 (stable)
 * [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](./avoid-spelling-check-left-to-adopters.md) - 用語の避ける綴りの検査を mitodoke に内蔵せず、mitodoke の JSON 出力を使って適用先の製品が検査を組み立てる。 (stable)
-* [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる](./default-strength-with-closed-lists.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、3 つの分類に当たる検査を閉じた列挙で決め、どの検査も設定で強さを変えられるようにする。 (stable)
+* [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](./default-strength-with-closed-lists-including-test-design-pair.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、構造の契約にテスト設計の対の JSON を加えて 3 つの分類の列挙を閉じ、どの検査も設定で強さを変えられるようにする。 (stable)
 * [散文のリンクの先の実在は check で検査せず、既存のリンクチェッカに任せる](./link-targets-not-inspected.md) - 散文の Markdown リンクの先が実在するかを mitodoke check で検査せず、relation の先の実在は sara の検査に、Markdown のリンク切れは既存のリンクチェッカに任せる。 (stable)
 * [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](./non-human-verified-accepted-not-counted-as-human.md) - verified に human: 以外の要素も受け付け、再確認待ちの基準時刻には数えるが、人の確認には数えない。 (stable)
 * [OKF のキーは型を問わず受け付け、OKF v0.2 の定義に従うかを検査する](./okf-keys-accepted-on-all-types.md) - OKF のキーをどの型の item でも受け付け、OKF v0.2 の定義に従っているかを構造の契約として検査する。 (stable)
@@ -185,6 +187,7 @@
 * [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](./adr-uuid-ids-and-legacy-type.md) - ADR だけは連番（`ADR-NNNN`）で採番してきた。既存 ADR の相互参照やコミットメッセージでの言及を無効にしないためである。一方、並列レーンで ADR を起こすと、複数のレーンが同じ「次の番号」を取る構造が残っていた。 (deprecated)
 * [設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する](./config-read-from-working-directory-and-recorded.md) - 設定ファイルの指定を省いたときは作業ディレクトリのものだけを読み、実行時の作業ディレクトリと読んだ設定ファイルの絶対パスをエンベロープのトップレベルの info に記録する。 (deprecated)
 * [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする](./default-strength-fail-structure-report-gaps.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、どの検査も設定で強さを変えられるようにする。 (deprecated)
+* [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる](./default-strength-with-closed-lists.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、3 つの分類に当たる検査を閉じた列挙で決め、どの検査も設定で強さを変えられるようにする。 (deprecated)
 * [欠陥 issue のクローズ時にテスト系 item の欠落を追補する](./defect-close-backfills-risks.md) - [欠陥はグラフに置かず GitHub Issues で管理する](defects-in-github-issues.md)。グラフのrisk / test_condition は予防の体系だが、起きた欠陥から学ばなければ、ある時点の分析を写したまま古びていく。 (deprecated)
 * [フル ID は frontmatter と H1 見出しだけに書き、item にはリンクで触れる](./full-ids-in-frontmatter-and-h1.md) - フル ID の書き場所を frontmatter と H1 見出しに限り、`specification` などの文字列でも item へは Markdown リンクで触れ、ファイル名は `<slug>.md` にする。 (deprecated)
 * [ID はフル UUID に統一し 8 文字省略形を使わない](./full-uuid-ids-no-short-form.md) - item の正式 ID はフル UUIDv4 だが、ファイル名と散文中の参照には前方 8 文字の省略形を使っていた。フル UUID は人が読めないという前提への対処だった。 (deprecated)

@@ -28,6 +28,7 @@
 * [norm（規範）](./norm.md) - 何かを縛る規則を述べる、requirement・quality・test_plan の item の総称。
 * [orphan（接続漏れ）](./orphan.md) - 上流の item にぶら下がるべきなのに、向きが上流の relation を 1 本も張っていない item の状態。
 * [relation](./relation.md) - item が frontmatter で別の item を指して張る、種類の付いた辺。
+* [test design technique（テスト設計の技法）](./test-design-technique.md) - test_condition をテストケースへ展開するときに使う手法。technique のフィールドで 6 つの値から 1 つを選ぶ。
 * [upstream（上流）](./upstream.md) - ある item が向きが上流の relation で指し、前提にしている item。
 
 ## 鮮度と確認
