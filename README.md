@@ -38,7 +38,8 @@ what a person has confirmed.
 
 ## Documentation
 
-- [Product concept](docs/mitodoke-concept.md) ([日本語](docs/mitodoke-concept.ja.md))
+- [Document index](docs/index.md) (in Japanese)
+- [Solution: what mitodoke is and what it does not build](docs/solution/index.md) (in Japanese)
 
 ## Development
 

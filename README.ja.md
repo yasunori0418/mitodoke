@@ -24,7 +24,8 @@ mitodoke は、誰かに代わって品質を保証するものではありま�
 
 ## ドキュメント
 
-- [プロダクトコンセプト](docs/mitodoke-concept.ja.md)（[English](docs/mitodoke-concept.md)）
+- [ドキュメントの索引](docs/index.md)
+- [解決策（`solution`）](docs/solution/index.md): mitodoke が何であるかと、作らないもの
 
 ## 開発
 

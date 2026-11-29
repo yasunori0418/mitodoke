@@ -264,7 +264,7 @@ item の `## 出典` は、item の内容がどこから来たかを記録して
 relation（`sara query`）を使う。mitodoke の item の出典は次の 3 つの形をとる。
 
 - 根拠の決定を持つ ADR へのリンク。「根拠の決定は次の ADR が持つ。」に続けて挙げる
-- 概念文書の節。`docs/mitodoke-concept.ja.md` の節の見出しを「」で挙げる
+- 概念文書の節。削除したコンセプト文書 `docs/mitodoke-concept.ja.md` の節の見出しを「」で挙げる。原文は削除する前の [docs/mitodoke-concept.ja.md](https://github.com/yasunori0418/mitodoke/blob/6d480925b11dd4d22b052ef45f26d8b7d31e7f6f/docs/mitodoke-concept.ja.md) で読む。英語版は同じコミットの `docs/mitodoke-concept.md`
 - layat から写した item。layat の同じ slug の item へ、写した時点のコミット `97ec53ae` のリンクを張る。layat での経緯は原本の出典が持つ
 
 layat から写した ADR の本文は、layat で文書を item に分割した時点のパス（`docs/spec.md`・`docs/design.md` など）を

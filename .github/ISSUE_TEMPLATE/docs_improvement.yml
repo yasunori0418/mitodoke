@@ -1,5 +1,5 @@
 name: ドキュメント改善
-description: README・コンセプト・item・ADR・規範・運用文書の誤り・不整合・分かりにくさ
+description: README・item・ADR・規範・運用文書の誤り・不整合・分かりにくさ
 labels: ["documentation", "needs-triage"]
 body:
   - type: dropdown
@@ -8,7 +8,6 @@ body:
       label: 対象ドキュメント
       multiple: true
       options:
-        - docs/mitodoke-concept.md・docs/mitodoke-concept.ja.md（コンセプト）
         - docs/solution/・docs/use-cases/
         - docs/requirements/・docs/design/
         - docs/quality/・docs/infrastructure/
