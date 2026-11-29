@@ -35,9 +35,9 @@ specification: |
   For a test_condition, the body SHALL also include its paired JSON of test design, and a change
   of the content of the paired JSON, adding it or removing it SHALL count as a change of the body
   even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
-  keys and whitespace but not the order of arrays. When a paired JSON compared with the base (one
-  in the git diff, one of a renamed test_condition, or one in the working tree but not in the
-  base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  keys and whitespace but not the order of arrays. When a paired JSON compared with the base (of a
+  test_condition that is not deprecated and has an old path in the base: one in the git diff, one
+  of a renamed test_condition, or one in the working tree but not in the base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
   in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
   paired JSON of the old path.
 
@@ -77,8 +77,9 @@ specification_ja: |
   ならない。
   test_condition では、対の JSON も本文に含めなければならず、対の JSON の中身の変化と、対の JSON の追加と
   削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
-  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（git の差分に出たもの、改名した
-  test_condition のもの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
+  数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（base に旧パスがあり
+  deprecated でない test_condition の対の JSON のうち、git の差分に出たもの、改名した test_condition の
+  もの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
   しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
   改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。
 
@@ -99,7 +100,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:22:32+09:00"
+  at: "2026-11-29T15:27:53+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
