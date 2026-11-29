@@ -5,7 +5,7 @@
 # 実行:
 #   nix develop '.?dir=dev#sara' -c bash dev/tests/risk-matrix.sh
 #
-# enum の妥当性は sara check が見る。ここは軸と level の関係だけを見て、値が引けなければ FAIL にする。
+# 表のセルと item の軸の値が high・medium・low に収まるかもここで見る（追加した軸は sara check が見ない）。
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -56,13 +56,14 @@ check_matrix() {
   return 1
 }
 
-# 表を読んで AXES（軸の名前）と LEVELS（軸の値を : でつないだ組 → level）を埋める。違反があれば 1 を返す。
+# 表を読んでグローバルの AXES（軸の名前）と LEVELS（軸の値を : でつないだ組 → level）を埋め、scan_risks がそれを読む。
+# 違反があれば 1 を返す。
 scan_matrix() {
   local tsv=$1 name=${1##*/} line lineno=0 header=0 bad=0 key i combo
   local -a cells
   local -A seen_name=()
-  AXES=()
-  LEVELS=()
+  declare -ga AXES=()
+  declare -gA LEVELS=()
   while IFS= read -r line || [ -n "$line" ]; do
     lineno=$((lineno + 1))
     [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
@@ -183,9 +184,6 @@ scan_risks() {
   done
 }
 
-declare -a AXES=()
-declare -A LEVELS=()
-
 # --- 自己検証 -----------------------------------------------------------------
 
 # 3 軸のフィクスチャを <ディレクトリ> へ複製する。失敗のケースは複製を 1 か所ずつ壊して作る。
@@ -265,9 +263,10 @@ expect_case "同じ組を 2 回書いた表を duplicate にする" \
   "$(printf 'duplicate\trisk-matrix.tsv:%s high:high:high' "$(row_line "$t" 28)")" "$d"
 
 d="$self/columns" && make_fixture "$d"
-t="$d/risk-matrix.tsv" && n=$(row_line "$t" 5)
+t="$d/risk-matrix.tsv" && n=$(row_line "$t" 5) && m=$(row_line "$t" 6)
 set_line "$t" "$n" $'high\tmedium\thigh'
-expect_case "列の数がヘッダと違う行を columns にする" "$(printf 'columns\trisk-matrix.tsv:%s' "$n")" "$d"
+set_line "$t" "$m" $'high\tmedium\tlow\thigh\thigh'
+expect_case "列の数がヘッダと違う行を columns にする" "$(printf 'columns\trisk-matrix.tsv:%s\n' "$n" "$m")" "$d"
 
 d="$self/missing-field" && make_fixture "$d"
 sed -i '/^silence:/d' "$d/risks/level-kept-with-low-silence.md"
