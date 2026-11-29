@@ -28,9 +28,9 @@ trap 'rm -rf "$work"' EXIT
 
 # --- 検査 ---------------------------------------------------------------------
 
-# 基点の下の対の違反を「<種別>\t<基点からの相対パス>」で出し、違反があれば 1 を返す。
+# 基点の下の対の違反を「<種別>\t<基点を含むパス>」で出し、違反があれば 1 を返す。
 # 種別は orphan（孤立した JSON）・missing（JSON の欠け）・mismatch（technique の不一致）・
-# unreadable（JSON として読めない）・schema（Schema に合わない）。
+# unreadable（JSON として読めない）・schema（Schema に合わない）。Schema に合わない理由は stderr へ出す。
 check_pairs() {
   local root=$1 out
   out=$({
@@ -51,14 +51,17 @@ pair_technique() {
 }
 
 scan_json() {
-  local root=$1 json rel own paired
+  local root=$1 json rel own paired reason
   while IFS= read -r -d '' json; do
-    rel=${json#"$root"/}
-    if ! jq empty "$json" >/dev/null 2>&1; then
+    rel=${json#./}
+    if ! jq -e -s 'length == 1' "$json" >/dev/null 2>&1; then
       printf 'unreadable\t%s\n' "$rel"
       continue
     fi
-    check-jsonschema --schemafile "$schema" "$json" >/dev/null 2>&1 || printf 'schema\t%s\n' "$rel"
+    if ! reason=$(check-jsonschema --schemafile "$schema" "$json" 2>&1); then
+      printf 'schema\t%s\n' "$rel"
+      printf '%s\n' "$reason" >&2
+    fi
     paired=$(pair_technique "${json%.test-design.json}.md")
     own=$(jq -r 'if type == "object" and (.technique | type) == "string" then .technique else "" end' "$json")
     if [ -z "$paired" ]; then
@@ -72,7 +75,7 @@ scan_json() {
 scan_md() {
   local root=$1 md
   while IFS= read -r -d '' md; do
-    [ -n "$(pair_technique "$md")" ] && [ ! -f "${md%.md}.test-design.json" ] && printf 'missing\t%s\n' "${md#"$root"/}"
+    [ -n "$(pair_technique "$md")" ] && [ ! -f "${md%.md}.test-design.json" ] && printf 'missing\t%s\n' "${md#./}"
   done < <(find "$root" -name '*.md' -type f -print0)
 }
 
@@ -111,7 +114,7 @@ tc "$v/comb.md" combinatorial && put "$v/comb.test-design.json" "$comb"
 tc "$v/cfd.md" cfd && put "$v/cfd.test-design.json" "$cfd"
 tc "$v/plain.md"
 
-out=$(check_pairs "$self/valid")
+out=$(cd "$self/valid" && check_pairs .)
 rc=$?
 if [ "$rc" -eq 0 ] && [ -z "$out" ]; then
   pass "自己検証: 6 つの技法の正しい対を成功にする"
@@ -125,7 +128,7 @@ declare -A expect=()
 d="$self/orphan"
 put "$d/no-md.test-design.json" "$dt"
 tc "$d/no-technique.md" && put "$d/no-technique.test-design.json" "$dt"
-printf -- '---\ntype: requirement\n---\n# 要件\n' >"$d/other-type.md" && put "$d/other-type.test-design.json" "$dt"
+printf -- '---\ntype: requirement\ntechnique: decision_table\n---\n# 要件\n' >"$d/other-type.md" && put "$d/other-type.test-design.json" "$dt"
 expect[orphan]=$(printf 'orphan\t%s\n' no-md.test-design.json no-technique.test-design.json other-type.test-design.json)
 
 d="$self/missing"
@@ -138,7 +141,9 @@ expect[mismatch]=$(printf 'mismatch\tswapped.test-design.json')
 
 d="$self/unreadable"
 tc "$d/broken.md" decision_table && put "$d/broken.test-design.json" '{"technique": "decision_table",'
-expect[unreadable]=$(printf 'unreadable\tbroken.test-design.json')
+tc "$d/empty.md" decision_table && : >"$d/empty.test-design.json"
+tc "$d/two-values.md" decision_table && put "$d/two-values.test-design.json" "$dt$dt"
+expect[unreadable]=$(printf 'unreadable\t%s\n' broken.test-design.json empty.test-design.json two-values.test-design.json)
 
 d="$self/schema"
 tc "$d/empty-table.md" boundary_value_analysis && put "$d/empty-table.test-design.json" '{"technique":"boundary_value_analysis","factors":[]}'
@@ -151,7 +156,7 @@ expect[schema]=$(printf 'schema\t%s\n' empty-name.test-design.json empty-table.t
   not-object.test-design.json other-keys.test-design.json)
 
 for kind in orphan missing mismatch unreadable schema; do
-  out=$(check_pairs "$self/$kind")
+  out=$(cd "$self/$kind" && check_pairs . 2>/dev/null)
   rc=$?
   if [ "$rc" -eq 1 ] && [ "$out" = "${expect[$kind]}" ]; then
     pass "自己検証: $kind を失敗として検出する"
