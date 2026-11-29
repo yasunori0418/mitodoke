@@ -18,7 +18,7 @@ specification_ja: |
   もってこれを満たしたとみなしてはならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T00:00:08+09:00"
+  at: "2026-11-30T06:46:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -46,7 +46,7 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [ドキュメントは sara のナレッジグラフとして item に分割する](../adr/docs-as-sara-knowledge-graph.md)
+- [文書を 1 ファイル 1 主張の item に分ける](../adr/documents-split-into-one-claim-items.md)
 - [概要文書は item へのリンク集に縮退させる](../adr/overview-docs-as-link-index.md)
 - [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](../adr/model-yaml-full-replacement.md)
 - [欠陥はグラフに置かず GitHub Issues で管理する](../adr/defects-in-github-issues.md)
@@ -54,7 +54,7 @@ verified:
 - [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](../adr/adr-uuid-ids-and-legacy-type.md)
 - [root は solution と ADR 系の型だけにする](../adr/roots-solution-and-adr-types-only.md)
 - [sara check を strict モードで回す](../adr/sara-check-strict-mode.md)
-- [テスト計画の型を品質方針の型から分けて設ける](../adr/quality-and-test-plan-types.md)
+- [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
 - [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 - [infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)
