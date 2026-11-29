@@ -131,6 +131,10 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
   `solution` では枝を選んで上流から順に、`adr` と `ubiquitous_term` では一覧から選んだ item を表示し、人が記録すると決めた item の
   `verified` に `human:` の要素を足して、ファイルごとにコミットする。人が端末で使うもので、エージェントは実行しない
   （stdin と stdout が端末でないと exit 2）。
+- **`dev/tests/test-design-pair.sh`**: `technique` を持つ `test_condition` と、同じ slug の対の JSON
+  （`<slug>.test-design.json`）の構造の契約を確かめる。孤立した JSON、JSON の欠け、`technique` の不一致、
+  JSON として読めないファイル、Schema（`dev/schemas/test-design.schema.json`）に合わない JSON のどれかがあれば exit 1 を返す。
+  `technique` を持つ `test_condition` か対の JSON を起こしたときと書き換えたときに回す。
 
 CLI の詳しい使い方（`sara-new` による起票手順を含む）は
 [references/sara-cli.md](references/sara-cli.md)。

@@ -25,7 +25,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T12:23:16+09:00"
+  at: "2026-11-29T13:14:42+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -56,6 +56,7 @@ verified:
 | `dev/tests/okf-frontmatter.sh` | OKF 互換の入れ子キー（`generated` / `verified` / `sources`）と `stale_after` の形を frontmatter から検証する |
 | `dev/tests/okf-index.sh` | `index.md` が `dev/scripts/okf-index.sh` の生成結果と一致するかを検証する |
 | `dev/tests/link-text.sh` | リンク文字列の裸のタグと、リンク直後の name の繰り返しを検出する。文書とコードにある許可外の場所のフル ID と 8 文字省略形も検出する |
+| `dev/tests/test-design-pair.sh` | `technique` を持つ `test_condition` と、同じ slug の対の JSON について、孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON を検出する。Schema への適合は `check-jsonschema` で確かめる。一時ディレクトリに組み立てたグラフで検査を自己検証してから、実物の `docs/` を検査する |
 | `dev/tests/test-doc-map.sh` | テスト資産 ⇔ CASE の 1:1 対応を検証する。区分と除外の正本は `dev/tests/` のデータファイルが持つ（CI に載せていない）|
 | `dev/tests/risk-matrix.sh` | risk の `level` が `likelihood` × `impact` のマトリクス導出と一致するかを検証する。マトリクスの正本は `dev/tests/risk-matrix.tsv` |
 | `dev/tests/term-avoid.sh` | 用語 item の `avoid` にある綴りが docs・README・AGENTS.md の散文に無いことを検証する |
@@ -88,7 +89,7 @@ PR ごとに未カバーの増減を見えるようにし、0 本にした節が
 |---|---|
 | [設計判断は ADR に記録し、改訂の書き戻しと item への接続を同じ変更の中で完了させる](../quality/adr-decisions-recorded-and-connected.md) | `dev/tests/adr-supersede.sh`、接続の無い ADR を拒む `sara check`。後継が揃っているかはレビューで守る |
 | [人が最終的に判断する test_condition は、human_judgement に理由を書いて一覧にする](../quality/human-judgement-marked-on-test-condition.md) | `sara-gap` の節 11 |
-| [テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く](../quality/technique-declared-on-test-condition.md) | `technique` の値を `docs/model.yaml` の enum に限る `sara check`。対の JSON の有無と形はレビューで守る |
+| [テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く](../quality/technique-declared-on-test-condition.md) | `technique` の値を `docs/model.yaml` の enum に限る `sara check`、`dev/tests/test-design-pair.sh`。JSON の中の名前同士の照合はレビューで守る |
 | [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](../quality/risk-carries-one-quality-characteristic.md) | `docs/model.yaml` の enum、`sara-gap` の節 10、対象外の宣言の TSV |
 | [solution の確認の問い](../quality/review-questions-for-solution.md) | 記録の前に問いを出す `sara-verify` |
 | [use_case の確認の問い](../quality/review-questions-for-use-case.md) | 記録の前に問いを出す `sara-verify` |

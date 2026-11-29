@@ -95,6 +95,8 @@ CASE とテスト資産を比べて 1:1 かを確かめる。テスト資産の�
 JSON は `technique` と技法ごとの因子のキーを同じ階層に持ち、形は `dev/schemas/test-design.schema.json` が
 定める。JSON は `test_condition` の ID を持たず、対は同じディレクトリの同じ slug だけで決まる。sara は拡張子が
 `md` と `markdown` のファイルだけを item として読むので、JSON は item にならない。
+孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON は、
+`dev/tests/test-design-pair.sh` が検出する。
 
 ## OKF 互換の frontmatter
 
