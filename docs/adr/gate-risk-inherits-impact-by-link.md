@@ -4,7 +4,7 @@ type: adr
 name: "自動検証の形骸化は守備対象の impact を継承し、継承元をリンクで名指しする"
 description: "自動検証の形骸化を表す risk の `impact` は守備対象の regression から継承し、継承元はその regression を持つ risk への Markdown リンクで名指しする。"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-583"
     resource: "https://github.com/yasunori0418/layat/issues/583"
@@ -29,14 +29,19 @@ references:
   - "ADR-7178b787-cf37-4753-9cea-12a0d65df410"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:06:00+09:00"
+  at: "2026-11-29T23:59:02+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:28:02+09:00"
 ---
 # 自動検証の形骸化は守備対象の impact を継承し、継承元をリンクで名指しする
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 守備対象の impact を継承し、継承元をリンクで名指しする → [自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](check-decay-inherits-guarded-impact.md)
+> - 手順の置き場所 → 後継なし（置き場所の文書が無い。手順は規範の item が持つ）
+
+- ステータス: deprecated
 - 日付: 2026-11-08
 - 関連: [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md), [複数の失敗方向を持つ risk は最も重い方向で採点する](risk-heaviest-direction.md), [沈黙性を risk のスコア軸にせず本文に書く](silence-not-a-score-axis.md), GitHub Issue #583, #303, #292, #692, `docs/agents/sara-graph.md`
 - 起点: epic #692 の grilling（2026-11-08）で確定。[自動検証の形骸化は守備対象の impact を継承する](gate-risk-inherits-impact.md) を書き直した

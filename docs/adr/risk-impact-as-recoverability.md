@@ -3,7 +3,7 @@ id: "ADR-0fd284d6-60dc-4c04-a413-3d7926ae10ac"
 type: adr
 name: "risk の impact を検出後の回復可能性で採点する"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-583"
     resource: "https://github.com/yasunori0418/layat/issues/583"
@@ -19,14 +19,19 @@ justifies:
   - "QA-b14e0a14-b9c9-4cc6-9b7a-0ce95d30d289"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-05T00:25:57+09:00"
+  at: "2026-11-29T23:59:02+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:39:27+09:00"
 ---
 # risk の impact を検出後の回復可能性で採点する
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - impact を回復できるかの一軸で採点し、medium は沈黙を問わず主語を出荷物に限り、分界の例外は継承則だけとする → [risk の impact を気付いた後に回復できるかで採点する](risk-impact-scored-by-recoverability.md)
+> - 行の定義の置き場所 → 後継なし（置き場所の文書が無い。行の定義は規範の item が持つ）
+
+- ステータス: deprecated
 - 日付: 2026-11-03
 - 関連: GitHub Issue #583, #303, #292, `docs/agents/sara-graph.md`
 - 起点: Issue #303 の着手前 grilling（2026-08-12）で確定。ADR-0052 §1a を書き直した
