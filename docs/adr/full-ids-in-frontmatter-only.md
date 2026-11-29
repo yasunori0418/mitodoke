@@ -36,7 +36,7 @@ verified:
 > - slug を同じディレクトリで一意にし、起票は既存の出力先を拒み、`index` を使わず、並列の衝突はマージで検出する → [item のファイル名を同じディレクトリで一意な slug だけにする](item-filenames-are-unique-slugs.md)
 > - ID の規約を infrastructure の item の節に置く → 後継なし（ID の規約は規範の item が持つ）
 > - ファイル名の形式を規約文書の表に置く → 後継なし（撤回。置き場所の文書が無い）
-> - 規則に反する ID の防ぎ方 → [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md)
+> - 規則に反する ID の防ぎ方を別の ADR に委ねる → 後継なし（防ぎ方は既存の [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md) が決めている）
 
 - ステータス: deprecated
 - 日付: 2026-11-09

@@ -32,7 +32,7 @@ verified:
 >
 > - test_plan と quality を別々の型として設ける → [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)
 > - どちらも solution を親に `derives_from` で張り、`specification` / `specification_ja` を持つ → [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)
-> - `specification` は英語の規範文で書く → [specification は英語で必須にし、ほかの言語は設定で選ぶ](specification-english-required-other-languages-configured.md)
+> - `specification` は英語の規範文で書く → 後継なし（同じ決定は既存の [specification は英語で必須にし、ほかの言語は設定で選ぶ](specification-english-required-other-languages-configured.md) が持つ）
 > - RFC2119 キーワードの検証は `requirement` だけが対象なので、2 型の様式はレビューで守る → 後継なし（撤回。事実の誤りで、検証は型を問わない）
 
 - ステータス: deprecated
