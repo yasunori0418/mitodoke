@@ -16,7 +16,7 @@ justifies:
 supersedes:
   - "ADR-00554aea-e9c1-445a-bdf2-d64f6508fb0b"
 references:
-  - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
+  - "ADR-a8d24a10-21fd-40bb-a684-8bdf625597ed"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:43:19+09:00"

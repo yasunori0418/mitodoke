@@ -22,7 +22,7 @@ justifies:
 supersedes:
   - "ADR-8777581f-a6d8-4564-8d01-48b4c4c47170"
 references:
-  - "ADR-a8d24a10-21fd-40bb-a684-8bdf625597ed"
+  - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:42:17+09:00"
