@@ -22,7 +22,7 @@ references:
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-22T15:55:21+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:39:58+09:00"
@@ -31,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`, `docs/agents/sara-graph.md`
+- 関連: [テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §2b を書き直した
 
 ## 背景

@@ -16,7 +16,7 @@ references:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T16:13:50+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:05+09:00"
@@ -32,11 +32,11 @@ verified:
 
 [OKF の index.md を sara check の出力から生成してコミットする](okf-index-generation.md) で生成する
 index.md は、`status` が `deprecated` の item を有効な item と同じ並びに置いている。deprecated の
-item は `requirement` に 1 件、`design` に 1 件、`adr` に 5 件、`sara_adr` に 14 件ある。行末に
-ステータスが出るのは `adr` と `sara_adr` だけで、ほかの型では行を見ても有効かどうか分からない。
+item は複数の型にある。行末に
+ステータスが出るのは `adr` だけで、ほかの型では行を見ても有効かどうか分からない。
 
-deprecated の item には、後の決定に置き換えられた決定のほかに、棄却した提案（`adr` 4 件・
-`requirement` 1 件・`design` 1 件）も含まれる（→ [棄却した提案の要件と設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated.md)）。
+deprecated の item には、後の決定に置き換えられた決定のほかに、棄却した提案も含まれる
+（→ [棄却した提案の要件と設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated.md)）。
 `section` の節に分ける型では、deprecated の item も主題の `section` を持つので、有効な item と
 同じ節に並ぶ。
 
@@ -51,7 +51,7 @@ index.md は、`status` が `deprecated` の item を主題の並びから外し
   2 つの節の後ろに末尾の節を 1 つ置く。`docs/index.md` と `docs/test/index.md` は item を並べない
   ので、対象にしない
 - deprecated の item が 1 件も無い index.md には、末尾の節の見出しを出さない。`status` が `draft` の
-  item は主題の並びに残す。`adr` と `sara_adr` の行末のステータス表示は変えない
+  item は主題の並びに残す。`adr` の行末のステータス表示は変えない
 - 末尾の節を「廃止」と呼ばない。`deprecated` は置き換えられた決定のほかに、棄却した提案も
   含むためである
 - `section` の enum に deprecated を表す値は足さない。deprecated の item も主題の `section` を持つ
@@ -63,8 +63,8 @@ deprecated の item は後継の決定や棄却した理由を辿るときに読
 item の一覧は生成した index.md だけが持つので、一覧から外すと、その item へ辿れなくなる。
 
 振り分けは、生成スクリプトが frontmatter の `status` を見て行う。`status` は item が既に持つ値なので、
-item を deprecated にするときに書き換える値は 1 つで済む。末尾の節に入るのは 1 本の index.md あたり
-多くて 14 件で、主題ごとの小見出しを付けると 1〜2 件の節が並ぶ。
+item を deprecated にするときに書き換える値は 1 つで済む。末尾の節に入る item は 1 本の index.md あたり
+少なく、主題ごとの小見出しを付けると 1〜2 件の節が並ぶ。
 
 `draft` の item は置き換えられても棄却されてもいないので、主題の並びに残す。
 
@@ -81,5 +81,5 @@ item を deprecated にするときに書き換える値は 1 つで済む。末
 
 ### 主題の節に残し、行末のステータス表示で見分ける
 
-行末のステータス表示は `adr` と `sara_adr` にしか出ず、ほかの型では見分けられない。2 型でも、
+行末のステータス表示は `adr` にしか出ず、ほかの型では見分けられない。`adr` でも、
 有効な item を探すたびに行末を確かめる必要が残る。

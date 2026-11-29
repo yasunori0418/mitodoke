@@ -16,7 +16,7 @@ supersedes:
   - "ADR-536848bb-8901-4e73-8c66-861de3f91bcd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T16:43:01+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:32:48+09:00"
@@ -30,10 +30,9 @@ verified:
 
 ## 背景
 
-[概要文書は item へのリンク集に縮退させる](overview-docs-as-link-index.md) で、`docs/spec.md`・
-`docs/design.md`・`docs/concept.md` は全体像と item へのリンク集になった。その後
+手書きの概要文書が、全体像と item へのリンク集を持っていた。その後
 [OKF の index.md を sara check の出力から生成してコミットする](okf-index-generation.md) で、型ごとの
-index.md を生成するようになった。3 文書のリンク集は index.md と同じ一覧を二重に持つ（#719）。
+index.md を生成するようになり、リンク集は index.md と同じ一覧を二重に持った。
 
 手書きのリンク集は item を足すたびに直す必要がある。index.md との食い違いを検出する手段も無い。
 

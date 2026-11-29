@@ -17,7 +17,7 @@ references:
   - "ADR-eff65cfa-2fd4-449a-94b2-d4b9948b76e1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T23:31:26+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:38:14+09:00"
@@ -31,7 +31,7 @@ verified:
 
 ## 背景
 
-2026-11-06 の監査（sara 0.12.0）で、どの `risk` にも `threatens` されていない `requirement` が 15 件見つかった。このうち 8 件は、フラグの不在、依存や構造の制約、配布形態の宣言で、テストで確かめる振る舞いを持たない。
+どの `risk` にも `threatens` されていない `requirement` には、フラグの不在、依存や構造の制約、配布形態の宣言のように、テストで確かめる振る舞いを持たないものがある。
 
 モデルにはこの区別を書く場所が無い。`sara-gap` の未カバーの一覧では、リスク識別に未着手の `requirement` と、`risk` を持たないと判断した `requirement` を見分けられない。
 

@@ -15,7 +15,7 @@ references:
   - "ADR-3ff9f355-a667-476e-b10d-087248cdbfcf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:53+09:00"
@@ -29,7 +29,7 @@ verified:
 
 ## 背景
 
-ADR のステータス行には「採用（2026-06-14 改訂: … → ADR-0015）」のようなカッコ書きの改訂注記が
+ADR のステータス行には「採用（2026-06-14 改訂: … → 後継の ADR）」のようなカッコ書きの改訂注記が
 付いていた。enum の値に収まらないので、frontmatter に `status_note` フィールドを設けて受け皿にしていた。
 
 [ADR の失効は supersedes と 廃止 で表す](adr-supersedes-and-deprecated-status.md) と決めたので、ADR は

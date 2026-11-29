@@ -14,8 +14,8 @@ justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "REQ-f319e7d0-8a0b-4c3f-92fc-b855e7e90652"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-11-20T01:01:01+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:29:29+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-09
-- 関連: GitHub Issue #648, `docs/model.yaml`, `docs/agents/sara-graph.md`
+- 関連: GitHub Issue #648, `docs/model.yaml`
 - 起点: epic #648 の grilling セッション（2026-11-08）で確定
 
 ## 背景

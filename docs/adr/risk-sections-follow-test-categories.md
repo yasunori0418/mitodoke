@@ -16,7 +16,7 @@ references:
   - "ADR-4e92d0b5-7674-4956-854d-dd5da9cf42bb"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T17:10:55+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:40:20+09:00"
@@ -57,14 +57,14 @@ index.md を `section` の節に分けると決めた。ただし、見出しと
 区分の名前を見出しに使えば、`docs/test/<区分>/` と index.md の節が同じ名前で対応する。`risk` から
 テスト系 item へ辿るとき、名前の読み替えが要らない。
 
-値を手で書く根拠は背景に挙げた SDR と同じである。`risk` を確かめる `test_condition` が複数の区分にあると、
+値を手で書く根拠は背景に挙げた ADR と同じである。`risk` を確かめる `test_condition` が複数の区分にあると、
 relation から区分は一意に決まらない。
 
 ## 棄却した代替案
 
 ### スクリプトの節の表に `risk` の行を書く
 
-ほかの 5 型と同じ形になる。しかし区分を増減するたびに、`dev/tests/test-categories.tsv` とスクリプトの
+ほかの 4 型と同じ形になる。しかし区分を増減するたびに、`dev/tests/test-categories.tsv` とスクリプトの
 表の 2 か所を揃えなければならない。
 
 ### `risk` に主題の語彙を別に立てる

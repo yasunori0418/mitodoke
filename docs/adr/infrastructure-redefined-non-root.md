@@ -24,7 +24,7 @@ references:
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T22:44:41+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:32:29+09:00"
@@ -60,7 +60,7 @@ quality と design のどちらかを経由して solution の木へ届くので
 （[root は solution と ADR 系の型だけにする](roots-solution-and-adr-types-only.md)）。
 
 品質系の文書が quality へ移ったため、infrastructure は技術基盤だけを受ける型として定義し直せる。
-配信やクラウドまで含めるのは、web アプリケーションのような横展開でも同じ型で受けられるようにするため。
+配信やクラウドまで含めるのは、稼働の形態が違う製品でも同じ型で受けられるようにするため。
 
 ## 棄却した代替案
 

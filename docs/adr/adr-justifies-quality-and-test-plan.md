@@ -22,7 +22,7 @@ references:
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-03T22:55:03+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:44+09:00"
@@ -36,12 +36,12 @@ verified:
 
 ## 背景
 
-ADR 系の型の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality と
+`adr` の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality と
 test_plan を設けた（[テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md)）ことで、規範の文を持つ型が増えた。
 
 ## 決定
 
-ADR 系の型の `justifies` の対象を `requirement` / `design` / `infrastructure` / `quality` / `test_plan` にする。
+`adr` の `justifies` の対象を `requirement` / `design` / `infrastructure` / `quality` / `test_plan` にする。
 `specification` を持つ型には、どれにも ADR から接続できる。
 
 ## 根拠

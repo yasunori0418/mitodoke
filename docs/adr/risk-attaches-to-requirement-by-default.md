@@ -14,7 +14,7 @@ justifies:
   - "QA-d9cf5fcb-6363-49eb-9511-48b233c0c978"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-11T00:07:44+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:38:47+09:00"
@@ -23,13 +23,13 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-11
-- 関連: GitHub Issue #649, `docs/agents/sara-graph.md`
+- 関連: GitHub Issue #649
 - 起点: Issue #649 の grilling で確定
 
 ## 背景
 
 risk は `threatens` で `requirement` と `design` のどちらも指せる。モデルは両方を許し、本数も
-組み合わせも縛らない。どちらに張るかは epic #203 以来 `docs/agents/sara-graph.md` の規約として
+組み合わせも縛らない。どちらに張るかは規約文書の散文として
 運用してきたが、決定の記録は無かった。
 
 ## 決定

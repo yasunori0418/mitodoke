@@ -16,7 +16,7 @@ references:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T14:26:51+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:18+09:00"
@@ -35,7 +35,7 @@ verified:
 `docs/ubiquitous-language/index.md` は、リンク文字列に `name` だけを使う。そのため日本語の正名からは
 語を引けない。
 
-英語と日本語の正名を並べた一覧は、手書きの `docs/glossary.md` が持っている。
+英語と日本語の正名を並べた一覧は、手書きの一覧が持っていた。
 
 ## 決定
 
