@@ -18,7 +18,7 @@ specification_ja: |
   もってこれを満たしたとみなしてはならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-20T10:17:37+09:00"
+  at: "2026-11-30T00:00:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -61,10 +61,10 @@ verified:
 - [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)
 - [ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)
 - [欠陥 issue のクローズ時にテスト系 item の欠落を追補する](../adr/defect-close-backfills-risks.md)
-- [item にできない外部参照は text フィールドへ逃がす](../adr/external-references-as-text-fields.md)
+- [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)
 - [提案を棄却した決定は status 不採用 で記録する](../adr/adr-status-rejected.md)
 - [adr の status_note を持たない](../adr/adr-status-note-removed.md)
-- [ADR の失効は supersedes と 廃止 で表す](../adr/adr-supersedes-and-deprecated-status.md)
+- [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)
 - [ID はフル UUID に統一し 8 文字省略形を使わない](../adr/full-uuid-ids-no-short-form.md)
 
 model.yaml の型定義・`strict_mode` の設定・採番コマンドは

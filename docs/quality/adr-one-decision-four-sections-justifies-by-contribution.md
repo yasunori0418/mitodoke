@@ -23,7 +23,7 @@ specification_ja: |
   ならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:25:06+09:00"
+  at: "2026-11-30T00:00:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:12:40+09:00"
@@ -109,7 +109,7 @@ item を起こしてから張る。決定を item に落とせない ADR は、�
 
 根拠の決定は次の ADR が持つ。
 
-- [ADR は単独で覆せる 1 つの決定だけを書く](../adr/adr-one-decision-granularity.md)
+- [ADR は単独で覆せる決定ごとに 1 本にする](../adr/adr-one-overturnable-decision-each.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/adr-one-decision-four-sections-justifies-by-contribution.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。
