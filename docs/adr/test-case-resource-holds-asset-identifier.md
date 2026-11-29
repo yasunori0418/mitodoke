@@ -14,6 +14,8 @@ justifies:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 supersedes:
   - "ADR-e9de8d3d-fcb8-456d-a3af-2338f8080f4f"
+references:
+  - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:45:17+09:00"
