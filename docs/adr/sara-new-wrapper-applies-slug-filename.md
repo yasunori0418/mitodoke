@@ -29,6 +29,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:41:40+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:13:46+09:00"
 ---
 # sara-id を廃止し sara init を包む起票ラッパーで slug のファイル名を適用する
 
