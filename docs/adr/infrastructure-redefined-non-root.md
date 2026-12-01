@@ -28,6 +28,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:32:29+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:11:16+09:00"
 ---
 # infrastructure を技術基盤として再定義し root から外す
 
