@@ -3,7 +3,6 @@
 #
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/term-avoid.sh   # devShell / CI から直接
-#   nix flake check ./dev                                      # checks.term-avoid 経由
 
 set -uo pipefail
 

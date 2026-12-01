@@ -5,7 +5,6 @@
 #
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/sara-fresh.sh   # devShell から直接
-#   nix flake check ./dev                                       # checks.sara-fresh 経由
 set -uo pipefail
 
 fail=0

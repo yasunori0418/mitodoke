@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# テストコード ⇔ テストドキュメント（CASE）対応の契約テスト。go test も nix eval も呼ばない。
+# テストコード ⇔ テストドキュメント（CASE）対応の契約テスト。テストの実行もビルドも呼ばない。
 #
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/test-doc-map.sh   # devShell / CI から直接
-#   nix flake check ./dev                                        # checks.test-doc-map 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail

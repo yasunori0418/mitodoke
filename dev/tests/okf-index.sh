@@ -3,7 +3,6 @@
 #
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/okf-index.sh   # devShell / CI から直接
-#   nix flake check ./dev                                     # checks.okf-index 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail

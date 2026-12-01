@@ -20,8 +20,8 @@ specification_ja: |
   ならない。`test_condition` は検証テーマごとに、`risk` は `test_condition` を束ねる脅威ごとに起こさなければ
   ならない。
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-24T23:03:56+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T15:11:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:53+09:00"
@@ -53,7 +53,7 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](../adr/test-items-in-three-tiers-with-human-tests-from-any-source.md)
+- [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](../adr/test-items-in-three-tiers-by-asset-theme-threat.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/test-items-three-tier-granularity.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。

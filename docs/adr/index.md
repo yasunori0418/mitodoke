@@ -92,7 +92,7 @@
 * [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](./test-condition-human-judgement.md) - test_condition に任意の text の human_judgement を足して理由の 1 文を書かせ、機械で確かめるのを既定にして、人が最終的に判断するものだけを一覧にする。 (stable)
 * [test_condition に、テストケースへ展開するテスト設計の技法を technique で持たせる](./test-condition-technique.md) - test_condition に、因子の表を持つ 6 つの技法から 1 つを選ぶ任意の enum の technique を足し、technique を持たない test_condition は報告しない。 (stable)
 * [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](./test-design-factors-in-paired-json.md) - technique を持つ test_condition の因子を、同じディレクトリの同じ slug の <slug>.test-design.json に、技法ごとに決めたキーで書き、形を 1 つの JSON Schema で定める。 (stable)
-* [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](./test-items-in-three-tiers-with-human-tests-from-any-source.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす。手順書とテストチャーターは、列挙のコマンドの出力か一覧のファイルからテスト資産の一覧に載せ、置き場所は製品が自分で決める (stable)
+* [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](./test-items-in-three-tiers-by-asset-theme-threat.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす。手順書とテストチャーターは、列挙のコマンドの出力か一覧のファイルからテスト資産の一覧に載せ、置き場所は製品が自分で決める (stable)
 * [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](./two-test-levels-unit-and-acceptance.md) - mitodoke 自身のテストのレベルを、crate の中のモジュールを cargo test で確かめる単体のテストと、ビルドしたバイナリを fixture のリポジトリに対して実行する受け入れテストの 2 つにし、別のモデルを使うテストはプロセスを分け、端末からの実行が要る受け入れテストは疑似端末で流す。 (stable)
 
 ## 製品の範囲と構成
@@ -231,6 +231,7 @@
 * [OKF より厳しい 5 つの制約を構造の契約に引き継ぐ](./stricter-than-okf-constraints-kept.md) - 写した文書管理の仕組みが OKF v0.2 に重ねて定めた 5 つの制約を、すべて mitodoke の構造の契約に引き継ぐ。 (deprecated)
 * [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](./subcommands-split-by-function.md) - mitodoke の CLI のサブコマンドは、開発に使う script の名前から接頭辞を外した名前で、機能ごとに分ける。 (deprecated)
 * [test_case の target を resource に改名する](./test-case-resource-field.md) - test_case のテスト資産の正準表記を OKF の resource キーで持ち、値はリポジトリ根からのパスのままにする (deprecated)
+* [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](./test-items-in-three-tiers-with-human-tests-from-any-source.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす。手順書とテストチャーターは、列挙のコマンドの出力か一覧のファイルからテスト資産の一覧に載せ、置き場所は製品が自分で決める (deprecated)
 * [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にする](./test-items-in-three-tiers-with-human-tests.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす (deprecated)
 * [テスト系 item を CASE・TC・RISK の 3 段で起こす](./test-items-in-three-tiers.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こす (deprecated)
 * [テスト系 item を CASE・TC・RISK の 3 段で起こし、概要文書へ索引しない](./test-items-three-tier-granularity.md) - CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、概要文書へ索引しない。 (deprecated)

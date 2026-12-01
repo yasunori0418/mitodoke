@@ -3,7 +3,6 @@
 #
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/okf-frontmatter.sh   # devShell / CI から直接
-#   nix flake check ./dev                                           # checks.okf-frontmatter 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
