@@ -27,6 +27,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:12:40+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:55:41+09:00"
 ---
 # ADR は 1 本に 1 つの決定を 4 節で書き、justifies は規範の形成に寄与した item へ張る
 
