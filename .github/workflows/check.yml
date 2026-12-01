@@ -119,6 +119,9 @@ jobs:
       - name: Run test-design-pair contract test
         run: nix develop '.?dir=dev#sara' -c bash dev/tests/test-design-pair.sh
 
+      - name: Run test-doc-map contract test
+        run: nix develop '.?dir=dev#sara' -c bash dev/tests/test-doc-map.sh
+
       - name: Run okf-index contract test
         run: nix develop '.?dir=dev#sara' -c bash dev/tests/okf-index.sh
 

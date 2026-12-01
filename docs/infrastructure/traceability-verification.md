@@ -25,7 +25,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T13:58:32+09:00"
+  at: "2026-12-01T14:21:56+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -57,15 +57,15 @@ verified:
 | `dev/tests/okf-index.sh` | `index.md` が `dev/scripts/okf-index.sh` の生成結果と一致するかを検証する |
 | `dev/tests/link-text.sh` | リンク文字列の裸のタグと、リンク直後の name の繰り返しを検出する。文書とコードにある許可外の場所のフル ID と 8 文字省略形も検出する |
 | `dev/tests/test-design-pair.sh` | `technique` を持つ `test_condition` と、同じ slug の対の JSON について、孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON を検出する。Schema への適合は `check-jsonschema` で確かめる。一時ディレクトリに組み立てたグラフで検査を自己検証してから、実物の `docs/` を検査する |
-| `dev/tests/test-doc-map.sh` | テスト資産 ⇔ CASE の 1:1 対応を検証する。区分と除外の正本は `dev/tests/` のデータファイルが持つ（CI に載せていない）|
+| `dev/tests/test-doc-map.sh` | テスト資産 ⇔ CASE の 1:1 対応を検証する。区分と除外の正本は `dev/tests/` のデータファイルが持つ。テスト資産と CASE がどちらも 0 件のときは、対応の検査を飛ばして区分表と除外リストだけを確かめる |
 | `dev/tests/risk-matrix.sh` | risk の `level` が、すべての採点の軸の値の組から導出表で導いた値と一致するかを検証する。導出表の正本は `dev/tests/risk-matrix.tsv` で、軸の名前をその 1 行目から読む。3 軸の表のフィクスチャで検査を自己検証してから、実物の `docs/risks` を検査する |
 | `dev/tests/term-avoid.sh` | 用語 item の `avoid` にある綴りが docs・README・AGENTS.md の散文に無いことを検証する |
 | `dev/scripts/test-doc-matrix.sh` | テスト資産 ⇔ CASE ⇔ TC ⇔ RISK の対応表を Markdown で生成する（CI に載せていない）|
 
 `sara` job が実行する契約テストは、上の表の `dev/tests/` のうち「CI に載せていない」と書いていない
 もの。契約テストを同じ job へ載せるのは、テストが「人が思い出したときだけ動く」状態を避けるため。
-「CI に載せていない」と書いた 2 本（`dev/tests/test-doc-map.sh` と `dev/scripts/test-doc-matrix.sh`）は、
-テスト資産が 0 件のいまは exit 1 になるので載せていない。#6 で載せる。
+「CI に載せていない」と書いた `dev/scripts/test-doc-matrix.sh` は、CASE が 0 件のいまは exit 1 になるので
+載せていない。#6 で載せる。
 
 `sara` job は実物のグラフにも `sara-fresh` を実行し、一覧をログと job のサマリーへ出す。
 pull_request の base ブランチを `--base` に渡す。merge-base を引けるよう、

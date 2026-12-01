@@ -48,11 +48,6 @@ cut -f1 "$work/inventory" | LC_ALL=C sort > "$work/assets"
 # 逆方向（§2）の走査対象。§4 の stale 除外検査も同じ変数を読む。
 reverse_scan=$work/assets
 
-if [ ! -s "$work/assets" ]; then
-  echo "test-doc-map.sh: テスト資産を 1 件も列挙できなかった" >&2
-  exit 1
-fi
-
 # CASE の <ファイルパス>\t<resource> 表。frontmatter の resource を yq で読む。
 # yq の失敗（frontmatter の破損）と resource が空は区別して報告する。
 : > "$work/case-targets"
@@ -66,10 +61,32 @@ while IFS= read -r file; do
   printf '%s\t%s\n' "$file" "$resource" >> "$work/case-targets"
 done < <(grep -rl '^type: test_case' docs/test/ | LC_ALL=C sort)
 
-if [ ! -s "$work/case-targets" ]; then
-  echo "test-doc-map.sh: CASE を 1 件も読めなかった" >&2
-  exit 1
-fi
+# 入力の分類。テスト資産と CASE がどちらも 0 件なら empty、片方だけ 0 件なら欠けた側を返す。
+classify_inputs() {
+  local assets=$1 case_targets=$2
+  if [ ! -s "$assets" ] && [ ! -s "$case_targets" ]; then
+    echo empty
+  elif [ ! -s "$assets" ]; then
+    echo no-assets
+  elif [ ! -s "$case_targets" ]; then
+    echo no-cases
+  else
+    echo ok
+  fi
+}
+
+# どちらも 0 件のグラフは違反にせず、対応の検査（§1〜§3）を飛ばす。片方だけ 0 件は打ち切る。
+inputs=$(classify_inputs "$work/assets" "$work/case-targets")
+case "$inputs" in
+  no-assets)
+    echo "test-doc-map.sh: CASE があるのに、テスト資産を 1 件も列挙できなかった" >&2
+    exit 1
+    ;;
+  no-cases)
+    echo "test-doc-map.sh: テスト資産があるのに、CASE を 1 件も読めなかった" >&2
+    exit 1
+    ;;
+esac
 
 if [ "$unreadable" -eq 0 ]; then
   pass "全 CASE の frontmatter を読める"
@@ -166,23 +183,27 @@ run_judge() {
   return 1
 }
 
-# --- 1. 順方向（CASE の resource が実在する） --------------------------------
-
-run_judge "全 CASE の resource が実在するテスト資産を指す" \
-  judge_forward "$work/case-targets" "$work/assets"
-
-# --- 2. 逆方向（全テスト資産に CASE がある） ---------------------------------
-
 cut -f2 "$work/case-targets" | grep -v '^$' | LC_ALL=C sort -u > "$work/covered"
 
-run_judge "全テスト資産に CASE がある（除外リストを除く）" \
-  judge_reverse "$reverse_scan" "$work/covered" "$work/exclusions" "$exclusions_tsv"
+if [ "$inputs" = empty ]; then
+  pass "テスト資産と CASE がどちらも 0 件（対応の検査を飛ばした）"
+else
+  # --- 1. 順方向（CASE の resource が実在する） --------------------------------
 
-# --- 3. 1:1 一意性 -----------------------------------------------------------
+  run_judge "全 CASE の resource が実在するテスト資産を指す" \
+    judge_forward "$work/case-targets" "$work/assets"
 
-# 順方向の 1:1 は resource が単一 text であることで型が担保する。ここは逆方向の重複だけを見る。
-run_judge "1 テスト資産に張られた CASE は高々 1 件（1:1）" \
-  judge_unique "$work/case-targets"
+  # --- 2. 逆方向（全テスト資産に CASE がある） ---------------------------------
+
+  run_judge "全テスト資産に CASE がある（除外リストを除く）" \
+    judge_reverse "$reverse_scan" "$work/covered" "$work/exclusions" "$exclusions_tsv"
+
+  # --- 3. 1:1 一意性 -----------------------------------------------------------
+
+  # 順方向の 1:1 は resource が単一 text であることで型が担保する。ここは逆方向の重複だけを見る。
+  run_judge "1 テスト資産に張られた CASE は高々 1 件（1:1）" \
+    judge_unique "$work/case-targets"
+fi
 
 # --- 4. データファイルの健全性 -----------------------------------------------
 
@@ -323,6 +344,21 @@ expect_judge_pass "judge_unique" \
 expect_judge_fail "judge_unique" \
   judge_unique "$self/case-targets-dup"
 
+# classify_inputs が 4 つの組み合わせを分けるか。
+: > "$self/none"
+check_classify() {
+  local want=$1 got
+  got=$(classify_inputs "$2" "$3")
+  if [ "$got" != "$want" ]; then
+    fault "自己検証: classify_inputs — $want を期待したが $got を返した"
+    self_fail=1
+  fi
+}
+check_classify empty "$self/none" "$self/none"
+check_classify no-assets "$self/none" "$self/case-targets-ok"
+check_classify no-cases "$self/assets-ok" "$self/none"
+check_classify ok "$self/assets-ok" "$self/case-targets-ok"
+
 # run_judge 自体の検証。pass / fault を数える版へ一時的に差し替えて、呼ばれ方を観測する。
 judge_always_ok() { return 0; }
 judge_always_violates() { echo "合成の違反診断"; return 1; }
@@ -365,13 +401,11 @@ check_probe "違反あり" "$probe_violation" 0 1 1
 # 違反ありだが診断行が空 → 黙って通さず fault へ倒す。
 check_probe "違反ありで診断が空" "$probe_silent" 0 1 1
 
-# 実データ側の入力の非空性。assets / covered が空だと §1〜§3 が空虚に真になる。
-for name in assets covered case-targets; do
-  if [ ! -s "$work/$name" ]; then
-    fault "自己検証: $name が空（§1〜§3 が空虚に真になる）"
-    self_fail=1
-  fi
-done
+# 実データ側の入力の非空性。§1〜§3 を走らせたのに covered が空だと、検査が空虚に真になる。
+if [ "$inputs" = ok ] && [ ! -s "$work/covered" ]; then
+  fault "自己検証: covered が空（§1〜§3 が空虚に真になる）"
+  self_fail=1
+fi
 
 if [ "$self_fail" -eq 0 ]; then
   pass "自己検証: judge_* と run_judge が合成フィクスチャで期待どおり振る舞う"
