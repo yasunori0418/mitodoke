@@ -12,6 +12,9 @@ derives_from:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T12:28:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:59:53+09:00"
 ---
 # テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する
 
