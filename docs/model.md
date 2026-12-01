@@ -82,12 +82,13 @@ type になる。使えるプレースホルダは `{prefix}` / `{id}` / `{seq[:
 
 ### `test_case` の `resource`
 
-正準表記は次の 2 規則だけで、`dev/tests/test-doc-map.sh` が
-CASE とテスト資産を比べて 1:1 かを確かめる。テスト資産の列挙は `dev/scripts/test-inventory.sh` が持つ。
-本文の `## 対象` 節は人向けの補足で、比較の対象にしない。
+正準表記は、テスト資産の列挙が出す識別子と同じ文字列にする。形は次のとおり。
 
-- ファイルが実在するもの: リポジトリ相対パス（ディレクトリは末尾にスラッシュを付ける）
-- flake check: `checks.<name>` の形（`checks.` 接頭辞）
+- ファイルが実在するもの: リポジトリの根からのパス（ディレクトリは末尾にスラッシュを付ける）
+- ファイルで表せない資産: 形は適用先が決める
+
+`dev/tests/test-doc-map.sh` が CASE とテスト資産を比べて 1:1 かを確かめる。テスト資産の列挙は
+`dev/scripts/test-inventory.sh` が持つ。本文の `## 対象` 節は人向けの補足で、比較の対象にしない。
 
 ### `test_condition` の対の JSON
 
@@ -180,14 +181,13 @@ sources:
   `https://github.com/yasunori0418/mitodoke/issues/N`、他のリポジトリの `owner/repo#N` は
   `https://github.com/owner/repo/issues/N` にする
 - `id` は `issue-N`（他のリポジトリなら `issue-<repo>-N`）の形にし、1 つの item の中で一意にする
-- `title` には Issue のタイトルを書く。`issues` から移したエントリだけは、元の文字列（`#N` /
-  `owner/repo#N`）を `title` にする
+- `title` には Issue のタイトルを書く
 - `origin` は散文のまま mitodoke の拡張キーとして残し、`sources` には入れない
 - layat から写した ADR は、写した時点の `sources` をそのまま持つ。多くは layat の Issue の URL と `issue-N` の形の `id` で、PR のレビューコメントを指す要素もある
 
 ### `resource`
 
-値は「`test_case` の `resource`」節の 2 規則に従う。OKF の `resource` は URI を想定するが、
+値は「`test_case` の `resource`」節の規則に従う。OKF の `resource` は URI を想定するが、
 mitodoke の値は URI ではない。根もリポジトリ根で、index.md のバンドル根（`docs/`）とは異なる。
 
 ### 検証の分担
@@ -222,17 +222,54 @@ sara が型を持たない入れ子のキー（`generated` / `verified` / `sourc
 `docs/model.yaml` が独自に定義した relation。どちらも `docs/model.yaml` の `relations:` に定義がある。
 決定を変えるときは ADR を丸ごと書き直して `supersedes` で置き換える。
 
+## テストプロセスとの対応
+
+型は ISTQB CTFL v4.0.1 のテストプロセスと、[ホリスティックテスティング](https://janetgregory.ca/testing-from-a-holistic-point-of-view/)に沿う。
+日本語の用語は JSTQB FL シラバス 2023V4.0.J02 から採る。グラフが持つのは規範で、出来事は持たない。
+そのため、テストの実行や進捗のように出来事を扱う活動は、グラフの外に置く。
+
+ISTQB のテストプロセスの活動は、次の型・仕組みに当たる。
+
+| ISTQB の活動 | 型・仕組み |
+|---|---|
+| テスト計画 | `test_plan`、`risk`、対象外の品質特性の宣言 |
+| モニタリングとコントロール | グラフの外。未カバーと鮮度の報告が材料になる |
+| テスト分析 | `risk`、`test_condition`、`human_judgement`。テストベースのレビューは確認の問いと人の確認 |
+| テスト設計・テスト実装 | テスト設計の技法と因子は `test_condition` の `technique` と対の JSON が持つ。テストケースとその実装は `test_case` 1 本に畳む |
+| テスト実行 | グラフの外（CI のログ） |
+| テスト完了 | グラフの外。教訓だけを、欠陥とフィードバックの追補で上流に戻す |
+
+ホリスティックテスティングの段階は、次の型・仕組みに当たる。
+
+| ホリスティックテスティングの段階 | 型・仕組み |
+|---|---|
+| Discovery | `solution`、`use_case`（`deprecated` を含む）、確認の問い、`stale_after` |
+| Planning | `test_plan`、`risk` の品質特性、対象外の宣言 |
+| Understanding | `requirement`、`design`、`risk`、`test_condition` |
+| Building | 自動の `test_case` |
+| Deploying・Releasing | `test_plan` に従う `test_case`。実行の記録は外 |
+| Observability | 計装の `requirement`。観測の結果は外 |
+| Learning | フィードバックを受けて確認の問いで読み直す `quality` の規範 |
+
+沿わない点は次の 3 つである。
+
+- `test_condition` の親を `risk` に限る規則は、ISTQB より厳しい独自の規則である。ISTQB はテスト条件をテストベースから導き、リスクは定義と優先順位付けで考慮する
+- ループの右側は、ISTQB の Foundation Level に根拠が無い（本番環境でのテストへの言及が無い）。根拠はホリスティックテスティングだけである
+- 実行・進捗・完了の記録は持たない
+
+ISO/IEC 25010 の版の差は、沿わない点に数えない。版の扱いは [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](quality/risk-carries-one-quality-characteristic.md) が持つ。
+
 ## item の `## 出典` の読み方
 
 item の `## 出典` は、item の内容がどこから来たかを記録している。item から現行の仕様へ辿るには
 relation（`sara query`）を使う。mitodoke の item の出典は次の 3 つの形をとる。
 
 - 根拠の決定を持つ ADR へのリンク。「根拠の決定は次の ADR が持つ。」に続けて挙げる
-- 概念文書の節。`docs/mitodoke-concept.ja.md` の節の見出しを「」で挙げる
+- 概念文書の節。削除したコンセプト文書 `docs/mitodoke-concept.ja.md` の節の見出しを「」で挙げる。原文は削除する前の [docs/mitodoke-concept.ja.md](https://github.com/yasunori0418/mitodoke/blob/6d480925b11dd4d22b052ef45f26d8b7d31e7f6f/docs/mitodoke-concept.ja.md) で読む。英語版は同じコミットの `docs/mitodoke-concept.md`
 - layat から写した item。layat の同じ slug の item へ、写した時点のコミット `97ec53ae` のリンクを張る。layat での経緯は原本の出典が持つ
 
 layat から写した ADR の本文は、layat で文書を item に分割した時点のパス（`docs/spec.md`・`docs/design.md` など）を
-名指しすることがある（→ [item の出典は分割した時点のパスのまま残す](adr/provenance-keeps-split-time-paths.md)）。
+名指しすることがある（→ [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](adr/citations-kept-as-written.md)）。
 これらの文書も、文書を item へのリンク集に縮退させたコミット（→ [概要文書は item へのリンク集に縮退させる](adr/overview-docs-as-link-index.md)）も、
 mitodoke の履歴には無い。
 原文は layat のリポジトリで、縮退させたコミットの親を `git show <コミット>^:<パス>` で開いて読む。どの文書をどのコミットで

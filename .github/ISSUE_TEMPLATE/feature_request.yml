@@ -27,6 +27,6 @@ body:
     id: scope
     attributes:
       label: 方針・スコープへの影響
-      description: コンセプト（品質を所有せず支援する / 判断を代替しない / 先回りした抽象化を避ける）や既存 ADR との整合。ADR が必要そうなら触れる。
+      description: solution の解決策の核心と作らないもの（品質を所有せず支援する / 判断を代替しない / 先回りした抽象化をしない）や既存 ADR との整合。ADR が必要そうなら触れる。
     validations:
       required: false

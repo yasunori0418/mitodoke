@@ -4,7 +4,7 @@ type: adr
 name: "手書きの概要は各ディレクトリの README.md に置く"
 description: "item から導けない全体像の散文は、その主題の item を置くディレクトリの README.md に置き、README.md は frontmatter と item の一覧を持たず、同じディレクトリの index.md を 1 本だけ指す"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
@@ -16,14 +16,20 @@ supersedes:
   - "ADR-536848bb-8901-4e73-8c66-861de3f91bcd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T14:41:56+09:00"
+  at: "2026-11-29T23:58:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:35:20+09:00"
 ---
 # 手書きの概要は各ディレクトリの README.md に置く
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体像の散文の置き場所 → [製品の全体像は別の概要文書に置かず solution が持つ](product-overview-held-by-solution.md)
+> - 3 文書を各ディレクトリの README.md へ移す → 後継なし（完了した一回限りの作業）
+> - README.md の形（frontmatter と一覧を持たず index.md を 1 本だけ指す・`docs/index.md` から張らない・規約を冒頭に置く） → 後継なし（README.md を置かないので撤回。手書きの文書が一覧を持たないことは規範の item が持つ）
+
+- ステータス: deprecated
 - 日付: 2026-11-13
 - 関連: GitHub Issue #719, `docs/README.md`, `docs/requirements/README.md`, `docs/design/README.md`
 - 起点: epic #719 の grilling（2026-11-13）で確定
