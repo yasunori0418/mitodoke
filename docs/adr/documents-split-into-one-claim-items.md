@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:39:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:09:19+09:00"
 ---
 # 文書を 1 ファイル 1 主張の item に分ける
 
