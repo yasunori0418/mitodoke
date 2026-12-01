@@ -7,8 +7,8 @@ status: stable
 refines:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T10:18:04+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:52:00+09:00"
@@ -43,8 +43,8 @@ verified:
   設定で変えられること。
 - 独自の型の item にも組み込みの型に固有でない契約を働かせられること。
 - item の型と置き場所が、設定に持つ型ごとの置き場所と一致しているかを検査できること。
-- `risk` の `level` が `likelihood` と `impact` から導出表で導いた値と一致しているかを検査でき、導出表を設定で
-  変えられること。
+- `risk` の `level` が、すべての採点の軸の値の組から導出表で導いた値と一致しているかを検査でき、導出表を
+  設定で変えられること。
 
 ## 出典
 

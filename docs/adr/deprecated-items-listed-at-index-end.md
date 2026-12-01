@@ -4,7 +4,7 @@ type: adr
 name: "deprecated の item は index.md の末尾の節にまとめる"
 description: "index.md は status が deprecated の item を主題の並びと section の節から外し、末尾の「有効でない item」の節にファイル名順でまとめて出す"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-743"
     resource: "https://github.com/yasunori0418/layat/issues/743"
@@ -16,14 +16,18 @@ references:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T07:29:31+09:00"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:05+09:00"
 ---
 # deprecated の item は index.md の末尾の節にまとめる
 
-- ステータス: stable
+> **廃止（2026-12-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-14
 - 関連: GitHub Issue #743, `dev/scripts/okf-index.sh`
 - 起点: epic #743 の grilling（2026-11-14）で確定

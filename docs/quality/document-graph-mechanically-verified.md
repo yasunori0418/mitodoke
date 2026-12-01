@@ -17,8 +17,8 @@ specification_ja: |
   その検証は要求されたときではなく CI で実行されなければならない。参照先を解決しない確認を
   もってこれを満たしたとみなしてはならない。
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:46:18+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -47,12 +47,13 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [文書を 1 ファイル 1 主張の item に分ける](../adr/documents-split-into-one-claim-items.md)
-- [概要文書は item へのリンク集に縮退させる](../adr/overview-docs-as-link-index.md)
+- [item の一覧は生成した index.md だけが持つ](../adr/item-lists-held-by-generated-index.md)
+- [製品の全体像は別の概要文書に置かず solution が持つ](../adr/product-overview-held-by-solution.md)
 - [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](../adr/model-yaml-full-replacement.md)
 - [欠陥はグラフに置かず GitHub Issues で管理する](../adr/defects-in-github-issues.md)
-- [sara 品質管理機構の決定は sara_adr 型に分ける](../adr/sara-adr-type-for-doc-process-decisions.md)
-- [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](../adr/adr-uuid-ids-and-legacy-type.md)
-- [root は solution と ADR 系の型だけにする](../adr/roots-solution-and-adr-types-only.md)
+- [組み込みの型を 12 型にし、すべて必須にする](../adr/twelve-builtin-types-all-required.md)
+- [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)
+- [親を持たない型を solution・adr・ubiquitous_term に限る](../adr/roots-limited-to-solution-adr-term.md)
 - [sara check を strict モードで回す](../adr/sara-check-strict-mode.md)
 - [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
 - [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)
@@ -60,12 +61,13 @@ verified:
 - [infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)
 - [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)
 - [ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)
-- [欠陥 issue のクローズ時にテスト系 item の欠落を追補する](../adr/defect-close-backfills-risks.md)
+- [欠陥とフィードバックから学んだことを上流の item へ追補する](../adr/defect-and-feedback-backfill-upstream.md)
 - [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)
-- [提案を棄却した決定は status 不採用 で記録する](../adr/adr-status-rejected.md)
+- [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)
 - [adr の status_note を持たない](../adr/adr-status-note-removed.md)
 - [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)
-- [ID はフル UUID に統一し 8 文字省略形を使わない](../adr/full-uuid-ids-no-short-form.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
+- [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
 
 model.yaml の型定義・`strict_mode` の設定・採番コマンドは
 [トレーサビリティ検証基盤（sara によるドキュメントグラフの機械検証）](../infrastructure/traceability-verification.md) が持つ。

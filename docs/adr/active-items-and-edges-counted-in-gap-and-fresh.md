@@ -15,8 +15,8 @@ justifies:
 references:
   - "ADR-3fe7901b-5cc0-4677-8761-fcdd4118450a"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:47:47+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:29+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-23
-- 関連: [deprecated の item は index.md の末尾の節にまとめる](deprecated-items-listed-at-index-end.md), GitHub Issue #74, GitHub Issue #81
+- 関連: [deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md), GitHub Issue #74, GitHub Issue #81
 - 起点: issue #74 の grilling（2026-11-23）で確定
 
 ## 背景
@@ -41,7 +41,7 @@ verified:
 
 - `check` の構造の契約は、`deprecated` の item にも働かせる
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える
-- `index` は、[deprecated の item は index.md の末尾の節にまとめる](deprecated-items-listed-at-index-end.md)
+- `index` は、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md)
   のとおりにする
 
 ## 根拠

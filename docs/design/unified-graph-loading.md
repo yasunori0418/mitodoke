@@ -9,8 +9,8 @@ satisfies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:34:32+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
@@ -65,7 +65,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 
 - `check` の構造の契約は、`deprecated` の item にも働かせる
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える
-- `index` は、[deprecated の item は index.md の末尾の節にまとめる](../adr/deprecated-items-listed-at-index-end.md)
+- `index` は、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](../adr/deprecated-items-listed-unsectioned-at-index-end.md)
   のとおりにする
 
 ## 出典

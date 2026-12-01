@@ -25,8 +25,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-22T17:23:48+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:14:11+09:00"
@@ -35,7 +35,7 @@ verified:
 
 ## 仕様
 
-risk の `level` は likelihood と impact から導かれ（→ [risk の level は likelihood と impact から導き、手で決めない](risk-level-derived-from-likelihood-and-impact.md)）、
+risk の `level` はすべての採点の軸の値の組から導出表で導かれ（→ [risk の level は likelihood と impact から導き、手で決めない](risk-level-derived-from-likelihood-and-impact.md)）、
 high は見立てを誤ったときの損失が最も大きい。本 item は high の risk について、エージェントが
 書いたまま人が確かめていない状態を機械的に見分けられるようにする。
 
