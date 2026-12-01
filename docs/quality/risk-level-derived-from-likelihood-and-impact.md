@@ -40,6 +40,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:56:52+09:00"
 ---
 # risk の level は likelihood と impact から導き、手で決めない
 
