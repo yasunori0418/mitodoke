@@ -34,8 +34,8 @@ status: stable
 derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-24T23:03:56+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T15:11:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:40+09:00"
@@ -58,4 +58,4 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](../adr/test-assets-listed-by-configured-sources.md)
-- [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](../adr/test-items-in-three-tiers-with-human-tests-from-any-source.md)
+- [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](../adr/test-items-in-three-tiers-by-asset-theme-threat.md)

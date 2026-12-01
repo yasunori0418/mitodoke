@@ -13,8 +13,8 @@ origin: "issue #75 の grilling（2026-11-24）で確定"
 justifies:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-25T00:07:41+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T15:11:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:35:26+09:00"
@@ -23,7 +23,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-24
-- 関連: [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる](test-items-in-three-tiers-with-human-tests-from-any-source.md), [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), GitHub Issue #75
+- 関連: [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](test-items-in-three-tiers-by-asset-theme-threat.md), [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), GitHub Issue #75
 - 起点: issue #75 の grilling（2026-11-24）で確定
 
 ## 背景

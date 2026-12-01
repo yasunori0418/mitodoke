@@ -4,7 +4,7 @@ type: adr
 name: "テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる"
 description: "CASE はテスト資産、TC は検証テーマ、RISK は TC を束ねる脅威の単位で起こし、人が行うテストも手順書かテストチャーターを resource で指す CASE として起こす。手順書とテストチャーターは、列挙のコマンドの出力か一覧のファイルからテスト資産の一覧に載せ、置き場所は製品が自分で決める"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-75-decisions"
     resource: "https://github.com/yasunori0418/mitodoke/issues/75#issuecomment-7132739249"
@@ -23,14 +23,18 @@ references:
   - "ADR-ca30f8a4-06a3-437f-8d72-8d13a007c580"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-24T23:03:13+09:00"
+  at: "2026-12-01T15:11:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T22:01:50+09:00"
 ---
 # テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にして、手順書とテストチャーターは列挙のコマンドからも一覧に載せる
 
-- ステータス: stable
+> **廃止（2026-12-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](test-items-in-three-tiers-by-asset-theme-threat.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-24
 - 関連: [テスト系 item を CASE・TC・RISK の 3 段で起こし、人が行うテストも CASE にする](test-items-in-three-tiers-with-human-tests.md), [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](test-condition-human-judgement.md), [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), GitHub Issue #75, GitHub Issue #80, `dev/tests/test-doc-map.sh`
 - 起点: issue #75 の grilling（2026-11-24）で確定。#80 で決めた ADR を、手順書とテストチャーターを一覧に載せる出どころだけを変えて書き直した
