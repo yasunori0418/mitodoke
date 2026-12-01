@@ -15,7 +15,7 @@ justifies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-12T00:02:04+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:27:14+09:00"
@@ -74,11 +74,11 @@ ADR は決定の理由を残す記録で、`justifies` は寄与した item を�
 
 ### `verified` が無い下流を常に再検証待ちにする
 
-着手時点で `verified` を持つ item は 1 件も無い。上流との新旧に関わらず全ての下流が挙がり、
+`verified` を持たない item が多いうちは、上流との新旧に関わらずその全てが挙がり、
 上流が変わったために読み直すべき item が埋もれる。人の確認の有無は、level が high の risk について
-[level が high の risk に人の verified を求める](human-verified-required-for-high-risk.md) で扱う。
+[level が high の risk と、有効な solution と use_case に人の verified を求める](human-verified-required-for-high-risk-and-upper-layers.md) で扱う。
 
 ### `verified` が無い下流を対象から外す
 
-`verified` を持つ item だけを比べると、着手時点では何も挙がらない。上流が変わったあとに下流を
+`verified` を持つ item だけを比べると、`verified` を持たない item が多いうちはほとんど何も挙がらない。上流が変わったあとに下流を
 読み直していないという状態は、`verified` が無くても `generated.at` で判定できる。

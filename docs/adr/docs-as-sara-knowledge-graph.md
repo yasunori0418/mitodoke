@@ -3,7 +3,7 @@ id: "ADR-5ea31001-96f8-4324-a40b-647cdfa5cc9d"
 type: adr
 name: "ドキュメントは sara のナレッジグラフとして item に分割する"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-203"
     resource: "https://github.com/yasunori0418/layat/issues/203"
@@ -19,14 +19,20 @@ justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T09:24:32+09:00"
+  at: "2026-11-30T06:40:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:29+09:00"
 ---
 # ドキュメントは sara のナレッジグラフとして item に分割する
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 要求・設計・リスク・テストを 1 ファイル 1 主張の item に分け、分割のコストを受け入れる → [文書を 1 ファイル 1 主張の item に分ける](documents-split-into-one-claim-items.md)
+> - 「相性が悪い」は散文の構造を保つ前提での評価とする → 後継なし（完了した一回限りの作業。特定の PR への評価で、その中身は後継の棄却した代替案が持つ）
+> - 検証基盤の構成は infrastructure の item に置く → [文書を 1 ファイル 1 主張の item に分ける](documents-split-into-one-claim-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-01
 - 関連: GitHub Issue #203, #206, #207
 - 起点: epic #203 の grilling セッション（2026-07-31・2026-08-01）で確定。ADR-0048 §1 を書き直した

@@ -18,11 +18,11 @@ origin: "epic #203 の grilling セッション（2026-08-08）で確定。ADR-0
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:
-  - "ADR-34916a83-0cff-4524-a8ff-5a3195af52c3"
+  - "ADR-96c9e105-7468-46f2-a786-99425fc510c1"
   - "ADR-2457aa00-fab7-4c99-af53-2e6643c21c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-03T22:55:03+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:44+09:00"
@@ -31,17 +31,17 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-03
-- 関連: [テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
+- 関連: [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §5 を書き直した
 
 ## 背景
 
-ADR 系の型の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality と
-test_plan を設けた（[テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md)）ことで、規範の文を持つ型が増えた。
+`adr` の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality と
+test_plan を設けた（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）ことで、規範の文を持つ型が増えた。
 
 ## 決定
 
-ADR 系の型の `justifies` の対象を `requirement` / `design` / `infrastructure` / `quality` / `test_plan` にする。
+`adr` の `justifies` の対象を `requirement` / `design` / `infrastructure` / `quality` / `test_plan` にする。
 `specification` を持つ型には、どれにも ADR から接続できる。
 
 ## 根拠

@@ -3,7 +3,7 @@ id: "ADR-1afa3a31-224d-492d-96d9-d3f6c9cb20cd"
 type: adr
 name: "ADR は単独で覆せる 1 つの決定だけを書く"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-499"
     resource: "https://github.com/yasunori0418/layat/issues/499"
@@ -13,14 +13,19 @@ justifies:
   - "QA-6de13779-f0bc-4e47-8ffd-3d58de265762"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-01T21:26:22+09:00"
+  at: "2026-11-29T23:58:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:48+09:00"
 ---
 # ADR は単独で覆せる 1 つの決定だけを書く
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 1 本の ADR に単独で覆せる 1 つの決定だけを書く → [ADR は単独で覆せる決定ごとに 1 本にする](adr-one-overturnable-decision-each.md)
+> - 判定の問いと分割の兆候の目安を置く場所 → [ADR は単独で覆せる決定ごとに 1 本にする](adr-one-overturnable-decision-each.md)（細目はこの ADR が justifies する規範が持つ）
+
+- ステータス: deprecated
 - 日付: 2026-11-01
 - 関連: GitHub Issue #499, `docs/agents/adr-rules.md`
 - 起点: Issue #499 の grilling（2026-11-01）で確定

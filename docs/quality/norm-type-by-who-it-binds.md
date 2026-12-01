@@ -26,7 +26,7 @@ specification_ja: |
   `infrastructure` が持たなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:25:06+09:00"
+  at: "2026-11-30T06:46:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:13:25+09:00"
@@ -89,7 +89,7 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [テスト計画の型を品質方針の型から分けて設ける](../adr/quality-and-test-plan-types.md)
+- [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/norm-type-by-who-it-binds.md) を写し、製品の形態に依らない文面に

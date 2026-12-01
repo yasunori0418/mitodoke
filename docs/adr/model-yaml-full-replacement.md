@@ -12,11 +12,11 @@ origin: "epic #203 の grilling セッション（2026-07-31・2026-08-01）で�
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:
-  - "ADR-c15921a9-7aea-407c-a34b-7465783b1af1"
-  - "ADR-e093c6b2-75fd-4c91-a8f0-5a89e005e4ed"
+  - "ADR-25e0caa5-7da3-4697-865d-4ff72d5a5953"
+  - "ADR-27fcf759-b6a9-4990-b9af-11e48a40f31d"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T09:24:32+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:33:50+09:00"
@@ -25,14 +25,14 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-01
-- 関連: [sara 品質管理機構の決定は sara_adr 型に分ける](sara-adr-type-for-doc-process-decisions.md), [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](adr-uuid-ids-and-legacy-type.md), GitHub Issue #203, `docs/model.yaml`
+- 関連: [組み込みの型を 12 型にし、すべて必須にする](twelve-builtin-types-all-required.md), [ADR も UUID で採番する](adr-numbered-by-uuid.md), GitHub Issue #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-07-31・2026-08-01）で確定。ADR-0048 §2 を書き直した
 
 ## 背景
 
 sara は組み込みのモデル（型と relation）を持ち、カスタムスキーマで置き換えられる。置き換えは
 全面で、部分的なマージはできない。組み込みには `hardware_requirement` や `system_architecture` の
-ように、layat に対応する実体の無い型が含まれる。
+ように、文書の構造に対応する実体の無い型が含まれる。
 
 ## 決定
 
@@ -53,8 +53,8 @@ sara は組み込みのモデル（型と relation）を持ち、カスタムス
 
 ### 組み込みモデルをそのまま使う
 
-対応する実体の無い型が残る。system / software の 2 段の要求も、layat には区別が無い。
+対応する実体の無い型が残る。system / software の 2 段の要求には、区別の要らない文書構造もある。
 
-### layat 固有の型名を使う
+### 特定の製品に固有の型名を使う
 
 切り出し先で型名を付け直すことになる。

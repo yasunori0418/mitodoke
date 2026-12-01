@@ -21,6 +21,8 @@ justifies:
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 supersedes:
   - "ADR-4209761c-9d82-4f6c-ac1b-206558491425"
+  - "ADR-3ff9f355-a667-476e-b10d-087248cdbfcf"
+  - "ADR-7967c58b-2d03-40d6-89b4-680be30fa5d1"
 references:
   - "ADR-bf25a81b-d588-4c7e-9365-fe514ee4d626"
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"

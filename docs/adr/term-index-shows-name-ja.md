@@ -16,7 +16,7 @@ references:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T14:26:51+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:18+09:00"
@@ -30,12 +30,12 @@ verified:
 
 ## 背景
 
-用語の item は英語の正名を `name` に、日本語の正名を `name_ja` に持つ（[用語を ubiquitous_term の item で管理する](ubiquitous-term-type.md)）。
+用語の item は英語の正名を `name` に、日本語の正名を `name_ja` に持つ（[用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)）。
 [OKF の index.md を sara check の出力から生成してコミットする](okf-index-generation.md) で生成する
 `docs/ubiquitous-language/index.md` は、リンク文字列に `name` だけを使う。そのため日本語の正名からは
 語を引けない。
 
-英語と日本語の正名を並べた一覧は、手書きの `docs/glossary.md` が持っている。
+英語と日本語の正名を並べた一覧は、手書きの一覧が持っていた。
 
 ## 決定
 

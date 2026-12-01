@@ -14,6 +14,7 @@ justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 supersedes:
   - "ADR-9a646576-31bd-4cea-996d-54993ff2b8fa"
+  - "ADR-6d21ed34-a320-44ff-a8e4-ff57a6e76dff"
 references:
   - "ADR-a3f7a8a4-04f4-435c-b7c9-a1502787a089"
 generated:

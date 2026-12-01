@@ -4,7 +4,7 @@ type: adr
 name: "ADR の issues を sources に移す"
 description: "ADR の外部参照の Issue を OKF の sources リストへ移し、origin は拡張キーとして残す"
 section: frontmatter-fields
-status: stable
+status: deprecated
 sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
@@ -14,14 +14,21 @@ justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-29T23:56:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:35+09:00"
 ---
 # ADR の issues を sources に移す
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 外部参照の Issue を `sources` に URL で書き、`id`・`title` の形を決める → [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](external-sources-in-okf-sources.md)
+> - `origin` を散文のまま任意のフィールドに残す → [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md)
+> - `sources` の形を契約テストで確かめる → [item に生成者・確認の記録・期限のフィールドを持たせる](generated-verified-stale-after-fields.md)
+> - `#N` を URL に写す規則と、`issues` から移したエントリの `title` → 後継なし（完了した一回限りの移行の手順）
+
+- ステータス: deprecated
 - 日付: 2026-11-07
 - 関連: GitHub Issue #662, `docs/adr/README.md`
 - 起点: epic #662 の grilling（2026-11-07）で確定

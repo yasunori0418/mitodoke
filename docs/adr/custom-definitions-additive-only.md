@@ -12,6 +12,9 @@ sources:
 origin: "2026-11-17 の grilling（Q16・Q18）で確定"
 justifies:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
+supersedes:
+  - "ADR-6d21ed34-a320-44ff-a8e4-ff57a6e76dff"
+  - "ADR-9f2ef734-a9a7-4b93-92a7-e8ed1c7cf8fe"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-21T16:29:14+09:00"

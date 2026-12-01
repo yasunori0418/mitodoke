@@ -3,7 +3,7 @@ id: "ADR-9f2ef734-a9a7-4b93-92a7-e8ed1c7cf8fe"
 type: adr
 name: "item にできない外部参照は text フィールドへ逃がす"
 section: frontmatter-fields
-status: stable
+status: deprecated
 sources:
   - id: "issue-203"
     resource: "https://github.com/yasunori0418/layat/issues/203"
@@ -13,14 +13,20 @@ justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T09:24:32+09:00"
+  at: "2026-11-29T23:56:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:27:06+09:00"
 ---
 # item にできない外部参照は text フィールドへ逃がす
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - item にできない外部参照を relation でなくフィールドに書く（Issue は `issues` ではなく `sources` に書く） → [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](external-sources-in-okf-sources.md)
+> - 起点を `origin` に置く → [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md)
+> - 本文の行とフィールドの対応を置く場所 → 後継なし（完了した一回限りの移行の対応表）
+
+- ステータス: deprecated
 - 日付: 2026-11-01
 - 関連: GitHub Issue #203, `docs/adr/README.md`
 - 起点: epic #203 の grilling セッション（2026-07-31・2026-08-01）で確定。ADR-0048 §2 を書き直した

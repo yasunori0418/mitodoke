@@ -16,11 +16,11 @@ origin: "issue #72 の grilling（2026-11-22）で確定"
 justifies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
 references:
-  - "ADR-12bab183-d9d7-4210-a45b-c4e6568f297b"
+  - "ADR-45ec90f9-db2d-4e2b-9e82-79c53da9a073"
   - "ADR-02a75db6-70cd-4fca-bc17-ae8918c4cafd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T10:31:12+09:00"
+  at: "2026-11-30T06:46:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:33:26+09:00"
@@ -29,13 +29,13 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-22
-- 関連: [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md), [フル ID は frontmatter だけに書き、item にはリンクで触れる](full-ids-in-frontmatter-only.md), [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), GitHub Issue #72, GitHub Issue #6
+- 関連: [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md), [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md), [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), GitHub Issue #72, GitHub Issue #6
 - 起点: issue #72 の grilling（2026-11-22）で確定
 
 ## 背景
 
 item の本文と `specification` ではほかの item へ Markdown のリンクで触れる
-（[フル ID は frontmatter だけに書き、item にはリンクで触れる](full-ids-in-frontmatter-only.md)）。その ADR は、
+（[フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md)）。その ADR は、
 改名でリンクが切れうると書いている。一方で、`mitodoke check` の構造の契約の列挙
 （[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)）
 に、リンク切れは入っていない。`layat #719` も #3 も、リンクの先が実在するかの確認を一回きりにとどめ、

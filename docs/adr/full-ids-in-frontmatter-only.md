@@ -4,7 +4,7 @@ type: adr
 name: "フル ID は frontmatter だけに書き、item にはリンクで触れる"
 description: "フル ID の書き場所を frontmatter の id と relation リストに限り、H1 見出しは name だけにし、本文や specification などの文字列では item へ Markdown リンクで触れる。"
 section: ids-and-filenames
-status: stable
+status: deprecated
 sources:
   - id: "issue-674"
     resource: "https://github.com/yasunori0418/layat/issues/674"
@@ -19,14 +19,26 @@ supersedes:
   - "ADR-bd136f38-c991-46f9-ada9-06499d259a8b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T22:23:22+09:00"
+  at: "2026-11-30T06:41:40+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:27:42+09:00"
 ---
 # フル ID は frontmatter だけに書き、item にはリンクで触れる
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - フル ID を frontmatter の `id:` と relation リストだけに書き、H1 は name だけにし、省略形を使わない → [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md)
+> - 散文と `specification` / `specification_ja` / `origin` では item に Markdown リンクで触れる → [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md)
+> - `<…>` を含む `name` と H1 をコードスパンに入れ、契約テストで検出する → [山括弧を含む name と見出しはコードスパンに入れる](angle-bracket-names-in-code-spans.md)
+> - リンクの直後に name を繰り返さず、契約テストで検出する → [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md)
+> - ファイル名を `<slug>.md` にし、日付と UUID を含めない → [item のファイル名を同じディレクトリで一意な slug だけにする](item-filenames-are-unique-slugs.md)
+> - slug を同じディレクトリで一意にし、起票は既存の出力先を拒み、`index` を使わず、並列の衝突はマージで検出する → [item のファイル名を同じディレクトリで一意な slug だけにする](item-filenames-are-unique-slugs.md)
+> - ID の規約を infrastructure の item の節に置く → 後継なし（ID の規約は規範の item が持つ）
+> - ファイル名の形式を規約文書の表に置く → 後継なし（撤回。置き場所の文書が無い）
+> - 規則に反する ID の防ぎ方を別の ADR に委ねる → 後継なし（防ぎ方は既存の [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md) が決めている）
+
+- ステータス: deprecated
 - 日付: 2026-11-09
 - 関連: GitHub Issue #674, #692
 - 起点: H1 見出しの ID の要否の見直し（2026-11-09）で確定。[フル ID は frontmatter と H1 見出しだけに書き、item にはリンクで触れる](full-ids-in-frontmatter-and-h1.md) を書き直した

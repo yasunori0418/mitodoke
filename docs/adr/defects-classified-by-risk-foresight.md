@@ -13,10 +13,10 @@ origin: "epic #651 の grilling（2026-11-14）で確定"
 justifies:
   - "QA-87b7776a-9ece-42ac-9a56-78daacb42217"
 references:
-  - "ADR-9bec5976-67cd-407a-afa9-3d394a6204ca"
+  - "ADR-bfda5e90-9084-432d-851a-c73a2c49c021"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T01:48:40+09:00"
+  at: "2026-11-30T07:29:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:25:08+09:00"
@@ -25,12 +25,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-14
-- 関連: [欠陥 issue のクローズ時にテスト系 item の欠落を追補する](defect-close-backfills-risks.md), GitHub Issue #651, `docs/agents/triage-labels.md`
+- 関連: [欠陥とフィードバックから学んだことを上流の item へ追補する](defect-and-feedback-backfill-upstream.md), GitHub Issue #651, `docs/agents/triage-labels.md`
 - 起点: epic #651 の grilling（2026-11-14）で確定
 
 ## 背景
 
-[欠陥 issue のクローズ時にテスト系 item の欠落を追補する](defect-close-backfills-risks.md) により、
+[欠陥とフィードバックから学んだことを上流の item へ追補する](defect-and-feedback-backfill-upstream.md) により、
 欠陥の Issue をクローズする前に、その欠陥を捕まえられたはずの risk / test_condition が欠けていな
 かったかを問い、欠けていれば追補する。ただし、問うた結果は Issue ごとの記述に書かれるだけなので、
 リスク分析が欠陥をどれだけ予見できていたかを後から数えられない。
@@ -55,7 +55,7 @@ item を追補した欠陥が「既にあった」と判定されてしまうた
 
 ### 本文の定型行で数える
 
-Issue の本文に分類の行を書き、検索で数える。本文の書式は Issue ごとに崩れやすく、`gh` で件数を
+Issue の本文に分類の行を書き、検索で数える。本文の書式は Issue ごとに崩れやすく、トラッカーで件数を
 数えるには本文を取得して解析する必要がある。固定した語彙で記録すれば、絞り込みの条件だけで件数を
 数えられる。
 

@@ -216,7 +216,7 @@ item_types:
       - quality
       - design
     fields:
-      # docs/dev/definition-of-done.md の項目 ID（DOD-01 …）のリスト。
+      # 完了の定義（Definition of Done）の項目 ID（DOD-01 …）のリスト。
       # 実在する項目かは sara が検証しない。
       - name: dod
         display_name: Definition of Done
@@ -237,7 +237,7 @@ item_types:
 
   # 意思決定の記録。docs/adr/。justifies で 1 本以上の item へ接続する
   # （規則は docs/quality/adr-one-decision-four-sections-justifies-by-contribution.md と
-  # docs/quality/adr-decisions-recorded-and-connected.md、当てはめは docs/adr/README.md）。
+  # docs/quality/adr-decisions-recorded-and-connected.md）。
   - id: adr
     display_name: Architecture Decision Record
     prefix: ADR

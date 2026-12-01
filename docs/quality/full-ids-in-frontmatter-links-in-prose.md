@@ -18,7 +18,7 @@ specification_ja: |
   しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-20T10:17:37+09:00"
+  at: "2026-11-30T06:46:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:29+09:00"
@@ -60,8 +60,10 @@ relation に当たり、`sara query` へ渡しても同じものに当たる。�
 
 根拠の決定は次の ADR が持つ。
 
-- [フル ID は frontmatter だけに書き、item にはリンクで触れる](../adr/full-ids-in-frontmatter-only.md)
-- [ADR は UUID だけで採番する](../adr/adr-uuid-only-numbering.md)
+- [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
+- [山括弧を含む name と見出しはコードスパンに入れる](../adr/angle-bracket-names-in-code-spans.md)
+- [item のファイル名を同じディレクトリで一意な slug だけにする](../adr/item-filenames-are-unique-slugs.md)
+- [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)
 - [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)
 - [sara-id を廃止し sara init を包む起票ラッパーで slug のファイル名を適用する](../adr/sara-new-wrapper-applies-slug-filename.md)
 

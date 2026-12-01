@@ -4,7 +4,7 @@ type: adr
 name: "用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ"
 description: "用語は 1 語 1 ファイルの ubiquitous_term の item で管理し、語の一覧は `docs/ubiquitous-language/index.md` に生成して、`docs/glossary.md` と glossary-index の契約テストは廃止する"
 section: graph-model
-status: stable
+status: deprecated
 sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
@@ -17,14 +17,23 @@ supersedes:
   - "ADR-d3f88093-dc98-4703-af45-df5b27527ffa"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T16:29:14+09:00"
+  at: "2026-11-30T06:43:59+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T22:03:59+09:00"
 ---
 # 用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ
 
-- ステータス: stable
+> **廃止（2026-11-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 用語を 1 語 1 ファイルの `ubiquitous_term` の item で管理し、正名と避ける綴りをフィールドに置く → [用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)
+> - `avoid` には綴りだけを入れ、説明と定義は本文の節に書く → [用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)
+> - 型を relation を 1 本も持たない根にする → [用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)
+> - 親を持たない型を限り、ほかの型の item は upstream relation を 1 本以上張る → [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md)
+> - 語の一覧を `docs/ubiquitous-language/index.md` に生成する → [用語を 1 語 1 ファイルの ubiquitous_term の item で管理する](terms-held-as-one-term-items.md)
+> - 手書きの用語集と、その 1 対 1 を確かめる契約テストを廃止する → 後継なし（完了した一回限りの作業）
+
+- ステータス: deprecated
 - 日付: 2026-11-13
 - 関連: GitHub Issue #719, `docs/ubiquitous-language/index.md`, `dev/scripts/okf-index.sh`
 - 起点: epic #719 の grilling（2026-11-13）で確定

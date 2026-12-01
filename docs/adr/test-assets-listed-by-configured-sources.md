@@ -13,10 +13,10 @@ origin: "2026-11-17 の grilling（Q23・Q27）で確定"
 justifies:
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
 references:
-  - "ADR-e9de8d3d-fcb8-456d-a3af-2338f8080f4f"
+  - "ADR-beea4989-2605-4f06-82a0-14ada2f46b9e"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:30:37+09:00"
+  at: "2026-11-30T06:46:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:59:01+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-17
-- 関連: [test_case の target を resource に改名する](test-case-resource-field.md), GitHub Issue #4
+- 関連: [test_case はテスト資産の識別子を resource に持つ](test-case-resource-holds-asset-identifier.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q23・Q27）で確定
 
 ## 背景

@@ -4,7 +4,7 @@ type: adr
 name: "status を OKF の 3 値にし全ての型に持たせる"
 description: "status を draft / stable / deprecated の 3 値にし、ADR 以外の型にも必須で持たせる"
 section: frontmatter-fields
-status: stable
+status: deprecated
 sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
@@ -16,14 +16,22 @@ supersedes:
   - "ADR-d5304533-00ae-423b-a459-7c67c1cf093c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-29T23:59:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:57:52+09:00"
 ---
 # status を OKF の 3 値にし全ての型に持たせる
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 値を OKF の `draft` / `stable` / `deprecated` の 3 つにし、その意味を決める → [status を OKF の 3 値にし、いまも有効かだけを表す](status-three-okf-values.md)
+> - 提案を棄却した決定の記録も `deprecated` にし、棄却したことは決定節に書く → [status を OKF の 3 値にし、いまも有効かだけを表す](status-three-okf-values.md)
+> - `status` を全ての型で必須にする → [OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない](stricter-than-okf-constraints-and-inspection-points.md)
+> - `supersedes` の先が `deprecated` であることの一方向だけを確かめる → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-design-pair.md)
+> - 日本語の 4 値の写しと、既存の item を `stable` にすること → 後継なし（完了した一回限りの移行の作業）
+
+- ステータス: deprecated
 - 日付: 2026-11-07
 - 関連: GitHub Issue #662, `docs/agents/adr-rules.md`, `dev/tests/adr-supersede.sh`
 - 起点: epic #662 の grilling（2026-11-07）で確定。[提案を棄却した決定は status 不採用 で記録する](adr-status-rejected.md) を書き直した
