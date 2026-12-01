@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:03:51+09:00"
 ---
 # 追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く
 
