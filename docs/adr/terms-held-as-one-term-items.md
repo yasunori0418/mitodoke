@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:43:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:14:19+09:00"
 ---
 # 用語を 1 語 1 ファイルの ubiquitous_term の item で管理する
 
