@@ -3,7 +3,6 @@
 #
 # 実行:
 #   nix develop ./dev -c dev/tests/sara-gap.sh   # devShell から直接
-#   nix flake check ./dev                         # checks.sara-gap 経由
 set -uo pipefail
 
 fail=0

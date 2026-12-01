@@ -5,7 +5,6 @@
 # 実行:
 #   nix develop '.?dir=dev#sara' -c dev/tests/link-text.sh               # devShell / CI から直接
 #   nix develop '.?dir=dev#sara' -c dev/tests/link-text.sh --self-test   # 自己テストだけ
-#   nix flake check ./dev                                                 # checks.link-text 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
