@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:41:32+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:13:22+09:00"
 ---
 # sara check を strict モードで回す
 
