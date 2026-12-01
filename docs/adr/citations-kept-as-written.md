@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:59:13+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:41+09:00"
 ---
 # item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す
 
