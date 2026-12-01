@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:02:33+09:00"
 ---
 # 不正な設定を受け付け、誤った前提で検査する
 
