@@ -25,7 +25,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:21:56+09:00"
+  at: "2026-12-01T14:36:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -118,14 +118,16 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 ## 出典
 
 [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](../adr/model-yaml-full-replacement.md)、
-[sara 品質管理機構の決定は sara_adr 型に分ける](../adr/sara-adr-type-for-doc-process-decisions.md)、[ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](../adr/adr-uuid-ids-and-legacy-type.md)、
-[root は solution と ADR 系の型だけにする](../adr/roots-solution-and-adr-types-only.md)、[sara check を strict モードで回す](../adr/sara-check-strict-mode.md)、
+[組み込みの型を 12 型にし、すべて必須にする](../adr/twelve-builtin-types-all-required.md)、[ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)、
+[親を持たない型を solution・adr・ubiquitous_term に限る](../adr/roots-limited-to-solution-adr-term.md)、[sara check を strict モードで回す](../adr/sara-check-strict-mode.md)、
 [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)、
 [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)、[infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)、
 [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)、[ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)、
 [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)、
-[提案を棄却した決定は status 不採用 で記録する](../adr/adr-status-rejected.md)、[adr の status_note を持たない](../adr/adr-status-note-removed.md)、
-[ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、[ID はフル UUID に統一し 8 文字省略形を使わない](../adr/full-uuid-ids-no-short-form.md)、
+[status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)、[adr の status_note を持たない](../adr/adr-status-note-removed.md)、
+[ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、
+[構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)、
+[フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
 [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)。
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/infrastructure/traceability-verification.md) を下敷きに、mitodoke の構成に合わせて書き起こした。
