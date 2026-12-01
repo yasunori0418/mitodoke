@@ -2,7 +2,7 @@
 id: "QA-b14e0a14-b9c9-4cc6-9b7a-0ce95d30d289"
 type: quality
 name: "risk の level は likelihood と impact から導き、手で決めない"
-description: "risk の likelihood と impact を決まった尺度で採点し、level はその 2 つから導く"
+description: "risk の likelihood と impact を決まった尺度で採点し、level は採点の軸から導く"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
@@ -13,27 +13,30 @@ specification: |
   heaviest direction, and a direction SHALL NOT be left out unless another risk
   explicitly holds it as its own. A risk that a verification gate silently stops
   verifying SHALL inherit the `impact` of what the gate guarded and SHALL name that source
-  with a link. Whether anyone would notice the threat SHALL NOT be scored and SHALL be
-  stated in the prose instead.
-  The `level` SHALL be derived from `likelihood` and `impact` by the matrix in
-  `dev/tests/risk-matrix.tsv` and SHALL NOT be judged by hand. The priority of a
-  `test_condition` SHALL be derived from the highest `level` among the risks it mitigates,
-  and a `test_condition` treated at a different priority SHALL state the reason in its
-  prose.
+  with a link. Whether anyone would notice the threat SHALL NOT be scored on `likelihood`
+  or `impact`; a product that scores it SHALL add a scoring axis for it, and a product
+  that does not SHALL state it in the prose. A product that adds a scoring axis SHALL
+  define how to read its values in its own norms.
+  The `level` SHALL be derived from the values of all scoring axes by the derivation
+  table, which maps each combination of those values to a `level` exactly once, and SHALL
+  NOT be judged by hand. The priority of a `test_condition` SHALL be derived from the
+  highest `level` among the risks it mitigates, and a `test_condition` treated at a
+  different priority SHALL state the reason in its prose.
 specification_ja: |
   `risk` の `likelihood` は脅威を実現する退行がどれだけ入り込みやすいかで採点しなければ
   ならず、`impact` は気付いた後に回復できるかで採点しなければならない。失敗の向きが複数ある
   risk は最も重い向きで採点しなければならない。ある向きは、別の risk がその向きを自身のものと
   して明示的に持つときを除き、外してはならない。自動検証が何も確かめなくなる risk は、その検証が
   守っていた対象の `impact` を引き継がなければならず、引き継ぎ元をリンクで名指ししなければならない。
-  沈黙性は採点してはならず、本文に書かなければならない。`level` は
-  `dev/tests/risk-matrix.tsv` の表で `likelihood` と `impact` から導かなければならず、手で
-  決めてはならない。`test_condition` の優先度は、`mitigates` 先の risk のうち最も高い `level`
-  から導かなければならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に
-  書かなければならない。
+  沈黙性は `likelihood` と `impact` で採点してはならない。沈黙性を採点する製品は、そのための採点の
+  軸を追加しなければならず、追加しない製品は本文に書かなければならない。採点の軸を追加する製品は、
+  その値の読み方を自身の規範に書かなければならない。`level` は、すべての採点の軸の値の組の
+  それぞれをちょうど 1 回ずつ `level` に対応させる導出表で導かなければならず、手で決めてはならない。
+  `test_condition` の優先度は、`mitigates` 先の risk のうち最も高い `level` から導かなければ
+  ならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に書かなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-20T10:17:37+09:00"
+  at: "2026-11-30T06:40:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:41+09:00"
@@ -62,12 +65,16 @@ verified:
 | `medium` | 出荷物が誤動作する（気付かれるかどうかを問わない）が、気付けば再実行や再ビルドで回復できる。 |
 | `low` | 開発の中に閉じ、出荷物には届かない。 |
 
-この軸が問うのは 1 つだけで、**誰かが気付いた後に回復できるか**である。誰かが*気付くかどうか*は
-あえて採点しない（→ [沈黙性を risk のスコア軸にせず本文に書く](../adr/silence-not-a-score-axis.md)）。沈黙性は実在し、記録する
-価値もあるが、脅威の大半が気付かれにくい製品では、これを採点
-すると尺度が飽和して何も順位付けしなくなる。代わりに item の本文に書く。そうすれば、item 群を
-並べ替えるふりをせずに読める形で残る。`medium` の行に「気付かれるかどうかを問わない」と明記
-するのも同じ理由である。気付かれにくいことを理由に、脅威を `high` へ送ってはならない。
+この軸が問うのは 1 つだけで、**誰かが気付いた後に回復できるか**である。誰かが*気付くかどうか*
+（沈黙性）は、組み込みの `likelihood` と `impact` では採点しない
+（→ [組み込みの採点の軸では沈黙性を採点せず、採点する製品は軸を追加する](../adr/silence-not-scored-on-builtin-axes.md)）。
+沈黙性は実在し、記録する価値もあるが、脅威の大半が気付かれずに通る製品では、これを `impact` に
+含めると尺度が飽和して何も順位付けしなくなる。沈黙性を採点したい製品は、そのための採点の軸を追加し、
+その読み方を自身の規範に書く（後述の「追加した採点の軸」）。追加しない製品は item の本文に書く。
+そうすれば、item 群を並べ替えるふりをせずに読める形で残る。`medium` の行に「気付かれるかどうかを
+問わない」と明記するのも同じ理由である
+（→ [risk の impact を気付いた後に回復できるかで採点する](../adr/risk-impact-scored-by-recoverability.md)）。
+気付かれないことを理由に、脅威を `high` へ送ってはならない。
 
 行は上から読み、最初に当てはまる行を採る。行は主語で互いに重ならない。`high` と `medium` は
 利用者が出会うものについて、`low` はリポジトリの外へ出ないものについての行である。したがって
@@ -91,11 +98,26 @@ verified:
 元を本文に名指しする。検証が複数の退行を守るときは、引き継ぎ元にも最も重い向きの規則が働く。
 `high` の退行と `medium` の退行の両方を守る検証は `high` を引き継ぐ。
 
-### `level`: 2 つから導き、手で判断しない
+### 追加した採点の軸
 
-**正は `dev/tests/risk-matrix.tsv` である。** このファイルが 9 つのセルを機械可読な形で並べる。
-下の表は読み物で、データファイルが持つ関係を目で読める形に並べたものにすぎない。導出を変える
-ときは TSV とこの表を同じコミットで直す。
+適用先の製品は、`risk` の独自のフィールドを採点の軸に加えられる
+（→ [適用先の製品が risk の採点の軸を追加できるようにする](../adr/risk-score-axes-added-by-product.md)）。
+追加した軸の値も `high` / `medium` / `low` に限る。その値の読み方はこの item には持たず、
+軸を追加した製品が自身の規範に書く。最も重い向きの規則を追加した軸にどう当てるかも、その読み方に
+含める（→ [追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く](../adr/added-axis-reading-in-product-norm.md)）。
+この item の `likelihood` と `impact` の規則、最も重い向きの規則、引き継ぎの規則は、組み込みの採点の
+規則で、軸を追加しても変わらない。
+
+### `level`: 採点の軸から導き、手で判断しない
+
+導出表は、すべての採点の軸の値の組を過不足なく 1 回ずつ並べ、それぞれに `level` を対応させる。
+軸が n 本なら表は 3 の n 乗行になる
+（→ [level をすべての採点の軸の値の組を並べた 1 つの表で導く](../adr/risk-level-from-all-axis-combinations.md)）。
+既定の表は `likelihood` と `impact` の 2 軸で 9 行である。
+
+**このリポジトリの導出表の正は `dev/tests/risk-matrix.tsv` である。** 書式は TSV の冒頭のコメントが持つ。
+下の表は既定の表の読み物で、データファイルが持つ関係を目で読める形に並べたものにすぎない。導出を
+変えるときは TSV とこの表を同じコミットで直す。
 
 | `likelihood` \ `impact` | `high` | `medium` | `low` |
 |---|---|---|---|
@@ -105,11 +127,12 @@ verified:
 
 この item の他の規則と違い、`level` の導出はレビューでは守らない。`dev/tests/risk-matrix.sh`
 が TSV を読み、`docs/risks/` のすべての item をそれと突き合わせる。`sara check` は各
-フィールドの enum を検証するが、3 つの間の関係は見ない。その隙間をこのテストが埋める。frontmatter
-の 3 フィールドの純粋な対応づけで、解釈する散文が無いので、スクリプトが完全に判定できる。
+フィールドの enum を検証するが、フィールドの間の関係は見ない。その隙間をこのテストが埋める。
+frontmatter の採点の軸と `level` の純粋な対応づけで、解釈する散文が無いので、スクリプトが完全に
+判定できる。
 
 セルと合わない `level` は item の欠陥であり、熟慮した上書きとしては扱わない。ある item について表が
-おかしいと感じるなら、採点を誤っているのは `likelihood` か `impact` である。
+おかしいと感じるなら、採点を誤っているのはいずれかの採点の軸の値である。
 
 ### test_condition の優先度
 
@@ -124,10 +147,13 @@ test_condition の両方に持つと二重管理になり、片方だけが古�
 
 根拠の決定は次の ADR が持つ。
 
-- [risk の impact を検出後の回復可能性で採点する](../adr/risk-impact-as-recoverability.md)
+- [risk の impact を気付いた後に回復できるかで採点する](../adr/risk-impact-scored-by-recoverability.md)
 - [複数の失敗方向を持つ risk は最も重い方向で採点する](../adr/risk-heaviest-direction.md)
-- [自動検証の形骸化は守備対象の impact を継承し、継承元をリンクで名指しする](../adr/gate-risk-inherits-impact-by-link.md)
-- [沈黙性を risk のスコア軸にせず本文に書く](../adr/silence-not-a-score-axis.md)
+- [自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](../adr/check-decay-inherits-guarded-impact.md)
+- [組み込みの採点の軸では沈黙性を採点せず、採点する製品は軸を追加する](../adr/silence-not-scored-on-builtin-axes.md)
+- [適用先の製品が risk の採点の軸を追加できるようにする](../adr/risk-score-axes-added-by-product.md)
+- [level をすべての採点の軸の値の組を並べた 1 つの表で導く](../adr/risk-level-from-all-axis-combinations.md)
+- [追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く](../adr/added-axis-reading-in-product-norm.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/risk-level-derived-from-likelihood-and-impact.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。

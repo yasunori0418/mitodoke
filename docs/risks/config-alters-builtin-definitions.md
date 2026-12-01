@@ -15,7 +15,7 @@ threatens:
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:08:00+09:00"
+  at: "2026-11-30T06:41:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:41+09:00"
@@ -32,12 +32,13 @@ verified:
 - [組み込みの型は 12 型で、すべて必須とする](../requirements/twelve-builtin-types.md): 設定で組み込みの型を
   選ぶか外せる
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
-  設定で `likelihood`・`impact`・`level` の値の集合（low・medium・high）を変えられる
+  設定で `likelihood`・`impact`・`level` や追加した採点の軸の値の集合（low・medium・high）を変えられるか、
+  組み込みの採点の軸を導出表から外せる
 
 どの向きも、適用先の製品が保証する連鎖や採点の尺度を失い、検査が誤った前提で働く点で同じ重さである。
 変更された定義でもモデルは形のうえでは成り立つので、誤りは表に出ない。生成の誤りで組み込みの型が欠ける
 懸念は [設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す](generated-model-diverges-from-config.md)
-が持ち、導出表の 9 通りが揃わないような不正な設定は
+が持ち、導出表の組が揃わないか、採点の軸を追加したのに導出表を定めないような不正な設定は
 [不正な設定を受け付け、誤った前提で検査する](invalid-config-accepted.md) が持つ。
 
 ## 実現性

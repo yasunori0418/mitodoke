@@ -3,7 +3,7 @@ id: "ADR-7178b787-cf37-4753-9cea-12a0d65df410"
 type: adr
 name: "沈黙性を risk のスコア軸にせず本文に書く"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-583"
     resource: "https://github.com/yasunori0418/layat/issues/583"
@@ -21,11 +21,15 @@ references:
   - "ADR-0fd284d6-60dc-4c04-a413-3d7926ae10ac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:08:50+09:00"
+  at: "2026-11-29T23:59:02+09:00"
 ---
 # 沈黙性を risk のスコア軸にせず本文に書く
 
-- ステータス: stable
+> **廃止（2026-11-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [組み込みの採点の軸では沈黙性を採点せず、採点する製品は軸を追加する](silence-not-scored-on-builtin-axes.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-03
 - 関連: [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md), GitHub Issue #583, #303, #292, `docs/agents/sara-graph.md`
 - 起点: Issue #303 の着手前 grilling（2026-08-12）で確定。ADR-0052 §1c と題名の決定を書き直した
