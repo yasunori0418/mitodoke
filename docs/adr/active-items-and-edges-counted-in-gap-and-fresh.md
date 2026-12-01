@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:29+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:03:43+09:00"
 ---
 # 有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える
 
