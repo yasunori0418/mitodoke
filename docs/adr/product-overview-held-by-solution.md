@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:57:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:06+09:00"
 ---
 # 製品の全体像は別の概要文書に置かず solution が持つ
 
