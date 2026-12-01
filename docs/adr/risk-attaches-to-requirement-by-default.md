@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:38:47+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:16+09:00"
 ---
 # risk の張り先は requirement を既定にし、threatens の 1 本ごとに判定する
 
