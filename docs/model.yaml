@@ -450,7 +450,7 @@ item_types:
         display_name: Resource
         field_type: text
         required: true
-        placeholder: internal/engine/engine_test.go
+        placeholder: path/to/test-asset
       - *status_field
       - *stale_after_field
     allowed_targets:
