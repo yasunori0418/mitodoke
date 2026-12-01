@@ -58,7 +58,7 @@
 
 ## 文書の配置と index.md の生成
 
-* [deprecated の item は index.md の末尾の節にまとめる](./deprecated-items-listed-at-index-end.md) - index.md は status が deprecated の item を主題の並びと section の節から外し、末尾の「有効でない item」の節にファイル名順でまとめて出す (stable)
+* [deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](./deprecated-items-listed-unsectioned-at-index-end.md) - index.md は status が deprecated の item を主題の並びと section の節から外し、末尾の「有効でない item」の節に、主題ごとの小見出しを付けずファイル名順でまとめて出す (stable)
 * [文書を 1 ファイル 1 主張の item に分ける](./documents-split-into-one-claim-items.md) - 要求・設計・リスク・テストを 1 ファイル 1 主張の item に分け、紐付けの一貫性をグラフで機械的に確かめる。検証基盤の構成は infrastructure の item に置く。 (stable)
 * [index.md の節は 6 つの型で item の section から生成する](./index-sections-in-six-types.md) - requirement・design・ubiquitous_term・adr・sara_adr・risk の index.md は、item が持つ必須の enum フィールド section ごとに節を分けて生成し、値は item に手で書く (stable)
 * [item の一覧は生成した index.md だけが持つ](./item-lists-held-by-generated-index.md) - 型ごとの item の一覧は okf-index.sh が生成する index.md だけが持ち、手書きの文書は一覧を持たず、item を足したときは index.md を再生成するだけにする (stable)
@@ -199,6 +199,7 @@
 * [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする](./default-strength-fail-structure-report-gaps.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、どの検査も設定で強さを変えられるようにする。 (deprecated)
 * [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、それぞれの列挙を閉じる](./default-strength-with-closed-lists.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、3 つの分類に当たる検査を閉じた列挙で決め、どの検査も設定で強さを変えられるようにする。 (deprecated)
 * [欠陥 issue のクローズ時にテスト系 item の欠落を追補する](./defect-close-backfills-risks.md) - [欠陥はグラフに置かず GitHub Issues で管理する](defects-in-github-issues.md)。グラフのrisk / test_condition は予防の体系だが、起きた欠陥から学ばなければ、ある時点の分析を写したまま古びていく。 (deprecated)
+* [deprecated の item は index.md の末尾の節にまとめる](./deprecated-items-listed-at-index-end.md) - index.md は status が deprecated の item を主題の並びと section の節から外し、末尾の「有効でない item」の節にファイル名順でまとめて出す (deprecated)
 * [ドキュメントは sara のナレッジグラフとして item に分割する](./docs-as-sara-knowledge-graph.md) - layat の仕様・設計・テストは、`docs/spec.md`・`docs/design.md`・`docs/concept.md` と ADR に散文で書かれていた。この形では、要求とリスクの紐付けが一貫しているかを機械的に確かめられない。 (deprecated)
 * [item にできない外部参照は text フィールドへ逃がす](./external-references-as-text-fields.md) - ADR は GitHub の Issue や、決定の起点になったセッションを参照する。これらは sara の item ではないので、relation では表せない。relation の参照先は実在する item でなければならず、実在しない ID は破損した参照として検出される。 (deprecated)
 * [フル ID は frontmatter と H1 見出しだけに書き、item にはリンクで触れる](./full-ids-in-frontmatter-and-h1.md) - フル ID の書き場所を frontmatter と H1 見出しに限り、`specification` などの文字列でも item へは Markdown リンクで触れ、ファイル名は `<slug>.md` にする。 (deprecated)
