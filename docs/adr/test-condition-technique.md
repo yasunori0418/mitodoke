@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T12:24:08+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:14:46+09:00"
 ---
 # test_condition に、テストケースへ展開するテスト設計の技法を technique で持たせる
 
