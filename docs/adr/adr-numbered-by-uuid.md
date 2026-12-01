@@ -18,6 +18,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:57:46+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:14+09:00"
 ---
 # ADR も UUID で採番する
 
