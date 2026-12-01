@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-01T15:10:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:15:06+09:00"
 ---
 # テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする
 
