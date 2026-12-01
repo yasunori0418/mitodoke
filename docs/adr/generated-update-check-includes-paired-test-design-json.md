@@ -24,6 +24,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T15:30:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:10:45+09:00"
 ---
 # generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える
 
