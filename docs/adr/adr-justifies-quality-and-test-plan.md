@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:44+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:09+09:00"
 ---
 # ADR の justifies 対象を specification を持つ全型に広げる
 
