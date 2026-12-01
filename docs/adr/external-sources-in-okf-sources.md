@@ -18,6 +18,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:09:54+09:00"
 ---
 # item にできない外部の出典は relation にせず、OKF の sources に URL で書く
 
