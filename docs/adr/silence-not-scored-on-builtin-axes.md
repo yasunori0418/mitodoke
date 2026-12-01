@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:13:51+09:00"
 ---
 # 組み込みの採点の軸では沈黙性を採点せず、採点する製品は軸を追加する
 
