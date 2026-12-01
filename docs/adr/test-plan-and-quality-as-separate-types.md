@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:44:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:15:10+09:00"
 ---
 # テスト計画と品質方針を別々の型で受ける
 
