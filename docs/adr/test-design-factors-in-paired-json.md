@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T13:05:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:15:00+09:00"
 ---
 # テスト設計の因子を、test_condition と同じ slug の対の JSON に置く
 

@@ -39,6 +39,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:00:01+09:00"
 ---
 # level の導出表は設定で変えられ、設定が無ければ既定の表を使う
 

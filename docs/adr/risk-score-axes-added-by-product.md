@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:56+09:00"
 ---
 # 適用先の製品が risk の採点の軸を追加できるようにする
 

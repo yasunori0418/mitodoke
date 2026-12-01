@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:43:21+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:13:16+09:00"
 ---
 # 親を持たない型を solution・adr・ubiquitous_term に限る
 

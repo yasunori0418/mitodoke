@@ -29,6 +29,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T12:27:21+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:53+09:00"
 ---
 # 構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる
 

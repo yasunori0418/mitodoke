@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:18+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:14:08+09:00"
 ---
 # 用語の index.md はリンク文字列に name_ja を添える
 

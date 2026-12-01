@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:00:42+09:00"
 ---
 # ドキュメントグラフの読み込みを 1 つの結果にまとめる
 

@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:29+09:00"
 ---
 # level をすべての採点の軸の値の組を並べた 1 つの表で導く
 

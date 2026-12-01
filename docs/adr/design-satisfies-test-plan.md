@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:09:14+09:00"
 ---
 # design の satisfies 対象に test_plan を含める
 

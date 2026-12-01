@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:13:03+09:00"
 ---
 # 採点の軸と level の値を low・medium・high に固定する
 

@@ -12,6 +12,9 @@ status: stable
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T12:19:40+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:16:18+09:00"
 ---
 # test design technique
 

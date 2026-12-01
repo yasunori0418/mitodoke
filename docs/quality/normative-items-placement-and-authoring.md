@@ -38,6 +38,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:45+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:55:23+09:00"
 ---
 # 規範は 1 ファイル 1 item のグラフが持ち、item の一覧は生成した index.md だけが持つ
 

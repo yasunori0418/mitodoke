@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:52:00+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:58:49+09:00"
 ---
 # 文書の契約と関係の制約を検査する
 

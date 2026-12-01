@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-01T14:36:07+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:09:10+09:00"
 ---
 # deprecated の item は index.md の末尾の節に、主題で分けずにまとめる
 

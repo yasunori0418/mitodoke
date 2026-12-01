@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:35:26+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:02+09:00"
 ---
 # mitodoke 自身の手順書とテストチャーターを tests/manual/ の下に置く
 

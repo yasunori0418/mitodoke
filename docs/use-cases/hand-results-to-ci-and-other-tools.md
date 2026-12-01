@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:50:38+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:59:01+09:00"
 ---
 # 結果を CI やほかのツールへ渡す
 

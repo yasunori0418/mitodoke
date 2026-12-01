@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:37+09:00"
 ---
 # 自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする
 

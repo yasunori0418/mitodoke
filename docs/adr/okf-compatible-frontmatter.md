@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:34:32+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:11:58+09:00"
 ---
 # OKF v0.2 と互換の frontmatter キーを item に足す
 

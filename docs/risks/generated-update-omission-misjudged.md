@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:51:42+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:02:47+09:00"
 ---
 # generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る
 

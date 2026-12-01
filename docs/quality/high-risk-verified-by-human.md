@@ -30,6 +30,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:14:11+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:56:11+09:00"
 ---
 # level が high の risk と、有効な solution と use_case は人が確かめた記録を持つ
 

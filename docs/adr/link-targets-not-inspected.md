@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:33:26+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:11:32+09:00"
 ---
 # 散文のリンクの先の実在は check で検査せず、既存のリンクチェッカに任せる
 

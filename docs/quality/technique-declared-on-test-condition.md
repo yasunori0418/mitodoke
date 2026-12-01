@@ -11,6 +11,9 @@ derives_from:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T12:22:55+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:58:39+09:00"
 ---
 # テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く
 

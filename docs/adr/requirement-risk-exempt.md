@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:38:14+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:12+09:00"
 ---
 # requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す
 

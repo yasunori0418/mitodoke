@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:47+09:00"
 ---
 # level の導出表を設定で変えられるようにし、設定が無ければ既定の表を使う
 

@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:57:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:18+09:00"
 ---
 # ADR は単独で覆せる決定ごとに 1 本にする
 

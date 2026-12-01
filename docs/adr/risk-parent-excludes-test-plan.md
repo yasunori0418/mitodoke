@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:39:58+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:52+09:00"
 ---
 # risk の親に test_plan を含めない
 

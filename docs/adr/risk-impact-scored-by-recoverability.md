@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-29T23:56:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:12:25+09:00"
 ---
 # risk の impact を気付いた後に回復できるかで採点する
 

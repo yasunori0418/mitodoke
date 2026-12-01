@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:27:25+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:10:34+09:00"
 ---
 # frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ
 

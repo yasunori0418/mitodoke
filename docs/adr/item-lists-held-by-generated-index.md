@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:32:48+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:11:26+09:00"
 ---
 # item の一覧は生成した index.md だけが持つ
 
