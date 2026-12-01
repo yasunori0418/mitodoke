@@ -24,8 +24,8 @@ satisfies:
   - "QA-ae2f173b-e4b1-412b-8b1f-bcdc38b46170"
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T07:21:57+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T13:58:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -123,9 +123,9 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)、
 [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)、[infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)、
 [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)、[ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)、
-[item にできない外部参照は text フィールドへ逃がす](../adr/external-references-as-text-fields.md)、
+[item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)、
 [提案を棄却した決定は status 不採用 で記録する](../adr/adr-status-rejected.md)、[adr の status_note を持たない](../adr/adr-status-note-removed.md)、
-[ADR の失効は supersedes と 廃止 で表す](../adr/adr-supersedes-and-deprecated-status.md)、[ID はフル UUID に統一し 8 文字省略形を使わない](../adr/full-uuid-ids-no-short-form.md)、
+[ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、[ID はフル UUID に統一し 8 文字省略形を使わない](../adr/full-uuid-ids-no-short-form.md)、
 [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)。
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/infrastructure/traceability-verification.md) を下敷きに、mitodoke の構成に合わせて書き起こした。
