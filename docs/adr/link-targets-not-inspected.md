@@ -19,8 +19,8 @@ references:
   - "ADR-45ec90f9-db2d-4e2b-9e82-79c53da9a073"
   - "ADR-02a75db6-70cd-4fca-bc17-ae8918c4cafd"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:46:18+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-01T15:11:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:33:26+09:00"
@@ -38,7 +38,7 @@ item の本文と `specification` ではほかの item へ Markdown のリンク
 （[フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md)）。その ADR は、
 改名でリンクが切れうると書いている。一方で、`mitodoke check` の構造の契約の列挙
 （[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)）
-に、リンク切れは入っていない。`layat #719` も #3 も、リンクの先が実在するかの確認を一回きりにとどめ、
+に、リンク切れは入っていない。#3 を含むこれまでの作業は、リンクの先が実在するかの確認を一回きりにとどめ、
 常設の契約テストにしなかった。散文のリンクの先の実在を `check` で検査するかが決まっていなかった。
 
 ## 決定
