@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-30T06:45:17+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:14:40+09:00"
 ---
 # test_case はテスト資産の識別子を resource に持つ
 
