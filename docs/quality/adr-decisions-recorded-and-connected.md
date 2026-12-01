@@ -32,6 +32,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:53:39+09:00"
 ---
 # 設計判断は ADR に記録し、改訂の書き戻しと item への接続を同じ変更の中で完了させる
 
