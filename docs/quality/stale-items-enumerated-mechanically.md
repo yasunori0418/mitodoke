@@ -63,6 +63,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T21:54:22+09:00"
 ---
 # 上流より古い item と generated の更新漏れは機械的に列挙する
 
