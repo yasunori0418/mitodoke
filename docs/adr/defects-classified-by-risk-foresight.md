@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:25:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-01T22:08:58+09:00"
 ---
 # 欠陥を既存の RISK / TC に辿れたかで分類して数える
 
