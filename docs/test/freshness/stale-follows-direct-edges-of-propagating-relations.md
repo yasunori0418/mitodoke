@@ -10,7 +10,7 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:38:29+09:00"
+  at: "2026-12-02T23:43:46+09:00"
 ---
 # 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 
@@ -43,7 +43,8 @@ generated:
   `follows`。risk が採点した向きを拾うため、7 つのすべてを選ぶ
 - 辿らない組み込みの relation: 上流を向く `justifies` を規則 3 で、peer の `depends_on`・`supersedes`・
   `references` を規則 4 で選ぶ
+- 辿らない独自の relation: 伝播を宣言していない、上流を向く独自の relation を規則 3 で選ぶ
 
 「上流を向いている」は、組み込みの relation と同じく、relation を宣言している item が下流で、指されている
-item が上流であることを指す。独自の relation でどちらの端を下流にするかは要件が決めていないので、規則 2 の
-test_case には、組み込みの relation と同じ向きの辺を選ぶ。
+item が上流であることを指す。独自の relation でどちらの端を下流にするかは要件が決めていないので、独自の relation
+を選ぶ規則の test_case には、組み込みの relation と同じ向きの辺を選ぶ。
