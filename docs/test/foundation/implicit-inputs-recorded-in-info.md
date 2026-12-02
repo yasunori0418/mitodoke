@@ -1,0 +1,41 @@
+---
+id: "TC-a16de2d2-88d7-42af-83b9-bdbfcac01594"
+type: test_condition
+name: "エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する"
+description: "エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する"
+technique: decision_table
+status: stable
+mitigates:
+  - "RISK-5b8d2eda-2f0d-4fd1-838f-4a6a93900e47"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-02T23:24:24+09:00"
+---
+
+# エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する
+
+## 検証のテーマ
+
+結果エンベロープが、作業ディレクトリを `workingDirectory` に出し、読んだ設定ファイルの絶対パスと、実際に使った
+暗黙の入力の値だけを `info` に記録することを確かめる。
+[設定ファイルは作業ディレクトリから読み、作業ディレクトリを workingDirectory に、設定ファイルのパスと暗黙の入力を info に記録する](../../requirements/config-discovery-and-record.md)
+は、作業ディレクトリを `info` に書かないこと、設定ファイルの絶対パスを `--config` の有無に依らず記録すること、
+環境変数 `MITODOKE_GENERATED_BY` の値と設定のコマンドから作った人の識別子を使ったときだけ記録すること、`info` の
+キーをキャメルケースにすることを定める。記録の仕方は
+[結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md) が持つ。
+
+[設定ファイルを上のディレクトリから拾うか、読んだ設定と暗黙の入力を info に誤って記録する](../../risks/config-discovery-or-info-record-wrong.md)
+の向きのうち、設定ファイルの絶対パスや暗黙の入力を `info` に記録しない向き、`--by` が優先されて使わなかった
+環境変数の値を記録する向き、作業ディレクトリを `info` に書く向きを拾う。
+
+## テスト設計
+
+技法は `decision_table` にした。記録する値は「`--config` で指した」「`--by` を渡した」「環境変数
+`MITODOKE_GENERATED_BY` がある」「設定のコマンドの出力から人の識別子を作った」の 4 つの条件の組で決まり、同じ
+環境変数でも `--by` の有無で記録するかが分かれるからである。条件と動作は前記の要件の文面から取った。
+
+どの規則でも、`info` のキーがキャメルケースであることを合わせて確かめる。「人の識別子を作った」規則は `new` の
+端末からの実行なので、疑似端末で流す。
+
+要件は、設定のコマンドから人の識別子を作ったときに `info` へ記録する規則が `verify` にも及ぶかを決めていない。
+そのため `verify` の規則は入れていない。

@@ -1,0 +1,14 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "設定ファイルの所在",
+      "classes": [
+        { "name": "--config で指したファイル", "valid": true },
+        { "name": "--config を省き、作業ディレクトリにある", "valid": true },
+        { "name": "--config を省き、作業ディレクトリにも上のディレクトリにもある", "valid": true },
+        { "name": "--config を省き、作業ディレクトリに無く上のディレクトリにある", "valid": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "item が表すもの",
+      "classes": [
+        { "name": "文書", "valid": true },
+        { "name": "読み飛ばされたファイル", "valid": true },
+        { "name": "書いたファイル", "valid": true }
+      ]
+    },
+    {
+      "name": "設定ファイルの場所",
+      "classes": [
+        { "name": "作業ディレクトリ", "valid": true },
+        { "name": "--config で指した、作業ディレクトリと別のディレクトリ", "valid": true }
+      ]
+    }
+  ]
+}

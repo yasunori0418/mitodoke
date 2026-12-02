@@ -1,0 +1,41 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "組が失敗の指摘を持つ",
+    "組が報告の指摘を持つ"
+  ],
+  "actions": [
+    "status を failed にし、指摘を error に E_MITODOKE_ の接頭辞のコードで置く",
+    "status を success にし、指摘を warnings に W_MITODOKE_ の接頭辞のコードで置く",
+    "item にしない"
+  ],
+  "rules": [
+    {
+      "when": {
+        "組が失敗の指摘を持つ": "Y",
+        "組が報告の指摘を持つ": "-"
+      },
+      "then": [
+        "status を failed にし、指摘を error に E_MITODOKE_ の接頭辞のコードで置く"
+      ]
+    },
+    {
+      "when": {
+        "組が失敗の指摘を持つ": "N",
+        "組が報告の指摘を持つ": "Y"
+      },
+      "then": [
+        "status を success にし、指摘を warnings に W_MITODOKE_ の接頭辞のコードで置く"
+      ]
+    },
+    {
+      "when": {
+        "組が失敗の指摘を持つ": "N",
+        "組が報告の指摘を持つ": "N"
+      },
+      "then": [
+        "item にしない"
+      ]
+    }
+  ]
+}

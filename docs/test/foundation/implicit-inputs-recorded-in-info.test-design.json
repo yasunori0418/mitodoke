@@ -1,0 +1,81 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "--config で指した",
+    "--by を渡した",
+    "環境変数 MITODOKE_GENERATED_BY がある",
+    "設定のコマンドの出力から人の識別子を作った"
+  ],
+  "actions": [
+    "workingDirectory に作業ディレクトリを出し、info に書かない",
+    "info に読んだ設定ファイルの絶対パスを記録する",
+    "info に環境変数の値を記録する",
+    "info に環境変数の値を記録しない",
+    "info に人の識別子を記録する"
+  ],
+  "rules": [
+    {
+      "when": {
+        "--config で指した": "-",
+        "--by を渡した": "Y",
+        "環境変数 MITODOKE_GENERATED_BY がある": "Y",
+        "設定のコマンドの出力から人の識別子を作った": "N"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に読んだ設定ファイルの絶対パスを記録する",
+        "info に環境変数の値を記録しない"
+      ]
+    },
+    {
+      "when": {
+        "--config で指した": "-",
+        "--by を渡した": "N",
+        "環境変数 MITODOKE_GENERATED_BY がある": "Y",
+        "設定のコマンドの出力から人の識別子を作った": "N"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に読んだ設定ファイルの絶対パスを記録する",
+        "info に環境変数の値を記録する"
+      ]
+    },
+    {
+      "when": {
+        "--config で指した": "-",
+        "--by を渡した": "N",
+        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "設定のコマンドの出力から人の識別子を作った": "Y"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に読んだ設定ファイルの絶対パスを記録する",
+        "info に人の識別子を記録する"
+      ]
+    },
+    {
+      "when": {
+        "--config で指した": "Y",
+        "--by を渡した": "N",
+        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "設定のコマンドの出力から人の識別子を作った": "N"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に読んだ設定ファイルの絶対パスを記録する"
+      ]
+    },
+    {
+      "when": {
+        "--config で指した": "N",
+        "--by を渡した": "N",
+        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "設定のコマンドの出力から人の識別子を作った": "N"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に読んだ設定ファイルの絶対パスを記録する"
+      ]
+    }
+  ]
+}

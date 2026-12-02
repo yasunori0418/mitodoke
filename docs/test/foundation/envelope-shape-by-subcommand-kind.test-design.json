@@ -1,0 +1,50 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "ファイルを書くサブコマンドである",
+    "--check を付けた"
+  ],
+  "actions": [
+    "results[] の要素を 1 つにし、subject.name を documents にする",
+    "dryRun を false にする",
+    "dryRun を true にする",
+    "書いたファイルを 1 つずつ item で表し、changes[] に add か modify を並べる",
+    "changes[] に書くはずだった変更を並べ、差分のあるファイルを status が failed の item で表す",
+    "changes[] を出さない"
+  ],
+  "rules": [
+    {
+      "when": {
+        "ファイルを書くサブコマンドである": "Y",
+        "--check を付けた": "N"
+      },
+      "then": [
+        "results[] の要素を 1 つにし、subject.name を documents にする",
+        "dryRun を false にする",
+        "書いたファイルを 1 つずつ item で表し、changes[] に add か modify を並べる"
+      ]
+    },
+    {
+      "when": {
+        "ファイルを書くサブコマンドである": "Y",
+        "--check を付けた": "Y"
+      },
+      "then": [
+        "results[] の要素を 1 つにし、subject.name を documents にする",
+        "dryRun を true にする",
+        "changes[] に書くはずだった変更を並べ、差分のあるファイルを status が failed の item で表す"
+      ]
+    },
+    {
+      "when": {
+        "ファイルを書くサブコマンドである": "N",
+        "--check を付けた": "-"
+      },
+      "then": [
+        "results[] の要素を 1 つにし、subject.name を documents にする",
+        "dryRun を true にする",
+        "changes[] を出さない"
+      ]
+    }
+  ]
+}

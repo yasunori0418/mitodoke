@@ -1,0 +1,29 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "時刻の書式",
+      "classes": [
+        { "name": "UTC オフセット付きで秒まで", "valid": true },
+        { "name": "小数の秒を持つ", "valid": true },
+        { "name": "Z を付けた", "valid": true },
+        { "name": "UTC オフセットを持たない", "valid": false }
+      ]
+    },
+    {
+      "name": "現在時刻との前後",
+      "classes": [
+        { "name": "現在時刻より前", "valid": true },
+        { "name": "現在時刻より先", "valid": false }
+      ]
+    },
+    {
+      "name": "時刻を持つキー",
+      "classes": [
+        { "name": "generated.at", "valid": true },
+        { "name": "verified[].at", "valid": true },
+        { "name": "stale_after", "valid": true }
+      ]
+    }
+  ]
+}
