@@ -26,11 +26,11 @@ generated:
 - `index` と `model` の `--check` は、差分があれば exit code 1 で終わる
 - item が 0 件のグラフでは exit code 0 で終わる
 
-最後の点は
+exit code の 0・1・2 の意味は
+[CLI の受け入れは、写した契約テストで確かめる](../../test-plan/acceptance-by-copied-contract-tests.md) が揃える対象に
+挙げる。item が 0 件の点は
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
-の「読めない入力」の規則が定め、
-[CLI の受け入れは、写した契約テストで確かめる](../../test-plan/acceptance-by-copied-contract-tests.md) のとおり
-受け入れテストで確かめる。
+の「読めない入力」の規則が定める。
 
 [exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う](../../risks/subcommand-interface-drift.md)
 の向きのうち、exit code の 0・1・2 の意味がサブコマンドによって違う向き、`--json` を持たないサブコマンドがある向き、
