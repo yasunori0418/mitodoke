@@ -1,0 +1,16 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "識別子のコマンドの結果",
+      "classes": [
+        { "name": "1 行で二重引用符とバックスラッシュを含まない出力", "valid": true },
+        { "name": "空の出力", "valid": false },
+        { "name": "複数行の出力", "valid": false },
+        { "name": "二重引用符を含む出力", "valid": false },
+        { "name": "バックスラッシュを含む出力", "valid": false },
+        { "name": "コマンドの失敗", "valid": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+---
+id: "TC-888bce98-ad23-4b7b-9509-bef05821c91e"
+type: test_condition
+name: "generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる"
+description: "generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる"
+technique: decision_table
+status: stable
+mitigates:
+  - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-02T23:26:24+09:00"
+---
+# generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる
+
+## 検証のテーマ
+
+generated の更新漏れの判定が、基準のリビジョンとの差分で本文に数える範囲が変わり、かつ `generated.at` が
+時刻として変わっていない item だけを挙げることを確かめる。本文に数える範囲は、
+[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
+と
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+の generated の更新漏れの規則に従う。
+
+拾う失敗の向きは、
+[generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る](../../risks/generated-update-omission-misjudged.md)
+の 1〜5 つめで、`specification` と対の JSON の変化を数えずに見逃す向き、ほかの frontmatter のキーや対の
+JSON の書式だけの差を数えて余分に報告する向き、`generated.at` の表記だけの書き換えを変更とみなして見逃す
+向きである。risk は本文の変更を数えずに見逃す向きで採点している。どれも更新漏れの定義という同じ規則を
+確かめるので、1 本にまとめた。
+
+## テスト設計
+
+技法はデシジョンテーブルにする。挙げるかは、本文に数える箇所のどれが変わったかと、`generated.at` が時刻
+として変わったかの組で決まる。本文に数える箇所は 3 つの条件に分け、どれか 1 つが Y で `generated.at` が
+変わっていなければ挙げる。base と比べる対の JSON を JSON として読めないときは、ほかの条件に依らず検査を
+失敗にする。
+
+条件と規則は、両方の要件の generated の更新漏れの段落から取った。各規則の中で test_case を選ぶときの
+内訳は次のとおりとする。
+
+- frontmatter の外の行: 本文の行の変更
+- `specification`: `specification` と `specification_<言語>` の変更
+- 対の JSON: 中身の変化、追加、削除、git が追跡していない JSON、配列の順の差
+- 3 つの条件がすべて N の変更: `name`・`description`・`status`・relation・OKF のキーの変更、対の JSON の
+  キーの順と空白だけの差、中身が同じまま `test_condition` と一緒に改名した対の JSON
+- `generated.at` の表記だけを書き換えて同じ時刻を指すものは、「時刻として変わった」を N とする

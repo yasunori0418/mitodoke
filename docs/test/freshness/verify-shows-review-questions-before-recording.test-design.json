@@ -1,0 +1,10 @@
+{
+  "technique": "combinatorial",
+  "factors": [
+    { "name": "記録する item の型", "levels": ["solution", "use_case", "それ以外の型"] },
+    { "name": "実行の経路", "levels": ["item を指定する実行", "item を指定しない対話の実行"] },
+    { "name": "その型を指す確認の問い", "levels": ["1 つ", "適用先の製品が足した問いを含む複数"] }
+  ],
+  "constraints": [],
+  "strength": 2
+}
