@@ -2,4 +2,18 @@
 
 ## テスト条件（`test_condition`）
 
+* [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](./config-read-from-working-directory.md) - 設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない
+* [どのサブコマンドの --json も、results\[\] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes\[\] を出す](./envelope-shape-by-subcommand-kind.md) - どのサブコマンドの --json も、results[] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes[] を出す
+* [指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる](./finding-code-and-status-follow-strength.md) - 指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる
+* [人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる](./human-record-only-from-terminal.md) - 人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる
+* [エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する](./implicit-inputs-recorded-in-info.md) - エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する
+* [文書を表す item の label は文書の name になり、文書の ID を持たない item の key と label は設定ファイルのあるディレクトリからの相対パスになる](./item-key-and-label.md) - 文書を表す item の label は文書の name になり、文書の ID を持たない item の key と label は設定ファイルのあるディレクトリからの相対パスになる
+* [sara の挙動に依る入力の fixture に対して、mitodoke の結果と exit code は固定した期待と一致する](./sara-dependent-results-match-expectations.md) - sara の挙動に依る入力の fixture に対して、mitodoke の結果と exit code は固定した期待と一致する
+* [どのサブコマンドも --json を受け付けて exit code の 0・1・2 を同じ意味で使い、index と model の --check は差分があれば exit code 1 で終わる](./subcommand-common-interface.md) - どのサブコマンドも --json を受け付けて exit code の 0・1・2 を同じ意味で使い、index と model の --check は差分があれば exit code 1 で終わる
+* [既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る](./text-output-in-english.md) - 既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る
+* [時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified\[\].at を違反にする](./timestamp-accepted-formats.md) - 時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified[].at を違反にする
+* [時刻は文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じとみなす](./timestamp-compared-as-instant.md) - 時刻は文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じとみなす
+* [new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く](./timestamp-written-in-local-offset.md) - new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く
+* [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、欠けたグラフのまま検査も書き込みも進まない](./unreadable-input-stops-processing.md) - ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、欠けたグラフのまま検査も書き込みも進まない
+
 ## テストケース（`test_case`）
