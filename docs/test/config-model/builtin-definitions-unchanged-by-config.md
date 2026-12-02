@@ -9,7 +9,7 @@ mitigates:
   - "RISK-bae814d8-9483-4d58-adad-30b0c076fbcf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:44:03+09:00"
+  at: "2026-12-02T23:59:58+09:00"
 ---
 
 # 生成したモデルの組み込みの型・relation・フィールドは、組み込みの型の allowed_targets への独自の型の追加を除いて、設定によらず同じになる
@@ -41,10 +41,19 @@ generated:
 
 条件と結果は [組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md)
 と [組み込みの型は 12 型で、すべて必須とする](../../requirements/twelve-builtin-types.md) から取った。
-1 つ目の条件の「変更」には、組み込みの型の relation を足すことを数え、フィールドを足すことは数えない。
-組み込みの型から張れる relation を足す設定は、新しい relation でも既存の relation の張り先でも、張り先が
-独自の型なら 2 つ目の規則に、組み込みの型なら 3 つ目の規則に入る。組み込みの型へ独自のフィールドを足す
-設定は 1 つ目の規則に入る。[level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../../requirements/risk-matrix-configuration.md)
-が許す、risk の型へ採点の軸のフィールドを足す設定もこの規則に入る。
+1 つ目の条件の「変更」には、組み込みの型から張れる relation を足すこと（新しい relation と、既存の relation の
+張り先の両方）を数え、組み込みの型へ独自のフィールドを足すことは数えない。relation を足すことを数えるのは、
+[組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md) が、
+組み込みの型から独自の型へ張れる relation（`allowed_targets`）を加えることを、禁止に対する例外として挙げて
+いるからである。フィールドを足すことを数えないのは、
+[独自の型・relation・フィールドは追加だけを許す](../../adr/custom-definitions-additive-only.md) が
+`infrastructure.dod` を設定に書く独自のフィールドとし、
+[level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../../requirements/risk-matrix-configuration.md)
+が risk の型へ採点の軸のフィールドを足せるとしていて、どちらも組み込みの型への独自のフィールドの追加を許して
+いるからである。
+
+組み込みの型から張れる relation か、その張り先を足す設定は、張り先が独自の型なら 2 つ目の規則に、組み込みの型
+なら 3 つ目の規則に入る。組み込みの型へ独自のフィールドを足す設定は、risk の型へ採点の軸のフィールドを足す
+設定を含めて 1 つ目の規則に入る。
 組み込みの定義を削除または変更しようとする設定を誤りとして拒むのか、無視して生成するのかを要件が決めていない
 ので、結果は「組み込みの定義を変えない」とだけ書き、拒むか無視するかは規則に入れていない。
