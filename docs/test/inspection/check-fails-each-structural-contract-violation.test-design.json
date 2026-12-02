@@ -1,0 +1,44 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "item の frontmatter と置き場所",
+      "classes": [
+        { "name": "違反の無い item", "valid": true },
+        { "name": "既存の item の description の欠け", "valid": true },
+        { "name": "at が generated.at より前の verified の要素", "valid": true },
+        { "name": "小数の秒か Z を持つ時刻", "valid": true },
+        { "name": "OKF のキーの形の違反", "valid": false },
+        { "name": "現在時刻より先の generated.at", "valid": false },
+        { "name": "現在時刻より先の verified の at", "valid": false },
+        { "name": "1 つの mapping の verified", "valid": false },
+        { "name": "generated の欠け", "valid": false },
+        { "name": "status の欠け", "valid": false },
+        { "name": "宣言の無いキー", "valid": false },
+        { "name": "ほかの型だけで宣言されたフィールド", "valid": false },
+        { "name": "covers だけを持つ test_case", "valid": false },
+        { "name": "follows だけを持つ test_case", "valid": false },
+        { "name": "型ごとの置き場所と合わない item", "valid": false },
+        { "name": "docs/test の外に置いた test_case", "valid": false },
+        { "name": "導出表と合わない level", "valid": false },
+        { "name": "solution の stale_after の欠け", "valid": false },
+        { "name": "deprecated でない supersedes の先", "valid": false },
+        { "name": "ID の置き場所の違反", "valid": false },
+        { "name": "生成し直した結果と食い違う index.md", "valid": false },
+        { "name": "test_case を持たないテスト資産", "valid": false },
+        { "name": "2 か所以上の出どころから出たテスト資産", "valid": false }
+      ]
+    },
+    {
+      "name": "テスト設計の対の JSON",
+      "classes": [
+        { "name": "対が揃い Schema に合う JSON", "valid": true },
+        { "name": "孤立した JSON", "valid": false },
+        { "name": "JSON の欠け", "valid": false },
+        { "name": "technique の不一致", "valid": false },
+        { "name": "JSON として読めないファイル", "valid": false },
+        { "name": "Schema に合わない JSON", "valid": false }
+      ]
+    }
+  ]
+}

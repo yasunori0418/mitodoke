@@ -1,0 +1,33 @@
+---
+id: "TC-c04af9e4-8f4f-49b9-bd2c-8262b1ced746"
+type: test_condition
+name: "check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする"
+description: "check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする"
+technique: decision_table
+status: stable
+mitigates:
+  - "RISK-9b097a3d-e946-4c81-b940-cca8816b33d2"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-02T23:22:43+09:00"
+---
+
+# check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする
+
+## 検証のテーマ
+
+`check` が指摘ごとに、その検査の強さの設定か、設定が無ければ既定の強さで、失敗か報告かを決めることを
+確かめる。強さの単位は検査ごとである。単体の `gap` と `fresh` は強さの設定に従わず、該当した組をすべて
+失敗にする。確かめるのは失敗か報告かと exit code までで、指摘のコードの接頭辞や item の `status` は扱わない。
+
+拾う失敗の向きは、[強さの設定が働かず、失敗にする指摘を報告として扱うか、読み込みの前提まで設定で緩む](../../risks/strength-setting-misapplied.md) のうち、設定で失敗にした指摘を報告として扱う向き（既定で失敗の構造の
+契約を設定なしで報告にする向きを含む）と、設定で報告にした指摘を失敗として扱う向きである。前者でこの risk
+は採点されている。あわせて、[check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md) が定める、単体の `gap` と `fresh` と `check` の分かれ目を誤る向きを
+拾う。
+
+## テスト設計
+
+実行するサブコマンド、強さの設定の有無と値、既定の強さの組み合わせで失敗か報告かが決まるので、
+decision_table を選んだ。条件は [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md) の既定の強さと設定、[check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md) の単体の `gap` と `fresh`
+の扱いから取った。既定の強さを決める条件は、構造の契約かどうかの 1 つにまとめた。つながりの欠けと見直しの
+義務は、どちらも既定で報告になるためである。
