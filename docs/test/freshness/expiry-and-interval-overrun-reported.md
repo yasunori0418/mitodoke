@@ -9,7 +9,7 @@ mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:26:25+09:00"
+  at: "2026-12-02T23:38:29+09:00"
 ---
 # fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする
 
@@ -26,6 +26,8 @@ item だけで、起点に間隔の日数を加えた時刻より先の `stale_a
 [人の確認の無い item、期限切れ、間隔の超過の報告で、数える verified か起点を誤る](../../risks/unverified-or-expiry-report-wrong.md)
 の 4 つめの後半（間隔を設定していない型を検査する）と、期限切れと間隔の超過の判定そのものの誤りである。
 間隔を設定のどこに書くかは要件が決めていないので、この test_condition では型に間隔があるかだけを条件にする。
+`stale_after` を持たない item の扱いも要件が決めていないので、この test_condition では `stale_after` を
+持つ item だけを扱う。
 
 ## テスト設計
 

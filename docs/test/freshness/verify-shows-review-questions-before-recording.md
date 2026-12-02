@@ -9,7 +9,7 @@ mitigates:
   - "RISK-59e34329-93d8-4f98-bc15-b90fa3c3633c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:26:24+09:00"
+  at: "2026-12-02T23:38:29+09:00"
 ---
 # verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
 
@@ -27,10 +27,12 @@ generated:
 
 ## テスト設計
 
-技法は組み合わせテストにする。問いの表示は、記録する item の型、実行の経路、その型を指す問いの数の
+技法は組み合わせテストにする。問いの表示は、記録する item の型、実行の経路、グラフにある問いの数の
 3 つの因子で決まり、どの 2 つの因子の組み合わせでも表示の漏れが起きうるので、ペアワイズで組み合わせを選ぶ。
 
-- 記録する item の型: 要件の仕様の 1 つめの項目から取った。問いを表示しない側の代表に「それ以外の型」を置く
+- 記録する item の型: 要件の仕様の 1 つめの項目から取った。問いを表示しない側の代表に「それ以外の型」を置く。
+  `review_question_for` が指せるのは `solution` と `use_case` だけなので、「それ以外の型」では、グラフに
+  `solution` と `use_case` を指す問いがあっても表示しないことを確かめる
 - 実行の経路:
   [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
   の verify と、

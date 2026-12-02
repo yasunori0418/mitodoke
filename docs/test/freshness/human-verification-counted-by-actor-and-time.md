@@ -9,7 +9,7 @@ mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:26:25+09:00"
+  at: "2026-12-02T23:38:29+09:00"
 ---
 # 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
 
@@ -31,5 +31,7 @@ generated:
 技法はデシジョンテーブルにする。数えるかは、要素の `by` と `at` の 2 つの条件の組で決まる。
 
 条件と規則は、fresh の要件の仕様の 1 つめと 3 つめの項目と、OKF に重ねる制約の要件の数え方の規則から
-取った。起点は数えた要素のうち最も新しい時刻で、数える要素が無ければ `generated.at` になる。test_case
+取った。`human:` 以外の actor の `verified` を受け付けて人の確認に数えないことは、
+[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+の仕様の 7 つめの項目から取った。起点は数えた要素のうち最も新しい時刻で、数える要素が無ければ `generated.at` になる。test_case
 では数える要素と数えない要素を同じ item に混ぜて、起点が数えた要素から決まることを確かめる。
