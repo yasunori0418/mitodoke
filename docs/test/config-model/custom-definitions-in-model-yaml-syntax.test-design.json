@@ -1,0 +1,23 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "独自の定義の種類",
+      "classes": [
+        { "name": "独自の型", "valid": true },
+        { "name": "独自の relation", "valid": true },
+        { "name": "独自のフィールド", "valid": true }
+      ]
+    },
+    {
+      "name": "独自のフィールドの field_type の書き方",
+      "classes": [
+        { "name": "text", "valid": true },
+        { "name": "date", "valid": true },
+        { "name": "!enum", "valid": true },
+        { "name": "!list text", "valid": true },
+        { "name": "sara の model.yaml の書き方として成り立たない書き方", "valid": false }
+      ]
+    }
+  ]
+}

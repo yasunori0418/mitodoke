@@ -1,0 +1,39 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "導出表の有無と採点の軸の追加",
+      "classes": [
+        { "name": "導出表が無く、軸を追加していない", "valid": true },
+        { "name": "導出表があり、軸を追加していない", "valid": true },
+        { "name": "導出表があり、軸を追加している", "valid": true },
+        { "name": "導出表が無く、軸を追加している", "valid": false }
+      ]
+    },
+    {
+      "name": "導出表が持つ軸の名前",
+      "classes": [
+        { "name": "likelihood と impact と、追加した軸のすべてを持つ", "valid": true },
+        { "name": "likelihood か impact を欠く", "valid": false },
+        { "name": "risk のフィールドに無い軸を名指す", "valid": false }
+      ]
+    },
+    {
+      "name": "値の組と level の対応",
+      "classes": [
+        { "name": "すべての組をちょうど 1 回ずつ対応させる", "valid": true },
+        { "name": "組が欠ける", "valid": false },
+        { "name": "同じ組を 2 回以上対応させる", "valid": false }
+      ]
+    },
+    {
+      "name": "採点の軸と level の値の集合",
+      "classes": [
+        { "name": "導出表のセルと、追加した軸のフィールドの定義の値が low・medium・high だけである", "valid": true },
+        { "name": "導出表のセルに low・medium・high 以外の値がある", "valid": false },
+        { "name": "追加した軸のフィールドの定義が low・medium・high 以外の値の集合を宣言する", "valid": false },
+        { "name": "組み込みの likelihood・impact・level のフィールドの値の集合を変える", "valid": false }
+      ]
+    }
+  ]
+}
