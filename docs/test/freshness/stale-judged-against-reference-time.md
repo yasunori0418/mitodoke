@@ -9,7 +9,7 @@ mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:46:39+09:00"
+  at: "2026-12-02T23:48:43+09:00"
 ---
 # 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
 
@@ -33,6 +33,7 @@ generated:
 `human:` で始まる `verified` とそうでない `verified` の両方で同じ結果になることを、規則ごとに test_case を
 分けて確かめる。`generated.at` より前の `verified` だけを持つ下流は、「`generated.at` 以降の `verified` が
 ある」を N とする規則に入れる。上流の `generated.at` が基準時刻と同じ時刻のものは「新しい」を N とする。
-規則 3・4 の test_case には `generated.at` 以降の `verified` を複数持ち、最も新しい要素が末尾にない下流を
-含める。規則 3 では、条件のとおり上流の `generated.at` がすべての時刻より後に来る。規則 4 では、上流の
-`generated.at` を末尾の要素の時刻と最も新しい時刻の間に置き、最も新しい時刻と比べることを確かめる。
+規則 3・4 の test_case には `generated.at` 以降の `verified` を 3 つ以上持ち、最も新しい要素が先頭にも末尾にも
+ない下流を含める。規則 3 では、条件のとおり上流の `generated.at` がすべての時刻より後に来る。規則 4 では、
+上流の `generated.at` を先頭と末尾の要素の時刻より後で最も新しい時刻より前に置き、最も新しい時刻と比べる
+ことを確かめる。
