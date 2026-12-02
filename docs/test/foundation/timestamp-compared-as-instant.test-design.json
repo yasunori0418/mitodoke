@@ -13,7 +13,8 @@
       "name": "比べる検査",
       "classes": [
         { "name": "再確認待ちの判定", "valid": true },
-        { "name": "generated の更新漏れの判定", "valid": true }
+        { "name": "generated の更新漏れの判定", "valid": true },
+        { "name": "基準時刻を決める generated.at と verified[].at の比較", "valid": true }
       ]
     }
   ]

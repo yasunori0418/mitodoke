@@ -13,8 +13,8 @@
     {
       "name": "現在時刻との前後",
       "classes": [
-        { "name": "現在時刻より前", "valid": true },
-        { "name": "現在時刻より先", "valid": false }
+        { "name": "generated.at か verified[].at が現在時刻より前", "valid": true },
+        { "name": "generated.at か verified[].at が現在時刻より先", "valid": false }
       ]
     },
     {
