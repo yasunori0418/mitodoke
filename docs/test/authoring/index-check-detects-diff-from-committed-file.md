@@ -1,0 +1,27 @@
+---
+id: "TC-0dd7b0d1-bc0e-4b31-8fc4-f7846eb7137d"
+type: test_condition
+name: "index の検査の実行は、生成した結果とコミットされた index.md の差分を該当として報告し、差分が無ければ該当なしで終わる"
+description: "index の検査の実行は、生成した結果とコミットされた index.md の差分を該当として報告し、差分が無ければ該当なしで終わる"
+status: stable
+mitigates:
+  - "RISK-30c42d07-666a-4ed2-904f-4be233bf35c6"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-02T23:22:39+09:00"
+---
+
+# index の検査の実行は、生成した結果とコミットされた index.md の差分を該当として報告し、差分が無ければ該当なしで終わる
+
+## 検証のテーマ
+
+`index --check` が、生成した結果とコミットされた `index.md` の差分を該当として報告し、exit code 1 で
+終わることを確かめる。差分が無いときは、該当なしの exit code 0 で終わる。
+
+拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) の `index --check` が差分を見逃して exit code 0 で
+終わる向きである。この risk はこの向きで採点されている。差分の判定は `check` の構造の契約の `index.md` の差分と
+共有する。`check` がこの差分を失敗の指摘にすることは
+[check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](../inspection/check-fails-each-structural-contract-violation.md)
+が確かめる。
+
+差分の有無の 2 通りで合否が決まり、因子の表に起こすほどの条件が無いので、テスト設計を持たない。
