@@ -4,19 +4,28 @@
     "コミットした model.yaml が生成し直した結果と違う",
     "コミットした sara.toml が生成し直した結果と違う"
   ],
-  "actions": ["差分のあるファイルを failed の item にして exit code 1 で終わる", "exit code 0 で終わる"],
+  "actions": [
+    "model.yaml を failed の item にする",
+    "sara.toml を failed の item にする",
+    "exit code 1 で終わる",
+    "exit code 0 で終わる"
+  ],
   "rules": [
     {
       "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "N" },
       "then": ["exit code 0 で終わる"]
     },
     {
-      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "-" },
-      "then": ["差分のあるファイルを failed の item にして exit code 1 で終わる"]
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "N" },
+      "then": ["model.yaml を failed の item にする", "exit code 1 で終わる"]
     },
     {
       "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "Y" },
-      "then": ["差分のあるファイルを failed の item にして exit code 1 で終わる"]
+      "then": ["sara.toml を failed の item にする", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "Y" },
+      "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "exit code 1 で終わる"]
     }
   ]
 }

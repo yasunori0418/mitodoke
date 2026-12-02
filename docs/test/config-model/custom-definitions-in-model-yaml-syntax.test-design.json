@@ -6,7 +6,8 @@
       "classes": [
         { "name": "独自の型", "valid": true },
         { "name": "独自の relation", "valid": true },
-        { "name": "独自のフィールド", "valid": true }
+        { "name": "独自のフィールド", "valid": true },
+        { "name": "sara の model.yaml の書き方として成り立たない独自の型か relation の定義", "valid": false }
       ]
     },
     {

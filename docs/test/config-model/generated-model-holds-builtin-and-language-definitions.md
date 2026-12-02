@@ -8,7 +8,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:25:50+09:00"
+  at: "2026-12-02T23:35:54+09:00"
 ---
 
 # model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの specification と name のフィールドを持つ
@@ -22,7 +22,8 @@ generated:
 - [組み込みの relation は上流の 8 つと peer の 3 つとし、保証する連鎖は requirement → risk → test_condition → test_case とする](../../requirements/builtin-relations-and-guaranteed-chain.md)
   の表のとおりの張り元と張り先で 11 の relation を持ち、`design` を連鎖の必須の中継点にしない
 - [specification は英語で必須とし、ほかの言語のフィールドは設定から生成する](../../requirements/specification-languages.md)
-  のとおり、設定で選んだ言語ごとに `specification_<言語>` と `name_<言語>` のフィールドを持つ
+  のとおり、設定で選んだ言語ごとに、requirement・quality・test_plan に `specification_<言語>` のフィールドを、
+  ubiquitous_term に `name_<言語>` のフィールドを持つ
 
 拾う失敗の向きは
 [設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す](../../risks/generated-model-diverges-from-config.md)

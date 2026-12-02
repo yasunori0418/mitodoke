@@ -9,7 +9,7 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:25:50+09:00"
+  at: "2026-12-02T23:35:54+09:00"
 ---
 
 # 組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く
@@ -31,7 +31,8 @@ generated:
 - 独自の型の置き場所を設定から読まず、一致の検査から漏らす
 
 同じ risk の、index の見出しから独自の型を漏らす向きは、index の生成を確かめる authoring の区分の
-test_condition が拾う。
+test_condition が拾う。独自の relation で再確認待ちを伝播させる範囲を誤る向きは、再確認待ちの伝播を
+確かめる freshness の区分の test_condition が拾う。
 
 ## テスト設計
 
@@ -41,4 +42,5 @@ test_condition が拾う。
 条件と結果は
 [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](../../requirements/inspection-scope-for-custom-types.md)
 の 2 つの区分から取った。組み込みの名前を条件に持たない契約は item の型によらず働くので、その規則では
-item の型を問わない。型と置き場所の一致は、この規則の test_case の 1 つとして展開する。
+item の型を問わない。この規則の test_case は、独自の型の item に契約が働くことを必ず含める。型と置き場所の
+一致は、この規則の test_case の 1 つとして展開する。

@@ -9,7 +9,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:25:50+09:00"
+  at: "2026-12-02T23:35:54+09:00"
 ---
 
 # model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる
@@ -36,7 +36,7 @@ generated:
 ある組を見逃す誤りを規則で拾える。
 
 条件は model.yaml と sara.toml のそれぞれの差分の有無、結果は上の 3 つの文書が定める exit code と `failed` の
-item から取った。差分のあるファイルだけが `failed` の item になることは、test_case で item の一覧と照らす。
+item から取った。差分のあるファイルだけが `failed` の item になることを、4 つの組のそれぞれの規則で示す。
 
 コミットした model.yaml か sara.toml が無いときに、差分として exit code 1 で終わるのか、入力の誤りとして
 扱うのかを要件が決めていないので、この組は規則に入れていない。

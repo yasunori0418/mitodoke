@@ -10,7 +10,7 @@ mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:25:50+09:00"
+  at: "2026-12-02T23:35:54+09:00"
 ---
 
 # mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む
