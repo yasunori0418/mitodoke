@@ -19,7 +19,8 @@ generated:
 
 `generated.by` の値のうち、空の値と、二重引用符・バックスラッシュ・改行を含む値だけが拒まれることを
 確かめる。拒む判定は、`new` の起票の入力と、`check` が既存の item を検査するときの 2 か所で同じになる。
-値の書式（`human:` や `claude-code/` で始まるか）で判定が分かれないことも確かめる。
+値の書式（`human:` や `claude-code/` で始まるか）で判定が分かれないことも確かめる。拒む値と 2 か所の判定は
+[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) が定める。
 
 拾う失敗の向きは、[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) のうち、拒むべき値を書く向きと、拒むべきでない値で起票を拒むか書式で
 判定を分ける向きである。前者でこの risk は採点されている。あわせて [check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) のうち、`check` が

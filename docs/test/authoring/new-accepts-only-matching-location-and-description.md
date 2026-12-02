@@ -16,7 +16,9 @@ generated:
 
 ## 検証のテーマ
 
-`new` が、型ごとの置き場所と合い、`description` を持つ起票だけを受け付けることを確かめる。test_condition と
+`new` が、型ごとの置き場所と合い、`description` を持つ起票だけを受け付けることを確かめる。置き場所の照合は
+[new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) が、`description` の必須は
+[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が定める。test_condition と
 test_case では、置き場所が `docs/test/<区分>/` の形であり、その区分が設定にあることも条件になる。
 
 拾う失敗の向きは、[new が置き場所の不一致、設定に無い区分、description の無い起票を受け付ける](../../risks/new-accepts-wrong-location-or-missing-description.md) の 3 つである。型ごとの置き場所と合わない置き場所への起票、
