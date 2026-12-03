@@ -16,7 +16,7 @@ threatens:
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:08:00+09:00"
+  at: "2026-12-04T06:58:55+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:03+09:00"
@@ -33,7 +33,7 @@ verified:
 - [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](../requirements/inspection-scope-for-custom-types.md):
   組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
-  伝播させると宣言した独自の relation を辿らないか、宣言していない relation を辿る
+  設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md):
   独自の型の置き場所を設定から読まず、一致の検査や index の見出しから漏らす
 
