@@ -37,6 +37,10 @@
     {
       "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "-", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "Y" },
       "then": ["sara.toml を failed の item にする", "無いファイルを加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "-", "コミットした sara.toml が生成し直した結果と違う": "-", "コミットした model.yaml が無い": "Y", "コミットした sara.toml が無い": "Y" },
+      "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "無いファイルを加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
     }
   ]
 }

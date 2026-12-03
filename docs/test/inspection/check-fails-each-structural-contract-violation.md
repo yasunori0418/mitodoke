@@ -20,10 +20,11 @@ generated:
 要件が違反でないと定めた形を違反にしないことを確かめる。
 
 拾う失敗の向きは、[check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) が構造の契約の 14 項目ごとに挙げる見逃しである。項目は、
-sara の検査、frontmatter の形、ID の置き場所、`supersedes` の先、OKF のキーの形と値と未来の時刻、1 つの
-mapping の `verified`、`generated` と `status` の欠け、`generated.by` が null かキーが欠けた item、宣言の無い
-キー、`covers` か `follows` の片方だけを持つ test_case、型と置き場所の不一致、導出表と合わない `level`、対の
-JSON の 5 つの違反である。risk がほかの risk への参照で書く項目（`index.md` の差分、test_case とテスト資産の
+`sara check`（`solution` の `stale_after` の欠けを含む）、frontmatter の形、ID の置き場所、risk の `level` の導出、
+`supersedes` の先、test_case の `covers` と `follows`（片方だけを持つ test_case）、宣言の無い frontmatter のキー、
+OKF のキーの形と値（未来の時刻を含む）、OKF に重ねる制約（1 つの mapping の `verified`、`generated` と `status`
+の欠け、`generated.by` が null かキーが欠けた item）、型と置き場所の一致、テスト設計の対の JSON（5 つの違反）
+である。risk がほかの risk への参照で書く項目（`index.md` の差分、test_case とテスト資産の
 1:1、テスト資産の重複）は、失敗の指摘にすることだけを 1 クラスずつ確かめる。拒む値の `generated.by` は
 「OKF に重ねる制約」の項目に数えるが、値ごとのクラスは
 [generated.by は空の値と二重引用符・バックスラッシュ・改行を含む値だけを、new の入力と check の既存の item で同じく拒む](../authoring/generated-by-rejects-only-empty-quote-backslash-newline.md)

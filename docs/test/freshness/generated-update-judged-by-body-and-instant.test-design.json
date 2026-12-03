@@ -31,7 +31,7 @@
       "then": ["挙げない"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "Y", "specification か specification_<言語> が変わった": "N", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "Y", "specification か specification_<言語> が変わった": "N", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
       "then": ["挙げない"]
     },
     {
