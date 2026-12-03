@@ -2,10 +2,12 @@
   "technique": "decision_table",
   "conditions": [
     "ファイルを書くサブコマンドである",
-    "--check を付けた"
+    "--check を付けた",
+    "入力や環境の誤りで exit code 2 で終わる"
   ],
   "actions": [
     "results[] の要素を 1 つにし、subject.name を documents にする",
+    "results[] を空にし、誤りをトップレベルの errors[] に outturn の共通コードで置く",
     "dryRun を false にする",
     "dryRun を true にする",
     "書いたファイルを 1 つずつ item で表し、changes[] に add か modify を並べる",
@@ -16,7 +18,8 @@
     {
       "when": {
         "ファイルを書くサブコマンドである": "Y",
-        "--check を付けた": "N"
+        "--check を付けた": "N",
+        "入力や環境の誤りで exit code 2 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -27,7 +30,8 @@
     {
       "when": {
         "ファイルを書くサブコマンドである": "Y",
-        "--check を付けた": "Y"
+        "--check を付けた": "Y",
+        "入力や環境の誤りで exit code 2 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -38,12 +42,23 @@
     {
       "when": {
         "ファイルを書くサブコマンドである": "N",
-        "--check を付けた": "-"
+        "--check を付けた": "-",
+        "入力や環境の誤りで exit code 2 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
         "dryRun を true にする",
         "changes[] を出さない"
+      ]
+    },
+    {
+      "when": {
+        "ファイルを書くサブコマンドである": "-",
+        "--check を付けた": "-",
+        "入力や環境の誤りで exit code 2 で終わる": "Y"
+      },
+      "then": [
+        "results[] を空にし、誤りをトップレベルの errors[] に outturn の共通コードで置く"
       ]
     }
   ]

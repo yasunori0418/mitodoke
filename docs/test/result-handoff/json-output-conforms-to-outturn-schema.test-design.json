@@ -14,7 +14,7 @@
       "classes": [
         { "name": "該当なしで exit code 0", "valid": true },
         { "name": "該当ありで exit code 1（failed の item を持つ）", "valid": true },
-        { "name": "入力や環境の誤りで exit code 2", "valid": false }
+        { "name": "入力や環境の誤りで exit code 2", "valid": true }
       ]
     }
   ]
