@@ -13,8 +13,9 @@ specification: |
   is run from a terminal, build `human:<id>` from the output of the command defined in the
   configuration for obtaining `<id>`, and SHALL write it as generated.by. To the output of that
   command, mitodoke new SHALL apply the same rules as mitodoke verify: after removing one trailing
-  newline, it SHALL reject output that is empty, spans more than one line, or contains a double
-  quote, a backslash, or a newline, and it SHALL reject a failure of the command. When it rejects
+  newline, counting a trailing CRLF as one newline, it SHALL reject output that is empty, spans more
+  than one line, or contains a double quote, a backslash, or a newline, SHALL reject a CR that
+  remains as a newline, and SHALL reject a failure of the command. When it rejects
   the output, mitodoke new SHALL NOT create the item, SHALL NOT record the identifier in `info`, and
   SHALL end with exit code 2. When neither is given and
   the command is not run from a terminal, mitodoke new SHALL refuse to create the item. A run from
@@ -30,9 +31,9 @@ specification_ja: |
   出どころを選ばなければならない。選んだ出どころの値が空なら、mitodoke new は起票を拒まなければ
   ならず、次の出どころへ移ってはならない。どちらも無いときは、端末からの実行に限り、設定に定義した `<id>` を取るコマンドの出力から
   `human:<id>` を作り、generated.by に書かなければならない。mitodoke new は、そのコマンドの出力に
-  mitodoke verify と同じ規則を当てなければならない。末尾の改行を 1 つ取り除いたあとの出力が空のとき、
-  複数行のとき、二重引用符・バックスラッシュ・改行を含むとき、またはコマンドが失敗したときは、出力を
-  拒まなければならない。出力を拒んだときは、mitodoke new は起票せず、`info` に識別子を記録せず、
+  mitodoke verify と同じ規則を当てなければならない。末尾の改行（末尾の CRLF は 1 つの改行と
+  する）を 1 つ取り除いたあとの出力が空のとき、複数行のとき、二重引用符・バックスラッシュ・改行を含むとき、
+  取り除いたあとに CR が残るとき、またはコマンドが失敗したときは、出力を拒まなければならない。出力を拒んだときは、mitodoke new は起票せず、`info` に識別子を記録せず、
   exit code 2 で終わらなければならない。どちらも無く、端末からの実行でない
   ときは、mitodoke new は起票を拒まなければならない。端末からの実行は、標準入力と標準出力の両方が
   端末である実行でなければならず、mitodoke new は mitodoke verify と同じ判定を使わなければならない。
@@ -59,7 +60,7 @@ verified:
 - 出どころは、値が空かどうかではなく、指定があるかで選ぶ。空の値でも、指定があればその出どころを選ぶ
 - 選んだ出どころの値が空なら、起票を拒む。次の出どころへは移らない。`--by x` を渡し、環境変数が空のときは、`--by` を選ぶので `x` を書く
 - どちらも無いときは、端末からの実行に限り、設定に定義した `<id>` を取るコマンドの出力から `human:<id>` を作り、`generated.by` に書く
-- 人の識別子を作るときは、コマンドの出力に `mitodoke verify` と同じ規則を当てる。末尾の改行を 1 つ取り除いたあとの出力が空のとき、複数行のとき、`"`・`\`・改行を含むとき、またはコマンドが失敗したときは、出力を拒む
+- 人の識別子を作るときは、コマンドの出力に `mitodoke verify` と同じ規則を当てる。末尾の改行（末尾の CRLF は 1 つの改行とする）を 1 つ取り除いたあとの出力が空のとき、複数行のとき、`"`・`\`・改行を含むとき、取り除いたあとに CR が残るとき、またはコマンドが失敗したときは、出力を拒む
 - 出力を拒んだときは、起票せず、`info` に識別子を記録せず、exit code 2 で終わる
 - どちらも無く、端末からの実行でないときは、起票を拒む
 - 端末からの実行は、標準入力と標準出力の両方が端末である実行を指す。`mitodoke verify` と同じ判定を使う。判定を外す環境変数は持たない
