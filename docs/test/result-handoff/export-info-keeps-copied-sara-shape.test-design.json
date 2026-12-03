@@ -39,8 +39,8 @@
     {
       "name": "文書が宣言したフィールドの有無",
       "classes": [
-        { "name": "宣言したフィールド を持つ", "valid": true },
-        { "name": "宣言したフィールド を持たない", "valid": true }
+        { "name": "宣言したフィールドを持つ", "valid": true },
+        { "name": "宣言したフィールドを持たない", "valid": true }
       ]
     }
   ]

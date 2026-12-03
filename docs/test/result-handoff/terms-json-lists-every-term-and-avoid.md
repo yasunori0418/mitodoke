@@ -8,7 +8,7 @@ mitigates:
   - "RISK-c62b884b-ddbe-45f3-98c8-e1c622a17bb5"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:09+09:00"
+  at: "2026-12-04T07:08:55+09:00"
 ---
 
 # 用語の一覧の JSON は、すべての用語 item と、各用語の avoid の綴りをすべて載せる
@@ -24,7 +24,7 @@ generated:
 [用語の一覧の JSON から用語か avoid の綴りが欠ける](../../risks/terms-json-incomplete.md)
 の 2 つの失敗の向きを、この 1 つの突き合わせで拾う。
 
-- 用語 item の一部が一覧に載らない
+- 用語 item（deprecated の用語を含む）の一部が一覧に載らない
 - 載った用語の `avoid` の綴りの一部が欠ける
 
 用語が載らない向きも、適用先の検査への影響はその用語の `avoid` の綴りが欠けることに帰着するので、

@@ -13,7 +13,7 @@ threatens:
   - "REQ-4ac9181f-5394-4617-b05e-be2387228008"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:58+09:00"
+  at: "2026-12-04T07:08:55+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:40+09:00"
@@ -31,7 +31,7 @@ verified:
   （`generated`・`verified`・`sources`・`stale_after`）のどれかが欠けるか、文書が持たない任意の OKF のキー
   （`verified`・`sources`・`stale_after`）を省かずに null や空の値で出す
 
-最も重い向きは、`info` の下の形が食い違うか OKF のキーが欠ける向きで、この risk はこの向きで採点する。
+最も重い向きは、`info` の下の形が食い違うか、文書が持つ OKF のキーが欠ける向きで、この risk はこの向きで採点する。
 `export` の出力を読む外のツールは、キーが無ければ値が無いものとして扱うので、誤りは JSON の読み込みの
 失敗として表に出ない。文書の数と item の数の食い違いは、件数を数えれば気づける。
 
