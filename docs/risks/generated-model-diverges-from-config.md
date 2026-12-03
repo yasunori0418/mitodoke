@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:08:00+09:00"
+  at: "2026-12-04T06:58:58+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -37,6 +37,9 @@ verified:
   設定で選んだ言語の `specification_<言語>` と `name_<言語>` を生成しない
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
   risk の `section` の値を区分の一覧と違えて生成する
+- [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):
+  生成した sara.toml の `model_schema` が生成した model.yaml を指さないか、`repositories.paths` が走査の範囲と
+  食い違うか、`validation` の設定で `sara check` の合否が `check` の構造の契約「`sara check`」の合否と食い違う
 - `model --check` が、コミットした生成物と生成し直した結果の差分を見逃す
 
 最も重い向きは、`--check` が差分を見逃し、設定と食い違うモデルで検査が続く向きで、この risk はこの向きで
@@ -48,7 +51,7 @@ verified:
 ## 実現性
 
 likelihood は high とした。変わりやすさは高い。生成物は 12 の型、11 の relation とその張り元と張り先、
-言語ごとのフィールド、区分の一覧から導く値を含み、分岐が多い。見逃しやすさも高い。mitodoke 自身の
+言語ごとのフィールド、区分の一覧から導く値と、sara.toml の 3 つの設定を含み、分岐が多い。見逃しやすさも高い。mitodoke 自身の
 `docs/model.yaml` は手で書いたもので、写した契約テストは設定からの生成も `model --check` も確かめていない。
 
 impact は medium とした。食い違うモデルでの検査は出荷物の誤動作だが、生成を直して生成し直せば回復できる。
