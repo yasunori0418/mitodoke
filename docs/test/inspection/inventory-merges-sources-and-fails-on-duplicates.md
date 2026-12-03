@@ -23,7 +23,7 @@ generated:
 前の一覧に当てるので、外した資産でも 2 か所以上の出どころから出れば失敗になる。この扱いは
 [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../../requirements/test-asset-inventory-sources.md) が定める。
 この重複は、[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
-が挙げる構造の契約の項目「テスト資産の重複」に当たり、`check` では失敗の指摘（exit code 1）になる。`matrix` は、
+が挙げる構造の契約の項目「テスト資産の重複」に当たり、`check` では既定の強さで失敗の指摘（exit code 1）になる。`matrix` は、
 重複を入力の誤りとして exit code 2 で終わる。`check` が失敗の指摘に
 することは
 [check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](check-fails-each-structural-contract-violation.md)
