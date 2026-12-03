@@ -8,7 +8,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:35:54+09:00"
+  at: "2026-12-04T07:00:09+09:00"
 ---
 
 # model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの specification と name のフィールドを持つ
@@ -32,5 +32,6 @@ generated:
 設定、1 つ選ぶ設定、複数選ぶ設定は、test_case を起こすときの入力の違いとして扱う。
 
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)
-は sara.toml も生成すると定めるが、sara.toml が何を含むかを定める要件は無い。この test_condition は
-model.yaml の中身だけを確かめる。
+は sara.toml も生成すると定める。sara.toml の中身は
+[生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ](generated-sara-toml-holds-model-scan-scope-and-validation.md)
+が確かめ、この test_condition は model.yaml の中身だけを確かめる。
