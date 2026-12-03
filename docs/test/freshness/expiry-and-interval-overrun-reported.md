@@ -9,7 +9,7 @@ mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:34+09:00"
+  at: "2026-12-04T07:18:51+09:00"
 ---
 # fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする
 

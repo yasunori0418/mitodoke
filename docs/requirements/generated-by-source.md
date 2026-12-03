@@ -14,8 +14,8 @@ specification: |
   configuration for obtaining `<id>`, and SHALL write it as generated.by. To the output of that
   command, mitodoke new SHALL apply the same rules as mitodoke verify: after removing one trailing
   newline, counting a trailing CRLF as one newline, it SHALL reject output that is empty, spans more
-  than one line, or contains a double quote, a backslash, or a newline, SHALL reject a CR that
-  remains as a newline, and SHALL reject a failure of the command. When it rejects
+  than one line, or contains a double quote, a backslash, or a newline, SHALL reject, as a newline,
+  a CR that remains after the removal, and SHALL reject a failure of the command. When it rejects
   the output, mitodoke new SHALL NOT create the item, SHALL NOT record the identifier in `info`, and
   SHALL end with exit code 2. When neither is given and
   the command is not run from a terminal, mitodoke new SHALL refuse to create the item. A run from
@@ -46,7 +46,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:57:56+09:00"
+  at: "2026-12-04T07:18:51+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:09+09:00"

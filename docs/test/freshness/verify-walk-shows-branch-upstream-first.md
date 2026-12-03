@@ -9,7 +9,7 @@ mitigates:
   - "RISK-59e34329-93d8-4f98-bc15-b90fa3c3633c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:58+09:00"
+  at: "2026-12-04T07:18:51+09:00"
 ---
 # item を指定しない verify は、選んだ枝の item を上流から順に表示する
 
