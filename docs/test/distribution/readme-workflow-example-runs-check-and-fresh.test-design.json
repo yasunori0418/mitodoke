@@ -1,0 +1,23 @@
+{
+  "technique": "decision_table",
+  "conditions": ["イベントが pull request である"],
+  "actions": [
+    "Nix で mitodoke を入れる",
+    "mitodoke check を実行する",
+    "基準のリビジョンに対して mitodoke fresh を実行する"
+  ],
+  "rules": [
+    {
+      "when": { "イベントが pull request である": "Y" },
+      "then": [
+        "Nix で mitodoke を入れる",
+        "mitodoke check を実行する",
+        "基準のリビジョンに対して mitodoke fresh を実行する"
+      ]
+    },
+    {
+      "when": { "イベントが pull request である": "N" },
+      "then": ["Nix で mitodoke を入れる", "mitodoke check を実行する"]
+    }
+  ]
+}

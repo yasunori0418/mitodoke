@@ -1,0 +1,21 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "サブコマンドの書き方の組",
+      "classes": [
+        { "name": "ファイルを書くサブコマンド（new・init・index・model・verify）", "valid": true },
+        { "name": "index と model の --check", "valid": true },
+        { "name": "読むだけのサブコマンド（check・gap・fresh・matrix・export）", "valid": true }
+      ]
+    },
+    {
+      "name": "終わり方",
+      "classes": [
+        { "name": "該当なしで exit code 0", "valid": true },
+        { "name": "該当ありで exit code 1（failed の item を持つ）", "valid": true },
+        { "name": "入力や環境の誤りで exit code 2", "valid": false }
+      ]
+    }
+  ]
+}
