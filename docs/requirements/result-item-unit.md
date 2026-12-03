@@ -24,7 +24,9 @@ specification: |
   code 0 and its status SHALL be success. The information sections of gap (the requirements with
   `risk_exempt`, the test conditions with `human_judgement` and the quality items with
   `infrastructure_exempt`) and the reach ratios SHALL NOT be items and SHALL be placed in
-  `result.info`.
+  `result.info`. When check and fresh are run without a base revision, the fact that they did not
+  check for missing generated updates SHALL NOT be an item and SHALL be recorded as one key in
+  `result.info`, and the text output SHALL print one line for it from the same result.
 specification_ja: |
   check・gap・fresh の結果エンベロープでは、mitodoke は、1 つの文書が 1 つの契約に反したこと
   （gap と fresh では、1 つの文書が 1 つの節に該当したこと）を、item 1 つで表さなければならない。
@@ -41,14 +43,16 @@ specification_ja: |
   従わなければならず、報告の強さの指摘だけなら exit code 0 で終わり、status は success でなければ
   ならない。gap の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の
   一覧と、`infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にしてはならず、
-  `result.info` に置かなければならない。
+  `result.info` に置かなければならない。基準のリビジョンを渡さない check と fresh で、generated の
+  更新漏れを検査しなかったことは、item にしてはならず、`result.info` のキー 1 つで記録しなければ
+  ならず、text 出力は同じ結果から 1 行を出さなければならない。
 section: json-output
 status: stable
 derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:10:59+09:00"
+  at: "2026-12-04T07:03:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:14+09:00"
@@ -77,6 +81,8 @@ verified:
 - `check` は強さの設定に従う。報告の指摘だけなら exit code 0 で終わり、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず、`result.info` に置く
+- 基準のリビジョンを渡さない `check` と `fresh` で、generated の更新漏れを検査しなかったことは、item に
+  せず、`result.info` のキー 1 つで記録する。text 出力は、同じ結果から 1 行を出す
 
 指摘に付けるコードは
 [契約の違反と報告は E_MITODOKE_ と W_MITODOKE_ のコードで表す](error-and-warning-codes.md) が定める。
@@ -88,3 +94,4 @@ verified:
 - [check・gap・fresh の item を契約 × 文書の単位にする](../adr/result-items-per-contract-and-document.md)
 - [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](../adr/report-findings-as-success-items-with-warnings.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
+- [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
