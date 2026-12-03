@@ -16,7 +16,8 @@
         { "name": "likelihood と impact と、追加した軸のすべてを持つ", "valid": true },
         { "name": "likelihood か impact を欠く", "valid": false },
         { "name": "追加した軸を欠く", "valid": false },
-        { "name": "risk のフィールドに無い軸を名指す", "valid": false }
+        { "name": "risk のフィールドに無い軸を名指す", "valid": false },
+        { "name": "同じ軸を 2 回以上名指す", "valid": false }
       ]
     },
     {
