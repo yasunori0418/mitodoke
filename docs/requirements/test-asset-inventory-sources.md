@@ -17,7 +17,7 @@ specification: |
   identifier, and the judgement SHALL be made only between sources. mitodoke SHALL make this judgement
   on the inventory before the configured exclusions, so an excluded asset that comes from more than
   one source SHALL also fail. check SHALL report the duplicate as a violation of the structural
-  contracts (exit code 1), and matrix SHALL end with exit code 2 as an error of the input. When the
+  contracts (exit code 1 at the default strength), and matrix SHALL end with exit code 2 as an error of the input. When the
   inventory cannot be built, check and matrix SHALL both end with exit code 2; the inventory cannot be
   built when an enumeration command fails, when a list file does not exist, when a line does not have
   three columns, when a line has an empty asset identifier or an empty kind, and when the lines with
@@ -44,7 +44,7 @@ specification_ja: |
   一覧にし、同じ資産識別子が 2 か所以上の出どころから出たときは失敗にしなければならない。この重複を
   判定する鍵は資産識別子でなければならず、判定するのは出どころの間だけでなければならない。mitodoke は、
   この判定を設定で外す前の一覧に当てなければならず、外した資産でも 2 か所以上の出どころから出れば失敗に
-  しなければならない。check はこの重複を構造の契約の違反（exit code 1）として報告し、matrix は入力の
+  しなければならない。check はこの重複を構造の契約の違反（既定の強さでは exit code 1）として報告し、matrix は入力の
   誤りとして exit code 2 で終わらなければならない。テスト資産の一覧を作れないときは、check と matrix の
   どちらも exit code 2 で終わらなければならない。一覧を作れないのは、列挙のコマンドが失敗したとき、
   一覧のファイルが無いとき、列の数が 3 でない行があるとき、資産識別子か種別が空の行があるとき、同じ
@@ -88,7 +88,7 @@ verified:
 
 - 重複を判定する鍵は資産識別子で、判定するのは出どころの間だけである
 - 重複の判定は、設定で外す前の一覧に当てる。設定で外した資産でも、2 か所以上の出どころから出れば失敗にする
-- `check` は、重複を構造の契約の項目「テスト資産の重複」の違反（exit code 1）として報告する
+- `check` は、重複を構造の契約の項目「テスト資産の重複」の違反（既定の強さでは exit code 1）として報告する
 - `matrix` は、重複を入力の誤りとして exit code 2 で終わる
 
 ### 一覧を作れないとき
@@ -105,6 +105,7 @@ verified:
 
 - 外す理由が空の除外を書いた設定は、不正な設定として拒む（exit code 2）
 - 一覧に無い資産を外しているときと、`resource` で自身を指す test_case を持つ資産を外しているときは、`check` が失敗にする。どちらも構造の契約の「test_case とテスト資産の 1:1」の項目の違反として数え、構造の契約の列挙に項目を加えない
+
 ## 出典
 
 根拠の決定は次の ADR が持つ。
