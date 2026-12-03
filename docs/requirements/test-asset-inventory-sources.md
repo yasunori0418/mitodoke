@@ -21,7 +21,10 @@ specification: |
   inventory cannot be built, check and matrix SHALL both end with exit code 2; the inventory cannot be
   built when an enumeration command fails, when a list file does not exist, when a line does not have
   three columns, when a line has an empty asset identifier or an empty kind, and when the lines with
-  the same asset identifier have different kinds. The configuration SHALL be able to declare the assets
+  the same asset identifier have different kinds, whether those lines are in one source or in
+  different sources. mitodoke SHALL make the duplicate judgement only on an inventory that it has
+  built, so an asset identifier that comes from more than one source with different kinds SHALL NOT
+  be reported as a duplicate and SHALL make check and matrix end with exit code 2. The configuration SHALL be able to declare the assets
   excluded from the inventory together with the reason for each exclusion, and a configuration that
   declares an exclusion with an empty reason SHALL be rejected as an invalid configuration (exit code
   2). check SHALL fail when the configuration excludes an asset that is not in the inventory or an
@@ -48,7 +51,10 @@ specification_ja: |
   誤りとして exit code 2 で終わらなければならない。テスト資産の一覧を作れないときは、check と matrix の
   どちらも exit code 2 で終わらなければならない。一覧を作れないのは、列挙のコマンドが失敗したとき、
   一覧のファイルが無いとき、列の数が 3 でない行があるとき、資産識別子か種別が空の行があるとき、同じ
-  資産識別子の行の間で種別が食い違うときである。設定には、
+  資産識別子の行の間で種別が食い違うときである。種別の食い違いは、その行が同じ出どころにあっても別の
+  出どころにあっても、一覧を作れない場合に当たらなければならない。mitodoke は、重複の判定を作れた一覧に
+  だけ当てなければならず、出どころをまたいで種別も食い違う資産識別子は、重複として報告せず、check と
+  matrix のどちらも exit code 2 で終わらなければならない。設定には、
   一覧の対象から外す資産を、外す理由とともに書けなければならず、外す理由が空の除外を書いた設定は、
   不正な設定として拒まなければならない（exit code 2）。check は、一覧に無い資産を外しているときと、
   test_case を持つ資産を外しているときは失敗にしなければならず、どちらも構造の契約の「test_case と
@@ -62,7 +68,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:59:25+09:00"
+  at: "2026-12-04T08:06:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:40+09:00"
@@ -99,7 +105,9 @@ verified:
 - 一覧のファイルが無い
 - 列の数が 3 でない行がある
 - 資産識別子か種別が空の行がある
-- 同じ資産識別子の行の間で、種別が食い違う
+- 同じ資産識別子の行の間で、種別が食い違う（その行が同じ出どころにあっても、別の出どころにあっても）
+
+重複の判定は、作れた一覧にだけ当てる。出どころをまたいで種別も食い違う資産識別子は、重複として報告されず、`check` と `matrix` のどちらも exit code 2 で終わる。
 
 ### 除外の設定の誤り
 

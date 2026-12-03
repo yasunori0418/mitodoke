@@ -32,7 +32,8 @@
       "classes": [
         { "name": "資産識別子の行が 1 行だけ", "valid": true },
         { "name": "複数の行で種別が揃う", "valid": true },
-        { "name": "複数の行で種別が食い違う", "valid": false }
+        { "name": "同じ出どころの行で種別が食い違う", "valid": false },
+        { "name": "別の出どころの行で種別が食い違う", "valid": false }
       ]
     }
   ]
