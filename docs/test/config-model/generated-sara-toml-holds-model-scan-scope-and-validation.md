@@ -8,7 +8,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:21:15+09:00"
+  at: "2026-12-04T07:28:16+09:00"
 ---
 
 # 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ
@@ -25,20 +25,21 @@ generated:
   のとおり、設定が持つ型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つである
 - `validation` の設定のもとで、`sara check` の合否が `check` の構造の契約「`sara check`」の合否と同じになる
 
-この 3 つのほかの設定を持たないことも、生成した sara.toml を要件と照らす同じ確かめ方で確かめる。
+これら 3 つ以外の設定を持たないことも確かめる。
 
 拾う失敗の向きは
 [設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す](../../risks/generated-model-diverges-from-config.md)
 の、生成した sara.toml の 3 つの設定が、生成した model.yaml、走査の範囲、`check` の構造の契約「`sara check`」と
-食い違う向きと、3 つのほかの設定を持つ向きである。`model_schema` と `repositories.paths` とほかの設定の有無は、
-生成物を設定と要件に照らして確かめ、`validation` の設定は、読む文書の集合ごとに `sara check` と `check` の合否を
-比べて確かめる。次の違いは、test_case を起こすときの入力の違いとして扱う。
+食い違う向きと、これら 3 つ以外の設定を持つ向きである。
+
+確かめ方は 2 通りある。`model_schema`・`repositories.paths` と、これら 3 つ以外の設定の有無は、生成物を設定と
+要件に照らして確かめる。`validation` の設定は、読む文書の集合ごとに `sara check` と `check` の合否を比べて
+確かめる。次の違いは、test_case を起こすときの入力の違いとして扱う。
 
 - 型ごとの置き場所の並び方: 共通の親が置き場所の 1 つと一致する設定、どの置き場所とも違うディレクトリになる
   設定、名前の先頭が同じ兄弟のディレクトリを含む設定、共通の親がリポジトリのルートになる設定
 - `validation` の設定のもとで読む文書の集合: 構造の契約「`sara check`」を満たす集合、破る集合、warning だけを
   持つ集合。どの集合でも、期待は `sara check` と `check` の合否が同じになることである
 
-`technique` は付けない。`model_schema` と `repositories.paths` は設定ファイルから 1 つの期待に決まり、
-`validation` の設定は、読む文書の集合ごとに `sara check` と `check` の合否を比べる。どちらも因子の表から展開する
-形ではない。
+`technique` は付けない。照らして確かめるものは設定ファイルから 1 つの期待に決まり、合否を比べるものは期待が
+合否の一致の 1 つである。どちらも因子の表から展開する形ではない。
