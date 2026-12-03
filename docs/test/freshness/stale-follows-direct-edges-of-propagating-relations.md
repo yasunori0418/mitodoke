@@ -9,7 +9,7 @@ mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:58+09:00"
+  at: "2026-12-04T07:09:12+09:00"
 ---
 # 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 
@@ -48,8 +48,9 @@ generated:
   `references` を規則 4 で選ぶ
 - 辿らない独自の relation: 伝播を宣言していない、上流を向く独自の relation を規則 3 で選ぶ
 
-「上流を向いている」は、組み込みの relation と同じく、relation を宣言している item が下流で、指されている
-item が上流であることを指す。独自の relation でも宣言している item を下流とし、伝播の宣言は `direction` が
-`upstream` の relation にだけ書けると
+「上流を向いている」は、relation の `direction` が `upstream` であることを指す。そのとき、組み込みの relation
+と独自の relation のどちらでも、relation を宣言している item が下流で、指されている item が上流になる。
 [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
-が定める。そのため、伝播を宣言した独自の relation の規則 2 では、relation は上流を向いている。
+は、伝播の宣言を `direction` が `upstream` の relation にだけ書けるとし、ほかの relation への宣言を exit code 2
+で拒む。そのため、伝播を宣言した独自の relation の規則 2 では relation は上流を向いていて、上流を向かない
+伝播を宣言した独自の relation の組はこの表の入力にならないので規則に置かない。

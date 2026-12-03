@@ -10,7 +10,7 @@ mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:58+09:00"
+  at: "2026-12-04T07:09:12+09:00"
 ---
 
 # mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む
@@ -33,7 +33,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
   model.yaml が受け付ける書き方の一部を `mitodoke.yaml` に書けない
 - 同じ risk の、設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない向き
 - [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md): sara の model.yaml の
-  書き方として成り立たない独自の定義を受け付ける
+  書き方として成り立たない独自の定義や、`direction` が `upstream` でない relation への伝播の宣言を受け付ける
 
 ## テスト設計
 
