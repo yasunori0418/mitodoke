@@ -2,7 +2,7 @@
 id: "ADR-e2dbdd69-660f-44ed-9dbc-090797ffb5ae"
 type: adr
 name: "基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す"
-description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査しなかったことを result.info の真偽値のキー generated_update_check_skipped で記録し、text 出力は同じ結果から 1 行を出す。"
+description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査しなかったことを result.info の真偽値のキー generated_update_check_skipped（値は true）で記録し、検査した実行ではこのキーを出さない。text 出力は同じ結果から 1 行を出す。"
 section: json-output
 status: stable
 sources:
@@ -17,7 +17,7 @@ references:
   - "ADR-6f2020c5-dc77-44c6-8471-1bd2f72f1f48"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:23+09:00"
+  at: "2026-12-04T07:27:05+09:00"
 ---
 # 基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す
 
@@ -41,7 +41,7 @@ item にせず `result.info` に置くと決めてある。`result.info` の既�
 
 基準のリビジョンを渡さない `check` と `fresh` は、generated の更新漏れを検査しなかったことを、`result.info`
 のキー `generated_update_check_skipped` で記録する。値は真偽値で、検査しなかったときは `true` にする。
-この記録は item にしない。
+基準のリビジョンを渡して検査した実行では、このキーを出さない。この記録は item にしない。
 
 text 出力は、同じ結果から、検査しなかったことを述べる 1 行を出す。
 
@@ -51,6 +51,9 @@ text 出力は、同じ結果から、検査しなかったことを述べる 1 
 確かめる範囲も `result.info` の下なので、記録を受け入れテストで確かめられる。
 
 キーの綴りは、`result.info` の既存のキーに揃えてスネークケースにする。
+
+基準のリビジョンを渡した実行でキーを出さなければ、写した契約テストの `--base` ありの実行の期待（`result.info`
+のキーの集合）が変わらない。写した期待のうち読み替えるのは、`--base` が無い実行の 1 点だけで済む。
 
 ## 棄却した代替案
 
@@ -66,3 +69,7 @@ item は 1 つの文書が 1 つの契約に反したことを表す。検査し
 ### text 出力の行だけにする
 
 `--json` の結果に残らない。
+
+### 基準のリビジョンを渡した実行では `false` を出す
+
+`--base` を渡した実行のキーの集合が変わり、写した期待の読み替えが 1 点で済まなくなる。

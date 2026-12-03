@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:03:12+09:00"
+  at: "2026-12-04T07:26:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -58,7 +58,8 @@ git のコミットで依存し、outturn にタグができたらタグに切�
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず `result.info` に置く
 - 基準のリビジョンを渡さない `check` と `fresh` は、generated の更新漏れを検査しなかったことを、item にせず
   `result.info` のキー `generated_update_check_skipped` で記録する。値は真偽値で、検査しなかったときは `true`
-  にする。text 出力は、同じ結果から、検査しなかったことを述べる 1 行を出す
+  にする。基準のリビジョンを渡して検査した実行では、このキーを出さない。text 出力は、同じ結果から、検査
+  しなかったことを述べる 1 行を出す
 
 ### kind とコードの書き方
 

@@ -8,7 +8,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:05:52+09:00"
+  at: "2026-12-04T07:26:29+09:00"
 ---
 # 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する
 
@@ -28,5 +28,7 @@ generated:
 [check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md)
 が item にせず `result.info` のキー 1 つで表すと定め、
 [結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md)
-がキーを `generated_update_check_skipped`（真偽値）と決めている。この test_condition は、基準のリビジョンを
-渡さない `check` と `fresh` の `result.info` で、このキーの値が `true` であることを確かめる。
+がキーを `generated_update_check_skipped`（真偽値）と決め、基準のリビジョンを渡して検査した実行ではこのキーを
+出さないと決めている。この test_condition は、基準のリビジョンを渡さない `check` と `fresh` の `result.info` で、
+このキーの値が `true` であることを確かめる。あわせて、基準のリビジョンを渡した `check` と `fresh` の
+`result.info` にこのキーが無いことを確かめ、常にキーを出す誤りを拾う。
