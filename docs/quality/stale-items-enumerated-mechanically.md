@@ -13,8 +13,9 @@ specification: |
   `deprecated` SHALL be left out on either end. Comparing the merge base of a base
   revision and `HEAD` with the working tree, an item whose body changed while its
   `generated.at` did not SHALL be enumerated as missing a `generated` update. The body
-  SHALL be the lines outside the frontmatter, with the H1 line starting with `# `, lines
-  starting with `- ステータス:` and whitespace-only differences disregarded. An item added
+  SHALL be the lines outside the frontmatter, with the H1 line starting with `# ` and
+  whitespace-only differences always disregarded, and with the lines starting with one of the line
+  prefixes listed in the configuration also disregarded. An item added
   or deleted between the two sides SHALL NOT be compared, and a renamed item SHALL be
   compared with the content at its old path. For a test_condition, a change of its paired JSON
   of test design SHALL also count as a change of the body: a change of its content disregarding
@@ -40,7 +41,8 @@ specification_ja: |
   `deprecated` の item は両端のどちらでも除かなければならない。`git merge-base <base> HEAD` の
   コミットと作業ツリーを比べ、本文が変わったのに `generated.at` が変わっていない item は、
   `generated` の更新漏れとして列挙されなければならない。本文は frontmatter の外の行とし、`# ` で
-  始まる H1 の行、`- ステータス:` で始まる行、空白だけの差を除かなければならない。2 点の間で
+  始まる H1 の行と空白だけの差を常に除き、設定に書いた行の先頭の文字列の一覧のどれかで始まる行も
+  除かなければならない。2 点の間で
   足した item と削除した item は比べてはならず、改名した item は旧パスの内容と比べなければ
   ならない。test_condition では、対の JSON の変化（キーの順と空白の差を除き配列の順の差を含む中身の変化と、git が追跡して
   いないものを含む JSON の追加と削除）も本文の変化に数えなければならず、改名した test_condition の
@@ -59,7 +61,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:30:38+09:00"
+  at: "2026-12-04T07:00:15+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -80,13 +82,17 @@ sara の構造の検査は、型・relation・接続性が正しいかを見る�
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
 item を挙げる。比べる 2 点は `git merge-base <base> HEAD` のコミットと作業ツリーで、本文は
-frontmatter の外の行から H1 の行と `- ステータス:` の行を除いたものとし、空白だけの差は数えない。新しく足した
+frontmatter の外の行から H1 の行を除いたものとし、空白だけの差は数えない。ほかに除く行は、適用先の製品が
+設定に行の先頭の文字列の一覧として書いて決める。一覧の既定は空で、文書の書式を前提にしない。除く行を
+この形にした理由は
+[更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+が持つ。新しく足した
 item と削除した item は比べず、改名した item は旧パスの内容と比べる。この範囲にした理由と、時刻を
 比べない理由は [generated の更新漏れは PR の差分で確かめる](../adr/generated-update-checked-in-pr-diff.md) が持つ。
 `test_condition` では、同じ slug の対の JSON の変化も本文の変化に数える。JSON はキーの順と空白の差を
 数えず、配列の順の差は数える。JSON の追加と削除も、git が追跡していない JSON も数え、改名した
 `test_condition` の JSON は旧パスの JSON と比べる。対の JSON を数える理由は
-[generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-includes-paired-test-design-json.md)
+[generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 が持つ。
 
 `stale_after` の時刻が現在時刻より前の有効な item（`status` が `deprecated` でないもの。`draft` を含む）は、[期限切れ](../ubiquitous-language/expired.md)として
@@ -112,3 +118,9 @@ item と削除した item は比べず、改名した item は旧パスの内容
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/stale-items-enumerated-mechanically.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。
+
+根拠の決定は次の ADR も持つ。
+
+- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
+- [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+- [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](../adr/own-docs-exclude-status-line-from-update-check.md)
