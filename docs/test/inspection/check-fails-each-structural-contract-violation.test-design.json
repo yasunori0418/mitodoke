@@ -9,6 +9,7 @@
         { "name": "at が generated.at より前の verified の要素", "valid": true },
         { "name": "小数の秒か Z を持つ時刻", "valid": true },
         { "name": "その型が宣言していない OKF のキー", "valid": true },
+        { "name": "frontmatter の形の違反", "valid": false },
         { "name": "OKF のキーの形の違反", "valid": false },
         { "name": "OKF のキーの値の違反", "valid": false },
         { "name": "現在時刻より先の generated.at", "valid": false },
