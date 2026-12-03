@@ -13,9 +13,10 @@ threatens:
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
   - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
+  - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:55+09:00"
+  at: "2026-12-04T07:12:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -37,6 +38,8 @@ verified:
   誤り
 - [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` の
   書き方として成り立たない独自の定義
+- [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
+  `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
 
 どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
 `level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。軸を追加したのに
