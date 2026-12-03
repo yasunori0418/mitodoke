@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:40:37+09:00"
+  at: "2026-12-04T07:42:22+09:00"
 ---
 # generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる
 
