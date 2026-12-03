@@ -1,0 +1,28 @@
+---
+id: "TC-6acf986f-f330-4f53-afa9-f1ee59236733"
+type: test_condition
+name: "check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる"
+description: "check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる"
+status: stable
+mitigates:
+  - "RISK-ebcb52c9-5184-4b17-b952-d92b097a5c54"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-02T23:22:43+09:00"
+---
+
+# check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる
+
+## 検証のテーマ
+
+`check` が構造の契約を、`status` が `deprecated` の item にも、有効な item と同じく働かせることを確かめる。
+[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md) は、構造の契約を `deprecated` の item にも働かせることを求める。
+
+拾う失敗の向きは、[check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) のうち、`gap` と `fresh` が `deprecated` の item を数えないことに引きずられ、
+`check` も `deprecated` の item を外す向きである。この risk はこの向きで採点されている。外すと、`deprecated`
+の item の壊れた frontmatter はどの検査にも掛からない。
+
+違反のクラスは
+[check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](check-fails-each-structural-contract-violation.md)
+と同じで、ここでは違反を `deprecated` の item に置いた fixture で同じ判定になることを確かめる。`status` の値は
+違反の扱いを変えず、valid の区別を持つクラスにならないので、テスト設計を持たない。

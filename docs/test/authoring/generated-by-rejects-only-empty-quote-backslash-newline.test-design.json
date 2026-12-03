@@ -1,0 +1,19 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "generated.by の値",
+      "classes": [
+        { "name": "空の値", "valid": false },
+        { "name": "二重引用符を含む値", "valid": false },
+        { "name": "バックスラッシュを含む値", "valid": false },
+        { "name": "改行を含む値", "valid": false },
+        { "name": "human: で始まる値", "valid": true },
+        { "name": "claude-code/ で始まる値", "valid": true },
+        { "name": "スラッシュを含む値", "valid": true },
+        { "name": "空白を含む値", "valid": true },
+        { "name": "どの書式にも沿わない任意の文字列", "valid": true }
+      ]
+    }
+  ]
+}
