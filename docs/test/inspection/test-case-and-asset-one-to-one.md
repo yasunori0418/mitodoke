@@ -8,7 +8,7 @@ mitigates:
   - "RISK-53ac6801-326d-4313-90e6-077500b20891"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:22:43+09:00"
+  at: "2026-12-04T07:01:51+09:00"
 ---
 
 # 外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る
@@ -22,5 +22,8 @@ generated:
 及ぶ向きである。[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) への辺が指す、`matrix` の対応表と、`check` の構造の契約の test_case と
 テスト資産の 1:1 もこの向きに含まれる。
 
-確かめるのは 1:1 の両側で、test_case の無い資産、資産の無い `resource`、同じ資産を指す 2 本の test_case の
-3 通りである。どれも 1 つの fixture で合否が決まり、因子の表に起こす条件が無いので、テスト設計を持たない。
+確かめるのは 1:1 の両側で、test_case の無い資産、資産の無い `resource`、同じ資産を指す 2 本の test_case、
+一覧に無い資産を外す設定、test_case を持つ資産を外す設定の 5 通りである。外す設定の 2 通りは、
+[テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../../requirements/test-asset-inventory-sources.md)
+が、構造の契約の「test_case とテスト資産の 1:1」の項目の違反として `check` が失敗にすると定める。どれも 1 つの
+fixture で合否が決まり、因子の表に起こす条件が無いので、テスト設計を持たない。
