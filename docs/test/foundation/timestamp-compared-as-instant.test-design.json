@@ -1,0 +1,21 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "比べる 2 つの時刻の表記",
+      "classes": [
+        { "name": "同じ UTC オフセット", "valid": true },
+        { "name": "違う UTC オフセットで、文字列の順と時刻の順が逆になる", "valid": true },
+        { "name": "違う表記で、同じ時刻を指す", "valid": true }
+      ]
+    },
+    {
+      "name": "比べる検査",
+      "classes": [
+        { "name": "再確認待ちの判定", "valid": true },
+        { "name": "generated の更新漏れの判定", "valid": true },
+        { "name": "基準時刻を決める generated.at と verified[].at の比較", "valid": true }
+      ]
+    }
+  ]
+}

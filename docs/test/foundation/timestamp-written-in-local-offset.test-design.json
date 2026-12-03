@@ -1,0 +1,19 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "実行環境のローカルの UTC オフセット",
+      "classes": [
+        { "name": "正のオフセット（例 +09:00）", "valid": true },
+        { "name": "負のオフセット（例 -05:00）", "valid": true }
+      ]
+    },
+    {
+      "name": "時刻を書くサブコマンド",
+      "classes": [
+        { "name": "new の generated.at", "valid": true },
+        { "name": "verify の verified[].at", "valid": true }
+      ]
+    }
+  ]
+}
