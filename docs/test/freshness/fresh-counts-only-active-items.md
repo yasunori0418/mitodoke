@@ -10,7 +10,7 @@ mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:26:25+09:00"
+  at: "2026-12-03T10:05:56+09:00"
 ---
 # fresh はすべての節で、有効な item と両端が有効な辺だけを数える
 
@@ -33,6 +33,6 @@ generated:
 因子の全組み合わせの 21 通りになる。どの節も同じ規則で数えることを、節ごとに 3 つの `status` で確かめる。
 
 - 節での役割:
-  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
-  の fresh の報告の並びから取り、再確認待ちは上流と下流に分けた
+  [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
+  の見直しの義務の一覧から取り、再確認待ちは上流と下流に分けた
 - `status`: 有効な item の規則から取った
