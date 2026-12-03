@@ -42,5 +42,5 @@ generated:
   `index` と `model` の `--check`、読むだけのサブコマンド）から取った
 - 終わり方: 要件の exit code 1 と `failed` の item の文と、
   [CLI の受け入れは、写した契約テストで確かめる](../../test-plan/acceptance-by-copied-contract-tests.md)
-  の exit code の 3 値から取った。入力や環境の誤りで終わる exit code 2 も、要件が `--json` ならエンベロープを
-  出すと定めているので、サンプルを取れる有効の類にした
+  の exit code の 3 値から取った。入力や環境の誤りで終わる exit code 2 は、有効でない入力で起きるので無効の類に
+  した。要件は exit code 2 で終わるときも `--json` ならエンベロープを出すと定めるので、この類からもサンプルを取る
