@@ -9,7 +9,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:35:54+09:00"
+  at: "2026-12-04T07:02:11+09:00"
 ---
 
 # model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる
@@ -21,7 +21,8 @@ generated:
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)
 が差分の確かめを求め、
 [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
-が差分のあるときの exit code 1 を、
+が差分のあるときの exit code 1 と、コミットしたファイルが無いことも差分として数え、`changes[]` に `add` の
+変更を並べることを、
 [結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md) が差分のある
 ファイルを `failed` の item にすることを定める。
 
@@ -35,8 +36,7 @@ generated:
 技法はデシジョンテーブルにした。結果は 2 つのファイルそれぞれに差分があるかの組で決まり、片方だけに差分が
 ある組を見逃す誤りを規則で拾える。
 
-条件は model.yaml と sara.toml のそれぞれの差分の有無、結果は上の 3 つの文書が定める exit code と `failed` の
-item から取った。差分のあるファイルだけが `failed` の item になることを、4 つの組のそれぞれの規則で示す。
-
-コミットした model.yaml か sara.toml が無いときに、差分として exit code 1 で終わるのか、入力の誤りとして
-扱うのかを要件が決めていないので、この組は規則に入れていない。
+条件は model.yaml と sara.toml のそれぞれの差分の有無と、コミットしたファイルが無いこと、結果は上の 3 つの
+文書が定める exit code と `failed` の item と `changes[]` の `add` の変更から取った。差分のあるファイルだけが
+`failed` の item になることを、4 つの組のそれぞれの規則で示す。コミットしたファイルが無い組は、ファイル
+ごとに 1 つの規則で示し、もう片方のファイルは生成し直した結果と同じにする。

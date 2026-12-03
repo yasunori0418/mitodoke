@@ -10,7 +10,7 @@ mitigates:
   - "RISK-ebcb52c9-5184-4b17-b952-d92b097a5c54"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:22:39+09:00"
+  at: "2026-12-04T07:02:11+09:00"
 ---
 
 # generated.by は空の値と二重引用符・バックスラッシュ・改行を含む値だけを、new の入力と check の既存の item で同じく拒む
@@ -19,8 +19,11 @@ generated:
 
 `generated.by` の値のうち、空の値と、二重引用符・バックスラッシュ・改行を含む値だけが拒まれることを
 確かめる。拒む判定は、`new` の起票の入力と、`check` が既存の item を検査するときの 2 か所で同じになる。
-値の書式（`human:` や `claude-code/` で始まるか）で判定が分かれないことも確かめる。拒む値と 2 か所の判定は
-[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) が定める。
+値の書式（`human:` や `claude-code/` で始まるか）で判定が分かれないことも確かめる。空の値は長さ 0 の文字列
+だけで、空白だけの値は受け付ける。拒む値と 2 か所の判定は
+[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) が定める。`generated.by` が null の item とキーが欠けた item は、空の値に数えず、
+[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md)
+の違反として数えるので、この条件では扱わない。
 
 拾う失敗の向きは、[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) のうち、拒むべき値を書く向きと、拒むべきでない値で起票を拒むか書式で
 判定を分ける向きである。前者でこの risk は採点されている。あわせて [check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) のうち、`check` が
@@ -30,6 +33,7 @@ generated:
 
 値を拒むか受け付けるかの 2 つに分かれ、それぞれのクラスから代表値を 1 つ選べば足りるので、
 equivalence_partitioning を選んだ。クラスは [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) の拒む値と、
-[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) が挙げる拒むべきでない値（スラッシュや空白を含む値）から取った。
+[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) が挙げる拒むべきでない値（スラッシュや空白を含む値）から取った。空白だけの値は、空の値を長さ 0 の文字列
+だけとする要件の定めから、有効のクラスにした。
 各クラスを、`new` の入力と、`check` が検査する既存の item の 2 つの経路に当てる。経路は valid の区別を
 持たないので、因子にしていない。

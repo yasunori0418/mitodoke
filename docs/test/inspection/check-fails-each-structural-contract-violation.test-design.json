@@ -15,6 +15,7 @@
         { "name": "現在時刻より先の verified の at", "valid": false },
         { "name": "1 つの mapping の verified", "valid": false },
         { "name": "generated の欠け", "valid": false },
+        { "name": "generated.by が null かキーが欠けた item", "valid": false },
         { "name": "status の欠け", "valid": false },
         { "name": "宣言の無いキー", "valid": false },
         { "name": "ほかの型だけで宣言されたフィールド", "valid": false },
