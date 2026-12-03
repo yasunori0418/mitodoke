@@ -21,7 +21,21 @@ specification: |
   read the real docs/ and expect no violations, and the one that depends on the actual current
   time SHALL NOT be taken over. The acceptance tests SHALL check, with an empty-graph fixture, that
   a graph with no items yields exit code 0. term-avoid.sh SHALL NOT be made an acceptance test and
-  SHALL remain a check of mitodoke's own repository. Safety SHALL be the only quality
+  SHALL remain a check of mitodoke's own repository. Checks that read files of mitodoke's own
+  repository SHALL NOT be counted as a test level; they SHALL be placed under dev/tests/ as
+  repository checks outside the test levels, and the resource of a test_case for such a check SHALL
+  point to that check. The boundary at which a timestamp equal to the current time is not a
+  violation SHALL be checked by unit tests of the module that handles timestamps, passing the
+  current time as an argument. The absence of an environment variable that disables the
+  terminal-run detection SHALL NOT be checked exhaustively; it SHALL be checked only by acceptance
+  tests in which verify and new reject a run that is not from a terminal with SARA_VERIFY_TTY=1
+  and MITODOKE_VERIFY_TTY=1 set, and by unit tests of the detection module showing that its only
+  inputs are whether standard input and standard output are terminals. Performance test cases
+  SHALL be placed at the acceptance test level and SHALL replace the git and configured commands
+  with test commands that count their calls. A performance test case SHALL pass when check and
+  fresh --base call those commands the same number of times on a fixture of 10 items and on a
+  fixture of 1000 items. Growth with the square of the number of items SHALL NOT be judged by the
+  machine; the times recorded in those runs SHALL be reviewed by a person. Safety SHALL be the only quality
   characteristic for which no risk is raised. The procedures of mitodoke itself SHALL be placed
   under tests/manual/procedures/ and its test charters under tests/manual/charters/, and they
   SHALL be listed in the test asset inventory by the enumeration command, following
@@ -43,7 +57,19 @@ specification_ja: |
   期待、偽の sara に差し替える期待、実物の docs/ を読んで違反が 0 件であることを確かめる期待、
   実際の現在時刻に依る期待は、引き継いではならない。受け入れテストは item が 0 件のグラフで
   exit code 0 になることを、空のグラフの fixture で確かめなければならない。term-avoid.sh は受け入れ
-  テストにしてはならず、mitodoke 自身のリポジトリの検査として残さなければならない。risk を起こさ
+  テストにしてはならず、mitodoke 自身のリポジトリの検査として残さなければならない。mitodoke 自身の
+  リポジトリのファイルを読む検査は、テストのレベルに数えてはならず、レベルの外のリポジトリの検査と
+  して dev/tests/ に置かなければならない。その検査で確かめる test_case の resource は、その検査を
+  指さなければならない。現在時刻と同じ時刻を違反にしない境界は、時刻を扱うモジュールの単体のテスト
+  で、現在時刻を引数で渡して確かめなければならない。端末からの実行の判定を外す環境変数を持たない
+  ことは、網羅して確かめてはならず、受け入れテストで SARA_VERIFY_TTY=1 と MITODOKE_VERIFY_TTY=1 を
+  付けて端末でない実行をしても verify と new が拒むことと、判定のモジュールの単体のテストで判定の
+  入力が標準入力と標準出力の端末の判定だけであることの 2 つでだけ確かめなければならない。性能の
+  test_case は受け入れテストのレベルに置かなければならず、git と設定のコマンドを、呼ばれた回数を
+  数えるテスト用のコマンドに差し替えなければならない。性能の test_case は、item が 10 件の fixture
+  と 1000 件の fixture で check と fresh --base がそのコマンドを呼ぶ回数が等しいときに合格としなけ
+  ればならない。item の数の 2 乗で伸びる向きは機械の合否にしてはならず、その実行で記録した時間を
+  人が見て確かめなければならない。risk を起こさ
   ない品質特性は safety だけとしなければならない。mitodoke 自身の手順書は tests/manual/procedures/
   に、テストチャーターは tests/manual/charters/ に置かなければならず、
   [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../requirements/test-asset-inventory-sources.md)
@@ -54,7 +80,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-25T00:22:12+09:00"
+  at: "2026-12-04T06:58:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:11+09:00"
@@ -91,6 +117,24 @@ mitodoke 自身のテストは次の 7 つの区分に分ける。並び順も�
 バイナリに置く。
 
 `verify` と、`new` が設定のコマンドから人の識別子を取る場合の受け入れテストは、疑似端末で流す。
+
+mitodoke 自身のリポジトリのファイルを読む検査は、どちらのレベルにも数えない。レベルの外の「リポジトリの検査」
+として `dev/tests/` に置き、この検査で確かめる test_case の `resource` は、その検査を指す。
+
+### レベルを決めて確かめる 3 つの点
+
+現在時刻と同じ時刻を違反にしない境界は、時刻を扱うモジュールの単体のテストで、現在時刻を引数で渡して確かめる。
+実際の現在時刻に依る期待は受け入れテストに引き継がないので、受け入れテストではこの境界を確かめない。
+
+端末からの実行の判定を外す環境変数を持たないことは、網羅して確かめない。確かめるのは次の 2 つに限る。
+
+- 受け入れテストで、`SARA_VERIFY_TTY=1` と `MITODOKE_VERIFY_TTY=1` を付けて端末でない実行をしても、`verify` と
+  `new` が拒むこと
+- 判定のモジュールの単体のテストで、判定の入力が標準入力と標準出力の端末の判定だけであること
+
+性能の test_case は受け入れテストのレベルに置き、git と設定のコマンドを、呼ばれた回数を数えるテスト用のコマンド
+に差し替える。item が 10 件の fixture と 1000 件の fixture で、`check` と `fresh --base` がそのコマンドを呼ぶ回数
+が等しければ合格とする。item の数の 2 乗で伸びる向きは機械の合否にせず、その実行で記録した時間を人が見て確かめる。
 
 ### 受け入れテストの fixture
 
@@ -143,3 +187,7 @@ mitodoke 自身の手順書は `tests/manual/procedures/` に、テストチャ�
 - [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](../adr/acceptance-scope-inherited-from-copied-contract-tests.md)
 - [mitodoke 自身が対象外にする品質特性を safety だけにする](../adr/safety-excluded-from-quality-characteristics.md)
 - [mitodoke 自身の手順書とテストチャーターを tests/manual/ の下に置く](../adr/own-manual-test-assets-under-tests-manual.md)
+- [現在時刻との境界は、時刻のモジュールの単体のテストで現在時刻を引数で渡して確かめる](../adr/current-time-boundary-checked-by-unit-test.md)
+- [端末の判定を外す環境変数が無いことは網羅せず、2 つの確かめ方に限る](../adr/terminal-override-absence-checked-on-limited-scope.md)
+- [性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts.md)
+- [mitodoke 自身のリポジトリのファイルを読む検査は、テストのレベルの外のリポジトリの検査として dev/tests/ に置く](../adr/repository-checks-outside-test-levels.md)
