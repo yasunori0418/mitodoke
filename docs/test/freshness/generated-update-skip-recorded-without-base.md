@@ -1,16 +1,16 @@
 ---
 id: "TC-f869882c-08d9-49f9-a842-8b2161bf6d81"
 type: test_condition
-name: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する"
-description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する"
+name: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない"
+description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない"
 status: stable
 mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:26:29+09:00"
+  at: "2026-12-04T08:06:08+09:00"
 ---
-# 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する
+# 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない
 
 ## 検証のテーマ
 
