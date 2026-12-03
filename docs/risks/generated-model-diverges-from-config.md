@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:58+09:00"
+  at: "2026-12-04T07:21:15+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -39,7 +39,8 @@ verified:
   risk の `section` の値を区分の一覧と違えて生成する
 - [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):
   生成した sara.toml の `model_schema` が生成した model.yaml を指さないか、`repositories.paths` が走査の範囲と
-  食い違うか、`validation` の設定で `sara check` の合否が `check` の構造の契約「`sara check`」の合否と食い違う
+  食い違うか、`validation` の設定で `sara check` の合否が `check` の構造の契約「`sara check`」の合否と食い違うか、
+  3 つのほかの設定を持つ
 - `model --check` が、コミットした生成物と生成し直した結果の差分を見逃す
 
 最も重い向きは、`--check` が差分を見逃し、設定と食い違うモデルで検査が続く向きで、この risk はこの向きで

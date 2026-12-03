@@ -10,7 +10,7 @@ mitigates:
   - "RISK-afb7a2bc-0438-478a-b957-e1adda830c90"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:09+09:00"
+  at: "2026-12-04T07:21:15+09:00"
 ---
 
 # export の item の info は、sara 0.12 の items[] から写した形に generated・verified・sources・stale_after を加えた形を持ち、組み込む sara-core の版に依らず変わらない
@@ -47,6 +47,9 @@ OKF のキー `generated`・`verified`・`sources`・`stale_after` を加えた�
   の、文書が持たない任意の OKF のキーを省く規則
 - 写した形の任意の部分（`description`・`relations`・`fields`）の有無: 同じ要件が写すと定める sara 0.12 の
   `items[]` の形。写し元は値の無いこれらの部分を省く
+
+任意の OKF のキーを空の値で明示して持つ文書（例: `sources: []`）は「持つ」のクラスに入れ、写した値（空の
+リスト）のまま出ることを期待にする。
 
 `generated` は全 item で必須なので、因子に入れず、どのクラスでも出ることを期待にする。写した形を `info` の下に
 置くときのキーの名前と relation の表し方は要件が定めていないので、因子に入れず、fixture に固定した期待の書き方に

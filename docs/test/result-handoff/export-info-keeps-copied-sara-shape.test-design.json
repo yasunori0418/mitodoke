@@ -4,14 +4,14 @@
     {
       "name": "文書の verified の有無",
       "classes": [
-        { "name": "verified を持つ", "valid": true },
+        { "name": "verified を持つ（空の値で明示して持つものを含む）", "valid": true },
         { "name": "verified を持たない", "valid": true }
       ]
     },
     {
       "name": "文書の sources の有無",
       "classes": [
-        { "name": "sources を持つ", "valid": true },
+        { "name": "sources を持つ（空の値で明示して持つものを含む）", "valid": true },
         { "name": "sources を持たない", "valid": true }
       ]
     },
