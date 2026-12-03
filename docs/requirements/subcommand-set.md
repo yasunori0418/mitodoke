@@ -33,7 +33,7 @@ specification: |
   even when the Markdown did not change. The paired JSON SHALL be compared ignoring the order of
   keys and whitespace but not the order of arrays. When a paired JSON compared with the base (of a
   test_condition that is not deprecated and has an old path in the base: one in the git diff, one
-  of a renamed test_condition, or one in the working tree but not in the base) cannot be read as JSON, the inspection SHALL fail. A paired JSON that git does not track SHALL also count when it exists
+  of a renamed test_condition, or one in the working tree but not in the base) cannot be read as JSON, check SHALL report it as a violation of the structural contracts (exit code 1) and fresh SHALL end with exit code 2. A paired JSON that git does not track SHALL also count when it exists
   in the working tree, and the paired JSON of a renamed test_condition SHALL be compared with the
   paired JSON of the old path. In comparing the lines outside the frontmatter, the H1 line
   starting with `# ` and whitespace-only differences SHALL always be disregarded, and the other
@@ -71,8 +71,8 @@ specification_ja: |
   削除は、Markdown が変わっていなくても本文の変更に数えなければならない。対の JSON はキーの順と空白の差を
   数えずに配列の順の差を数えて比べなければならない。base と比べる対の JSON（base に旧パスがあり
   deprecated でない test_condition の対の JSON のうち、git の差分に出たもの、改名した test_condition の
-  もの、base に無く作業ツリーにあるもの）を JSON として読めないときは、検査を失敗に
-  しなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
+  もの、base に無く作業ツリーにあるもの）を JSON として読めないときは、check は構造の契約の違反として
+  報告しなければならず（exit code 1）、fresh は exit code 2 で終わらなければならない。git が追跡していない対の JSON も、作業ツリーにあれば数えなければならず、
   改名した test_condition の対の JSON は旧パスの対の JSON と比べなければならない。frontmatter の外の行の
   比較では、`# ` で始まる H1 の行と空白だけの差を常に除かなければならず、そのほかに除く行は、設定に
   書いた行の先頭の文字列の一覧のどれかで始まる行でなければならない。一覧の既定は空でなければならない。
@@ -90,7 +90,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:59:47+09:00"
+  at: "2026-12-04T07:40:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -129,7 +129,8 @@ generated の更新漏れの本文は、frontmatter の外の行に、frontmatte
 `specification_<言語>` を加えたものとする。`name`・`description`・`status`・relation・OKF のキーの変更は、
 本文の変更に数えない。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、対の JSON
 の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の差を数えずに
-配列の順の差を数えて比べ、base と比べる対の JSON を JSON として読めないときは検査を失敗にする。git が
+配列の順の差を数えて比べる。base と比べる対の JSON を JSON として読めないときは、`check` は構造の契約の
+違反として報告し（exit code 1）、`fresh` は exit code 2 で終わる。git が
 追跡していない対の JSON も、
 作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と比べる。基準の
 リビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
