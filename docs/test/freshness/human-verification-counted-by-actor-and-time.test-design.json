@@ -1,0 +1,25 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "verified の要素の by が human: で始まる",
+    "その要素の at が generated.at 以降である"
+  ],
+  "actions": [
+    "人の確認に数え、間隔の起点の候補にする",
+    "人の確認に数えず、構造の契約の違反にもしない"
+  ],
+  "rules": [
+    {
+      "when": { "verified の要素の by が human: で始まる": "Y", "その要素の at が generated.at 以降である": "Y" },
+      "then": ["人の確認に数え、間隔の起点の候補にする"]
+    },
+    {
+      "when": { "verified の要素の by が human: で始まる": "N", "その要素の at が generated.at 以降である": "-" },
+      "then": ["人の確認に数えず、構造の契約の違反にもしない"]
+    },
+    {
+      "when": { "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "N" },
+      "then": ["人の確認に数えず、構造の契約の違反にもしない"]
+    }
+  ]
+}

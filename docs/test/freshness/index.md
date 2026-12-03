@@ -2,4 +2,17 @@
 
 ## テスト条件（`test_condition`）
 
+* [fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする](./expiry-and-interval-overrun-reported.md) - fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする
+* [fresh はすべての節で、有効な item と両端が有効な辺だけを数える](./fresh-counts-only-active-items.md) - fresh はすべての節で、有効な item と両端が有効な辺だけを数える
+* [generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる](./generated-update-judged-by-body-and-instant.md) - generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる
+* [基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する](./generated-update-skip-recorded-without-base.md) - 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録する
+* [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](./human-id-rejected-on-invalid-command-output.md) - 識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる
+* [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](./human-verification-counted-by-actor-and-time.md) - 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
+* [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](./stale-follows-direct-edges-of-propagating-relations.md) - 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
+* [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](./stale-judged-against-reference-time.md) - 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
+* [verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す](./verify-appends-verified-preserving-frontmatter.md) - verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す
+* [verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く](./verify-records-only-chosen-items.md) - verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く
+* [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](./verify-shows-review-questions-before-recording.md) - verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
+* [item を指定しない verify は、選んだ枝の item を上流から順に表示する](./verify-walk-shows-branch-upstream-first.md) - item を指定しない verify は、選んだ枝の item を上流から順に表示する
+
 ## テストケース（`test_case`）

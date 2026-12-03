@@ -1,0 +1,37 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "frontmatter の外の行が変わった",
+    "specification か specification_<言語> が変わった",
+    "対の JSON の中身が変わったか、対の JSON が加わるか消えた",
+    "generated.at が時刻として変わった",
+    "base と比べる対の JSON を JSON として読めない"
+  ],
+  "actions": ["更新漏れとして挙げる", "挙げない", "検査を失敗にする"],
+  "rules": [
+    {
+      "when": { "frontmatter の外の行が変わった": "Y", "specification か specification_<言語> が変わった": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "then": ["更新漏れとして挙げる"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "-", "specification か specification_<言語> が変わった": "Y", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "then": ["更新漏れとして挙げる"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "-", "specification か specification_<言語> が変わった": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "Y", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "then": ["更新漏れとして挙げる"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "N", "specification か specification_<言語> が変わった": "N", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "N" },
+      "then": ["挙げない"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "-", "specification か specification_<言語> が変わった": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "Y", "base と比べる対の JSON を JSON として読めない": "N" },
+      "then": ["挙げない"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "-", "specification か specification_<言語> が変わった": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "Y" },
+      "then": ["検査を失敗にする"]
+    }
+  ]
+}

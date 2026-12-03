@@ -1,0 +1,20 @@
+{
+  "technique": "combinatorial",
+  "factors": [
+    {
+      "name": "fresh の節での役割",
+      "levels": [
+        "再確認待ちの上流",
+        "再確認待ちの下流",
+        "generated の更新漏れ",
+        "人の確認の無い high の risk",
+        "人の確認の無い solution と use_case",
+        "期限切れ",
+        "間隔の超過"
+      ]
+    },
+    { "name": "item の status", "levels": ["draft", "stable", "deprecated"] }
+  ],
+  "constraints": [],
+  "strength": 2
+}

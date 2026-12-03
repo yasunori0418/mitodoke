@@ -1,0 +1,28 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "下流が generated.at 以降の verified を持つ",
+    "その verified の by が human: で始まる",
+    "上流の generated.at が下流の generated.at より新しい",
+    "上流の generated.at が下流の generated.at 以降の最も新しい verified の時刻より新しい"
+  ],
+  "actions": ["下流を再確認待ちとして報告する", "報告しない"],
+  "rules": [
+    {
+      "when": { "下流が generated.at 以降の verified を持つ": "N", "その verified の by が human: で始まる": "-", "上流の generated.at が下流の generated.at より新しい": "Y", "上流の generated.at が下流の generated.at 以降の最も新しい verified の時刻より新しい": "-" },
+      "then": ["下流を再確認待ちとして報告する"]
+    },
+    {
+      "when": { "下流が generated.at 以降の verified を持つ": "N", "その verified の by が human: で始まる": "-", "上流の generated.at が下流の generated.at より新しい": "N", "上流の generated.at が下流の generated.at 以降の最も新しい verified の時刻より新しい": "-" },
+      "then": ["報告しない"]
+    },
+    {
+      "when": { "下流が generated.at 以降の verified を持つ": "Y", "その verified の by が human: で始まる": "-", "上流の generated.at が下流の generated.at より新しい": "-", "上流の generated.at が下流の generated.at 以降の最も新しい verified の時刻より新しい": "Y" },
+      "then": ["下流を再確認待ちとして報告する"]
+    },
+    {
+      "when": { "下流が generated.at 以降の verified を持つ": "Y", "その verified の by が human: で始まる": "-", "上流の generated.at が下流の generated.at より新しい": "-", "上流の generated.at が下流の generated.at 以降の最も新しい verified の時刻より新しい": "N" },
+      "then": ["報告しない"]
+    }
+  ]
+}
