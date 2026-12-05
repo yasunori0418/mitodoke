@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:13+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:51:31+09:00"
 ---
 # exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする
 
