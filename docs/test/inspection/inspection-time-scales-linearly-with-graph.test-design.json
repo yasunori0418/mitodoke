@@ -1,0 +1,12 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "サブコマンドと経路",
+      "classes": [
+        { "name": "check", "valid": true },
+        { "name": "fresh --base", "valid": true }
+      ]
+    }
+  ]
+}

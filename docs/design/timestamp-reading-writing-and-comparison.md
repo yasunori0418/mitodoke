@@ -10,7 +10,7 @@ satisfies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:35:15+09:00"
+  at: "2026-12-04T06:57:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:37:37+09:00"
@@ -26,12 +26,14 @@ OKF のキーの検査、`new` と `verify` の書き込み、`fresh` と `check
 ### 受け付ける書式
 
 - UTC オフセット付きの ISO 8601 を受け付ける。小数の秒と `Z` も受け付ける
-- 現在時刻より先の `generated.at` と `verified[].at` は、OKF のキーの値の違反にする
+- 現在時刻より厳密に後の `generated.at` と `verified[].at` は、OKF のキーの値の違反にする。現在時刻と同じ時刻は
+  違反にしない
 
 ### 書く書式
 
 `new` が書く `generated.at` と、`verify` が書く `verified[].at` は、実行した環境のローカルの UTC
-オフセットを付けた、秒までの形にする（例 `2026-11-23T13:45:23+09:00`）。2 つのサブコマンドは、この
+オフセットを付けた、秒までの形にする（例 `2026-11-23T13:45:23+09:00`）。ローカルのオフセットがゼロのときも `Z` を
+使わず `+00:00` と書き、オフセットは常に符号と時と分の数値で書く。2 つのサブコマンドは、この
 モジュールの同じ書き方を使うので、書く形が食い違わない。
 
 ### 比べ方
@@ -45,3 +47,5 @@ OKF のキーの検査、`new` と `verify` の書き込み、`fresh` と `check
 
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](../adr/single-crate-split-into-role-modules.md)
+- [UTC オフセットがゼロのときも、時刻を +00:00 の数値のオフセットで書く](../adr/zero-utc-offset-written-as-plus-zero.md)
+- [現在時刻と同じ時刻は違反にせず、現在時刻より厳密に後の時刻だけを違反にする](../adr/timestamp-equal-to-now-not-a-violation.md)
