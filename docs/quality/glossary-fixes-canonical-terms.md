@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:34+09:00"
 ---
 # 用語の正名は用語 item が固定し、執筆はそれに従う
 
