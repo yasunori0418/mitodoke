@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:18+09:00"
 ---
 
 # gap は design を保証する連鎖の任意の中継点として扱い、risk を持たない design を報告しない
