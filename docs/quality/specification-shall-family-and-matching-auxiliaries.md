@@ -27,6 +27,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:38+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:18+09:00"
 ---
 # specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える
 
