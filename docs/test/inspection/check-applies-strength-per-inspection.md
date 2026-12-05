@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:14+09:00"
 ---
 
 # check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする
