@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:24:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:32+09:00"
 ---
 
 # sara の挙動に依る入力の fixture に対して、mitodoke の結果と exit code は固定した期待と一致する
