@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:58:49+09:00"
 ---
 # item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない
 
