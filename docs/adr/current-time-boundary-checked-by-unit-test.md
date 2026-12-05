@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:06:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:05+09:00"
 ---
 # 現在時刻との境界は、時刻のモジュールの単体のテストで現在時刻を引数で渡して確かめる
 
