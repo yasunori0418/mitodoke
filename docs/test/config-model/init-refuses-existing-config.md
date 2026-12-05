@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:25:50+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:47+09:00"
 ---
 
 # init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む
