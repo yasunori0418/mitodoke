@@ -34,6 +34,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:25+09:00"
 ---
 # 組み込みの定義は設定で削除も変更もできない
 
