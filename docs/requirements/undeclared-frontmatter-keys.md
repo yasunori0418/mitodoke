@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:53+09:00"
 ---
 # 宣言の無い frontmatter のキーは構造の契約の違反とする
 
