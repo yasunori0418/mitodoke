@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:50:00+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:18+09:00"
 ---
 # 上流の変更で再確認が要る成果物を知り、人の確認を記録する
 
