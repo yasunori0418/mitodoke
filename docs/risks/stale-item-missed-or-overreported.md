@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:06+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:27+09:00"
 ---
 # 基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する
 
