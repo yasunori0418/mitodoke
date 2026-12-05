@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-03T10:05:56+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:21+09:00"
 ---
 # fresh はすべての節で、有効な item と両端が有効な辺だけを数える
 
