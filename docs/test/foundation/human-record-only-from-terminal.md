@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:59:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:54+09:00"
 ---
 
 # 人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる
