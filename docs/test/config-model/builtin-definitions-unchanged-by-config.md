@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:09:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:44+09:00"
 ---
 
 # 生成したモデルの組み込みの型・relation・フィールドは設定によらず同じになり、組み込みの定義を変える設定は exit code 2 で拒まれる
