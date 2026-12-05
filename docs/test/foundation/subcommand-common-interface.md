@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:00:46+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:25+09:00"
 ---
 
 # どのサブコマンドも --json を受け付けて exit code の 0・1・2 を同じ意味で使い、index と model の --check は差分があれば exit code 1 で終わる
