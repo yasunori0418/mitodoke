@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:05:52+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:07+09:00"
 ---
 
 # エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する
