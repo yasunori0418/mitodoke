@@ -50,6 +50,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:06+09:00"
 ---
 # サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない
 
