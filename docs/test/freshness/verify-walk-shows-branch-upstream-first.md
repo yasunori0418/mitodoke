@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:18:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:56+09:00"
 ---
 # item を指定しない verify は、選んだ枝の item を上流から順に表示する
 
