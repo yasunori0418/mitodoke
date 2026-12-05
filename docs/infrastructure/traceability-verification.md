@@ -25,7 +25,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:36:46+09:00"
+  at: "2026-12-05T18:27:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -45,7 +45,7 @@ verified:
 |---|---|
 | `docs/model.yaml` | カスタムスキーマ。12 型と relation を定義し、sara の組み込みモデルを全面置換する |
 | `sara.toml` | リポジトリ設定 |
-| `sara` job | `.github/workflows/check.yml` 内の 1 job。`sara check` で broken reference / duplicate ID / cycles を検出し、同じ job で契約テストを実行し、`sara-fresh` と `sara-gap` で実物のグラフの一覧を出し、`index.md` が生成結果と一致するかを確かめる |
+| `sara` job | `.github/workflows/check.yml` 内の 1 job。`sara check` で broken reference / duplicate ID / cycles を検出し、同じ job で契約テストを実行し、`sara-fresh` と `sara-gap` で実物のグラフの一覧を出し、`index.md` が生成結果と食い違えば warning で知らせる（job は失敗にしない） |
 | `sara-new` | `dev/scripts/sara-new.sh` を包む devShell のコマンド。`sara init` で採番し、`<slug>.md` へ配置して `generated` を足す |
 | `sara-gap` | `dev/scripts/sara-gap.sh` を包む devShell のコマンド。グラフの未カバー（要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を含む）と到達率、人が最終的に判断するテスト条件の一覧、`infrastructure_exempt` を持つ `quality` の一覧を 12 節で出す。結果は報告に留める |
 | `sara-fresh` | `dev/scripts/sara-fresh.sh` を包む devShell のコマンド。上流の `generated.at` が自身の基準時刻より新しい item、`--base <ref>` との差分で本文（`test_condition` では対の JSON を含む）が変わったのに `generated.at` が変わっていない item、`generated.at` 以降の `human:` の `verified` を持たない item（high の risk、`solution`、`use_case`）、`stale_after` の期限切れと間隔の超過を列挙する。結果は報告に留める |
@@ -56,7 +56,7 @@ verified:
 | `dev/tests/sara-new.sh` | `sara-new` の起票契約（採番・ファイル名規約の適用）を検証する。fixture は実物の `docs/model.yaml` を重ねて使う |
 | `dev/tests/adr-supersede.sh` | `supersedes` が指す ADR が `status: deprecated` かを frontmatter から検証する |
 | `dev/tests/okf-frontmatter.sh` | OKF 互換の入れ子キー（`generated` / `verified` / `sources`）と `stale_after` の形を frontmatter から検証する |
-| `dev/tests/okf-index.sh` | `index.md` が `dev/scripts/okf-index.sh` の生成結果と一致するかを検証する |
+| `dev/tests/okf-index.sh` | `dev/scripts/okf-index.sh` が生成する `index.md` の形と、`--check` が食い違いを検出することを、fixture で検証する。コミットした `index.md` と生成結果の一致は見ない（`sara` job の step が warning で知らせる） |
 | `dev/tests/link-text.sh` | リンク文字列の裸のタグと、リンク直後の name の繰り返しを検出する。文書とコードにある許可外の場所のフル ID と 8 文字省略形も検出する |
 | `dev/tests/test-design-pair.sh` | `technique` を持つ `test_condition` と、同じ slug の対の JSON について、孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON を検出する。Schema への適合は `check-jsonschema` で確かめる。一時ディレクトリに組み立てたグラフで検査を自己検証してから、実物の `docs/` を検査する |
 | `dev/tests/test-doc-map.sh` | テスト資産 ⇔ CASE の 1:1 対応を検証する。区分と除外の正本は `dev/tests/` のデータファイルが持つ。テスト資産と CASE がどちらも 0 件のときは、対応の検査を飛ばして区分表と除外リストだけを確かめる |

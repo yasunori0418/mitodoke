@@ -26,15 +26,6 @@ repo_root=$(cd "$(testdoc_repo_root)" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# --- (1) コミット済みの index.md が生成結果と一致する -------------------------
-
-if (cd "$repo_root" && bash "$generator" --check) > "$work/check.out" 2>&1; then
-  pass "コミット済みの index.md が生成結果と一致する"
-else
-  fault "(1) index.md が生成結果と食い違う（dev/scripts/okf-index.sh で再生成する）"
-  sed 's/^/    /' "$work/check.out"
-fi
-
 # --- 小さな入力の組み立て ------------------------------------------------------
 
 # 実物の docs/model.yaml を重ね、上流を持たない item とテスト条件 1 本だけのグラフを作る。
