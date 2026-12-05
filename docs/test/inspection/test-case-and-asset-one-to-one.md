@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:01:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:07+09:00"
 ---
 
 # 外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る
