@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:49+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:36+09:00"
 ---
 # README の workflow の例が動かなくなるか、mitodoke 自身の CI と食い違う
 
