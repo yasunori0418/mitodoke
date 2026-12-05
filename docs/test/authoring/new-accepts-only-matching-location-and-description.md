@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:53+09:00"
 ---
 
 # new は型ごとの置き場所と合い、テスト系の item では設定にある区分のディレクトリにあり、description を持つ起票だけを受け付ける
