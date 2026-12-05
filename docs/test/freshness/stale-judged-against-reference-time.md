@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:48:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:04+09:00"
 ---
 # 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
 
