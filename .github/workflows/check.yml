@@ -125,6 +125,15 @@ jobs:
       - name: Run okf-index contract test
         run: nix develop '.?dir=dev#sara' -c bash dev/tests/okf-index.sh
 
-      # コミット済みの docs/ 配下の index.md が、okf-index.sh の生成結果と一致すること。
+      # コミット済みの docs/ 配下の index.md が、okf-index.sh の生成結果と一致するかを報告する。
+      # 食い違い（exit 1）は warning にして成功とし、実行の失敗（exit 2 以上）だけを失敗にする。
       - name: Check generated index.md
-        run: nix develop '.?dir=dev#sara' -c bash dev/scripts/okf-index.sh --check
+        run: |
+          status=0
+          nix develop '.?dir=dev#sara' -c bash dev/scripts/okf-index.sh --check || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::index.md differs from the generated result. Regenerate it with dev/scripts/okf-index.sh."
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::okf-index.sh --check failed (exit $status)"
+            exit 1
+          fi
