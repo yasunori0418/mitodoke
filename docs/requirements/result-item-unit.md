@@ -56,6 +56,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:14+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:11+09:00"
 ---
 # check・gap・fresh の item は契約と文書の組を単位とする
 
