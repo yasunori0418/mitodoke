@@ -84,6 +84,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:11+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:46:43+09:00"
 ---
 # mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる
 
