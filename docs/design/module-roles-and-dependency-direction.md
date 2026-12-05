@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:34:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:52:00+09:00"
 ---
 # CLI のモジュールを役割で分け、依存の向きを決める
 
