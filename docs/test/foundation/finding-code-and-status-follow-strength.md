@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:24:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:19+09:00"
 ---
 
 # 指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる
