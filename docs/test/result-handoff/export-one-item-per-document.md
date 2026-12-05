@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:04+09:00"
 ---
 
 # export は文書 1 件を item 1 つで表し、item にしない文書を残さない
