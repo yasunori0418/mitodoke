@@ -25,7 +25,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-05T22:09:14+09:00"
+  at: "2026-12-05T22:24:07+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -130,7 +130,8 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、
 [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)、
 [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
-[frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)。
+[frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)、
+[人の確認を記録する対話は、再確認待ちの item も確認の対象にする](../adr/verify-offers-items-awaiting-reconfirmation.md)。
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/infrastructure/traceability-verification.md) を下敷きに、mitodoke の構成に合わせて書き起こした。
 設計は [layat の epic の grilling セッション](https://github.com/yasunori0418/layat/issues/203) で確定した。
