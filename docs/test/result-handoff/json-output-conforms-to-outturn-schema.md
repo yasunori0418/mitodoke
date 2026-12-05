@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:05:52+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:22+09:00"
 ---
 
 # すべてのサブコマンドの --json の出力のサンプルは、依存する outturn の schema に適合する
