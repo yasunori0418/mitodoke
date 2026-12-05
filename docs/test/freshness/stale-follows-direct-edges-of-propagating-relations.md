@@ -7,10 +7,9 @@ technique: decision_table
 status: stable
 mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
-  - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:43:46+09:00"
+  at: "2026-12-04T07:09:12+09:00"
 ---
 # 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 
@@ -22,13 +21,17 @@ generated:
 [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
 で伝播させると宣言した独自の relation の、直接の辺だけを辿ることを確かめる。
 
-拾う失敗の向きは次の 2 つの risk にある。
+拾う失敗の向きは
+[基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する](../../risks/stale-item-missed-or-overreported.md)
+の次の 3 つである。この risk は 7 つの relation の一部を辿らずに見逃す向きで採点している。
 
-- [基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する](../../risks/stale-item-missed-or-overreported.md)
-  の 2 つめ（7 つの relation の一部を辿らないか、`justifies` や peer の relation を辿る）と 3 つめ（直接の辺を
-  越えて上流の上流まで比べる）。この risk は 7 つの relation の一部を辿らずに見逃す向きで採点している
-- [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
-  の 3 つめ（伝播させると宣言した独自の relation を辿らないか、宣言していない relation を辿る）
+- 2 つめ: 7 つの relation の一部を辿らないか、`justifies` や peer の relation を辿る
+- 3 つめ: 直接の辺を越えて、上流の上流まで比べる
+- 5 つめ: 伝播させると宣言した独自の relation を辿らないか、宣言していない独自の relation を辿る
+
+設定が伝播の宣言を受け付けて読み取ることは
+[mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む](../config-model/custom-definitions-in-model-yaml-syntax.md)
+が確かめる。
 
 ## テスト設計
 
@@ -45,6 +48,9 @@ generated:
   `references` を規則 4 で選ぶ
 - 辿らない独自の relation: 伝播を宣言していない、上流を向く独自の relation を規則 3 で選ぶ
 
-「上流を向いている」は、組み込みの relation と同じく、relation を宣言している item が下流で、指されている
-item が上流であることを指す。独自の relation でどちらの端を下流にするかは要件が決めていないので、独自の relation
-を選ぶ規則の test_case には、組み込みの relation と同じ向きの辺を選ぶ。
+「上流を向いている」は、relation の `direction` が `upstream` であることを指す。そのとき、組み込みの relation
+と独自の relation のどちらでも、relation を宣言している item が下流で、指されている item が上流になる。
+[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
+は、伝播の宣言を `direction` が `upstream` の relation にだけ書けるとし、ほかの relation への宣言を exit code 2
+で拒む。そのため、伝播を宣言した独自の relation の規則 2 では relation は上流を向いていて、上流を向かない
+伝播を宣言した独自の relation の組はこの表の入力にならないので規則に置かない。

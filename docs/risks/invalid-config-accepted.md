@@ -13,9 +13,10 @@ threatens:
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
   - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
+  - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:41:08+09:00"
+  at: "2026-12-04T07:12:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -30,12 +31,15 @@ verified:
 設定の例は次のものである。
 
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
-  すべての採点の軸の値の組を過不足なく並べない導出表、risk のフィールドに無い軸を名指す導出表、採点の軸を
-  追加したのに導出表を定めない設定
+  すべての採点の軸の値の組を過不足なく並べない導出表、risk のフィールドに無い軸を名指す導出表、同じ採点の
+  軸を 2 回以上名指す導出表、採点の軸を追加したのに導出表を定めない設定
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
-  区分の一覧と risk の `section` の値が食い違うなど、区分の一覧の誤り
+  空の一覧、同じ値を 2 回持つ一覧、ディレクトリの名前 1 つとして使えない値を持つ一覧のような、区分の一覧の
+  誤り
 - [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` の
   書き方として成り立たない独自の定義
+- [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
+  `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
 
 どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
 `level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。軸を追加したのに
@@ -51,8 +55,7 @@ verified:
 
 likelihood は medium とした。変わりやすさは高い。導出表、区分の一覧、独自の定義と、確かめる設定の部分が
 多く、それぞれに不正の形がある。見逃しやすさは低い。写した契約テストのうち `dev/tests/risk-matrix.sh` は
-導出表の 9 つのセルが揃うことを、`dev/tests/okf-index.sh` は区分の一覧に無い `section` の値の risk で生成を止めることを
-確かめている。
+導出表の 9 つのセルが揃うことを確かめている。
 
 impact は medium とした。誤った前提での検査は出荷物の誤動作だが、設定を直して再実行すれば回復できる。
 

@@ -19,6 +19,21 @@
         { "name": "!list text", "valid": true },
         { "name": "sara の model.yaml の書き方として成り立たない書き方", "valid": false }
       ]
+    },
+    {
+      "name": "定義の YAML の書き方",
+      "classes": [
+        { "name": "アンカーとエイリアスを使わない", "valid": true },
+        { "name": "アンカーとエイリアスで定義の一部を再利用する", "valid": true }
+      ]
+    },
+    {
+      "name": "独自の relation の再確認待ちの伝播の宣言",
+      "classes": [
+        { "name": "宣言しない", "valid": true },
+        { "name": "direction が upstream の relation に伝播させると宣言する", "valid": true },
+        { "name": "direction が downstream か peer の relation に伝播を宣言する", "valid": false }
+      ]
     }
   ]
 }
