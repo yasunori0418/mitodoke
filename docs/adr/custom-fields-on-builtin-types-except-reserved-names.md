@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:09+09:00"
 ---
 # 組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む
 
