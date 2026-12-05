@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T08:06:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:58:30+09:00"
 ---
 # テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える
 

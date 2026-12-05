@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:00:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:12+09:00"
 ---
 
 # mitodoke 自身の CI は、README の workflow の例と同じ手順で mitodoke を入れて動かす

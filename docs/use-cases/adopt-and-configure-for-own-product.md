@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:48:46+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:28+09:00"
 ---
 # 自分の製品に導入し、構成に合わせて設定する
 

@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:03+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:01+09:00"
 ---
 # infrastructure に支えられない quality は、infrastructure_exempt に理由を書いて一覧にする
 

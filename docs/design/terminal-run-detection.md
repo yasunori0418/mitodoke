@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:40+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:56+09:00"
 ---
 # 端末からの実行の判定を共通のモジュールの 1 か所に置く
 

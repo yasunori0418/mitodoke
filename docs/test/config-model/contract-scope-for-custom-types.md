@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:35:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:46+09:00"
 ---
 
 # 組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く

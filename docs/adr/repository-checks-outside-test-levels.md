@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:57:24+09:00"
 ---
 # mitodoke 自身のリポジトリのファイルを読む検査は、テストのレベルの外のリポジトリの検査として dev/tests/ に置く
 

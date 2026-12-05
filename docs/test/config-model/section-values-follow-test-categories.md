@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:09:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:50+09:00"
 ---
 
 # 生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される

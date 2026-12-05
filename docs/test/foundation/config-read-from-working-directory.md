@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:05:52+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:26+09:00"
 ---
 
 # 設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない

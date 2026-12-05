@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:13:55+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:49+09:00"
 ---
 # sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える
 

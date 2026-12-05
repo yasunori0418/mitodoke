@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:49+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:23+09:00"
 ---
 # index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える
 

@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:24:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:52+09:00"
 ---
 
 # 文書を表す item の label は文書の name になり、文書の ID を持たない item の key と label は設定ファイルのあるディレクトリからの相対パスになる

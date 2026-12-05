@@ -38,6 +38,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:46:03+09:00"
 ---
 # CLI の受け入れは、写した契約テストで確かめる
 

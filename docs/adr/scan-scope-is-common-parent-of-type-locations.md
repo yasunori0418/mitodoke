@@ -16,6 +16,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:28:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:57:55+09:00"
 ---
 # 走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする
 

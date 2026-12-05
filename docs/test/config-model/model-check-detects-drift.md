@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:02:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:55+09:00"
 ---
 
 # model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる

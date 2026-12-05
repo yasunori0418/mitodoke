@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:43:46+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:46+09:00"
 ---
 # verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
 

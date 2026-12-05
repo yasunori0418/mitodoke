@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:20+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:14+09:00"
 ---
 # sara の挙動に依る検査は、mitodoke の結果を期待にして受け入れテストで確かめる
 

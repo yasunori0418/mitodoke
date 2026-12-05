@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:41+09:00"
 ---
 # 外す理由が空の除外の設定は、不正な設定として拒む
 

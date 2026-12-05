@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:27:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:58:01+09:00"
 ---
 # 基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す
 

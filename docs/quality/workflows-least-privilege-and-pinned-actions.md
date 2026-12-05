@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:13:48+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:46+09:00"
 ---
 # workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する
 

@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:59:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:24+09:00"
 ---
 
 # new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く

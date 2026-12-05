@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:52:58+09:00"
 ---
 # init が作る設定ファイルは、solution の stale_after の間隔を 90 日にする
 

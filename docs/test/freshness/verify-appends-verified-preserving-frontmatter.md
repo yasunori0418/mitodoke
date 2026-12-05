@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:26:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:10+09:00"
 ---
 # verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す
 

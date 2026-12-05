@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:18:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:02+09:00"
 ---
 # 識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる
 

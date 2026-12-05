@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:09:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:08+09:00"
 ---
 # 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 

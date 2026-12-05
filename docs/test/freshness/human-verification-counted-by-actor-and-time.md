@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:38:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:26+09:00"
 ---
 # 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
 

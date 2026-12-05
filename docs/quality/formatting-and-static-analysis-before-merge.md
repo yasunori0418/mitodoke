@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:06+09:00"
 ---
 # rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする
 

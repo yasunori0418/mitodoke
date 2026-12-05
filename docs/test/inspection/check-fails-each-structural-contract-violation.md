@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:01:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:03+09:00"
 ---
 
 # check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない

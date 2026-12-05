@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:49:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:25+09:00"
 ---
 # 品質に関わる成果物を item として起こし、関係を張る
 

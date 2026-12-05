@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:57:16+09:00"
 ---
 # 性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る
 

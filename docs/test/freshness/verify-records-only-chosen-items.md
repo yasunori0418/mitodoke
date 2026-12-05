@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:26:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:58+09:00"
 ---
 # verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く
 

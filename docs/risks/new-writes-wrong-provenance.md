@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:06:42+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:40+09:00"
 ---
 # new が generated.by の出どころの優先順位か、拒む値の判定を誤る
 

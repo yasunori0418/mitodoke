@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:10+09:00"
 ---
 # テスト資産の重複の判定は、設定で外す前の一覧に当てる
 

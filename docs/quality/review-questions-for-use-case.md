@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:14:03+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:52+09:00"
 ---
 # use_case の確認の問い
 

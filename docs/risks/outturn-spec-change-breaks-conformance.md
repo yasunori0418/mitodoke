@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:56+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:52:08+09:00"
 ---
 # draft の outturn の仕様が変わり、エンベロープが仕様に適合しなくなる
 

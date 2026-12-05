@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:28:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:28:57+09:00"
 ---
 
 # export の item の info は、sara 0.12 の items[] から写した形に generated・verified・sources・stale_after を加えた形を持ち、組み込む sara-core の版に依らず変わらない

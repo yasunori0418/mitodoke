@@ -29,6 +29,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:42:46+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:27:18+09:00"
 ---
 # item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない
 

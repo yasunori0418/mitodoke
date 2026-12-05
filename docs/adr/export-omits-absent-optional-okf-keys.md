@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:51:35+09:00"
 ---
 # export の info では、文書が持たない任意の OKF のキーを省く
 

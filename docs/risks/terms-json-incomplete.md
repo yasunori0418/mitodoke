@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:34+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:44+09:00"
 ---
 # 用語の一覧の JSON から用語か avoid の綴りが欠ける
 

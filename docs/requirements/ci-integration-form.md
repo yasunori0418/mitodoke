@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:02+09:00"
 ---
 # CI 連携は CLI と workflow の例で提供する
 

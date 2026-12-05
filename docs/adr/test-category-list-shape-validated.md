@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:58:20+09:00"
 ---
 # 区分の一覧は空でなく重複せず、どの値もディレクトリの名前 1 つとして使えるものに限る
 

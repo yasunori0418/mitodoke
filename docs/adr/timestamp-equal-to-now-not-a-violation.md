@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:58:24+09:00"
 ---
 # 現在時刻と同じ時刻は違反にせず、現在時刻より厳密に後の時刻だけを違反にする
 

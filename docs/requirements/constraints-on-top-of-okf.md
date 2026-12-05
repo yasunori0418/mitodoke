@@ -35,6 +35,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:28:03+09:00"
 ---
 # OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する
 

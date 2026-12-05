@@ -27,6 +27,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:29+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:43:59+09:00"
 ---
 # export は文書 1 件を item とし、sara 0.12 の items[] の形に OKF のキーを加えて出す
 

@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:37+09:00"
 ---
 # 設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す
 

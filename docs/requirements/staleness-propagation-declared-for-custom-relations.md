@@ -35,6 +35,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:42:14+09:00"
 ---
 # 独自の relation は、再確認待ちを伝播させるかを設定で宣言する
 

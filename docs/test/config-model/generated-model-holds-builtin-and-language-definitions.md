@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:00:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:49+09:00"
 ---
 
 # model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの specification と name のフィールドを持つ

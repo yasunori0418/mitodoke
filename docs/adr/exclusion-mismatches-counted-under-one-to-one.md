@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:35+09:00"
 ---
 # 一覧に無い資産の除外と、test_case を持つ資産の除外は、構造の契約の 1:1 の項目の違反として数える
 

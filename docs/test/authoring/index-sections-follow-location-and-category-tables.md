@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:38+09:00"
 ---
 
 # index の見出しと節は型ごとの置き場所の表とテストの区分の一覧から導かれ、節は表の順に、節の中はファイル名順に並ぶ

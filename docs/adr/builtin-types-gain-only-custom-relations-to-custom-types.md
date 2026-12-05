@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:47:24+09:00"
 ---
 # 組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る
 

@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:57:21+09:00"
 ---
 # 伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする
 

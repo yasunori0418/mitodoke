@@ -44,6 +44,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:19+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:44:15+09:00"
 ---
 # 設定ファイルは作業ディレクトリから読み、作業ディレクトリを workingDirectory に、設定ファイルのパスと暗黙の入力を info に記録する
 

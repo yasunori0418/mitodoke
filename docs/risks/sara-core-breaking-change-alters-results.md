@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:18+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:52:33+09:00"
 ---
 # sara-core の破壊的変更で、読み込みと検査の結果が気づかないうちに変わる
 
