@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:57:27+09:00"
 ---
 # 導出表が名指す採点の軸は互いに異なるものに限り、重複する導出表を拒む
 
