@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:51:39+09:00"
 ---
 # generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む
 
