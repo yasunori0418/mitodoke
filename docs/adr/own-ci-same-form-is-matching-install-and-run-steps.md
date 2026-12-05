@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:45+09:00"
 ---
 # 自身の CI と README の例の同じ形は、mitodoke を入れる段とサブコマンドを呼ぶ段のコマンド行の一致とする
 
