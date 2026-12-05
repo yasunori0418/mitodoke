@@ -3,7 +3,7 @@
 ## テスト条件（`test_condition`）
 
 * [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](./config-read-from-working-directory.md) - 設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない
-* [どのサブコマンドの --json も、results\[\] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes\[\] を出す](./envelope-shape-by-subcommand-kind.md) - どのサブコマンドの --json も、results[] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes[] を出す
+* [どのサブコマンドの --json も、exit code 2 でなければ results\[\] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes\[\] を出し、exit code 2 なら results\[\] を空にして誤りをトップレベルの errors\[\] に置く](./envelope-shape-by-subcommand-kind.md) - どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く
 * [指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる](./finding-code-and-status-follow-strength.md) - 指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる
 * [人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる](./human-record-only-from-terminal.md) - 人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる
 * [エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する](./implicit-inputs-recorded-in-info.md) - エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する
