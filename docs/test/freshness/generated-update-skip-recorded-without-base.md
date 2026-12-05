@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T08:06:08+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:40:37+09:00"
 ---
 # 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない
 
