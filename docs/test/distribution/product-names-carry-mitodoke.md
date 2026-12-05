@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:44+09:00"
 ---
 
 # コマンド・設定ファイル・crate・flake の出力の名前は小文字の mitodoke を、環境変数とエラーと警告のコードの接頭辞は大文字の MITODOKE を含む
