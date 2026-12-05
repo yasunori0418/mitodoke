@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:45:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:52:02+09:00"
 ---
 # sara-core を使う箇所を 1 つのモジュールに集める
 
