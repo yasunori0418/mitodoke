@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:24:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:29:12+09:00"
 ---
 
 # 時刻は文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じとみなす
