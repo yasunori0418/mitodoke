@@ -21,7 +21,7 @@ threatens:
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T12:28:57+09:00"
+  at: "2026-12-04T07:01:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:59+09:00"
@@ -35,24 +35,40 @@ verified:
 `check` が構造の契約の違反を見逃し、違反を持つ item を通す懸念である。
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)
 は構造の契約を閉じた列挙で定め、`deprecated` の item にも働かせることを求める。見逃しの向きは、列挙の
-項目を定める次の要件ごとにある。
+14 項目のそれぞれにある。
 
-- [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md):
-  OKF のキーの形と値、未来の時刻
-- [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md):
-  1 つの mapping の `verified`、`generated` と `status` の欠け
-- [宣言の無い frontmatter のキーは構造の契約の違反とする](../requirements/undeclared-frontmatter-keys.md):
-  ほかの型だけで宣言されたフィールドを含む、宣言の無いキー
-- [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](../requirements/test-case-link-contract.md):
-  sara の検査が通す、どちらか 1 本だけの test_case
-- [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md):
-  型と置き場所の不一致
-- [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../requirements/generated-by-format.md):
-  既存の item の拒む値
-- [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
-  導出表と合わない `level`
-- [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](../requirements/test-design-json-pair.md):
-  孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない JSON
+- `sara check`: sara の検査が報告する違反と、`solution` の `stale_after` の欠けを通す
+- frontmatter の形: 形の崩れた frontmatter を通す
+- ID の置き場所: 決めた場所に無い ID を通す
+- test_case とテスト資産の 1:1: 主に
+  [テスト資産の一覧の重複、除外、種別を読み誤り、test_case との 1:1 と対応表が狂う](test-asset-inventory-misread.md)
+  が受け持つ
+- risk の `level` の導出: [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md)
+  の導出表と合わない `level` を通す
+- `supersedes` の先が `deprecated` であること: `deprecated` でない ADR を指す `supersedes` を通す
+- `index.md` の差分: 主に
+  [index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](index-generation-or-check-wrong.md)
+  が受け持つ
+- test_case の `covers` と `follows`: [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](../requirements/test-case-link-contract.md)
+  に反し、sara の検査が通す、どちらか 1 本だけの test_case を通す
+- 宣言の無い frontmatter のキー: [宣言の無い frontmatter のキーは構造の契約の違反とする](../requirements/undeclared-frontmatter-keys.md)
+  に反し、ほかの型だけで宣言されたフィールドを含む、宣言の無いキーを通す
+- OKF のキーの形と値: [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md)
+  に反し、OKF のキーの形と値の違反と、未来の時刻を通す
+- OKF に重ねる制約のうち構造の契約として検査するもの:
+  [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
+  に反し、1 つの mapping の `verified`、`generated` と `status` の欠け、`generated.by` が null かキーが欠けた
+  item を通す。この項目に数える
+  [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../requirements/generated-by-format.md)
+  の、既存の item の拒む値も通す
+- 型と置き場所の一致: [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md)
+  に反し、型と置き場所の不一致を通す
+- テスト資産の重複: 主に
+  [テスト資産の一覧の重複、除外、種別を読み誤り、test_case との 1:1 と対応表が狂う](test-asset-inventory-misread.md)
+  が受け持つ
+- テスト設計の対の JSON: [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](../requirements/test-design-json-pair.md)
+  に反し、孤立した JSON、JSON の欠け、`technique` の不一致、JSON として読めないファイル、Schema に合わない
+  JSON を通す
 
 最も重い向きは、`deprecated` の item に構造の契約を働かせない向きで、この risk はこの向きで採点する。
 `gap` と `fresh` が `deprecated` の item を数えないことに引きずられて、`check` も外すと、`deprecated` の

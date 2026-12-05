@@ -4,7 +4,7 @@ type: adr
 name: "generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える"
 description: "base との差分で、frontmatter の外の行、specification・specification_<言語>、test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-113"
     resource: "https://github.com/yasunori0418/mitodoke/issues/113"
@@ -23,14 +23,19 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T15:30:38+09:00"
+  at: "2026-12-04T06:57:57+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:10:45+09:00"
 ---
 # generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える
 
-- ステータス: stable
+> **廃止（2026-12-04）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - frontmatter の外の行の比較で、H1 の行・`- ステータス:` で始まる行・空白だけの差を除く → [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md)
+> - そのほかの決定のすべて（本文に数える範囲、対の JSON の扱い、比べる 2 点、改名、基準のリビジョンが無い実行） → [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-body-includes-specification-and-paired-json.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-29
 - 関連: [generated の更新漏れの検査は、frontmatter の specification も本文に数える](generated-update-check-includes-specification.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #113, GitHub Issue #74
 - 起点: issue #113 の grilling（2026-11-29）で確定。generated の更新漏れの検査は、frontmatter の specification も本文に数える ADR を書き直した

@@ -2,30 +2,54 @@
   "technique": "decision_table",
   "conditions": [
     "コミットした model.yaml が生成し直した結果と違う",
-    "コミットした sara.toml が生成し直した結果と違う"
+    "コミットした sara.toml が生成し直した結果と違う",
+    "コミットした model.yaml が無い",
+    "コミットした sara.toml が無い"
   ],
   "actions": [
     "model.yaml を failed の item にする",
     "sara.toml を failed の item にする",
+    "model.yaml を加える add の変更を changes[] に並べる",
+    "sara.toml を加える add の変更を changes[] に並べる",
     "exit code 1 で終わる",
     "exit code 0 で終わる"
   ],
   "rules": [
     {
-      "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "N" },
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "N", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "N" },
       "then": ["exit code 0 で終わる"]
     },
     {
-      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "N" },
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "N", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "N" },
       "then": ["model.yaml を failed の item にする", "exit code 1 で終わる"]
     },
     {
-      "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "Y" },
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "Y", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "N" },
       "then": ["sara.toml を failed の item にする", "exit code 1 で終わる"]
     },
     {
-      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "Y" },
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "Y", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "N" },
       "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "-", "コミットした sara.toml が生成し直した結果と違う": "N", "コミットした model.yaml が無い": "Y", "コミットした sara.toml が無い": "N" },
+      "then": ["model.yaml を failed の item にする", "model.yaml を加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "N", "コミットした sara.toml が生成し直した結果と違う": "-", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "Y" },
+      "then": ["sara.toml を failed の item にする", "sara.toml を加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "-", "コミットした sara.toml が生成し直した結果と違う": "Y", "コミットした model.yaml が無い": "Y", "コミットした sara.toml が無い": "N" },
+      "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "model.yaml を加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "Y", "コミットした sara.toml が生成し直した結果と違う": "-", "コミットした model.yaml が無い": "N", "コミットした sara.toml が無い": "Y" },
+      "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "sara.toml を加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
+    },
+    {
+      "when": { "コミットした model.yaml が生成し直した結果と違う": "-", "コミットした sara.toml が生成し直した結果と違う": "-", "コミットした model.yaml が無い": "Y", "コミットした sara.toml が無い": "Y" },
+      "then": ["model.yaml を failed の item にする", "sara.toml を failed の item にする", "model.yaml を加える add の変更を changes[] に並べる", "sara.toml を加える add の変更を changes[] に並べる", "exit code 1 で終わる"]
     }
   ]
 }

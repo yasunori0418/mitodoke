@@ -12,6 +12,7 @@
         { "name": "claude-code/ で始まる値", "valid": true },
         { "name": "スラッシュを含む値", "valid": true },
         { "name": "空白を含む値", "valid": true },
+        { "name": "空白だけの値", "valid": true },
         { "name": "どの書式にも沿わない任意の文字列", "valid": true }
       ]
     }
