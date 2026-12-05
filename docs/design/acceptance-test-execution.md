@@ -16,6 +16,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:32+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:49+09:00"
 ---
 # 受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する
 
