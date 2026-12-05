@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:28:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:40+09:00"
 ---
 
 # 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ
