@@ -20,6 +20,9 @@ supersedes:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-05T18:27:49+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:42+09:00"
 ---
 # OKF の index.md を sara check の出力から生成してコミットし、生成結果との食い違いは CI の warning で知らせる
 
