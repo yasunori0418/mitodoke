@@ -25,6 +25,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:46:21+09:00"
 ---
 # outturn への適合は受け入れテストで --json の出力のサンプルを schema に照らして確かめる
 
