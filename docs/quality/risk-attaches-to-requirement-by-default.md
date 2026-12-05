@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:14+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:06+09:00"
 ---
 # risk はまず requirement に張り、設計を差し替えると消える懸念だけを design に張る
 
