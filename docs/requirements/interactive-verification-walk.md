@@ -6,12 +6,19 @@ description: "item を指定しない mitodoke verify は、対話で枝を選�
 specification: |
   When no item is given, mitodoke verify SHALL let a person choose a branch of the graph
   interactively, SHALL display the items of the chosen branch in order from upstream, and SHALL
-  record a human verification on an item that the person confirms. mitodoke verify SHALL let the
+  record a human verification on an item that the person confirms. mitodoke verify SHALL NOT
+  display any item before an item upstream of it. mitodoke verify SHALL determine the layer of an
+  item by the length of the longest path from the root of the branch to the item, SHALL display an
+  item reached by more than one path only once, in its deepest layer, and SHALL display the items
+  of the same layer in the order of their IDs. mitodoke verify SHALL let the
   person enter a comment when recording a verification. The viewer used to display an item and the
   editor used to enter a comment SHALL be configurable in `mitodoke.yaml`.
 specification_ja: |
   item を指定しないとき、mitodoke verify は、人に対話でグラフの枝を選ばせ、選んだ枝の item を上流から
-  順に表示し、人が確認した item に人の確認を記録しなければならない。mitodoke verify は、確認を記録する
+  順に表示し、人が確認した item に人の確認を記録しなければならない。mitodoke verify は、どの item も
+  その上流の item より先に表示してはならない。mitodoke verify は、item の層を枝の根からたどる最も長い
+  経路の長さで決めなければならず、複数の経路で届く item は 1 度だけ、最も深い層で表示しなければ
+  ならず、同じ層の中は ID の順に表示しなければならない。mitodoke verify は、確認を記録する
   ときに、人がコメントを入力できるようにしなければならない。item の表示に使うビューアと、コメントの入力に
   使うエディタは、`mitodoke.yaml` で設定できなければならない。
 section: commands
@@ -20,7 +27,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T10:50:04+09:00"
+  at: "2026-12-04T06:58:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -30,6 +37,9 @@ verified:
 ## 仕様
 
 - item を指定しない `mitodoke verify` は、人に対話でグラフの枝を選ばせ、選んだ枝の item を上流から順に表示する。人が確認した item に、人の確認を記録する
+- どの item も、その上流の item より先に表示しない
+- item の層は、枝の根からたどる最も長い経路の長さで決める。複数の経路で届く item は 1 度だけ、最も深い層で表示する
+- 同じ層の中は ID の順に表示する
 - 確認を記録するときに、人はコメントを入力できる
 - item の表示に使うビューアと、コメントの入力に使うエディタは、`mitodoke.yaml` で設定できる
 
@@ -44,3 +54,4 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](../adr/verify-walks-branch-interactively.md)
+- [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](../adr/verify-walk-layers-by-longest-path.md)

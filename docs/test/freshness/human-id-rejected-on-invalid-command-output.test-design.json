@@ -4,9 +4,12 @@
     {
       "name": "識別子のコマンドの結果",
       "classes": [
-        { "name": "1 行で二重引用符とバックスラッシュを含まない出力", "valid": true },
-        { "name": "空の出力", "valid": false },
-        { "name": "複数行の出力", "valid": false },
+        { "name": "末尾に改行の無い 1 行で、二重引用符とバックスラッシュを含まない出力", "valid": true },
+        { "name": "末尾に LF が 1 つだけ付いた 1 行で、二重引用符とバックスラッシュを含まない出力", "valid": true },
+        { "name": "末尾に CRLF が 1 つだけ付いた 1 行で、二重引用符とバックスラッシュを含まない出力", "valid": true },
+        { "name": "末尾の改行を 1 つ除くと空になる出力", "valid": false },
+        { "name": "末尾の改行を 1 つ除いても LF が残る出力", "valid": false },
+        { "name": "末尾の改行を 1 つ除いても CR が残る出力", "valid": false },
         { "name": "二重引用符を含む出力", "valid": false },
         { "name": "バックスラッシュを含む出力", "valid": false },
         { "name": "コマンドの失敗", "valid": false }

@@ -1,0 +1,21 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "item への届き方",
+      "classes": [
+        { "name": "枝の根", "valid": true },
+        { "name": "1 本の経路で届く", "valid": true },
+        { "name": "長さの等しい複数の経路で届く", "valid": true },
+        { "name": "長さの違う複数の経路で届く", "valid": true }
+      ]
+    },
+    {
+      "name": "同じ層の item の数",
+      "classes": [
+        { "name": "1 つ", "valid": true },
+        { "name": "複数", "valid": true }
+      ]
+    }
+  ]
+}
