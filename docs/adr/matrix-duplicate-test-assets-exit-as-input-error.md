@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:20+09:00"
 ---
 # matrix はテスト資産の重複を、入力の誤りとして exit 2 で終える
 
