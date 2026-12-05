@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:16+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:45:01+09:00"
 ---
 
 # 依存する outturn のリビジョンを上げるときは、人が仕様の差分を読み、エンベロープへの影響を判断する
