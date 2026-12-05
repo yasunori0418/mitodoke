@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:16+09:00"
 ---
 # stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない
 
