@@ -38,6 +38,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:24+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:51:43+09:00"
 ---
 # 契約の違反と報告は E_MITODOKE_ と W_MITODOKE_ のコードで表す
 
