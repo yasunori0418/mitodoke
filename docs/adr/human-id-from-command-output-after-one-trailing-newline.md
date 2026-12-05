@@ -20,6 +20,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T07:18:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:52:09+09:00"
 ---
 # 人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない
 
