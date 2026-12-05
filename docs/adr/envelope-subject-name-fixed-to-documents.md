@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:58:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:30+09:00"
 ---
 # エンベロープの subject.name は固定の文字列 documents にする
 
