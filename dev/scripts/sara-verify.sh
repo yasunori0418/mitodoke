@@ -32,8 +32,11 @@ threatens / mitigates / covers / follows。
 
 確認の対象は、根から選んだ item までの経路の item と、選んだ item の下流のすべて。幅優先で並べ、
 同じ深さの中は ID の順にする。複数の親から届く item は最初の 1 度だけ対象にする。status が deprecated の
-item と、generated.at 以降の human: の verified を持つ item は対象から外す。deprecated の item を
-経由してしか届かない item も対象にしない。
+item と、確認済みの item は対象から外す。deprecated の item を経由してしか届かない item も対象にしない。
+
+確認済みの item は、generated.at 以降の human: の verified を持ち、再確認待ちでない item。再確認待ちは、
+上流の generated.at が自身の基準時刻より新しい item で、sara-fresh の再確認待ちの節と同じ item になる。
+基準時刻は、generated.at と、generated.at 以降の verified[].at のうち最も新しい時刻。
 
 adr と ubiquitous_term は上流の relation を持たず、solution からは辿れない。確認の対象をファイル名の順に
 並べた一覧から、「すべてを順に確認する」か 1 本を選ぶ。deprecated の item と確認済みの item は一覧に出ない。
@@ -49,7 +52,7 @@ item ごとに leaf で表示し、閉じたら「記録する・飛ばす・中
 現在のブランチにコミットし、ブランチの作成と push はしない。
 
 options:
-  --all  generated.at 以降の human: の verified を持つ item も対象にし、選ぶ候補にも出す
+  --all  確認済みの item も対象にし、選ぶ候補にも出す
 
 exit code:
   0    対象を終えた、または「中断する」を選んだ
@@ -140,9 +143,19 @@ items=$(printf '%s' "$graph" | jq -c --slurpfile fm <(printf '%s\n' "$frontmatte
         question_for: .fields.review_question_for?,
         question: .fields.specification_ja?,
         ups: [.relations // {} | (.refines, .derives_from, .satisfies, .threatens, .mitigates, .covers, .follows) // [] | .[]],
-        verified: ($g != null and ([($f.verified // []) | if type == "array" then .[] else empty end
-          | select(((.by? // "") | startswith("human:")) and ((.at? | epoch) // -1) >= $g)] | length > 0))}
-     | . + {target: (.status != "deprecated" and ($all == 1 or (.verified | not)))}]
+        gen: $g,
+        base: ([$g] + [($f.verified // []) | if type == "array" then .[] else empty end
+          | (.at? | epoch) | select($g != null and . != null and . >= $g)] | max),
+        human: ($g != null and ([($f.verified // []) | if type == "array" then .[] else empty end
+          | select(((.by? // "") | startswith("human:")) and ((.at? | epoch) // -1) >= $g)] | length > 0))}]
+  # 確認済みは、generated.at 以降の human: の verified を持ち、再確認待ちでないこと。再確認待ちは、deprecated でない
+  # 上流の generated.at が、自身の基準時刻（generated.at と、それ以降の verified[].at の最も新しい時刻）より新しいこと。
+  | (map({key: .id, value: .}) | from_entries) as $raw
+  | map(. as $i
+      | ([$i.ups[] | $raw[.] // empty | select(.status != "deprecated" and .gen != null and $i.base != null and .gen > $i.base)]
+         | length > 0) as $stale
+      | del(.gen, .base, .human) + {verified: ($i.human and ($stale | not))}
+      | . + {target: (.status != "deprecated" and ($all == 1 or (.verified | not)))})
   # open は、その item か、deprecated の item を経由せずに届く下流に、確認の対象が残っていること。
   | . as $items
   | ($items | map({key: .id, value: .}) | from_entries) as $by_id

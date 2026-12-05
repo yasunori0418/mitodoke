@@ -109,6 +109,8 @@ REQ_V="REQ-aaaa0008-0000-4000-8000-000000000008"
 UC_DONE="UC-0ca11005-0000-4000-8000-000000000005"
 REQ_DONE="REQ-aaaa0009-0000-4000-8000-000000000009"
 REQ_UNDER_DEP="REQ-aaaa000a-0000-4000-8000-00000000000a"
+UC_NEWER="UC-0ca11006-0000-4000-8000-000000000006"
+REQ_STALE="REQ-aaaa000b-0000-4000-8000-00000000000b"
 ADR_1="ADR-ad000002-0000-4000-8000-000000000002"
 ADR_2="ADR-ad000001-0000-4000-8000-000000000001"
 ADR_V="ADR-ad000003-0000-4000-8000-000000000003"
@@ -140,6 +142,7 @@ section: product-scope'
 # Z で書いた REQ_EQ）、generated.at より前の時差付きの確認（REQ_TZ）、verified の後ろに別のキーが続く item（REQ_4）を
 # 1 つのグラフに置く。枝を選ぶ候補のために、確認済みで下に未確認の要件を持つ UC_V（REQ_V）、下まで確認済みの
 # UC_DONE（REQ_DONE）、deprecated の UC_DEP だけを親に持つ REQ_UNDER_DEP も置く。
+# 再確認待ちのために、人の確認のあとに上流が新しくなった REQ_STALE と、その上流で確認済みの UC_NEWER も置く。
 # solution から辿れない型として、adr（未確認の ADR_1・ADR_2、確認済みの ADR_V、deprecated の ADR_DEP）と
 # ubiquitous_term（UBQ_1・UBQ_2）を置く。ID の順とファイル名の順を逆にして、一覧がファイル名の順であることを見る。
 make_repo() {
@@ -216,6 +219,25 @@ status: stable
 derives_from:
   - "$UC_DEP"
 $gen
+YAML
+  item "$repo" uc-newer "$UC_NEWER" use_case "下流の人の確認より後に生成し直したユースケース" <<YAML
+status: stable
+refines:
+  - "$SOL"
+generated:
+  by: "claude-code/fixture"
+  at: "2026-03-03T00:00:00+09:00"
+verified:
+  - by: "human:someone"
+    at: "2026-03-04T00:00:00+09:00"
+YAML
+  item "$repo" req-stale "$REQ_STALE" requirement "人の確認のあとに上流が新しくなった要件" <<YAML
+$req
+status: stable
+derives_from:
+  - "$UC_NEWER"
+$gen
+$human_verified
 YAML
   adr='section: graph-model
 origin: "fixture"
@@ -432,6 +454,12 @@ run_verify
 assert_eq "子の無い item まで降りると、経路だけが対象になる" \
   "docs/sol.md docs/uc-b.md docs/req-m.md docs/dsg-0.md" "$(tr '\n' ' ' <"$STUB_LEAF_LOG" | sed 's/ $//')"
 
+# 人の確認のあとに上流の generated.at が新しくなった item は、確認済みでも対象にする。上流の UC_NEWER は対象にしない。
+fresh "$UC_NEWER" "$REQ_STALE" 飛ばす 飛ばす
+run_verify
+assert_eq "人の確認のあとに上流が新しくなった item は対象にする（確認済みの上流は除く）" \
+  "docs/sol.md docs/req-stale.md" "$(tr '\n' ' ' <"$STUB_LEAF_LOG" | sed 's/ $//')"
+
 # --- 枝を選ぶ候補 ---------------------------------------------------------------
 
 # 候補のログから、枝を選ぶ画面の何番目か（1 始まり）の候補を出す。
@@ -449,6 +477,14 @@ assert_eq "未確認の item には印が付かない" "" "$(grep -F -- "$UC_A" 
 assert_lacks "2 段目でも deprecated の item は候補に出ない" "$REQ_3" "$second"
 assert_lacks "2 段目でも、下に未確認の item が無い確認済みの item は候補に出ない" "$REQ_2" "$second"
 assert_has "2 段目に未確認の item は出る" "$REQ_1" "$second"
+assert_has "確認済みでも、下に再確認待ちの item があれば候補に出る" "$UC_NEWER" "$first"
+assert_eq "下に再確認待ちの item を持つ確認済みの item には印が付く" "確認済み" "$(grep -F -- "$UC_NEWER" <<<"$first" | cut -f5)"
+
+fresh "$UC_NEWER" "$REQ_STALE" 飛ばす 飛ばす
+run_verify
+stale_children="$(candidates_of 3)"
+assert_has "人の確認のあとに上流が新しくなった item は候補に出る" "$REQ_STALE" "$stale_children"
+assert_eq "人の確認のあとに上流が新しくなった item には印が付かない" "" "$(grep -F -- "$REQ_STALE" <<<"$stale_children" | cut -f5)"
 
 fresh "$UC_A" "$decide" 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす
 verify_args=--all run_verify
@@ -464,6 +500,7 @@ leaf_log="$(<"$STUB_LEAF_LOG")"
 assert_lacks "deprecated の item を経由してしか届かない item は対象にしない" "docs/req-under-dep.md" "$leaf_log"
 assert_has "確認済みの item の下の未確認の item は対象にする" "docs/req-v.md" "$leaf_log"
 assert_lacks "確認済みの item は対象にしない" "docs/uc-v.md" "$leaf_log"
+assert_has "根で決めても、人の確認のあとに上流が新しくなった item は対象にする" "docs/req-stale.md" "$leaf_log"
 
 # --- 起点の型 -------------------------------------------------------------------
 
