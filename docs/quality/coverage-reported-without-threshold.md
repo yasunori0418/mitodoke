@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:50:26+09:00"
 ---
 # カバレッジは報告にとどめ、閾値でマージを止めない
 
