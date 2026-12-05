@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:58:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:48:01+09:00"
 ---
 # 写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える
 
