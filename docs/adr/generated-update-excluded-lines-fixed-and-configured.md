@@ -19,6 +19,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:49+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:51:54+09:00"
 ---
 # 更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める
 
