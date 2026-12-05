@@ -4,7 +4,7 @@ type: adr
 name: "写した契約テストを CLI の受け入れテストにする"
 description: "写した契約テストを mitodoke の CLI の受け入れテストにし、outturn の result.info の下の JSON のキー・exit code・起票の id: と file: の 2 行を揃え、text 出力の見出しと行の形式は揃えない。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -15,15 +15,19 @@ justifies:
 references:
   - "ADR-7bef3ffc-d2db-4da1-98d0-3678f57c3ea6"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-11-21T18:24:29+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-04T07:00:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:24:10+09:00"
 ---
 # 写した契約テストを CLI の受け入れテストにする
 
-- ステータス: stable
+> **廃止（2026-12-04）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える](copied-contract-tests-as-acceptance-with-one-reinterpretation.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q19）で確定

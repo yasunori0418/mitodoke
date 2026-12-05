@@ -1,31 +1,35 @@
 ---
 id: "TC-b7fe16e9-59eb-4a01-b592-1b82b3264f42"
 type: test_condition
-name: "どのサブコマンドの --json も、results[] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes[] を出す"
-description: "どのサブコマンドの --json も、results[] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes[] を出す"
+name: "どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く"
+description: "どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く"
 technique: decision_table
 status: stable
 mitigates:
   - "RISK-aef109fb-1e12-4363-948f-c67492e957f5"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:24:23+09:00"
+  at: "2026-12-04T07:05:52+09:00"
 ---
 
-# どのサブコマンドの --json も、results[] を subject.name が documents の 1 つの要素にまとめ、サブコマンドの種類に合う dryRun と changes[] を出す
+# どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く
 
 ## 検証のテーマ
 
-`--json` の結果エンベロープの外形が、サブコマンドの種類だけから決まることを確かめる。
+`--json` の結果エンベロープの外形が、サブコマンドの種類と、exit code 2 で終わるかどうかだけから決まることを
+確かめる。
 [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../../requirements/json-outturn-envelope.md)
 は、`results[]` の要素を 1 つにして `subject.name` を `documents` にすることと、ファイルを書くサブコマンド、
 `index` と `model` の `--check`、読むだけのサブコマンドで `dryRun` と `changes[]` の扱いを分けることを定める。
+exit code 2 で終わるときは、その例外として、誤りをトップレベルの `errors[]` に outturn の共通コードで置き、
+`results[]` を空にすることも定める。
 
 [結果エンベロープの形がサブコマンドによって食い違う](../../risks/envelope-shape-diverges-across-subcommands.md)
-の向きのうち、次の 3 つを拾う。どれも「サブコマンドの種類からエンベロープの外形が決まる」という 1 つの規則に
-当たる。
+の向きのうち、次の 3 つを拾う。どれも「サブコマンドの種類と、exit code 2 で終わるかどうかからエンベロープの
+外形が決まる」という 1 つの規則に当たる。
 
-- `results[]` の要素が 1 つでないか、`subject.name` が `documents` でない
+- exit code 2 で終わる実行を除いて、`results[]` の要素が 1 つでないか、`subject.name` が `documents` でない。
+  exit code 2 で終わる実行では、`results[]` が空でないか、誤りがトップレベルの `errors[]` に無い
 - `dryRun` の値が、ファイルを書くサブコマンド、`index` と `model` の `--check`、読むだけのサブコマンドの区別と
   合わない
 - 読むだけのサブコマンドが `changes[]` を出すか、ファイルを書くサブコマンドが `add` と `modify` を並べない
@@ -38,13 +42,15 @@ item の `key` と `label` の向きは
 
 ## テスト設計
 
-技法は `decision_table` にした。外形を決める入力は「ファイルを書くサブコマンドである」と「`--check` を
-付けた」の 2 つの条件で、条件の組ごとに `dryRun` と `changes[]` の扱いが決まるからである。条件と動作は前記の
-要件の文面から取った。`--check` を持つのは `index` と `model` だけなので、読むだけのサブコマンドの規則では
-`--check` を問わない。
+技法は `decision_table` にした。外形を決める入力は「ファイルを書くサブコマンドである」「`--check` を
+付けた」「入力や環境の誤りで exit code 2 で終わる」の 3 つの条件で、条件の組ごとに `results[]` と `dryRun` と
+`changes[]` の扱いが決まるからである。条件と動作は前記の要件の文面から取った。`--check` を持つのは `index` と
+`model` だけなので、読むだけのサブコマンドの規則では `--check` を問わない。exit code 2 の規則では、`results[]`
+と `errors[]` の扱いがサブコマンドの種類に依らないので、ファイルを書くかと `--check` を問わない。
 
 規則は次のサブコマンドのすべてで展開する。種類の代表 1 つで済ませると、サブコマンドによる食い違いを拾えない。
 
 - ファイルを書き、`--check` を付けない規則: `new`・`init`・`index`・`model`・`verify`
 - ファイルを書き、`--check` を付けた規則: `index`・`model`
 - 読むだけの規則: `check`・`gap`・`fresh`・`matrix`・`export`
+- exit code 2 の規則: 10 のサブコマンドのすべて

@@ -15,7 +15,7 @@ threatens:
   - "DSG-b70a4bcf-fa63-4b19-a123-1076b32df625"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:15:31+09:00"
+  at: "2026-12-04T07:03:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:12+09:00"
@@ -29,7 +29,8 @@ verified:
 と [check・gap・fresh の item は契約と文書の組を単位とする](../requirements/result-item-unit.md) から外れる
 懸念である。食い違う形は次のものを指す。
 
-- `results[]` の要素が 1 つでない、または `subject.name` が `documents` でない
+- exit code 2 で終わる実行を除いて、`results[]` の要素が 1 つでない、または `subject.name` が `documents` で
+  ない。exit code 2 で終わる実行では、`results[]` が空でないか、誤りがトップレベルの `errors[]` に無い
 - `dryRun` の値が、ファイルを書くサブコマンド（false）、`index` と `model` の `--check`（true）、読むだけの
   サブコマンド（true）の区別と合わない
 - 読むだけのサブコマンドが `changes[]` を出すか、ファイルを書くサブコマンドが `add` と `modify` を並べない

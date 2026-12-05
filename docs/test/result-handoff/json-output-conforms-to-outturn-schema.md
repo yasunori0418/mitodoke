@@ -9,7 +9,7 @@ mitigates:
   - "RISK-34528968-f847-44ef-ad02-eddbaba6d254"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:32:34+09:00"
+  at: "2026-12-04T07:05:52+09:00"
 ---
 
 # すべてのサブコマンドの --json の出力のサンプルは、依存する outturn の schema に適合する
@@ -19,9 +19,9 @@ generated:
 すべてのサブコマンドの `--json` の出力のサンプルが、mitodoke が依存する版の outturn の schema に適合することを
 確かめる。
 [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../../requirements/json-outturn-envelope.md)
-の求める適合のうち、schema の検証に当たる部分である。確かめ方は
+の求める適合のうち、schema の検証とリントに当たる部分である。確かめ方は
 [outturn への適合は受け入れテストで --json の出力のサンプルを schema に照らして確かめる](../../test-plan/outturn-conformance-by-schema-check.md)
-のとおりで、サンプルを outturn の flake の `lib.mkSchemaCheck` に照らす。item の `id` の導出は確かめない。
+のとおりで、サンプルを、schema の検証とリントの両方を確かめる outturn の flake の `lib.mkSchemaCheck` に照らす。item の `id` の導出は確かめない。
 
 [draft の outturn の仕様が変わり、エンベロープが仕様に適合しなくなる](../../risks/outturn-spec-change-breaks-conformance.md)
 の 2 つの失敗の向きを拾う。
@@ -42,4 +42,5 @@ generated:
   `index` と `model` の `--check`、読むだけのサブコマンド）から取った
 - 終わり方: 要件の exit code 1 と `failed` の item の文と、
   [CLI の受け入れは、写した契約テストで確かめる](../../test-plan/acceptance-by-copied-contract-tests.md)
-  の exit code の 3 値から取った。入力や環境の誤りで終わる exit code 2 を無効の類にした
+  の exit code の 3 値から取った。入力や環境の誤りで終わる exit code 2 は、有効でない入力で起きるので無効の類に
+  した。要件は exit code 2 で終わるときも `--json` ならエンベロープを出すと定めるので、この類からもサンプルを取る

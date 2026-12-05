@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:11:07+09:00"
+  at: "2026-12-04T07:26:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -37,6 +37,10 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 エンベロープの `results[]` の要素は、どのサブコマンドでも常に 1 つにし、その `subject.name` は固定の
 文字列 `documents` にする。item はすべて、この 1 つの要素に置く。
 
+入力や環境の誤りで exit code 2 で終わる実行だけは例外にする。`--json` ならエンベロープを出し、誤りを
+トップレベルの `errors[]` に outturn の共通コードで置いて、`results[]` を空にする。読めなかった設定ファイルの
+パスは、トップレベルの `info` に記録しない。
+
 ### item と警告の表し方
 
 `check`・`gap`・`fresh` の item は、1 つの文書と 1 つの契約の組（`gap` と `fresh` では文書と節の組）を
@@ -52,6 +56,10 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 - `check` は強さの設定に従う。報告の指摘だけなら exit 0 で、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず `result.info` に置く
+- 基準のリビジョンを渡さない `check` と `fresh` は、generated の更新漏れを検査しなかったことを、item にせず
+  `result.info` のキー `generated_update_check_skipped` で記録する。値は真偽値で、検査しなかったときは `true`
+  にする。基準のリビジョンを渡して検査した実行では、このキーを出さない。text 出力は、同じ結果から、検査
+  しなかったことを述べる 1 行を出す
 
 ### kind とコードの書き方
 
@@ -74,8 +82,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 ### info への記録
 
 - 実行時の作業ディレクトリは、エンベロープの `workingDirectory` に出し、`info` には書かない
-- 読んだ設定ファイルの絶対パスは、`--config` で指したときも省いたときも、トップレベルの `info` に記録する
-- 環境変数 `MITODOKE_GENERATED_BY` から取った値と、設定のコマンドの出力から作った人の識別子も、
+- 読んだ設定ファイルの絶対パスは、`--config` で指したときも省いたときも、トップレベルの `info` に記録する。
+  読めなかった設定ファイルのパスは記録しない
+- 環境変数 `MITODOKE_GENERATED_BY` から取った値と、`new` と `verify` が設定のコマンドの出力から作った人の識別子も、
   トップレベルの `info` に記録する。`MITODOKE_GENERATED_BY` と `--by` の両方があるときは `--by` の値を使い、
   環境変数から値を取らないので、環境変数の値は `info` に記録しない
 - `info` のキーは、outturn のフィールドに合わせてキャメルケースにする
@@ -90,7 +99,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 根拠の決定は次の ADR が持つ。
 
 - [outturn の Rust の crate を outturn の側に作って使う](../adr/outturn-rust-crate-provided-by-outturn.md)
-- [エンベロープの subject は固定の documents 1 つにする](../adr/envelope-subject-fixed-to-documents.md)
+- [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
+- [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
+- [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
 - [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](../adr/report-findings-as-success-items-with-warnings.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
