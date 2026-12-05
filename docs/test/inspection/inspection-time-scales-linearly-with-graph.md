@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:59:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:41:05+09:00"
 ---
 
 # check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる
