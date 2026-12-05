@@ -1,0 +1,40 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "行の列",
+      "classes": [
+        { "name": "3 列でテスト名がある", "valid": true },
+        { "name": "3 列でテスト名が空", "valid": true },
+        { "name": "長さ 0 の行（読み飛ばす）", "valid": true },
+        { "name": "2 列以下", "valid": false },
+        { "name": "4 列以上", "valid": false }
+      ]
+    },
+    {
+      "name": "資産識別子と種別",
+      "classes": [
+        { "name": "どちらもある", "valid": true },
+        { "name": "資産識別子が空", "valid": false },
+        { "name": "種別が空", "valid": false }
+      ]
+    },
+    {
+      "name": "種別の値",
+      "classes": [
+        { "name": "手順書", "valid": true },
+        { "name": "テストチャーター", "valid": true },
+        { "name": "そのほかの値", "valid": true }
+      ]
+    },
+    {
+      "name": "同じ資産識別子の行の種別",
+      "classes": [
+        { "name": "資産識別子の行が 1 行だけ", "valid": true },
+        { "name": "複数の行で種別が揃う", "valid": true },
+        { "name": "同じ出どころの行で種別が食い違う", "valid": false },
+        { "name": "別の出どころの行で種別が食い違う", "valid": false }
+      ]
+    }
+  ]
+}
