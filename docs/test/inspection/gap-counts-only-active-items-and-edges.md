@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-02T23:22:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:30:11+09:00"
 ---
 
 # gap はすべての節で有効な item と、両端が有効な辺だけを数える
