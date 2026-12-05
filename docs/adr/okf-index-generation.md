@@ -4,7 +4,7 @@ type: adr
 name: "OKF の index.md を sara check の出力から生成してコミットする"
 description: "OKF の index.md を sara check --format json から生成し、コミットして契約テストで差分ゼロを守る"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
@@ -14,14 +14,18 @@ justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-11-20T01:01:01+09:00"
+  at: "2026-12-05T18:27:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:34:38+09:00"
 ---
 # OKF の index.md を sara check の出力から生成してコミットする
 
-- ステータス: stable
+> **廃止（2026-12-05）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [OKF の index.md を sara check の出力から生成してコミットし、生成結果との食い違いは CI の warning で知らせる](okf-index-generated-and-mismatch-warned-in-ci.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-07
 - 関連: GitHub Issue #662, `docs/model.md`
 - 起点: epic #662 の grilling（2026-11-07）で確定
