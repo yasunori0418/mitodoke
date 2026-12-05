@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:58:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:28+09:00"
 ---
 # 読むべき設定ファイルが無いときは、init を除くサブコマンドが exit 2 で終える
 
