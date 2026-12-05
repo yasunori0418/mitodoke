@@ -16,6 +16,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-05T21:53:04+09:00"
 ---
 # 不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む
 
