@@ -14,10 +14,11 @@ sources:
     title: "fix(sara-verify): 再確認待ちの item を確認の対象にする"
 origin: "issue #160 の PR をマージしたあとの再確認（2026-12-05）で、再確認待ちの item を人の確認の記録の対話から選べないことが分かり、確定"
 justifies:
+  - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-05T22:24:07+09:00"
+  at: "2026-12-05T22:32:24+09:00"
 ---
 # 人の確認を記録する対話は、再確認待ちの item も確認の対象にする
 
@@ -49,6 +50,9 @@ generated:
   新しいことである
 - 再確認待ちの item は、候補に「確認済み」の印を付けずに出し、確認の対象に入れる
 - 確認済みの item も対象にする `--all` の動作は変えない
+
+要件 [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+には、確認済みの扱いと、確認済みの item と `deprecated` の item を表示しないことを書く。
 
 ## 根拠
 
