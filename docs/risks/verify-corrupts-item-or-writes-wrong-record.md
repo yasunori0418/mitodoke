@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:01:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-05T22:52:14+09:00"
 ---
 # verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く
 
