@@ -204,8 +204,8 @@ HEAD の merge-base が無いときは、一覧を出さずに 2 を返す。結
 ## 別コマンド sara-verify による人の確認の記録（対話）
 
 ```bash
-sara-verify        # 起点の型を選び、generated.at 以降の human: の verified を持たない item を順に確かめる
-sara-verify --all  # human: の verified を持つ item も対象にする
+sara-verify        # 起点の型を選び、確認済みでない item（人の確認が無い item と、再確認待ちの item）を順に確かめる
+sara-verify --all  # 確認済みの item も対象にする
 ```
 
 人が端末で使うコマンドで、エージェントは実行しない。stdin と stdout のどちらかが端末でないと exit 2 で終わる。
@@ -221,9 +221,11 @@ sara-verify --all  # human: の verified を持つ item も対象にする
 - `adr` と `ubiquitous_term` の一覧: 確認の対象をファイル名の順に並べ、「すべてを順に確認する」か 1 本を選ぶ。
   `status: deprecated` の item と確認済みの item は出さない（`--all` では確認済みの item を、印を付けて出す）
 - 確認の対象: 根から選んだ item までの経路と、選んだ item の下流のすべて。幅優先で並べ、同じ深さの中は ID の順にする。
-  複数の親から届く item は最初の 1 度だけ対象にする。`status: deprecated` の item と、`generated.at` 以降の
-  `human:` の `verified` を持つ item は外す（`--all` では後者も対象にする）。`deprecated` の item を経由してしか
-  届かない item も対象にしない
+  複数の親から届く item は最初の 1 度だけ対象にする。`status: deprecated` の item と、確認済みの item は外す
+  （`--all` では確認済みの item も対象にする）。`deprecated` の item を経由してしか届かない item も対象にしない
+- 確認済みの item: `generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item。再確認待ちは、
+  上流の `generated.at` が自身の基準時刻より新しい item で、`sara-fresh` の `stale` の節と同じ item になる。
+  人の確認を記録すると基準時刻が進み、再確認待ちでなくなる
 - item ごとの流れ: `leaf <ファイル>` で表示し、閉じたら「記録する・飛ばす・中断する」を選ぶ。`solution` と `use_case`
   では選ぶ前に、`review_question_for` がその型を指す `quality` の item の確認の問い（`specification_ja`）を出す。
   「記録する」では `EDITOR` が開き、コメントを任意で書く。確認の問いは `#` で始まる行として載り、`#` で始まる行は

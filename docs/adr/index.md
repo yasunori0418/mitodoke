@@ -52,6 +52,7 @@
 * [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](./solution-requires-stale-after-within-interval.md) - solution に stale_after を必須にし、期限切れと、人の確認の時刻から 90 日より先の期限を報告して、人の確認と書き換えの両方で期限を延ばす。 (stable)
 * [端末からの実行は stdin と stdout の両方が端末であることで判定する](./terminal-run-judged-by-stdin-and-stdout.md) - 端末からの実行を stdin と stdout の両方が端末であることで判定し、判定を 1 か所に置いて verify と new で同じものを使い、判定を外す環境変数は製品に持たない。 (stable)
 * [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](./unresolvable-base-revision-exits-as-input-error.md) - generated の更新漏れの検査で、渡された基準のリビジョンを解決できないときと、HEAD との merge-base が無いときは、入力の誤りとして exit code 2 で終える。 (stable)
+* [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](./verify-offers-items-awaiting-reconfirmation.md) - 人の確認を記録する対話は、人の確認が無い item に加えて、上流の generated.at が自身の基準時刻より新しい再確認待ちの item も、確認済みとせずに候補と対象に出す。 (stable)
 
 ## ADR と規範文の書き方
 
