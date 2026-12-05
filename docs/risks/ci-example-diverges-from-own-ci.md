@@ -13,7 +13,7 @@ threatens:
   - "REQ-af47f52f-4ff5-4298-8746-6b5e8b76ce52"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T10:13:16+09:00"
+  at: "2026-12-04T07:08:55+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:49+09:00"
@@ -35,9 +35,10 @@ verified:
 ## 実現性
 
 likelihood は medium とした。変わりやすさは低い。採点した向きの規則は、Nix で入れて `mitodoke check` を
-実行し、pull request のときだけ `mitodoke fresh --base` を加えることで、分岐は pull request かどうかの
-1 つである。見逃しやすさは高い。README にはまだ workflow の例が無く、自身の CI は `sara check` を
-動かしていて、例を実行して確かめる手段も、例と自身の CI を突き合わせる契約テストも無い。
+実行し、pull request では `mitodoke fresh --base` も加えることで、分岐は pull request かどうかの
+1 つである。pull request でないときに `mitodoke fresh` を実行するかは、規則に含まれない。見逃しやすさは
+高い。README にはまだ workflow の例が無く、自身の CI は `sara check` を動かしていて、例を実行して確かめる
+手段も、例と自身の CI を突き合わせる契約テストも無い。
 
 impact は medium とした。動かない例は出荷物の誤動作だが、例を直せば適用先の製品は写し直して回復できる。
 

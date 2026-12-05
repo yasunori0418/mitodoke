@@ -13,7 +13,7 @@ threatens:
   - "REQ-f78bd468-dd61-4564-9287-aec3a8ad6ba4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T10:11:46+09:00"
+  at: "2026-12-04T06:58:58+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:34+09:00"
@@ -25,7 +25,7 @@ verified:
 [用語の一覧と avoid を JSON で出力する](../requirements/terms-and-avoid-exported-as-json.md)
 が破れ、出力した JSON から一部が欠ける懸念である。失敗の向きは次の 2 つある。
 
-- 用語 item の一部が一覧に載らない
+- 用語 item（deprecated の用語を含む）の一部が一覧に載らない
 - 載った用語の `avoid` の綴りの一部が欠ける
 
 最も重い向きは、`avoid` の綴りが欠ける向きで、この risk はこの向きで採点する。適用先の製品はこの JSON
@@ -39,8 +39,8 @@ likelihood は low とした。変わりやすさは低い。採点した向き�
 ことだけで、分岐を持たない。見逃しやすさは高い。写した `dev/tests/term-avoid.sh` は、用語 item の
 `avoid` から辞書を作り、綴りが 1 件も無ければ失敗するが、すべての綴りが辞書に載ったかは確かめていない。
 変わりやすさと見逃しやすさの片方だけが高いときは medium とする読み替えの規則に当てると medium になる。
-それでも low としたのは、期待する一覧を `dev/tests/term-avoid.sh` が辞書を作るのと同じ問い合わせで作れ、
-出力と突き合わせる確かめ方をそのまま写せるためである。
+それでも low としたのは、受け入れテストの期待を、fixture の用語の item から作った一覧として fixture の側に
+固定して持ち、`export` の出力と集合として突き合わせる確かめ方を置けるためである。
 
 impact は medium とした。欠けた綴りは出荷物の誤動作だが、直した版で JSON を出し直し、検査をやり直せば
 回復できる。
