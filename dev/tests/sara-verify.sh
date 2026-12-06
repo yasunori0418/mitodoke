@@ -703,6 +703,16 @@ STUB_LEAF_FAIL=docs/uc-a.md STUB_LEAF_RC=130 run_verify
 assert_eq "leaf の exit 130 は中断として exit 130" 130 "$status"
 assert_eq "leaf の exit 130 でそこまでの記録をコミットする" "docs(solution): sol" "$(subjects)"
 
+# use_case の確認の問いを持つ quality が無ければ、use_case では問いを出さない。
+fresh "$UC_A" "$decide" 飛ばす 記録する 中断する
+git -C "$repo" rm -q docs/qa-uc.md && git -C "$repo" commit -qm 'qa-uc を消す'
+run_verify
+assert_eq "問いを持つ quality が無くても exit 0" 0 "$status"
+editor_log="$(<"$STUB_EDITOR_LOG")"
+assert_eq "問いを持つ quality が無い型でも「記録する」で EDITOR を開く" 1 "$(grep -c '^=== ' <<<"$editor_log")"
+assert_eq "問いを持つ quality が無い型では EDITOR に問いを載せない" "" "$(questions_in_editor docs/uc-a.md)"
+assert_eq "問いを持つ quality が無い型では端末に問いを出さない（solution の 2 本だけ）" 2 "$(grep -c '確認の問い（' <<<"$out")"
+
 # --- 拒否 -----------------------------------------------------------------------
 
 fresh "$UC_A" "$decide" 飛ばす
