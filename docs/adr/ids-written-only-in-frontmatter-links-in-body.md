@@ -19,6 +19,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T21:35:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:21+09:00"
 ---
 # フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる
 

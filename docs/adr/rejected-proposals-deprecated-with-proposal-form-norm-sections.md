@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T21:36:02+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:46+09:00"
 ---
 # 棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す
 

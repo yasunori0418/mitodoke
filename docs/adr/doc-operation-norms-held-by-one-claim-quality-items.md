@@ -27,6 +27,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:34:18+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:25:59+09:00"
 ---
 # 文書運用の規範を 1 主張 1 本の quality の item の本文に持たせる
 

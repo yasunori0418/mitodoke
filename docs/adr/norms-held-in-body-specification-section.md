@@ -18,6 +18,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T21:33:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:34+09:00"
 ---
 # 規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない
 

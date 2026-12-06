@@ -19,6 +19,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:32:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:50+09:00"
 ---
 # 用語の別言語の名前は、設定で選んだ言語ごとのフィールドに持つ
 
