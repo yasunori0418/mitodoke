@@ -4,7 +4,7 @@ type: adr
 name: "specification の必須の強度を SHALL 系の綴りに固定する"
 description: "specification の必須の強度は SHALL 系だけで書き、specification_ja は同じ強度の規範助動詞で終える。"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-649"
     resource: "https://github.com/yasunori0418/layat/issues/649"
@@ -14,7 +14,7 @@ justifies:
   - "QA-1f2fac5e-cfc3-46d7-89eb-34a9be7a07bf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T07:29:31+09:00"
+  at: "2026-12-06T18:32:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:57:48+09:00"
@@ -23,7 +23,15 @@ verified:
 ---
 # specification の必須の強度を SHALL 系の綴りに固定する
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `specification` は必須の強度を SHALL / SHALL NOT だけで書き、MUST / MUST NOT を書かない → 後継なし（撤回。規範の文面を検査せず、文末の形を定めなくなった。[規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md)）
+> - `specification_ja` で規範を述べる文は、同じ強度の規範助動詞で終える → 後継なし（撤回。規範の文面を検査せず、文末の形を定めなくなった。[規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md)）
+> - 強度と規範助動詞の対応を固定する → 後継なし（撤回。規範の文面を検査せず、文末の形を定めなくなった。[規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md)）
+> - これらをレビューで守る → 後継なし（撤回。文末の形の約束を残さなくなった。[規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md)）
+> - 検査が要るときは散文の linter に置き、自前のスクリプトは書かない → [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-11
 - 関連: GitHub Issue #649
 - 起点: Issue #649 の grilling で確定
