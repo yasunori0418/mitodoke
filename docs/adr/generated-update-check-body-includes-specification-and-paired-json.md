@@ -4,7 +4,7 @@ type: adr
 name: "generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える"
 description: "基準のリビジョンと HEAD の merge-base のコミットと作業ツリーを比べ、frontmatter の外の行、specification・specification_<言語>、test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -26,14 +26,19 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:49+09:00"
+  at: "2026-12-06T18:33:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:51:49+09:00"
 ---
 # generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 本文は、frontmatter の外の行に、frontmatter の `specification` と `specification_<言語>` を加えたものとする → 本文を frontmatter の外の行とする決定に変えて [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+> - そのほかの決定のすべて（時刻を比べないこと、数えない frontmatter のキー、対の JSON の扱い、比べる 2 点、除く行の参照先、改名、報告に留めること、基準のリビジョンが無い実行） → [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-includes-paired-test-design-json.md), [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #160, GitHub Issue #113, GitHub Issue #74
 - 起点: issue #160 の grilling（2026-12-04）で確定。generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える ADR を、比較から除く行の決定と分けて書き直した
