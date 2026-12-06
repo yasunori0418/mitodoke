@@ -10,6 +10,9 @@ derives_from:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:30:32+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:23:35+09:00"
 ---
 # 規範は item の本文の仕様節に書き、文面の形は定めない
 
