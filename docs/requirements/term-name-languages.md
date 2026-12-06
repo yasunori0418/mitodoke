@@ -1,8 +1,8 @@
 ---
 id: "REQ-ade865fa-90ea-43c3-b504-4566bb9582ae"
 type: requirement
-name: "specification は英語で必須とし、ほかの言語のフィールドは設定から生成する"
-description: "specification は英語で必須とし、設定で選んだほかの言語ごとに specification_<言語> と name_<言語> のフィールドを生成する。"
+name: "用語の別言語の名前のフィールドは設定で選んだ言語から生成する"
+description: "設定で選んだ言語ごとに、ubiquitous_term の name_<言語> のフィールドを生成する。"
 specification: |
   The `specification` field of requirement, quality and test_plan items SHALL be required and
   SHALL be written in English. The configuration file SHALL allow selecting additional
@@ -20,21 +20,20 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:31:29+09:00"
+  at: "2026-12-06T18:51:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:28+09:00"
 ---
-# specification は英語で必須とし、ほかの言語のフィールドは設定から生成する
+# 用語の別言語の名前のフィールドは設定で選んだ言語から生成する
 
 ## 仕様
 
-- requirement・quality・test_plan の `specification` は必須で、英語で書く
-- ほかの言語は設定ファイルで選ぶ。mitodoke は、選んだ言語ごとに、requirement・quality・test_plan
-  の `specification_<言語>` と、ubiquitous_term の `name_<言語>` のフィールドをモデルへ生成する
+- ほかの言語は設定ファイルで選ぶ。mitodoke は、選んだ言語ごとに、ubiquitous_term の `name_<言語>` のフィールドをモデルへ生成する
 
 ## 出典
 
 根拠の決定は次の ADR が持つ。
 
 - [specification は英語で必須にし、ほかの言語は設定で選ぶ](../adr/specification-english-required-other-languages-configured.md)
+- [用語の別言語の名前は、設定で選んだ言語ごとのフィールドに持つ](../adr/term-name-fields-generated-per-configured-language.md)
