@@ -274,7 +274,12 @@ section: model-types
 status: stable
 $gen
 YAML
-  item "$repo" qa-sol "$QA_SOL" quality "solution の確認の問い" <<YAML
+  # 確認の問いは quality の本文から出す。qa-sol は「## 仕様」節を持ち、qa-uc は持たない。
+  cat >"$repo/docs/qa-sol.md" <<MD
+---
+id: "$QA_SOL"
+type: quality
+name: "solution の確認の問い"
 specification: "The fixture SHALL ask."
 specification_ja: |
   solution の問いの 1 行目。
@@ -284,8 +289,29 @@ status: stable
 derives_from:
   - "$SOL"
 $gen
-YAML
-  item "$repo" qa-uc "$QA_UC" quality "use_case の確認の問い" <<YAML
+---
+# solution の確認の問い
+
+仕様節の前の行。
+
+## 仕様
+
+solution の問いの 1 行目。
+solution の問いの 2 行目。
+
+### 確認の問い
+
+- solution の小節の問い。
+
+## 出典
+
+- 仕様節の後ろの行。
+MD
+  cat >"$repo/docs/qa-uc.md" <<MD
+---
+id: "$QA_UC"
+type: quality
+name: "use_case の確認の問い"
 specification: "The fixture SHALL ask."
 specification_ja: "use_case の問い。"
 review_question_for: use_case
@@ -293,7 +319,15 @@ status: stable
 derives_from:
   - "$SOL"
 $gen
-YAML
+---
+# use_case の確認の問い
+
+use_case の問い。
+
+## 出典
+
+- use_case の出典の行。
+MD
   item "$repo" req-1 "$REQ_1" requirement "要件 1" <<YAML
 $req
 status: stable
@@ -574,6 +608,27 @@ assert_has "solution の問いを # の行で EDITOR に載せる" "# solution �
 assert_has "solution の問いの 2 行目も # の行で載せる" "# solution の問いの 2 行目。" "$editor_log"
 assert_has "use_case の問いを # の行で EDITOR に載せる" "# use_case の問い。" "$editor_log"
 assert_lacks "requirement には問いを載せない" "# use_case の問い。" "$(sed -n '/^# docs\/req-4.md /,$p' <<<"$editor_log")"
+# EDITOR に載せた問いの行（# で始まる行の続き）を、item ごとに出す。
+questions_in_editor() { awk -v head="# $1 " 'index($0, head) == 1 { p = 1; next } p && /^#/ { print; next } p { exit }' <<<"$editor_log"; }
+assert_eq "「## 仕様」節を持つ quality は、見出しと前後の空行を除いた節の中身を、### の小節ごと出す" \
+  "# 確認の問い（solution の確認の問い）:
+# solution の問いの 1 行目。
+# solution の問いの 2 行目。
+# 
+# ### 確認の問い
+# 
+# - solution の小節の問い。" "$(questions_in_editor docs/sol.md)"
+assert_lacks "「## 仕様」節の後ろの ## の節は出さない" "仕様節の後ろの行。" "$out"
+assert_lacks "「## 仕様」節の前の行は出さない" "仕様節の前の行。" "$out"
+assert_eq "「## 仕様」節を持たない quality は、H1 を含む本文の全体を出す" \
+  "# 確認の問い（use_case の確認の問い）:
+# # use_case の確認の問い
+# 
+# use_case の問い。
+# 
+# ## 出典
+# 
+# - use_case の出典の行。" "$(questions_in_editor docs/uc-a.md)"
 fzf_log="$(<"$STUB_FZF_LOG")"
 assert_eq "記録するかを選ぶ画面は、端末に出した問いを隠さないよう画面の一部に出す" 3 \
   "$(grep -c -- '--height=~50% --header .* docs/' <<<"$fzf_log")"
