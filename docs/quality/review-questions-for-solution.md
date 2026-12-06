@@ -15,6 +15,8 @@ verified:
     at: "2026-11-28T21:10:10+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-05T22:50:22+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:24:07+09:00"
 ---
 # solution の確認の問い
 
