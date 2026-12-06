@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:33:50+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:25:47+09:00"
 ---
 # ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない
 
