@@ -7,7 +7,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:55:12+09:00"
+  at: "2026-12-06T22:01:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:45+09:00"
@@ -27,6 +27,7 @@ verified:
 検出されずに通るため（[ドキュメントグラフのトレーサビリティは機械的に検証する](document-graph-mechanically-verified.md) の検証は参照の解決・一意性・非循環しか見ない）、正しい型へ置く
 ことはレビューで守られる判断になる。採番を手で行わないのは、並列で作業するレーンが同じ番号を
 採ることを構造的に避けるため。
+各 item は、その規範が何を縛るかに応じてプロジェクトの型判別規約に従った型の下へ置き、その識別子は手で振らずにプロジェクトの採番コマンドから採る。
 
 規範を item のどこに書くかは [規範は item の本文の仕様節に書き、文面の形は定めない](norms-written-in-body-specification-section.md) が持つ。
 
