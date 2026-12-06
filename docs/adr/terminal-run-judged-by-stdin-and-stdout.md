@@ -9,7 +9,6 @@ sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
     title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
-origin: "issue #74 の grilling（2026-11-23）で確定"
 justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"

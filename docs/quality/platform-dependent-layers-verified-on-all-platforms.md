@@ -3,8 +3,6 @@ id: "QA-b1f0d6f5-3d96-4d3f-9378-5ad23f27249a"
 type: quality
 name: "プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる"
 description: "プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させると定める。"
-specification: "For the layers where platforms differ, verification SHALL succeed on every platform that mitodoke is distributed for before a change is merged."
-specification_ja: "プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させなければならない。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"

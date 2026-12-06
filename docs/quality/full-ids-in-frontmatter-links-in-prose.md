@@ -6,16 +6,6 @@ description: "ID はフル UUIDv4 で frontmatter だけに書き、ファイル
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  An item ID SHALL take the form `<PREFIX>-<full UUIDv4>` and SHALL be written only in the
-  frontmatter `id:` and in relation lists. An item's file name SHALL be its slug alone
-  (`<slug>.md`). Prose SHALL refer to an item with a Markdown link whose text is the item's
-  name.
-specification_ja: |
-  item の ID は `<PREFIX>-<フル UUIDv4>` の形としなければならず、frontmatter の `id:` と
-  relation リストだけに書かなければならない。item のファイル名は slug だけ（`<slug>.md`）と
-  しなければならない。散文での item の参照は、item の name を文字列にした Markdown リンクと
-  しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:55:12+09:00"

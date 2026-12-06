@@ -17,7 +17,6 @@ sources:
   - id: "issue-267"
     resource: "https://github.com/yasunori0418/layat/issues/267"
     title: "#267"
-origin: "Issue #268（epic #203 残ブロッカー）の判断（2026-08-09）で確定。ADR-0051 §1・§2 を書き直した"
 justifies:
   - "QA-87b7776a-9ece-42ac-9a56-78daacb42217"
 references:

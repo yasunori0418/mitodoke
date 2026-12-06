@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ ADR を書き直した"
 justifies:
   - "QA-4a623664-650d-4a08-800f-691f4ea6ff91"
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"

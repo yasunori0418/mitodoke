@@ -9,7 +9,6 @@ sources:
   - id: "issue-148"
     resource: "https://github.com/yasunori0418/mitodoke/issues/148"
     title: "docs: mitodoke の ADR・model.yaml・契約テストのコメントに残る特定の技術の語を直す"
-origin: "issue #148 の grilling（2026-12-01）で確定。#75 で決めた ADR を、CASE の単位の文から特定の技術の語を外して書き直した"
 justifies:
   - "QA-bf975ac7-1e84-4f75-9fe7-8d6154d69ba1"
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"

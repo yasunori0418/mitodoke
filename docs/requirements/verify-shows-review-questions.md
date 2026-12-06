@@ -3,8 +3,6 @@ id: "REQ-73949e27-20a9-4df4-9265-a7d7048d22fe"
 type: requirement
 name: "verify は、solution と use_case の確認を記録する前に確認の問いを表示する"
 description: "mitodoke verify は solution と use_case に人の確認を記録する前に、その型に当てる確認の問いを表示し、答えは記録しない。"
-specification: "When mitodoke verify records a human verification on a `solution` or `use_case` item, it SHALL display, before recording, the review questions of every `quality` item whose `review_question_for` names the type of that item. mitodoke verify SHALL NOT record the answers to the review questions."
-specification_ja: "mitodoke verify は `solution` か `use_case` の item に人の確認を記録するとき、記録する前に、`review_question_for` がその item の型を指す `quality` の item の確認の問いをすべて表示しなければならない。mitodoke verify は確認の問いへの答えを記録してはならない。"
 section: commands
 status: stable
 derives_from:

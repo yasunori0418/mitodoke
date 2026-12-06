@@ -9,7 +9,6 @@ sources:
   - id: "issue-648"
     resource: "https://github.com/yasunori0418/layat/issues/648"
     title: "epic: 要求からテストまでの連鎖を sara のモデルでつなぐ — test_plan とテストケース・設計とリスクの切れ目"
-origin: "epic #648 の grilling セッション（2026-11-08）で確定"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "REQ-f319e7d0-8a0b-4c3f-92fc-b855e7e90652"

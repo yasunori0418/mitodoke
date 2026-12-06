@@ -9,7 +9,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "2026-11-17 の grilling で利用者が示した開発方針"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 generated:

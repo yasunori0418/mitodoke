@@ -3,15 +3,6 @@ id: "REQ-008c2404-ff49-4d36-a72b-df7e193cee2e"
 type: requirement
 name: "製品は CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含む"
 description: "mitodoke の製品は CLI とモデルに加えて文書管理の規範・スキル・欠陥運用の規範を含み、開発の進め方の規範と DoD は含まない"
-specification: |
-  The mitodoke product SHALL include, in addition to the CLI and the model, the norms of
-  document management, skills, and the norm for handling defects. The product SHALL NOT
-  include norms on how a particular product is developed (such as comment conventions or
-  formatting), norms tied to a particular product, or a definition of done.
-specification_ja: |
-  mitodoke の製品は、CLI とモデルに加えて、文書管理の規範・スキル・欠陥運用の規範を
-  含まなければならない。製品は、特定の製品の開発の進め方の規範（コメント規約や整形など）、
-  特定の製品に結びついた規範、DoD を含んではならない。
 risk_exempt: "製品のリポジトリに何を含めるかを定める要件で、CLI の振る舞いの退行では破れない。"
 section: product-scope
 status: stable

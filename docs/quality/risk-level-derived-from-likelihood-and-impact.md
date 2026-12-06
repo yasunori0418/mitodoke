@@ -6,34 +6,6 @@ description: "risk の likelihood と impact を決まった尺度で採点し�
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  The `likelihood` of a `risk` SHALL be scored by how easily a regression that realises
-  the threat gets in, and its `impact` SHALL be scored by how recoverable the threat is
-  once someone notices it. A risk with several failure directions SHALL be scored by the
-  heaviest direction, and a direction SHALL NOT be left out unless another risk
-  explicitly holds it as its own. A risk that a verification gate silently stops
-  verifying SHALL inherit the `impact` of what the gate guarded and SHALL name that source
-  with a link. Whether anyone would notice the threat SHALL NOT be scored on `likelihood`
-  or `impact`; a product that scores it SHALL add a scoring axis for it, and a product
-  that does not SHALL state it in the prose. A product that adds a scoring axis SHALL
-  define how to read its values in its own norms.
-  The `level` SHALL be derived from the values of all scoring axes by the derivation
-  table, which maps each combination of those values to a `level` exactly once, and SHALL
-  NOT be judged by hand. The priority of a `test_condition` SHALL be derived from the
-  highest `level` among the risks it mitigates, and a `test_condition` treated at a
-  different priority SHALL state the reason in its prose.
-specification_ja: |
-  `risk` の `likelihood` は脅威を実現する退行がどれだけ入り込みやすいかで採点しなければ
-  ならず、`impact` は気付いた後に回復できるかで採点しなければならない。失敗の向きが複数ある
-  risk は最も重い向きで採点しなければならない。ある向きは、別の risk がその向きを自身のものと
-  して明示的に持つときを除き、外してはならない。自動検証が何も確かめなくなる risk は、その検証が
-  守っていた対象の `impact` を引き継がなければならず、引き継ぎ元をリンクで名指ししなければならない。
-  沈黙性は `likelihood` と `impact` で採点してはならない。沈黙性を採点する製品は、そのための採点の
-  軸を追加しなければならず、追加しない製品は本文に書かなければならない。採点の軸を追加する製品は、
-  その値の読み方を自身の規範に書かなければならない。`level` は、すべての採点の軸の値の組の
-  それぞれをちょうど 1 回ずつ `level` に対応させる導出表で導かなければならず、手で決めてはならない。
-  `test_condition` の優先度は、`mitigates` 先の risk のうち最も高い `level` から導かなければ
-  ならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に書かなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:55:12+09:00"

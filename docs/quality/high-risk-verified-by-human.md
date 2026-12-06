@@ -3,24 +3,6 @@ id: "QA-aa70fff6-3e0a-4163-bf4c-97f1730f7496"
 type: quality
 name: "level が high の risk と、有効な solution と use_case は人が確かめた記録を持つ"
 description: "level が high の risk と、status が deprecated でない solution と use_case は、generated.at 以降に人が内容を確かめた verified を持つ"
-specification: |
-  A risk whose `level` is high, and a `solution` or `use_case` item whose `status` is not
-  `deprecated`, SHALL carry at least one `verified` entry whose `by` begins with `human:`
-  and whose `at` is at or after the item's `generated.at`. An entry by any other actor, or
-  one dated before `generated.at`, SHALL NOT count. The requirement SHALL apply to these
-  items themselves only, and an item whose `status` is `deprecated` SHALL be left out. An
-  item lacking such an entry SHALL be enumerated mechanically, and the result SHALL be
-  reported without gating merging. A `verified` entry SHALL NOT be added unless a person has
-  read the item's content, and on a `solution` or `use_case` item it SHALL NOT be added
-  unless the person has answered the review questions for its type.
-specification_ja: |
-  `level` が high の risk と、`status` が `deprecated` でない `solution` と `use_case` は、`by` が
-  `human:` で始まり、`at` がその item の `generated.at` 以降である `verified` の要素を 1 つ以上
-  持たなければならない。それ以外の actor の要素と、`generated.at` より前の要素は数えてはならない。
-  この要求はこれらの item 自身にだけ当てなければならず、`status` が `deprecated` の item は除か
-  なければならない。この要素を持たない item は機械的に列挙されなければならず、その結果は報告に
-  留め、マージの条件にしてはならない。人が item の内容を読まないまま `verified` の要素を足しては
-  ならず、`solution` と `use_case` では、型ごとの確認の問いに答えないまま足してはならない。
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"

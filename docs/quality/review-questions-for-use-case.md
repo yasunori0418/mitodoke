@@ -3,8 +3,6 @@ id: "QA-96fe5f3e-37bb-4094-bcf8-b9eeddbcf45b"
 type: quality
 name: "use_case の確認の問い"
 description: "use_case に人の確認を記録する前に人が答える、3 つの確認の問い。"
-specification: "Before recording a human verification on a `use_case` item, a person SHALL answer each of the following review questions. (1) Is this requirement aligned with the direction of the `solution`? (2) Does meeting this requirement bring value that existing products do not provide? (3) Within the scope of this requirement, what has been decided not to build, and is that decision still valid? The answers SHALL NOT be kept in the graph, and only the fact that they were answered SHALL be recorded as a `verified` entry."
-specification_ja: "`use_case` に人の確認を記録する人は、記録の前に次の確認の問いのそれぞれに答えなければならない。(1) この要求は、`solution` の方向性とずれていないか。(2) この要求を満たすことに、既存の製品では得られない価値があるか。(3) この要求の範囲で、作らないと決めたものは何か。その判断は今も妥当か。答えはグラフに置いてはならず、答えた事実だけを `verified` の要素として記録しなければならない。"
 review_question_for: use_case
 status: stable
 derives_from:

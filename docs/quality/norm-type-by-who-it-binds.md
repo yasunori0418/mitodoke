@@ -7,23 +7,6 @@ status: stable
 infrastructure_exempt: "規範が誰を縛るかは、人が内容を読んで判断する。"
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A norm that binds the product's behaviour and contracts as a user meets them SHALL be
-  placed in a `requirement`; a norm that binds the development process, conventions and
-  governance SHALL be placed in a `quality`; a norm that binds the scope, levels and
-  approach of testing SHALL be placed in a `test_plan`. Between the two types under the
-  `solution`, the `test_plan` question SHALL be asked first: an item that exists because
-  something has to be verified SHALL be a `test_plan`, and `quality` SHALL take what
-  remains. Between `quality` and `infrastructure`, the norm itself SHALL be held by a
-  `quality`, and the machinery that upholds it SHALL be held by an `infrastructure`.
-specification_ja: |
-  製品の振る舞いと契約を利用者から見える形で縛る規範は `requirement` に置かなければならず、
-  開発の進め方・規約・ガバナンスを縛る規範は `quality` に置かなければならず、テストの範囲・
-  レベル・方法を縛る規範は `test_plan` に置かなければならない。`solution` 直下の 2 型の間では
-  `test_plan` の問いを先に当てなければならない。何かを検証する必要があるから存在する item は
-  `test_plan` としなければならず、残りを `quality` としなければならない。`quality` と
-  `infrastructure` の間では、規範そのものは `quality` が持たなければならず、それを支える仕組みは
-  `infrastructure` が持たなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:55:12+09:00"

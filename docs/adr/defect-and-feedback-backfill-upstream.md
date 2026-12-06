@@ -9,7 +9,6 @@ sources:
   - id: "issue-80"
     resource: "https://github.com/yasunori0418/mitodoke/issues/80"
     title: "cli-upstream: 0 テストプロセスとホリスティックテスティングに、モデルと概念文書を適合させる"
-origin: "issue #80 の grilling（2026-11-22）で確定。欠陥 issue のクローズ時にテスト系 item の欠落を追補する ADR を書き直した"
 justifies:
   - "QA-87b7776a-9ece-42ac-9a56-78daacb42217"
 supersedes:

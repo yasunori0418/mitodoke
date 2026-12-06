@@ -15,7 +15,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #72 の grilling（2026-11-22）で確定。OKF より厳しい 5 つの制約を構造の契約に引き継ぐ ADR を書き直した"
 justifies:
   - "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
 supersedes:

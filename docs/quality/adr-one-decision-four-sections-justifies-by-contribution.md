@@ -7,20 +7,6 @@ status: stable
 infrastructure_exempt: "決定の粒度と、ADR が規範の形成に寄与したかは、人が内容を読んで判断する。"
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  ADRs SHALL be split so that each one holds a single decision that can be overturned on
-  its own. The body of an ADR SHALL consist of four sections: background, decision,
-  rationale and rejected alternatives. When ADRs are merged or split, no decision that is
-  still in effect, other than a completed one-off process decision, SHALL be omitted, and
-  each such decision SHALL be raised as one ADR.
-  The `justifies` of an ADR SHALL point to one or more items, each of whose norm the ADR
-  substantively contributed to forming.
-specification_ja: |
-  ADR は、単独で覆せる決定ごとに分けなければならない。ADR の本文は、背景・決定・根拠・
-  棄却した代替案の 4 節としなければならない。ADR の統合と分割では、完了した一回限りの
-  プロセス決定を除き、有効な決定を省かず 1 決定 1 本で起こさなければならない。ADR の
-  `justifies` は、その ADR が規範の形成に実質的に寄与した item を 1 本以上指さなければ
-  ならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:55:12+09:00"

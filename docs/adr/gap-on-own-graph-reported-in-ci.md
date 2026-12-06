@@ -9,7 +9,6 @@ sources:
   - id: "issue-31"
     resource: "https://github.com/yasunori0418/mitodoke/issues/31"
     title: "epic: 規範とテスト計画を支える仕組みを決める — infrastructure に satisfies されていない quality と、test_plan の支え"
-origin: "#31 の grilling（2026-11-26）で確定"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 generated:

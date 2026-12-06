@@ -15,7 +15,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #72 の grilling（2026-11-22）で確定。サブコマンドを 9 つに分ける ADR を書き直した"
 justifies:
   - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
 supersedes:

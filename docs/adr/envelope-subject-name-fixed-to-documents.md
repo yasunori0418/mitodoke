@@ -12,7 +12,6 @@ sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
     title: "docs: #77 の計画で見つけた、要件の曖昧さと文書どうしの食い違いを片づける"
-origin: "issue #160 の grilling（2026-12-04）で確定。エンベロープの subject を固定の documents 1 つにする ADR の subject.name の決定を写した"
 justifies:
   - "REQ-d97dc7f2-36d9-4677-ab39-5cae92843bc5"
 supersedes:

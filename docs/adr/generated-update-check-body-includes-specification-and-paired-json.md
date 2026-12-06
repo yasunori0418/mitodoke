@@ -15,7 +15,6 @@ sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
     title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
-origin: "issue #160 の grilling（2026-12-04）で確定。generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える ADR を、比較から除く行の決定と分けて書き直した"
 justifies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
   - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"

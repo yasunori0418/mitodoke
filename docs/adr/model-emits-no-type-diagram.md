@@ -12,7 +12,6 @@ sources:
   - id: "issue-6-comment"
     resource: "https://github.com/yasunori0418/mitodoke/issues/6#issuecomment-7064704024"
     title: "#6 のコメントの 6 節（index・model）"
-origin: "issue #72 の grilling（2026-11-22）で ADR に記録した。決定は 2026-11-17 の grilling で済んでいた"
 justifies:
   - "REQ-76368939-a62b-47cb-b334-8bd7d7ee8389"
 references:

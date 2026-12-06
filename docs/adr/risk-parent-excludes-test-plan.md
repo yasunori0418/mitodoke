@@ -14,7 +14,6 @@ sources:
   - id: "issue-203"
     resource: "https://github.com/yasunori0418/layat/issues/203"
     title: "#203"
-origin: "epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §2b を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:

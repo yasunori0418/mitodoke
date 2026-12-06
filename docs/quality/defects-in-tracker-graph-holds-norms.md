@@ -5,33 +5,6 @@ name: "欠陥はトラッカーが持ちドキュメントグラフは規範の�
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A defect found in the product SHALL be recorded in the issue tracker and SHALL NOT be
-  recorded as an item in the document graph, which holds norms rather than events. The
-  tracker's reference to the items a defect traces back to SHALL be one-way; items SHALL
-  NOT link back to defects. Before a defect is closed, whether a missing risk or test
-  condition would have caught it earlier SHALL be asked, and any item found missing SHALL
-  be added, so that the risk and test analysis does not decay into a static snapshot. When
-  user feedback is received, the `solution` and `use_case` items it bears on SHALL be read
-  again against their review questions, and an item found to diverge SHALL be revised; the
-  feedback itself SHALL NOT be recorded as an item. An
-  issue SHALL be classified by the project's fixed vocabulary, and on the filing routes
-  where the tracker can enforce this, filing without it SHALL NOT be offered. When a defect
-  is closed, whether it could be traced to a risk or test condition that already existed
-  when the defect was filed SHALL be recorded in a fixed vocabulary.
-specification_ja: |
-  製品に見つかった欠陥はイシュートラッカーに記録されなければならず、ドキュメントグラフの
-  item として記録してはならない（グラフが持つのは出来事ではなく規範であるため）。欠陥が
-  遡及する item へのトラッカー側の参照は片方向でなければならず、item 側から欠陥へ張り返して
-  はならない。欠陥をクローズする前に、それをより早く捕まえられたはずの risk または
-  test_condition の欠落がなかったかを問わなければならず、欠落が見つかった item は追加され
-  なければならない（リスク分析とテスト分析が静的なスナップショットへ劣化しないようにする
-  ため）。利用者のフィードバックを受けたら、それが関わる `solution` と `use_case` を確認の問いで
-  読み直さなければならず、ずれが見つかった item は直さなければならない。受け取ったフィードバック
-  そのものは item として記録してはならない。issue はプロジェクトが定める分類語彙によって分類されなければならず、トラッカーが
-  それを強制できる起票の使い方では、分類を経ない起票が提供されてはならない。欠陥を
-  クローズするときは、欠陥を起票した時点で既にあった risk または test_condition に辿れた
-  かを、固定した語彙で記録しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:53:13+09:00"

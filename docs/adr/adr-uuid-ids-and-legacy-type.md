@@ -8,7 +8,6 @@ sources:
   - id: "issue-499"
     resource: "https://github.com/yasunori0418/layat/issues/499"
     title: "#499"
-origin: "Issue #499 の grilling（2026-11-01）で確定。ADR-0048 §4・ADR-0053 §4 を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:

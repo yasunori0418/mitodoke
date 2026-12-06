@@ -6,19 +6,6 @@ description: "テスト系 item は CASE をテスト資産・TC を検証テー
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A `test_case` SHALL be raised one per test asset (the unit of a test's substance, such as a
-  test file, a test scenario, or the procedure or test charter file of a test that a person
-  performs). A test that a person performs SHALL also be raised as a `test_case`, and its
-  `resource` SHALL point to the procedure or test charter file. A `test_condition` SHALL be
-  raised per verification theme, and a `risk` SHALL be raised per threat that groups
-  `test_condition`s.
-specification_ja: |
-  `test_case` はテスト資産（テストファイル、テストシナリオ、人が行うテストの手順書かテストチャーターの
-  ファイルのような、テストの実体の単位）1 つにつき 1 件で起こさなければならない。人が行うテストも
-  `test_case` として起こさなければならず、その `resource` は手順書かテストチャーターのファイルを指さなければ
-  ならない。`test_condition` は検証テーマごとに、`risk` は `test_condition` を束ねる脅威ごとに起こさなければ
-  ならない。
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-06T18:53:13+09:00"

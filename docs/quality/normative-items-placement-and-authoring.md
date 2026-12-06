@@ -5,33 +5,6 @@ name: "規範は 1 ファイル 1 item のグラフが持ち、item の一覧は
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  Normative content SHALL be held by the item graph alone, one item per file. The list of
-  items of each type SHALL be held only by the index.md generated from the graph, and a
-  hand-written document SHALL NOT keep such a list or restate the norms of the items.
-  Each item SHALL be placed under the type its norm binds, following the project's
-  discrimination rule, and its identifier SHALL be drawn from the project's numbering
-  command rather than assigned by hand, so that parallel lanes cannot collide on a number.
-  An item whose type carries a specification SHALL state that norm in English and
-  SHALL carry the corresponding Japanese norm alongside it; neither field SHALL be treated
-  as a gloss of the other. A rejected proposal for a `use_case`, `requirement` or `design`
-  item SHALL be kept with its `status` set to `deprecated`, under a title in the form of the
-  proposal, with the rejection stated at the top of its body, and an item whose type carries
-  a specification SHALL state the specification in the form of the proposal as well. A
-  feature decided not to be built SHALL be recorded by setting its `use_case` to
-  `deprecated` and supplementing the reason in prose.
-specification_ja: |
-  規範的な内容は 1 ファイル 1 item の item グラフだけが持たなければならない。型ごとの item の
-  一覧は、グラフから生成した index.md だけが持たなければならず、手書きの文書はその一覧を持っては
-  ならず、item の規範を書き写してもならない。
-  各 item は、その規範が何を縛るかに応じてプロジェクトの型判別規約に従った型の下へ配置され
-  なければならず、その識別子は手で振るのではなくプロジェクトの採番コマンドから採らなければ
-  ならない（並列レーンで採番が衝突しないようにするため）。specification を持つ型の item は、
-  その規範を英語で述べなければならず、対応する日本語の規範文を併記しなければならない。
-  いずれの欄も他方の訳注として扱ってはならない。`use_case`・`requirement`・`design` で棄却した
-  提案は、提案の形の題で `status` を `deprecated` にし、本文の先頭に棄却した旨を書いて残さなければ
-  ならず、specification を持つ型では specification も提案の形で書かなければならない。作らないと
-  決めた機能は、その `use_case` を `deprecated` にし、作らない理由を散文で補って記録しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:55:12+09:00"

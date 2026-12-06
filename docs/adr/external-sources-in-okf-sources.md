@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。ADR の issues を sources に移す ADR と、item にできない外部参照は text フィールドへ逃がす ADR を書き直した"
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 supersedes:

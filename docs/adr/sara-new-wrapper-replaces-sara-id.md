@@ -11,7 +11,6 @@ sources:
   - id: "issue-364"
     resource: "https://github.com/yasunori0418/layat/issues/364"
     title: "#364"
-origin: "epic #364 の着手前 grilling（2026-08-17）で確定。ADR-0053 §3 を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:

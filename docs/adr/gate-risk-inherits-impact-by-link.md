@@ -18,7 +18,6 @@ sources:
   - id: "issue-692"
     resource: "https://github.com/yasunori0418/layat/issues/692"
     title: "epic: 散文リンク移行の後始末 — 表示崩れ・重複表記・文の破綻・frontmatter のフル ID"
-origin: "epic #692 の grilling（2026-11-08）で確定。[自動検証の形骸化は守備対象の impact を継承する](gate-risk-inherits-impact.md) を書き直した"
 justifies:
   - "QA-b14e0a14-b9c9-4cc6-9b7a-0ce95d30d289"
 supersedes:

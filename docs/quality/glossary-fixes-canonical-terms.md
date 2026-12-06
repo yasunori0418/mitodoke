@@ -5,19 +5,6 @@ name: "用語の正名は用語 item が固定し、執筆はそれに従う"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  The canonical spelling of each domain term SHALL be fixed by a single `ubiquitous_term`
-  item, and every document that states the same term SHALL derive from that item rather
-  than fix a spelling of its own. Writing across the repository SHALL use the canonical
-  term and SHALL avoid the spellings the item lists as ones to avoid. Where a term needed
-  while writing has no item, the gap SHALL be resolved by adding an item or by choosing an
-  existing one, rather than by coining a spelling in place.
-specification_ja: |
-  各ドメイン用語の正名は、単一の `ubiquitous_term` の item が固定しなければならず、同じ用語を
-  述べる文書は、独自に綴りを固定するのではなくその item から導出されなければならない。
-  リポジトリ全体の執筆はその正名を用いなければならず、item が避けるものとして挙げる綴りを
-  避けなければならない。執筆中に必要になった用語に item が無い場合、その欠落は、その場で綴りを
-  作り出すのではなく、item を追加するか既存の用語を選ぶことで解消されなければならない。
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-06T18:53:13+09:00"

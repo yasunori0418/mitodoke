@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる ADR を書き直した"
 justifies:
   - "QA-83707ee2-5937-405d-ba7c-2d19109155d0"
   - "QA-d9cf5fcb-6363-49eb-9511-48b233c0c978"

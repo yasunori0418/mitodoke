@@ -3,8 +3,6 @@ id: "REQ-af47f52f-4ff5-4298-8746-6b5e8b76ce52"
 type: requirement
 name: "CI 連携は CLI と workflow の例で提供する"
 description: "CI 連携を CLI と README の workflow の例で提供し、action を配らないことを定める。"
-specification: "mitodoke SHALL provide CI integration through its CLI and an example GitHub Actions workflow in the README. The example SHALL install mitodoke with Nix and run mitodoke check, and on pull requests SHALL also run mitodoke fresh against a base revision. mitodoke SHALL NOT distribute a GitHub Action or a reusable workflow. mitodoke's own CI SHALL run in the same form as the example, which means that the command lines of the step that installs mitodoke and of the steps that run subcommands of mitodoke SHALL match those of the example; steps that differ between products, such as checkout, caching and tokens, SHALL NOT be compared."
-specification_ja: "mitodoke は、CI 連携を CLI と README の GitHub Actions の workflow の例で提供しなければならない。例は Nix で mitodoke を入れて mitodoke check を実行し、pull request では基準のリビジョンに対する mitodoke fresh も実行しなければならない。mitodoke は GitHub Actions の action も再利用できる workflow も配ってはならない。mitodoke 自身の CI は例と同じ形、すなわち mitodoke を入れる段と mitodoke のサブコマンドを呼ぶ段のコマンド行が例と一致する形で動かさなければならない。checkout、キャッシュ、トークンのような、製品ごとに違う段は比べてはならない。"
 section: distribution
 status: stable
 derives_from:

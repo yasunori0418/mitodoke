@@ -12,7 +12,6 @@ sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
     title: "#662"
-origin: "issue #160 の PR をマージしたあとの index.md の再生成（2026-12-05）で確定。OKF の index.md を sara check の出力から生成してコミットする ADR を、食い違いの扱いを変えて書き直した"
 justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 supersedes:

@@ -9,7 +9,6 @@ sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
     title: "cli-upstream: 1 use_case と requirement を見直し、欠けている要件を起こす"
-origin: "issue #72 の grilling（2026-11-22）で確定"
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:

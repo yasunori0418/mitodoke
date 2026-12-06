@@ -9,7 +9,6 @@ sources:
   - id: "issue-113"
     resource: "https://github.com/yasunori0418/mitodoke/issues/113"
     title: "epic: test_condition にテスト設計の技法を表すフィールドを加える — technique と対の JSON、その検査"
-origin: "issue #113 の grilling（2026-11-29）で確定"
 justifies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"

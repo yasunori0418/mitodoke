@@ -9,7 +9,6 @@ sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
     title: "#719"
-origin: "epic #719 の実行中の裁定（2026-11-13）で確定"
 justifies:
   - "QA-bf975ac7-1e84-4f75-9fe7-8d6154d69ba1"
 supersedes:

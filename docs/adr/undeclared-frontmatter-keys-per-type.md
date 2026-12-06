@@ -15,7 +15,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #72 の grilling（2026-11-22）で確定。宣言の無い frontmatter のキーを構造の契約の違反にする ADR を書き直した"
 justifies:
   - "REQ-9c54aa84-e2db-42d7-87af-f1fec5c64a63"
 supersedes:

@@ -3,15 +3,6 @@ id: "REQ-ba6cb998-94a0-4806-bd9a-db9a83484991"
 type: requirement
 name: "init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、既存の mitodoke.yaml を上書きしない"
 description: "mitodoke init は、初期の mitodoke.yaml と、設定が型ごとに持つ置き場所のディレクトリを作り、mitodoke.yaml がすでにあるときは上書きせずに拒み、文書管理の規範を適用先の製品へ複製しない。"
-specification: |
-  mitodoke init SHALL create an initial `mitodoke.yaml` and the directories of the locations that
-  the configuration holds for each type. When `mitodoke.yaml` already exists, mitodoke init SHALL
-  refuse without overwriting it. mitodoke init SHALL NOT copy the document-management norms of
-  mitodoke into the adopting product.
-specification_ja: |
-  mitodoke init は、初期の `mitodoke.yaml` と、設定が型ごとに持つ置き場所のディレクトリを作らなければ
-  ならない。`mitodoke.yaml` がすでにあるときは、mitodoke init は上書きせずに拒まなければならない。
-  mitodoke init は、mitodoke の文書管理の規範を適用先の製品へ複製してはならない。
 section: commands
 status: stable
 derives_from:

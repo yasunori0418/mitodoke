@@ -3,8 +3,6 @@ id: "QA-3952eb05-440f-4287-925c-62dd136b6b89"
 type: quality
 name: "risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する"
 description: "risk は ISO/IEC 25010:2023 の 9 つの品質特性から 1 つを quality_characteristic に持ち、有効な risk を持たない特性は、理由付きの対象外の宣言を除いて機械的に列挙する。"
-specification: "Every `risk` SHALL carry exactly one `quality_characteristic`, chosen from the nine product quality characteristics of ISO/IEC 25010:2023. A risk that spans two characteristics SHALL be split into one risk per characteristic. A characteristic that no `risk` whose `status` is not `deprecated` carries SHALL be enumerated mechanically, except one that the product has declared out of scope together with a reason. A characteristic SHALL NOT be declared out of scope without a reason."
-specification_ja: "すべての `risk` は ISO/IEC 25010:2023 の 9 つの製品品質特性から選んだ `quality_characteristic` を 1 つだけ持たなければならない。2 つの特性にまたがるリスクは、特性ごとの `risk` に分けなければならない。`status` が `deprecated` でない `risk` を 1 本も持たない特性は、製品が理由とともに対象外と宣言したものを除き、機械的に列挙されなければならない。理由を書かずに特性を対象外と宣言してはならない。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"

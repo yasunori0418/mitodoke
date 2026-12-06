@@ -9,7 +9,6 @@ sources:
   - id: "issue-662"
     resource: "https://github.com/yasunori0418/layat/issues/662"
     title: "#662"
-origin: "epic #662 の grilling（2026-11-07）で確定"
 justifies:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:

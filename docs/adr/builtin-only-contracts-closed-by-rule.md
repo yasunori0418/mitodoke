@@ -15,7 +15,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #72 の grilling（2026-11-22）で確定。型に固有の契約を組み込みの型だけに働かせる ADR を書き直した"
 justifies:
   - "REQ-fe865691-be47-4ddf-b878-01fc88c0a549"
 supersedes:

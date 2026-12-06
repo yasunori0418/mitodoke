@@ -6,20 +6,6 @@ description: "risk はまず requirement に張り、設計を差し替えると
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A `risk` SHALL attach to a `requirement` by default. It SHALL attach to a `design` only
-  when it would disappear if that design were replaced by an alternative satisfying the
-  same requirement, and a concern that the requirement itself might not be met SHALL
-  always attach to the `requirement`. This judgement SHALL be made once per `threatens`
-  edge, not once per risk. A `requirement` that holds no requirement-level risk SHALL
-  state why in `risk_exempt`, in one sentence.
-specification_ja: |
-  `risk` は既定で `requirement` に張らなければならない。`design` に張ってよいのは、同じ
-  `requirement` を満たす別案へその設計を置き換えたら消える risk である場合に限らなければならず、
-  `requirement` そのものが満たされないかもしれないという懸念は常に `requirement` に張らなければ
-  ならない。この判定は risk ごとではなく `threatens` の 1 本ごとに行わなければならない。
-  `requirement` 側の risk を 1 つも持たない `requirement` は、その理由を `risk_exempt` に 1 文で
-  書かなければならない。
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-11-20T00:37:16+09:00"

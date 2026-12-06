@@ -9,7 +9,6 @@ sources:
   - id: "issue-649"
     resource: "https://github.com/yasunori0418/layat/issues/649"
     title: "#649"
-origin: "Issue #649 の grilling で確定"
 justifies:
   - "QA-83707ee2-5937-405d-ba7c-2d19109155d0"
   - "QA-d9cf5fcb-6363-49eb-9511-48b233c0c978"

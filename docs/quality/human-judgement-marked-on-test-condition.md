@@ -3,8 +3,6 @@ id: "QA-05493ea1-6af7-43b6-97bc-051bbb6fd8d1"
 type: quality
 name: "人が最終的に判断する test_condition は、human_judgement に理由を書いて一覧にする"
 description: "test_condition は機械で確かめるのを既定にし、人が最終的に判断するものだけが human_judgement に理由の 1 文を持ち、それを情報として一覧にする。"
-specification: "A `test_condition` SHALL be verified by machine by default. A test condition whose pass or fail a person finally judges SHALL carry `human_judgement` stating the reason in one sentence, and a `human_judgement` without a reason SHALL NOT be written. Test conditions whose `status` is not `deprecated` and that carry `human_judgement` SHALL be listed mechanically as information, and the list SHALL NOT be counted as uncovered."
-specification_ja: "`test_condition` は機械で確かめるのを既定にしなければならない。人が最終的に合否を判断する `test_condition` は、その理由を 1 文で書いた `human_judgement` を持たなければならず、理由の無い `human_judgement` を書いてはならない。`status` が `deprecated` でなく `human_judgement` を持つ `test_condition` は情報として機械的に一覧にされなければならず、その一覧を未カバーに数えてはならない。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"

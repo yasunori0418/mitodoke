@@ -9,7 +9,6 @@ sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
     title: "docs: #77 の計画で見つけた、要件の曖昧さと文書どうしの食い違いを片づける"
-origin: "issue #160 の grilling（2026-12-04）で確定"
 justifies:
   - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
   - "DSG-b70a4bcf-fa63-4b19-a123-1076b32df625"

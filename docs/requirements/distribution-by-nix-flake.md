@@ -3,8 +3,6 @@ id: "REQ-7ec90232-7ec2-414a-a95e-af8d6994340b"
 type: requirement
 name: "Nix flake で配り、組み込む sara-core と同じタグの sara の CLI を一緒に配る"
 description: "mitodoke を Nix flake で配り、組み込む sara-core と同じタグの sara の CLI を一緒に配ることを定める。"
-specification: "mitodoke SHALL be distributed primarily as a Nix flake. The flake SHALL also distribute the sara CLI built from the same tag as the sara-core that mitodoke embeds."
-specification_ja: "mitodoke は Nix flake を主な配布の手段としなければならない。その flake は、mitodoke が組み込む sara-core と同じタグの sara の CLI も一緒に配らなければならない。"
 section: distribution
 status: stable
 derives_from:

@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。テスト計画の型を品質方針の型から分けて設ける ADR を書き直した"
 justifies:
   - "QA-83707ee2-5937-405d-ba7c-2d19109155d0"
 supersedes:

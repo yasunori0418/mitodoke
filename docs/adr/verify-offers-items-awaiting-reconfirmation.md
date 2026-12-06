@@ -12,7 +12,6 @@ sources:
   - id: "pull-182"
     resource: "https://github.com/yasunori0418/mitodoke/pull/182"
     title: "fix(sara-verify): 再確認待ちの item を確認の対象にする"
-origin: "issue #160 の PR をマージしたあとの再確認（2026-12-05）で、再確認待ちの item を人の確認の記録の対話から選べないことが分かり、確定"
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"

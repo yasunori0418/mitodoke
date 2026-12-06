@@ -12,7 +12,6 @@ sources:
   - id: "issue-80"
     resource: "https://github.com/yasunori0418/mitodoke/issues/80"
     title: "cli-upstream: 0 テストプロセスとホリスティックテスティングに、モデルと概念文書を適合させる"
-origin: "issue #75 の grilling（2026-11-24）で確定。#80 で決めた ADR を、手順書とテストチャーターを一覧に載せる出どころだけを変えて書き直した"
 justifies:
   - "QA-bf975ac7-1e84-4f75-9fe7-8d6154d69ba1"
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"

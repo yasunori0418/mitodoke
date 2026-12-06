@@ -5,17 +5,6 @@ name: "ドキュメントグラフのトレーサビリティは機械的に検�
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  The traceability of the document graph — that every reference resolves to an item that
-  exists, that identifiers are unique, and that the graph is acyclic — SHALL be verified
-  mechanically rather than by manual inspection, and that verification SHALL run in CI
-  rather than on request. A check that does not resolve the reference it inspects SHALL NOT
-  be treated as satisfying this.
-specification_ja: |
-  ドキュメントグラフのトレーサビリティ（すべての参照が実在する item を指すこと・ID が一意で
-  あること・グラフが非循環であること）は、人手の点検ではなく機械的に検証されなければならず、
-  その検証は要求されたときではなく CI で実行されなければならない。参照先を解決しない確認を
-  もってこれを満たしたとみなしてはならない。
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-06T18:53:13+09:00"

@@ -3,8 +3,6 @@ id: "QA-3996a09e-f103-4b91-94b3-82764f97aa0c"
 type: quality
 name: "solution の確認の問い"
 description: "solution に人の確認を記録する前に人が答える、3 つの確認の問い。"
-specification: "Before recording a human verification on a `solution` item, a person SHALL answer each of the following review questions. (1) Is this direction aligned with what the product should be? (2) Does the unique value over existing products still hold? (3) What has been decided not to build, and is that decision still valid? The answers SHALL NOT be kept in the graph, and only the fact that they were answered SHALL be recorded as a `verified` entry."
-specification_ja: "`solution` に人の確認を記録する人は、記録の前に次の確認の問いのそれぞれに答えなければならない。(1) この方向性は、製品のあるべき形とずれていないか。(2) 既存の製品に対する独自の価値は、今も成り立っているか。(3) 作らないと決めたものは何か。その判断は今も妥当か。答えはグラフに置いてはならず、答えた事実だけを `verified` の要素として記録しなければならない。"
 review_question_for: solution
 status: stable
 derives_from:
