@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:53:13+09:00"
+  at: "2026-12-06T22:01:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T21:58:39+09:00"
@@ -23,6 +23,7 @@ verified:
 合否を判断する条件でも、因子の表から手順書のケースを展開することがあるので、`human_judgement` を持つ
 `test_condition` にも書ける。
 
+`technique` を持つ `test_condition` は、同じディレクトリに同じ slug の対の JSON `<slug>.test-design.json` を持つ。
 因子・遷移・規則は frontmatter に書かず、`test_condition` と同じディレクトリに置く同じ slug の
 `<slug>.test-design.json` に書く。対は同じディレクトリの同じ slug だけで決め、JSON には
 `test_condition` の ID を書かない。JSON は `technique` に、対の `test_condition` と同じ値を持つ。対の JSON は、その技法の因子を
