@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:32:28+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:29+09:00"
 ---
 # 規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる
 
