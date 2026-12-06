@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:55:12+09:00"
+  at: "2026-12-06T22:01:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -34,7 +34,7 @@ sara の構造の検査は、型・relation・接続性が正しいかを見る�
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
 item を挙げる。比べる 2 点は `git merge-base <base> HEAD` のコミットと作業ツリーで、本文は
-frontmatter の外の行から H1 の行を除いたものとし、空白だけの差は数えない。ほかに除く行は、適用先の製品が
+frontmatter の外の行から `# ` で始まる H1 の行を常に除いたものとし、空白だけの差も常に数えない。ほかに除く行は、適用先の製品が
 設定に行の先頭の文字列の一覧として書いて決める。一覧の既定は空で、文書の書式を前提にしない。除く行を
 この形にした理由は
 [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
@@ -54,7 +54,7 @@ item と削除した item は比べず、改名した item は旧パスの内容
 書き換えたときだけである。
 
 間隔の超過は、型ごとに決めた日数 N について、`stale_after` が起点から N 日より先にある有効な item を
-挙げる。起点は `generated.at` 以降で最も新しい `human:` の `verified` の時刻で、無ければ `generated.at`
+挙げる。起点は `generated.at` 以降で `by` が `human:` で始まる `verified[].at` のうち最も新しい時刻で、無ければ `generated.at`
 とする。期限を延ばすには、人の確認を記録してから `stale_after` を書き換える。確認を記録せずに書き換えると
 起点が動かないので、間隔の超過に挙がる。`solution` の間隔は 90 日とし、型と日数の組は CLI の設定
 ファイルができるまで `dev/tests/stale-after-intervals.tsv` に書く。`solution` に `stale_after` を必須に
