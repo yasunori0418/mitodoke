@@ -13,15 +13,17 @@ justifies:
   - "QA-2f1f2c9b-6150-4aa6-8f93-697da1147cbb"
 supersedes:
   - "ADR-a8d24a10-21fd-40bb-a684-8bdf625597ed"
+  - "ADR-016ab157-f36d-4c8c-a76d-4f48aabc4e0e"
+  - "ADR-96c9e105-7468-46f2-a786-99425fc510c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:32:04+09:00"
+  at: "2026-12-06T21:33:38+09:00"
 ---
 # 規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない
 
 - ステータス: stable
 - 日付: 2026-12-06
-- 関連: [specification は英語で必須にし、ほかの言語は設定で選ぶ](specification-english-required-other-languages-configured.md), [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md), GitHub Issue #181
+- 関連: [specification は英語で必須にし、ほかの言語は設定で選ぶ](specification-english-required-other-languages-configured.md), [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md), [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md), [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](norm-wording-not-inspected-left-to-adopter-tools.md), GitHub Issue #181
 - 起点: issue #181 の grilling（2026-12-06）で確定。specification は英語で必須にし、ほかの言語は設定で選ぶ ADR を、規範の置き場所の決定と用語の別言語の名前の決定に分けて書き直した
 
 ## 背景
