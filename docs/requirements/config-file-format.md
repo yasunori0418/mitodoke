@@ -3,22 +3,6 @@ id: "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
 type: requirement
 name: "設定ファイルは YAML の mitodoke.yaml とする"
 description: "設定ファイルは YAML の mitodoke.yaml とし、独自の型・relation・フィールドは sara の model.yaml と同じ書き方で書けるようにする。"
-specification: |
-  The configuration file of mitodoke SHALL be a YAML file named `mitodoke.yaml`. Custom
-  types, relations, and fields SHALL be writable in `mitodoke.yaml` in every notation that
-  the version of sara-core embedded in mitodoke accepts as model.yaml, YAML tags, anchors,
-  and aliases included. Every subcommand that reads the configuration file SHALL validate the
-  configuration when it reads the file, and SHALL reject an invalid configuration and a
-  configuration that alters the built-in definitions with exit code 2 before it starts
-  processing. `init` SHALL NOT be subject to this validation. What makes a configuration
-  invalid SHALL be defined by the requirement that defines each input of the configuration.
-specification_ja: |
-  mitodoke の設定ファイルは、`mitodoke.yaml` という名前の YAML のファイルでなければならない。
-  独自の型・relation・フィールドは、mitodoke が組み込む版の sara-core が model.yaml として受け付ける
-  書き方（YAML のタグ、アンカー、エイリアスを含む）のすべてで `mitodoke.yaml` に書けなければ
-  ならない。設定ファイルを読むすべてのサブコマンドは、読むときに設定を検証し、不正な設定と、組み込みの
-  定義を変える設定を、処理を始める前に exit code 2 で拒まなければならない。`init` はこの検証の対象に
-  しない。何が不正な設定に当たるかは、設定のそれぞれの入力を定める要件が決めなければならない。
 section: model-config
 status: stable
 derives_from:

@@ -3,31 +3,6 @@ id: "REQ-0abd8c28-b3ef-46ee-b111-bd5bd38e4e89"
 type: requirement
 name: "契約の違反と報告は E_MITODOKE_ と W_MITODOKE_ のコードで表す"
 description: "契約の違反は E_MITODOKE_<契約名>、報告は W_MITODOKE_<契約名> のコードで表し、入力や環境の誤りには outturn の共通コードを使う。"
-specification: |
-  mitodoke SHALL code a finding against a contract as E_MITODOKE_<contract name> when the
-  strength applied to it in the run is failure, and as W_MITODOKE_<contract name> when the
-  strength applied to it is report. The strength applied to a finding in a run SHALL be failure
-  when the finding makes the exit code of the run non-zero, and report otherwise. A finding at
-  failure strength SHALL be the error of an item whose status is failed, and a finding at report
-  strength SHALL be a warning of an item whose status is success; a pair of a contract and a
-  document that has only findings at report strength SHALL also be an item. The information
-  sections of gap and the reach ratios SHALL NOT be items and SHALL be placed in `result.info`.
-  The same finding SHALL carry the same contract name under
-  either strength. The strength setting SHALL switch only the prefix. For an input or
-  environment error (exit code 2), mitodoke SHALL use the common code of outturn whose meaning
-  corresponds to the error. mitodoke SHALL NOT use E_PRECONDITION for a violation found by
-  check.
-specification_ja: |
-  mitodoke は、契約に対する指摘を、その実行で指摘に働く強さが失敗のときは E_MITODOKE_<契約名>
-  で、報告のときは W_MITODOKE_<契約名> で表さなければならない。その実行で指摘に働く強さは、
-  その指摘がその実行の exit code を 0 でなくするなら失敗、しないなら報告でなければならない。失敗の
-  指摘は status が failed の item の error で、報告の指摘は status が success の item の warnings で
-  表さなければならず、報告の指摘だけを持つ契約と文書の組も item にしなければならない。gap の情報の
-  節と到達率は、item にしてはならず、`result.info` に置かなければならない。同じ指摘は、どちらの強さでも
-  同じ契約名を持たなければならず、強さの設定で切り替わるのは接頭辞だけでなければならない。入力や環境の誤り（exit code 2）
-  には、mitodoke は、outturn が定める共通コードのうち、その誤りの意味に当たるものを使わなければ
-  ならない。mitodoke は、
-  check が見つけた違反に E_PRECONDITION を使ってはならない。
 section: json-output
 status: stable
 derives_from:

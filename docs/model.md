@@ -53,14 +53,11 @@ type になる。使えるプレースホルダは `{prefix}` / `{id}` / `{seq[:
 |---|---|---|
 | 全て | `status` | `draft` / `stable` / `deprecated` の 3 値。必須 |
 | 全て | `stale_after` | 期限の時刻。`solution` では必須、ほかの型では任意。値の形は sara でなく `dev/tests/okf-frontmatter.sh` が確かめる |
-| `requirement` / `quality` / `test_plan` | `specification` | 英語の規範文。RFC2119 キーワードを含める |
-| `requirement` / `quality` / `test_plan` | `specification_ja` | `specification` と対になる日本語の規範文。sara はこのフィールドを検査しない |
 | `requirement` / `design` / `ubiquitous_term` / `adr` / `risk` | `section` | 型ごとの index.md で item を載せる節。必須の enum で、取りうる値は `docs/model.yaml` が持つ。見出しの文言と節の並び順は `dev/scripts/okf-index.sh` の表が持ち、表に無い値があると生成が exit 2 で止まる。値を足すときは両方を直す。ただし `risk` の値はテストの区分と同じで、見出しと並び順は `dev/tests/test-categories.tsv` が持つ |
 | `quality` | `review_question_for` | 確認の問いを持つ `quality` が、問いを当てる型。`solution` / `use_case` の任意の enum で、確認の問いでない `quality` では省く。適用先の製品は、このフィールドを持つ `quality` を足して問いを増やす |
 | `quality` | `infrastructure_exempt` | `infrastructure` に `satisfies` されない理由を 1 文で書く。任意。`sara-gap` は値を持つ `quality` を未カバーから外し、情報として一覧にする（→ [infrastructure に支えられない quality は、infrastructure_exempt に理由を書いて一覧にする](quality/quality-without-infrastructure-records-reason.md)） |
 | `requirement` | `risk_exempt` | `requirement` 水準の `risk` を持たない理由を 1 文で書く。任意。`sara-gap` は値を持つ `requirement` を免除として扱う |
 | `infrastructure` | `dod` | 完了の定義（Definition of Done）の項目 ID のリスト。任意 |
-| `adr` | `origin` | 起点となったセッション等の散文。任意 |
 | `adr` | `sources` | 起点となった GitHub Issue 等の出典。書き方は「OKF 互換の frontmatter」節 |
 | `risk` | `likelihood` / `impact` / `level` | `high` / `medium` / `low`。採点規約と `level` の導出は [risk の level は likelihood と impact から導き、手で決めない](quality/risk-level-derived-from-likelihood-and-impact.md) |
 | `risk` | `quality_characteristic` | ISO/IEC 25010:2023 の 9 つの品質特性のうち、この risk が脅かす 1 つ。必須の enum。2 つの特性にまたがるリスクは risk を分ける。値と日本語名の対応は [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](quality/risk-carries-one-quality-characteristic.md) が持つ |
@@ -70,8 +67,8 @@ type になる。使えるプレースホルダは `{prefix}` / `{id}` / `{seq[:
 | `ubiquitous_term` | `name_ja` | 日本語の正名。英語のまま使う語では省く。英語の正名は sara の組み込みフィールドの `name` に置く |
 | `ubiquitous_term` | `avoid` | 執筆で使わない綴りのリスト。任意。綴りだけを書き、説明は本文に置く |
 
-`specification` / `specification_ja` の様式（SHALL 系に揃える・強度の写像）は
-[specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](quality/specification-shall-family-and-matching-auxiliaries.md) が持つ。
+規範の置き場所と様式は
+[規範は item の本文の仕様節に書き、文面の形は定めない](quality/norms-written-in-body-specification-section.md) が持つ。
 
 `dod` の値が実在する項目かは検証されない。sara は text フィールドの中身を見ないので、
 存在しない項目 ID を書いても `sara check` は通る。
@@ -182,7 +179,6 @@ sources:
   `https://github.com/owner/repo/issues/N` にする
 - `id` は `issue-N`（他のリポジトリなら `issue-<repo>-N`）の形にし、1 つの item の中で一意にする
 - `title` には Issue のタイトルを書く
-- `origin` は散文のまま mitodoke の拡張キーとして残し、`sources` には入れない
 - layat から写した ADR は、写した時点の `sources` をそのまま持つ。多くは layat の Issue の URL と `issue-N` の形の `id` で、PR のレビューコメントを指す要素もある
 
 ### `resource`

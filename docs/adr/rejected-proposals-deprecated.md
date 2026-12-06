@@ -9,7 +9,6 @@ sources:
   - id: "pr-716-review"
     resource: "https://github.com/yasunori0418/layat/pull/716#discussion_r4514298788"
     title: "PR #716 のレビューコメント"
-origin: "PR #716 のレビューコメント（2026-11-10）で確定"
 justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 generated:

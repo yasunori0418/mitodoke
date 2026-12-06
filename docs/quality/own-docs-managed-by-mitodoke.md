@@ -3,16 +3,6 @@ id: "QA-ae2f173b-e4b1-412b-8b1f-bcdc38b46170"
 type: quality
 name: "mitodoke の文書は mitodoke 自身で管理する"
 description: "mitodoke のリポジトリは自身の文書を mitodoke で管理し、文書管理の規範を quality item、文書管理の決定を adr として持つ"
-specification: |
-  The mitodoke repository SHALL manage its own documents with mitodoke. Its solution SHALL
-  be mitodoke itself, the norms of document management that the product includes SHALL be
-  held as quality items in this repository, and decisions on document management SHALL be
-  recorded as adr items in this repository.
-specification_ja: |
-  mitodoke のリポジトリは、自身の文書を mitodoke で管理しなければならない。solution は
-  mitodoke 自身としなければならず、製品が含む文書管理の規範はこのリポジトリの quality
-  item として持たなければならず、文書管理の決定はこのリポジトリの adr として記録しなければ
-  ならない。
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"

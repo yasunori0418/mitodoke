@@ -9,7 +9,6 @@ sources:
   - id: "issue-75-decisions"
     resource: "https://github.com/yasunori0418/mitodoke/issues/75#issuecomment-7132739249"
     title: "#75 の grilling の決定（2026-11-24）"
-origin: "issue #75 の grilling（2026-11-24）で確定"
 justifies:
   - "QA-8f4da12f-6ce7-4d78-9b59-fb67891e8f71"
 generated:

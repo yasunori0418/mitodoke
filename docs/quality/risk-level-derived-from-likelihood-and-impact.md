@@ -6,37 +6,9 @@ description: "risk の likelihood と impact を決まった尺度で採点し�
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  The `likelihood` of a `risk` SHALL be scored by how easily a regression that realises
-  the threat gets in, and its `impact` SHALL be scored by how recoverable the threat is
-  once someone notices it. A risk with several failure directions SHALL be scored by the
-  heaviest direction, and a direction SHALL NOT be left out unless another risk
-  explicitly holds it as its own. A risk that a verification gate silently stops
-  verifying SHALL inherit the `impact` of what the gate guarded and SHALL name that source
-  with a link. Whether anyone would notice the threat SHALL NOT be scored on `likelihood`
-  or `impact`; a product that scores it SHALL add a scoring axis for it, and a product
-  that does not SHALL state it in the prose. A product that adds a scoring axis SHALL
-  define how to read its values in its own norms.
-  The `level` SHALL be derived from the values of all scoring axes by the derivation
-  table, which maps each combination of those values to a `level` exactly once, and SHALL
-  NOT be judged by hand. The priority of a `test_condition` SHALL be derived from the
-  highest `level` among the risks it mitigates, and a `test_condition` treated at a
-  different priority SHALL state the reason in its prose.
-specification_ja: |
-  `risk` の `likelihood` は脅威を実現する退行がどれだけ入り込みやすいかで採点しなければ
-  ならず、`impact` は気付いた後に回復できるかで採点しなければならない。失敗の向きが複数ある
-  risk は最も重い向きで採点しなければならない。ある向きは、別の risk がその向きを自身のものと
-  して明示的に持つときを除き、外してはならない。自動検証が何も確かめなくなる risk は、その検証が
-  守っていた対象の `impact` を引き継がなければならず、引き継ぎ元をリンクで名指ししなければならない。
-  沈黙性は `likelihood` と `impact` で採点してはならない。沈黙性を採点する製品は、そのための採点の
-  軸を追加しなければならず、追加しない製品は本文に書かなければならない。採点の軸を追加する製品は、
-  その値の読み方を自身の規範に書かなければならない。`level` は、すべての採点の軸の値の組の
-  それぞれをちょうど 1 回ずつ `level` に対応させる導出表で導かなければならず、手で決めてはならない。
-  `test_condition` の優先度は、`mitigates` 先の risk のうち最も高い `level` から導かなければ
-  ならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に書かなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:40:30+09:00"
+  at: "2026-12-06T22:01:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:41+09:00"
@@ -49,7 +21,7 @@ verified:
 
 `docs/model.yaml` はどの `risk` にも 3 つのフィールドを求め、それぞれを `high` / `medium` /
 `low` に限る。しかし enum だけでは値の選び方が何も決まらない。決めずにおくと、並列のレーンが
-それぞれ自前の尺度を作り、item 群は何も順位付けしなくなる。`specification` の書き方と
+それぞれ自前の尺度を作り、item 群は何も順位付けしなくなる。
 `threatens` の張り方を規約として持つのと同じ理由である。以下の規則で尺度を固定し、`level` は
 判断せずに導く。
 
@@ -95,7 +67,8 @@ verified:
 **黙って何も確かめなくなった自動検証は、守っていた対象を引き継ぐ。** 何も確かめずに成功を報告
 するテスト群は開発の中に閉じるので、`low` の行が採りそうになる。そうさせてはならない。失われる
 のは検証そのものではなく、それが与えていた保護であり、その保護の価値は守っていた対象の価値に
-等しい。その検証が捕まえるはずだった退行として risk を採点する。後で引き継ぎ元を採点し直した
+等しい。その検証が捕まえるはずだった退行として risk を採点する。
+その risk は、検証が守っていた対象の `impact` を引き継ぐ。後で引き継ぎ元を採点し直した
 とき、それを引き継ぐすべての item へ辿れるよう、退行を持つ `risk` への Markdown リンクで引き継ぎ
 元を本文に名指しする。検証が複数の退行を守るときは、引き継ぎ元にも最も重い向きの規則が働く。
 `high` の退行と `medium` の退行の両方を守る検証は `high` を引き継ぐ。

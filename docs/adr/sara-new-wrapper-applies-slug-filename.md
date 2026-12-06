@@ -15,7 +15,6 @@ sources:
   - id: "issue-692"
     resource: "https://github.com/yasunori0418/layat/issues/692"
     title: "epic: 散文リンク移行の後始末 — 表示崩れ・重複表記・文の破綻・frontmatter のフル ID"
-origin: "epic #692 の grilling（2026-11-08）で確定。[sara-id を廃止し sara init を包む起票ラッパーを使う](sara-new-wrapper-replaces-sara-id.md) を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "QA-1dd63789-24ed-4a86-bf12-b62d8c526ba5"

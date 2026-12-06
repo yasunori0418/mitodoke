@@ -22,6 +22,26 @@ mitodoke は、誰かに代わって品質を保証するものではありま�
 - **文書管理の規範とエージェント用のスキル**（`mitodoke-docs`・`mitodoke-test-plan`・`mitodoke-test-analyze`）を製品に含める。
 - **Nix flake で配布**し、SARA の CLI も一緒に配る。
 
+## 文章の書式の確認
+
+mitodoke は規範の文面を検査しない。文書の文章の書式を確かめたいときは、利用者が選ぶツールを使う。
+たとえば [textlint](https://textlint.org/) を使う場合の最小の例は次のとおりである（ルールは例にすぎない）。
+
+```json
+{
+  "rules": {
+    "no-todo": true
+  }
+}
+```
+
+これを `.textlintrc.json` に置き、次のコマンドで実行する。
+
+```sh
+npm install --save-dev textlint textlint-rule-no-todo
+npx textlint "docs/**/*.md"
+```
+
 ## ドキュメント
 
 - [ドキュメントの索引](docs/index.md)

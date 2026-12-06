@@ -9,7 +9,6 @@ sources:
   - id: "issue-674"
     resource: "https://github.com/yasunori0418/layat/issues/674"
     title: "epic: item のファイル名から日付と UUID を外して <slug>.md にする"
-origin: "issue #674 の grilling（2026-11-08）で確定"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 supersedes:

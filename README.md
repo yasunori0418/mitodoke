@@ -36,6 +36,27 @@ what a person has confirmed.
   `mitodoke-test-analyze`) shipped with the product.
 - **Distribution via Nix flake**, together with the SARA CLI.
 
+## Checking prose style
+
+mitodoke does not inspect the wording of norms. To check the prose style of your documents, use a
+tool of your choice. For example, with [textlint](https://textlint.org/), a minimal setup looks like
+this (the rule is only an example):
+
+```json
+{
+  "rules": {
+    "no-todo": true
+  }
+}
+```
+
+Save it as `.textlintrc.json`, then run:
+
+```sh
+npm install --save-dev textlint textlint-rule-no-todo
+npx textlint "docs/**/*.md"
+```
+
 ## Documentation
 
 - [Document index](docs/index.md) (in Japanese)

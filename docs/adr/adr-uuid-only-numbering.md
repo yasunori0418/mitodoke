@@ -11,7 +11,6 @@ sources:
   - id: "issue-492"
     resource: "https://github.com/yasunori0418/layat/issues/492"
     title: "#492"
-origin: "Issue #558 の分解（job adr-finish・2026-11-03）で確定。[ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](adr-uuid-ids-and-legacy-type.md) を書き直した"
 justifies:
   - "QA-1dd63789-24ed-4a86-bf12-b62d8c526ba5"
 supersedes:

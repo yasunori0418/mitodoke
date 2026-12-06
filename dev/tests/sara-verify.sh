@@ -94,6 +94,7 @@ UC_B="UC-0ca11002-0000-4000-8000-000000000002"
 UC_DEP="UC-0ca11003-0000-4000-8000-000000000003"
 QA_SOL="QA-9a000001-0000-4000-8000-000000000001"
 QA_UC="QA-9a000002-0000-4000-8000-000000000002"
+QA_SOL_2="QA-9a000003-0000-4000-8000-000000000003"
 REQ_1="REQ-aaaa0001-0000-4000-8000-000000000001"
 REQ_2="REQ-aaaa0002-0000-4000-8000-000000000002"
 REQ_3="REQ-aaaa0003-0000-4000-8000-000000000003"
@@ -131,11 +132,7 @@ item() {
 gen='generated:
   by: "claude-code/fixture"
   at: "2026-03-01T00:00:00+09:00"'
-req='specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
-section: product-scope'
+req='section: product-scope'
 
 # 経路と下流（REQ_1・REQ_M から届く DSG_1、深さ 1 の REQ_1 と深さ 2 の DSG_1 から届く RISK_X）、
 # ID の順（DSG_0 < DSG_1 < RISK_X）、deprecated（UC_DEP・REQ_3）、確認済み（REQ_2、generated.at と同じ瞬間を
@@ -240,7 +237,6 @@ $gen
 $human_verified
 YAML
   adr='section: graph-model
-origin: "fixture"
 justifies:
   - "'"$REQ_1"'"'
   item "$repo" adr-1 "$ADR_1" adr "決定 1" <<YAML
@@ -274,26 +270,78 @@ section: model-types
 status: stable
 $gen
 YAML
-  item "$repo" qa-sol "$QA_SOL" quality "solution の確認の問い" <<YAML
-specification: "The fixture SHALL ask."
-specification_ja: |
-  solution の問いの 1 行目。
-  solution の問いの 2 行目。
+  # 確認の問いは quality の本文から出す。qa-sol は「## 仕様」節を 2 つ持ち、qa-sol-2 は節がファイルの末尾まで続き、
+  # qa-uc は節を持たない。
+  cat >"$repo/docs/qa-sol.md" <<MD
+---
+id: "$QA_SOL"
+type: quality
+name: "solution の確認の問い"
 review_question_for: solution
 status: stable
 derives_from:
   - "$SOL"
 $gen
-YAML
-  item "$repo" qa-uc "$QA_UC" quality "use_case の確認の問い" <<YAML
-specification: "The fixture SHALL ask."
-specification_ja: "use_case の問い。"
+---
+# solution の確認の問い
+
+仕様節の前の行。
+
+## 仕様
+
+solution の問いの 1 行目。
+solution の問いの 2 行目。
+
+### 確認の問い
+
+- solution の小節の問い。
+
+## 出典
+
+- 仕様節の後ろの行。
+
+## 仕様
+
+2 つ目の仕様節の行。
+MD
+  cat >"$repo/docs/qa-sol-2.md" <<MD
+---
+id: "$QA_SOL_2"
+type: quality
+name: "solution の 2 本目の確認の問い"
+review_question_for: solution
+status: stable
+derives_from:
+  - "$SOL"
+$gen
+---
+# solution の 2 本目の確認の問い
+
+## 仕様
+
+ファイルの末尾まで続く問い。
+
+
+MD
+  cat >"$repo/docs/qa-uc.md" <<MD
+---
+id: "$QA_UC"
+type: quality
+name: "use_case の確認の問い"
 review_question_for: use_case
 status: stable
 derives_from:
   - "$SOL"
 $gen
-YAML
+---
+# use_case の確認の問い
+
+use_case の問い。
+
+## 出典
+
+- use_case の出典の行。
+MD
   item "$repo" req-1 "$REQ_1" requirement "要件 1" <<YAML
 $req
 status: stable
@@ -327,10 +375,6 @@ derives_from:
 $gen
 YAML
   item "$repo" req-4 "$REQ_4" requirement "古い人の確認を持つ要件" <<YAML
-specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
 status: stable
 derives_from:
   - "$UC_A"
@@ -574,6 +618,30 @@ assert_has "solution の問いを # の行で EDITOR に載せる" "# solution �
 assert_has "solution の問いの 2 行目も # の行で載せる" "# solution の問いの 2 行目。" "$editor_log"
 assert_has "use_case の問いを # の行で EDITOR に載せる" "# use_case の問い。" "$editor_log"
 assert_lacks "requirement には問いを載せない" "# use_case の問い。" "$(sed -n '/^# docs\/req-4.md /,$p' <<<"$editor_log")"
+# EDITOR に載せた問いの行（# で始まる行の続き）を、item ごとに出す。
+questions_in_editor() { awk -v head="# $1 " 'index($0, head) == 1 { p = 1; next } p && /^#/ { print; next } p { exit }' <<<"$editor_log"; }
+assert_eq "「## 仕様」節を持つ quality は、見出しと前後の空行を除いた節の中身を、### の小節ごと ID の順につないで出す" \
+  "# 確認の問い（solution の確認の問い）:
+# solution の問いの 1 行目。
+# solution の問いの 2 行目。
+# 
+# ### 確認の問い
+# 
+# - solution の小節の問い。
+# 確認の問い（solution の 2 本目の確認の問い）:
+# ファイルの末尾まで続く問い。" "$(questions_in_editor docs/sol.md)"
+assert_lacks "「## 仕様」節の後ろの ## の節は出さない" "仕様節の後ろの行。" "$out"
+assert_lacks "「## 仕様」節が 2 つあれば最初の節だけを出す" "2 つ目の仕様節の行。" "$out"
+assert_lacks "「## 仕様」節の前の行は出さない" "仕様節の前の行。" "$out"
+assert_eq "「## 仕様」節を持たない quality は、H1 を含む本文の全体を出す" \
+  "# 確認の問い（use_case の確認の問い）:
+# # use_case の確認の問い
+# 
+# use_case の問い。
+# 
+# ## 出典
+# 
+# - use_case の出典の行。" "$(questions_in_editor docs/uc-a.md)"
 fzf_log="$(<"$STUB_FZF_LOG")"
 assert_eq "記録するかを選ぶ画面は、端末に出した問いを隠さないよう画面の一部に出す" 3 \
   "$(grep -c -- '--height=~50% --header .* docs/' <<<"$fzf_log")"
@@ -634,6 +702,16 @@ fresh "$UC_A" "$REQ_4" 記録する
 STUB_LEAF_FAIL=docs/uc-a.md STUB_LEAF_RC=130 run_verify
 assert_eq "leaf の exit 130 は中断として exit 130" 130 "$status"
 assert_eq "leaf の exit 130 でそこまでの記録をコミットする" "docs(solution): sol" "$(subjects)"
+
+# use_case の確認の問いを持つ quality が無ければ、use_case では問いを出さない。
+fresh "$UC_A" "$decide" 飛ばす 記録する 中断する
+git -C "$repo" rm -q docs/qa-uc.md && git -C "$repo" commit -qm 'qa-uc を消す'
+run_verify
+assert_eq "問いを持つ quality が無くても exit 0" 0 "$status"
+editor_log="$(<"$STUB_EDITOR_LOG")"
+assert_eq "問いを持つ quality が無い型でも「記録する」で EDITOR を開く" 1 "$(grep -c '^=== ' <<<"$editor_log")"
+assert_eq "問いを持つ quality が無い型では EDITOR に問いを載せない" "" "$(questions_in_editor docs/uc-a.md)"
+assert_eq "問いを持つ quality が無い型では端末に問いを出さない（solution の 2 本だけ）" 2 "$(grep -c '確認の問い（' <<<"$out")"
 
 # --- 拒否 -----------------------------------------------------------------------
 

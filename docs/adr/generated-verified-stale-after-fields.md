@@ -9,7 +9,6 @@ sources:
   - id: "issue-80"
     resource: "https://github.com/yasunori0418/mitodoke/issues/80"
     title: "cli-upstream: 0 テストプロセスとホリスティックテスティングに、モデルと概念文書を適合させる"
-origin: "issue #80 の grilling（2026-11-22）で確定。item に生成者・確認の記録・期限を持たせる ADR を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 supersedes:

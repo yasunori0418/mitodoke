@@ -82,11 +82,7 @@ item() {
 }
 
 # requirement の必須フィールド。
-req_spec='specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
-section: product-scope'
+req_spec='section: product-scope'
 
 SOL="SOL-5011a001-0000-4000-8000-000000000001"
 UC="UC-0ca11001-0000-4000-8000-000000000002"
@@ -343,10 +339,6 @@ YAML
 status: stable
 derives_from:
   - "$SOL"
-specification: |
-  The test process SHALL keep this test plan.
-specification_ja: |
-  テストプロセスはこのテスト計画を保たなければならない。
 generated:
   by: "claude-code/fixture"
   at: "2026-05-10T00:00:00+09:00"

@@ -12,7 +12,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #72 の grilling（2026-11-22）で確定。構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にする ADR を書き直した"
 justifies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
 supersedes:

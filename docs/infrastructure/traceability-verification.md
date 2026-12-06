@@ -17,7 +17,6 @@ satisfies:
   - "QA-3952eb05-440f-4287-925c-62dd136b6b89"
   - "QA-3996a09e-f103-4b91-94b3-82764f97aa0c"
   - "QA-96fe5f3e-37bb-4094-bcf8-b9eeddbcf45b"
-  - "QA-1f2fac5e-cfc3-46d7-89eb-34a9be7a07bf"
   - "QA-4a623664-650d-4a08-800f-691f4ea6ff91"
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
   - "QA-d9cf5fcb-6363-49eb-9511-48b233c0c978"
@@ -25,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-05T22:24:07+09:00"
+  at: "2026-12-06T18:55:59+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -99,7 +98,6 @@ PR ごとに未カバーの増減を見えるようにし、0 本にした節が
 | [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](../quality/risk-carries-one-quality-characteristic.md) | `docs/model.yaml` の enum、`sara-gap` の節 10、対象外の宣言の TSV |
 | [solution の確認の問い](../quality/review-questions-for-solution.md) | 記録の前に問いを出す `sara-verify` |
 | [use_case の確認の問い](../quality/review-questions-for-use-case.md) | 記録の前に問いを出す `sara-verify` |
-| [specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](../quality/specification-shall-family-and-matching-auxiliaries.md) | SHALL の無い `specification` を拒む `sara check`、`dev/tests/link-text.sh`。MUST の禁止と日本語の助動詞はレビューで守る |
 | [用語の正名は用語 item が固定し、執筆はそれに従う](../quality/glossary-fixes-canonical-terms.md) | `dev/tests/term-avoid.sh` |
 | [規範は 1 ファイル 1 item のグラフが持ち、item の一覧は生成した index.md だけが持つ](../quality/normative-items-placement-and-authoring.md) | `dev/scripts/okf-index.sh`、`sara-new` の採番 |
 | [risk はまず requirement に張り、設計を差し替えると消える懸念だけを design に張る](../quality/risk-attaches-to-requirement-by-default.md) | `sara-gap` の節 1 と節 6。`design` に張ってよいかの判定はレビューで守る |
@@ -134,6 +132,7 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、
 [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)、
 [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
+[フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)、
 [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)、
 [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](../adr/verify-offers-items-awaiting-reconfirmation.md)。
 

@@ -3,23 +3,6 @@ id: "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 type: requirement
 name: "verify は端末での人の入力があるときだけ人の確認を記録する"
 description: "mitodoke verify は、端末で人が確認を入力したときだけ human:<id> と現在時刻を記録し、端末からの実行でないときは拒む。"
-specification: |
-  mitodoke verify <item> SHALL write an entry with the actor `human:<id>` and the current time to the
-  verified record of the item only when a person enters a confirmation at a terminal. When the
-  command is not run from a terminal, mitodoke verify SHALL refuse to write the record. A run from
-  a terminal SHALL mean a run in which both the standard input and the standard output are
-  terminals, and mitodoke verify SHALL use the same judgement as mitodoke new. mitodoke SHALL NOT
-  provide an environment variable that disables this judgement. mitodoke verify SHALL write the time as a time to the second with the local UTC
-  offset of the environment in which it runs (for example `2026-11-23T13:45:23+09:00`), in the
-  same form as mitodoke new writes `generated.at`.
-specification_ja: |
-  mitodoke verify <item> は、端末で人が確認を入力したときだけ、actor が `human:<id>` で現在時刻を持つ
-  要素を item の verified に書かなければならない。端末からの実行でないときは、mitodoke verify は記録を
-  書くことを拒まなければならない。端末からの実行は、標準入力と標準出力の両方が端末である実行でなければ
-  ならず、mitodoke verify は mitodoke new と同じ判定を使わなければならない。mitodoke は、この判定を外す
-  環境変数を持ってはならない。mitodoke verify は、時刻を、実行した環境の
-  ローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で、mitodoke new が
-  `generated.at` に書く形と同じ形で書かなければならない。
 section: commands
 status: stable
 derives_from:

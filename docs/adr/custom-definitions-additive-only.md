@@ -4,12 +4,11 @@ type: adr
 name: "独自の型・relation・フィールドは追加だけを許す"
 description: "設定では型・relation・フィールドのすべてを独自に追加でき、組み込みの定義は削除も変更もできない。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "2026-11-17 の grilling（Q16・Q18）で確定"
 justifies:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
 supersedes:
@@ -17,14 +16,21 @@ supersedes:
   - "ADR-9f2ef734-a9a7-4b93-92a7-e8ed1c7cf8fe"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:29:14+09:00"
+  at: "2026-12-06T18:33:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:24:31+09:00"
 ---
 # 独自の型・relation・フィールドは追加だけを許す
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 型・relation・フィールドのすべてを、設定で独自に追加できる → [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-without-origin.md)
+> - 組み込みの 12 型と、その relation・フィールドは削除も変更もできず、組み込みの型から独自の型へ張れる relation を加えることは許す → [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-without-origin.md)
+> - `adr` の `origin` は製品の任意フィールドにする → `origin` を持たず、起点を本文の「- 起点:」の行に書く決定に変えて [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](adr-origin-written-only-in-body-line.md)
+> - `infrastructure.dod` は製品のフィールドにせず、適用先の製品が設定に書く独自のフィールドにする → [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-without-origin.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q16・Q18）で確定

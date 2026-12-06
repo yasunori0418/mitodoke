@@ -8,7 +8,6 @@ sources:
   - id: "issue-203"
     resource: "https://github.com/yasunori0418/layat/issues/203"
     title: "#203"
-origin: "epic #203 の grilling セッション（2026-07-31・2026-08-01）で確定。ADR-0048 §1 を書き直した"
 justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 references:

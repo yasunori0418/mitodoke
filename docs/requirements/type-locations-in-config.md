@@ -3,22 +3,6 @@ id: "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 type: requirement
 name: "item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない"
 description: "設定に型ごとの置き場所を持ち、item の型と置き場所の一致を構造の契約として確かめ、index の見出しも同じ表から決める。"
-specification: |
-  The configuration file SHALL hold the location of each type, including custom types.
-  mitodoke SHALL check, as a structural contract, that the location of every item matches the
-  location that the configuration file holds for the item's type, and SHALL detect a test_case
-  placed outside `docs/test/` as a mismatch. mitodoke SHALL determine the headings of the index
-  for each type from the same table of locations. mitodoke SHALL derive its scan scope from the
-  same table of locations as the single deepest directory that contains every location of
-  types, and the configuration file SHALL NOT hold a separate entry for the scan scope.
-specification_ja: |
-  設定ファイルは、独自の型を含む型ごとの置き場所を持たなければならない。mitodoke は、すべての item
-  の置き場所が、設定ファイルがその item の型に持つ置き場所と一致することを構造の契約として
-  確かめなければならず、`docs/test/` の外に置いた test_case を不一致として見つけなければ
-  ならない。mitodoke は、型ごとの index の見出しを同じ置き場所の表から決めなければならない。
-  mitodoke は、走査の範囲を、同じ置き場所の表から、型ごとの置き場所のすべてを含む最も深い
-  ディレクトリ 1 つとして導かなければならず、設定ファイルは走査の範囲のための別の項目を持っては
-  ならない。
 section: model-config
 status: stable
 derives_from:

@@ -3,18 +3,6 @@ id: "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 type: requirement
 name: "OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する"
 description: "OKF のキーをどの型の item でも受け付け、その形と値が OKF v0.2 の定義に従っているかを構造の契約として検査する。"
-specification: |
-  The OKF keys `generated`, `verified`, `sources` and `stale_after` SHALL be accepted on an
-  item of any type. Whether the shape and the values of these keys follow the OKF v0.2
-  definitions SHALL be inspected as a structural contract. A time in these keys SHALL be accepted
-  when it is in ISO 8601 with a UTC offset, including fractional seconds and `Z`. A
-  `generated.at` or a `verified[].at` that is later than the current time SHALL be a violation.
-specification_ja: |
-  OKF のキー `generated`・`verified`・`sources`・`stale_after` は、どの型の item でも
-  受け付けなければならない。これらのキーの形と値が OKF v0.2 の定義に従っているかは、
-  構造の契約として検査しなければならない。これらのキーの時刻は、UTC オフセット付きの ISO 8601
-  （小数の秒と `Z` を含む）であれば受け付けなければならない。現在時刻より先の `generated.at` と
-  `verified[].at` は、違反としなければならない。
 section: inspection
 status: stable
 derives_from:

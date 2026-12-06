@@ -9,7 +9,6 @@ sources:
   - id: "issue-676"
     resource: "https://github.com/yasunori0418/layat/issues/676"
     title: "epic: 文書の鮮度と信頼を機械的に確かめる — 伝播する鮮度・generated.at と履歴の一致・verified と RISK の重さ"
-origin: "epic #676 の grilling（2026-11-11）で確定"
 justifies:
   - "QA-aa70fff6-3e0a-4163-bf4c-97f1730f7496"
 generated:

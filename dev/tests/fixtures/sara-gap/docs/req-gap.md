@@ -6,10 +6,6 @@ section: product-scope
 status: stable
 derives_from:
   - "UC-0ca11001-0000-4000-8000-000000000002"
-specification: |
-  The fixture SHALL keep this requirement free of threatening risks.
-specification_ja: |
-  fixture はこの要求に threatens する risk が無い状態を保たなければならない。
 ---
 # REQ-bbbb0002: risk が無い要求
 

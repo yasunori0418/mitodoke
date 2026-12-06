@@ -12,7 +12,6 @@ sources:
   - id: "issue-6-comment"
     resource: "https://github.com/yasunori0418/mitodoke/issues/6#issuecomment-7064704024"
     title: "#6 のコメントの 6 節（適用先の製品への導入）"
-origin: "issue #72 の grilling（2026-11-22）で確定"
 justifies:
   - "REQ-ba6cb998-94a0-4806-bd9a-db9a83484991"
 references:

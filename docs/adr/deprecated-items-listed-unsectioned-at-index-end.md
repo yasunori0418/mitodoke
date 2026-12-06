@@ -9,7 +9,6 @@ sources:
   - id: "issue-149"
     resource: "https://github.com/yasunori0418/mitodoke/issues/149"
     title: "docs: #27 のレビューで決めずに残した論点と、範囲の外で見つけた直し"
-origin: "issue #149 の裁定（2026-12-01）で確定。deprecated の item は index.md の末尾の節にまとめる ADR を書き直した"
 justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 supersedes:

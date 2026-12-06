@@ -7,26 +7,9 @@ status: stable
 infrastructure_exempt: "規範が誰を縛るかは、人が内容を読んで判断する。"
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A norm that binds the product's behaviour and contracts as a user meets them SHALL be
-  placed in a `requirement`; a norm that binds the development process, conventions and
-  governance SHALL be placed in a `quality`; a norm that binds the scope, levels and
-  approach of testing SHALL be placed in a `test_plan`. Between the two types under the
-  `solution`, the `test_plan` question SHALL be asked first: an item that exists because
-  something has to be verified SHALL be a `test_plan`, and `quality` SHALL take what
-  remains. Between `quality` and `infrastructure`, the norm itself SHALL be held by a
-  `quality`, and the machinery that upholds it SHALL be held by an `infrastructure`.
-specification_ja: |
-  製品の振る舞いと契約を利用者から見える形で縛る規範は `requirement` に置かなければならず、
-  開発の進め方・規約・ガバナンスを縛る規範は `quality` に置かなければならず、テストの範囲・
-  レベル・方法を縛る規範は `test_plan` に置かなければならない。`solution` 直下の 2 型の間では
-  `test_plan` の問いを先に当てなければならない。何かを検証する必要があるから存在する item は
-  `test_plan` としなければならず、残りを `quality` としなければならない。`quality` と
-  `infrastructure` の間では、規範そのものは `quality` が持たなければならず、それを支える仕組みは
-  `infrastructure` が持たなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:46:18+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:13:25+09:00"
@@ -37,11 +20,10 @@ verified:
 
 ## 仕様
 
-`specification` / `specification_ja` の組を持ち、グラフの仕様側にぶら下がる型は 3 つある。
+規範を持ち、グラフの仕様側にぶら下がる型は 3 つある。
 `use_case` の下の `requirement`、`solution` の下の `quality` と `test_plan` である。この 3 型を
 機械的に見分ける仕組みは無い。形さえ正しければ誤った親も正しい親と区別が付かないので、誤った
-型に置いた item も `sara check` を通る。RFC2119 キーワードの検査も助けにならない。キーワードの
-有無は、空でない `specification` を持つ item なら型を問わず確認される。したがって型の選択は
+型に置いた item も `sara check` を通る。したがって型の選択は
 判断であり、次の規則で決め、レビューだけで守る。
 
 > その規範が**誰を縛るか**を問う。利用者が出会う製品を縛る規範は `requirement`、製品を作る
@@ -60,7 +42,7 @@ verified:
 残りが `quality` になる。
 
 例: 製品が返す結果の意味（CLI の終了コード、API の応答の状態など）、外へ公開するデータ形式の
-構成、矛盾する入力を受けたら処理を止めることは `requirement`。「`specification` は英語で書く」
+構成、矛盾する入力を受けたら処理を止めることは `requirement`。「規範は本文の仕様節に置く」
 「CI で対象の全プラットフォームの検査を回す」は `quality`。テスト環境の範囲、*テストの*対象外と
 する宣言、テストできるようにする手当ては `test_plan`。
 
@@ -92,6 +74,7 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
+- [テスト計画と品質方針を別々の型で受け、どちらも solution を親にする](../adr/test-plan-and-quality-as-separate-types-under-solution.md)
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/norm-type-by-who-it-binds.md) を写し、製品の形態に依らない文面に

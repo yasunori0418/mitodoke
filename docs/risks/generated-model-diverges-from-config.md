@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:28:16+09:00"
+  at: "2026-12-06T18:51:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -35,8 +35,8 @@ verified:
 - [組み込みの型は 12 型で、すべて必須とする](../requirements/twelve-builtin-types.md): 生成したモデルから組み込みの型が欠ける
 - [組み込みの relation は上流の 8 つと peer の 3 つとし、保証する連鎖は requirement → risk → test_condition → test_case とする](../requirements/builtin-relations-and-guaranteed-chain.md):
   relation の張り元と張り先の型を誤るか、design を連鎖の必須の中継点にする
-- [specification は英語で必須とし、ほかの言語のフィールドは設定から生成する](../requirements/specification-languages.md):
-  設定で選んだ言語の `specification_<言語>` と `name_<言語>` を生成しない
+- [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../requirements/term-name-languages.md):
+  設定で選んだ言語の `name_<言語>` を生成しない
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
   risk の `section` の値を区分の一覧と違えて生成する
 - [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):

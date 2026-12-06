@@ -11,7 +11,6 @@ sources:
   - id: "issue-500"
     resource: "https://github.com/yasunori0418/layat/issues/500"
     title: "#500"
-origin: "Issue #499 の grilling（2026-11-01）で確定"
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 generated:

@@ -12,7 +12,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "issue #160 の grilling（2026-12-04）で確定。人の識別子は設定に定義したコマンドの出力から取る ADR を書き直した"
 justifies:
   - "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
 supersedes:

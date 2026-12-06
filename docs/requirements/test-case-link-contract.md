@@ -3,12 +3,6 @@ id: "REQ-3f258649-995e-404f-8bda-52fba8c0281d"
 type: requirement
 name: "test_case は covers と follows をそれぞれ 1 本以上持たなければならない"
 description: "test_case が covers と follows をそれぞれ 1 本以上持つことを構造の契約とし、どちらかが欠けた test_case を違反とする。"
-specification: |
-  Every test_case SHALL declare at least one `covers` relation and at least one `follows`
-  relation. A test_case lacking either SHALL be a violation of a structural contract.
-specification_ja: |
-  すべての test_case は、`covers` の relation と `follows` の relation をそれぞれ 1 本以上
-  持たなければならない。どちらかを欠く test_case は、構造の契約の違反としなければならない。
 section: inspection
 status: stable
 derives_from:

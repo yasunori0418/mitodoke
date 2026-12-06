@@ -7,28 +7,9 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 depends_on:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
-specification: |
-  A change that carries a design decision SHALL record that decision as an ADR. Where a
-  change alters any decision of an existing ADR, that ADR SHALL be rewritten as a whole into
-  new ADRs rather than amended in part, and once every decision of the existing ADR has a
-  successor, the successors SHALL supersede it and its status SHALL become deprecated within the
-  same change. Every ADR SHALL connect to at least one item it justifies, and where no such item exists
-  yet, it SHALL be created within the same change rather than the connection being left
-  empty, so that an empty connection remains readable as an omission. Whether every decision
-  of a superseded ADR has a successor is not mechanically verified, so it SHALL be upheld by
-  review.
-specification_ja: |
-  設計判断を伴う変更は、その判断を ADR として記録しなければならない。既存 ADR の決定を 1 つでも
-  変える場合は、その ADR を部分的に書き換えず丸ごと新しい ADR へ書き直さなければならず、既存 ADR の
-  全決定に後継が揃った時点で、同じ変更の中で後継から supersedes を張り、既存 ADR のステータスを
-  deprecated にしなければならない。すべての ADR は、自身が裏づける item へ
-  1 本以上接続しなければならず、接続先の item がまだ無い場合は、接続を空のまま残すのではなく
-  同じ変更の中で item を起こさなければならない（空の接続が埋め忘れとして読み取れる状態を
-  保つため）。置き換えで deprecated にする ADR の全決定に後継が揃っているかは機械的に検証されないため、レビューで
-  守られなければならない。
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:36:46+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
@@ -39,9 +20,13 @@ verified:
 
 ## 仕様
 
+設計判断を伴う変更は、その判断を ADR として記録する。
+
 決定を記録しない、あるいは記録したが後続の改訂で一部だけが古くなった ADR を有効なまま残す状態は、
 その ADR だけを読んだ人に「上書きされた内容」を最新仕様と誤読させる。本 item はその防止を規範として
 固定する。
+
+すべての ADR は、それが決めた item に `justifies` で 1 本以上接続する。
 
 **「同じ変更の中で」**を条件に含めるのが要点になる。`deprecated` と `supersedes` も item への接続も、
 後回しにしてよい形にすると守られなくなる。接続先の item が無いことは接続を空にする理由にならず、item を先に
@@ -96,8 +81,8 @@ ADR の粒度・本文の構成・統合と分割の手順・`justifies` の選�
 後継が要るのは、いまも有効な決定である。完了した一回限りの作業を定めた決定と、撤回した決定には
 後継が要らない。その決定は、冒頭に置く後継の一覧に「後継なし」と理由を添えて書く。
 
-1 本の古い ADR を複数の新しい ADR へ分けて書き直す途中では、新しい ADR の `origin` に元の ADR と節を
-書くにとどめ、`supersedes` はまだ張らない。最後の決定に後継が揃い、古い ADR を `deprecated` にする変更の
+1 本の古い ADR を複数の新しい ADR へ分けて書き直す途中では、新しい ADR の本文の「- 起点:」の行に元の
+ADR と節を書くにとどめ、`supersedes` はまだ張らない。最後の決定に後継が揃い、古い ADR を `deprecated` にする変更の
 中で、全ての後継から `supersedes` をまとめて張る。
 
 #### deprecated にした ADR に残すもの

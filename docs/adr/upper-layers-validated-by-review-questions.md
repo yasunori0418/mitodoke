@@ -9,7 +9,6 @@ sources:
   - id: "issue-80"
     resource: "https://github.com/yasunori0418/mitodoke/issues/80"
     title: "cli-upstream: 0 テストプロセスとホリスティックテスティングに、モデルと概念文書を適合させる"
-origin: "issue #80 の grilling（2026-11-22）で確定"
 justifies:
   - "QA-3996a09e-f103-4b91-94b3-82764f97aa0c"
   - "QA-96fe5f3e-37bb-4094-bcf8-b9eeddbcf45b"

@@ -12,7 +12,6 @@ sources:
   - id: "issue-46"
     resource: "https://github.com/yasunori0418/mitodoke/issues/46"
     title: "#46"
-origin: "2026-11-17 の grilling（Q20）で確定し、2026-11-21 に配り方を改めた"
 justifies:
   - "REQ-8326a020-bdac-41a5-a21f-8d3ca92d9a69"
 generated:

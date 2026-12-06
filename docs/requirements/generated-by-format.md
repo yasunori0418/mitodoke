@@ -3,19 +3,6 @@ id: "REQ-a69187a5-ad91-4cee-bf29-efa34e79f812"
 type: requirement
 name: "generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む"
 description: "generated.by の値は書式を限らず、空の値と二重引用符・バックスラッシュ・改行を含む値だけを、起票の入力と check による既存の item の検査の両方で拒み、値を判定には使わない。"
-specification: |
-  mitodoke SHALL accept any string as the value of generated.by, and SHALL reject only an empty value
-  and a value that contains a double quote, a backslash, or a newline. mitodoke SHALL reject such a
-  value both in the input of item creation and when check inspects an existing item. An empty
-  value SHALL be only a string of length zero, and mitodoke SHALL accept a value that consists only
-  of whitespace. mitodoke SHALL
-  NOT use the value of generated.by in any of its judgments.
-specification_ja: |
-  mitodoke は、generated.by の値として任意の文字列を受け付け、拒むのは空の値と、二重引用符・
-  バックスラッシュ・改行を含む値だけでなければならない。mitodoke は、これらの値を、起票の入力と、
-  check が既存の item を検査するときの両方で拒まなければならない。空の値は長さ 0 の文字列だけで
-  なければならず、mitodoke は、空白だけの値を受け付けなければならない。mitodoke は、generated.by の値を
-  どの判定にも使ってはならない。
 section: commands
 status: stable
 derives_from:

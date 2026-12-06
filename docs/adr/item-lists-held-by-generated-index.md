@@ -9,7 +9,6 @@ sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
     title: "#719"
-origin: "epic #719 の grilling（2026-11-13）で確定"
 justifies:
   - "QA-67715bb3-1162-4ccf-8441-2f44257a57da"
 supersedes:

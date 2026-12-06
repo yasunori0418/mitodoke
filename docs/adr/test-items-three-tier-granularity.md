@@ -15,7 +15,6 @@ sources:
   - id: "issue-649"
     resource: "https://github.com/yasunori0418/layat/issues/649"
     title: "#649"
-origin: "Issue #273 の grilling（2026-08-09）で確定"
 justifies:
   - "QA-bf975ac7-1e84-4f75-9fe7-8d6154d69ba1"
 generated:

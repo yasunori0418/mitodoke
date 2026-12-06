@@ -9,7 +9,6 @@ sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
     title: "#4"
-origin: "2026-11-17 の grilling（Q18）で確定"
 justifies:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 references:

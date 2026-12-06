@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。ADR は UUID だけで採番する ADR を書き直した"
 justifies:
   - "QA-1dd63789-24ed-4a86-bf12-b62d8c526ba5"
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"

@@ -9,7 +9,6 @@ sources:
   - id: "issue-719"
     resource: "https://github.com/yasunori0418/layat/issues/719"
     title: "#719"
-origin: "epic #719 の grilling（2026-11-13）で確定"
 justifies:
   - "QA-4a623664-650d-4a08-800f-691f4ea6ff91"
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"

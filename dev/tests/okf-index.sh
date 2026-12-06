@@ -167,10 +167,6 @@ type: requirement
 name: "エラーの要件"
 section: inspection
 status: stable
-specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
 ---
 # REQ-88888888-8888-4888-8888-888888888888: エラーの要件
 
@@ -591,10 +587,6 @@ type: quality
 name: "$name"
 description: "${name}の要約"
 status: $status
-specification: |
-  The fixture SHALL keep this quality.
-specification_ja: |
-  fixture はこの品質を保たなければならない。
 ---
 # $name
 EOF

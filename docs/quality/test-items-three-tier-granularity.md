@@ -6,22 +6,9 @@ description: "テスト系 item は CASE をテスト資産・TC を検証テー
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  A `test_case` SHALL be raised one per test asset (the unit of a test's substance, such as a
-  test file, a test scenario, or the procedure or test charter file of a test that a person
-  performs). A test that a person performs SHALL also be raised as a `test_case`, and its
-  `resource` SHALL point to the procedure or test charter file. A `test_condition` SHALL be
-  raised per verification theme, and a `risk` SHALL be raised per threat that groups
-  `test_condition`s.
-specification_ja: |
-  `test_case` はテスト資産（テストファイル、テストシナリオ、人が行うテストの手順書かテストチャーターの
-  ファイルのような、テストの実体の単位）1 つにつき 1 件で起こさなければならない。人が行うテストも
-  `test_case` として起こさなければならず、その `resource` は手順書かテストチャーターのファイルを指さなければ
-  ならない。`test_condition` は検証テーマごとに、`risk` は `test_condition` を束ねる脅威ごとに起こさなければ
-  ならない。
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T15:11:21+09:00"
+  at: "2026-12-06T22:01:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:53+09:00"
@@ -32,14 +19,14 @@ verified:
 
 ## 仕様
 
-既存のテスト実装から item を起こすときは、次の 3 段の単位で起こす。「対象」は
+テスト系 item は、常に次の 3 段の単位で起こす。「対象」は
 `docs/test/<対象>/` の区分を指す。区分の一覧と並び順は `dev/tests/test-categories.tsv` が持つ。
 
 - CASE はテスト資産（テストファイルやテストシナリオ）の単位で起こす。frontmatter の
   `resource`（必須・単一値）に対象を正準表記で書き、人間向けの補足は本文の `## 対象` 節に書く。
   主な検証内容（テスト関数のテーマの列挙）も本文に書く。テスト関数の単位には割らない。
   CASE とテスト資産が 1 対 1 であることは `dev/tests/test-doc-map.sh` が強制する
-- 人が行うテストも CASE として起こし、`resource` で手順書かテストチャーターのファイルを指す。人が行う CASE
+- 人が行うテストも CASE として起こし、手順書かテストチャーターのファイル 1 つにつき 1 件にする。`resource` で手順書かテストチャーターのファイルを指す。人が行う CASE
   でも `covers` と `follows` は必須で、実施の記録はグラフに置かない
 - TC は検証テーマの単位で起こす（対象あたり数件）。同じ不変条件・観点を検証する CASE 群を
   束ねる

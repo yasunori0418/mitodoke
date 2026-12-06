@@ -3,18 +3,6 @@ id: "REQ-d7a8bbab-8ca2-4d3e-b20b-0f845c370283"
 type: requirement
 name: "設定ファイル・環境変数・コードの接頭辞の名前は製品名から決める"
 description: "製品名を含むコマンド・設定ファイル・環境変数・エラーと警告のコード・crate と製品が自身のために定める flake の出力の名前は、製品名 mitodoke から決める"
-specification: |
-  Every name by which the product refers to itself SHALL carry `mitodoke` as the product
-  name. The name of the command,
-  the name of the configuration file, the name of the crate and the names of the flake
-  outputs that the product defines for itself SHALL use the lowercase form `mitodoke`. The
-  names of the product's environment variables and the product-specific prefixes of its
-  error and warning codes SHALL use the uppercase form `MITODOKE`.
-specification_ja: |
-  製品が自身を指す名前は、製品名として `mitodoke` を含まなければならない。コマンドの名前、設定ファイルの名前、crate の名前、製品が
-  自身のために定める flake の出力の名前は、小文字の `mitodoke` を使わなければならない。製品の
-  環境変数の名前と、エラーと警告のコードの製品に固有の接頭辞は、大文字の `MITODOKE` を使わ
-  なければならない。
 section: product-scope
 status: stable
 derives_from:

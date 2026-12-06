@@ -9,7 +9,6 @@ sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
     title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
-origin: "issue #74 の grilling（2026-11-23）で確定。設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する ADR を書き直した"
 justifies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"

@@ -9,7 +9,6 @@ sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
     title: "epic: 写した規範・ADR・infrastructure item を、製品の形態に依らない普遍的な文章にする — layat の語・パス・例を外す"
-origin: "issue #27 の grilling（2026-11-29）で確定。ADR の issues を sources に移す ADR と、item にできない外部参照は text フィールドへ逃がす ADR を書き直した"
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 supersedes:
@@ -17,7 +16,7 @@ supersedes:
   - "ADR-9f2ef734-a9a7-4b93-92a7-e8ed1c7cf8fe"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T23:56:09+09:00"
+  at: "2026-12-06T18:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:09:54+09:00"
@@ -74,5 +73,5 @@ frontmatter に無いと、機械的に一覧を取れない。
 
 ### URL の無い起点も `sources` に入れる
 
-議論のセッションのように URL の無い起点を入れると、`resource` が空の要素ができる。起点は `origin` の
-散文に置く。
+議論のセッションのように URL の無い起点を入れると、`resource` が空の要素ができる。起点は本文の「- 起点:」の
+行に置く。

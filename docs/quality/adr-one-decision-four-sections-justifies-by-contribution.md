@@ -7,23 +7,9 @@ status: stable
 infrastructure_exempt: "決定の粒度と、ADR が規範の形成に寄与したかは、人が内容を読んで判断する。"
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  ADRs SHALL be split so that each one holds a single decision that can be overturned on
-  its own. The body of an ADR SHALL consist of four sections: background, decision,
-  rationale and rejected alternatives. When ADRs are merged or split, no decision that is
-  still in effect, other than a completed one-off process decision, SHALL be omitted, and
-  each such decision SHALL be raised as one ADR.
-  The `justifies` of an ADR SHALL point to one or more items, each of whose norm the ADR
-  substantively contributed to forming.
-specification_ja: |
-  ADR は、単独で覆せる決定ごとに分けなければならない。ADR の本文は、背景・決定・根拠・
-  棄却した代替案の 4 節としなければならない。ADR の統合と分割では、完了した一回限りの
-  プロセス決定を除き、有効な決定を省かず 1 決定 1 本で起こさなければならない。ADR の
-  `justifies` は、その ADR が規範の形成に実質的に寄与した item を 1 本以上指さなければ
-  ならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T00:00:08+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:12:40+09:00"
@@ -52,6 +38,10 @@ verified:
 本文は背景・決定・根拠・棄却した代替案の 4 節を持つ。規範の細目（入力・出力・エラー・境界
 条件など）は ADR に書き下さず、要件や設計の item に書いて `justifies` で指す。ADR は「なぜその
 規範にしたか」を残す場所で、規範そのものを定める場所ではない。
+
+ADR の起点（どの議論や作業でその決定に至ったか）は、本文の冒頭の「- 起点:」の行に散文で書き、
+frontmatter には持たない。URL のある外部の出典は、起点の行ではなく frontmatter の `sources` に書く。
+起点の置き場所をこうした理由は [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](../adr/adr-origin-written-only-in-body-line.md) が持つ。
 
 検討して棄却した代替案は、その ADR の「棄却した代替案」節に残す。棄却だけを独立した ADR に
 するのは、棄却に独自の起点（提案の Issue や議論）があるときに限る。
@@ -112,6 +102,10 @@ item を起こしてから張る。決定を item に落とせない ADR は、�
 根拠の決定は次の ADR が持つ。
 
 - [ADR は単独で覆せる決定ごとに 1 本にする](../adr/adr-one-overturnable-decision-each.md)
+
+根拠の決定は次の ADR も持つ。
+
+- [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](../adr/adr-origin-written-only-in-body-line.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/adr-one-decision-four-sections-justifies-by-contribution.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。

@@ -14,7 +14,6 @@ sources:
   - id: "issue-292"
     resource: "https://github.com/yasunori0418/layat/issues/292"
     title: "#292"
-origin: "Issue #303 の着手前 grilling（2026-08-12）で確定。ADR-0052 §2 を書き直した"
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 references:

@@ -6,19 +6,9 @@ description: "ID はフル UUIDv4 で frontmatter だけに書き、ファイル
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
-specification: |
-  An item ID SHALL take the form `<PREFIX>-<full UUIDv4>` and SHALL be written only in the
-  frontmatter `id:` and in relation lists. An item's file name SHALL be its slug alone
-  (`<slug>.md`). Prose SHALL refer to an item with a Markdown link whose text is the item's
-  name.
-specification_ja: |
-  item の ID は `<PREFIX>-<フル UUIDv4>` の形としなければならず、frontmatter の `id:` と
-  relation リストだけに書かなければならない。item のファイル名は slug だけ（`<slug>.md`）と
-  しなければならない。散文での item の参照は、item の name を文字列にした Markdown リンクと
-  しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:46:18+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:29+09:00"
@@ -41,8 +31,6 @@ verified:
 relation に当たり、`sara query` へ渡しても同じものに当たる。省略形からフル ID を探す手順は
 要らない。
 
-- `specification` / `specification_ja` / `origin` の文字列の中で item に触れるときも、
-  `[item の name](item のディレクトリからの相対パス)` の Markdown リンクにする
 - `name` と H1 に `<name>` のような `<…>` を含む語があれば、コードスパンに入れる。Markdown で
   タグと解釈され、描画で消えるため
 - 散文でリンクの直後に、同じ name を鉤括弧や丸括弧で繰り返さない
@@ -63,6 +51,7 @@ relation に当たり、`sara query` へ渡しても同じものに当たる。�
 根拠の決定は次の ADR が持つ。
 
 - [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
+- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [山括弧を含む name と見出しはコードスパンに入れる](../adr/angle-bracket-names-in-code-spans.md)
 - [item のファイル名を同じディレクトリで一意な slug だけにする](../adr/item-filenames-are-unique-slugs.md)
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)

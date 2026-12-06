@@ -42,8 +42,9 @@ adr と ubiquitous_term は上流の relation を持たず、solution からは�
 並べた一覧から、「すべてを順に確認する」か 1 本を選ぶ。deprecated の item と確認済みの item は一覧に出ない。
 
 item ごとに leaf で表示し、閉じたら「記録する・飛ばす・中断する」を選ぶ。solution と use_case では、
-選ぶ前に review_question_for がその型を指す quality の item の確認の問いを出す。「記録する」では EDITOR で
-コメントを任意で書き（# で始まる行は除く）、frontmatter の verified に by: "human:<id>" と at の要素を足す。
+選ぶ前に review_question_for がその型を指す quality の item の確認の問いを出す。問いは quality の本文の
+「## 仕様」節の中身で、節が無ければ本文の全体。「記録する」では EDITOR でコメントを任意で書き（# で始まる行は除く）、
+frontmatter の verified に by: "human:<id>" と at の要素を足す。
 <id> は SARA_VERIFY_HUMAN_ID、無ければ gh api user --jq .login の出力。
 
 終えたとき、中断したとき（「中断する」と Ctrl-C）、item ごとの流れの途中で失敗したときに、
@@ -122,7 +123,7 @@ frontmatter=$(awk '
   ' "${files[@]}" | yq -o=json -I=0 '{"file": .__file, "generated": .generated, "verified": .verified}') ||
   die "frontmatter を YAML として読めない item がある"
 
-# item ごとに、上流の ID・確認済みか・確認の問いに使うフィールドをまとめる。
+# item ごとに、上流の ID・確認済みか・確認の問いの型をまとめる。
 items=$(printf '%s' "$graph" | jq -c --slurpfile fm <(printf '%s\n' "$frontmatter") --argjson all "$all" '
   def epoch:
     if type != "string" then null
@@ -141,7 +142,6 @@ items=$(printf '%s' "$graph" | jq -c --slurpfile fm <(printf '%s\n' "$frontmatte
      | {id, type, name, file: (.file | ltrimstr("./")),
         status: .fields.status?,
         question_for: .fields.review_question_for?,
-        question: .fields.specification_ja?,
         ups: [.relations // {} | (.refines, .derives_from, .satisfies, .threatens, .mitigates, .covers, .follows) // [] | .[]],
         gen: $g,
         base: ([$g] + [($f.verified // []) | if type == "array" then .[] else empty end
@@ -250,6 +250,23 @@ if [ "${#targets[@]}" -eq 0 ]; then
   exit 0
 fi
 
+# quality の item の確認の問いを出す。最初の「## 仕様」の行の次から次の「## 」の行の前までで、
+# 節が無ければ frontmatter の後ろの本文の全体。どちらも先頭と末尾の空行は出さない。
+question_text() {
+  awk '
+    NR == 1 && $0 == "---" { fm = 1; next }
+    fm { if ($0 == "---") fm = 0; next }
+    { line[++n] = $0 }
+    END {
+      for (i = 1; i <= n; i++) if (line[i] == "## 仕様") { from = i + 1; break }
+      if (from) { for (to = from; to <= n && line[to] !~ /^## /; to++); to-- } else { from = 1; to = n }
+      while (from <= to && line[from] !~ /[^[:space:]]/) from++
+      while (to >= from && line[to] !~ /[^[:space:]]/) to--
+      for (i = from; i <= to; i++) print line[i]
+    }
+  ' "$1"
+}
+
 # 標準入力の item の frontmatter の verified に要素を足して出す。verified がインラインの形なら exit 3。
 add_verified() {
   awk -v by="human:$1" -v at="$2" '
@@ -323,8 +340,13 @@ for t in "${targets[@]}"; do
 
   questions=''
   if [ "$type" = solution ] || [ "$type" = use_case ]; then
-    questions=$(jq -r --arg t "$type" '[.[] | select(.question_for == $t and .status != "deprecated")] | sort_by(.id)[]
-      | "確認の問い（\(.name)）:", (.question // "" | rtrimstr("\n"))' <<<"$items")
+    askers=$(jq -r --arg t "$type" '[.[] | select(.question_for == $t and .status != "deprecated")] | sort_by(.id)[]
+      | [.name, .file] | @tsv' <<<"$items")
+    while IFS=$'\t' read -r qname qfile; do
+      [ -n "$qfile" ] || continue
+      questions+="確認の問い（$qname）:"$'\n'"$(question_text "$qfile")"$'\n'
+    done <<<"$askers"
+    questions=${questions%$'\n'}
     [ -z "$questions" ] || printf '%s\n' "$questions"
   fi
 

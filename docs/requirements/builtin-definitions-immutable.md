@@ -3,27 +3,6 @@ id: "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
 type: requirement
 name: "組み込みの定義は設定で削除も変更もできない"
 description: "設定は独自の型・relation・フィールドを追加できるが、組み込みの型・relation・フィールドを削除も変更もできない。"
-specification: |
-  The configuration file SHALL allow adding custom types, custom relations, and custom
-  fields. The configuration file SHALL NOT delete or modify the built-in types or the
-  relations and fields of the built-in types. Adding a custom field to a built-in type SHALL
-  NOT count as a modification, except that adding a field with the same name as a built-in
-  field or an OKF key SHALL count as a modification. The only relations that the
-  configuration file MAY add to a built-in type SHALL be custom relations whose
-  `allowed_targets` are all custom types. Adding a custom type to the `allowed_targets` of a
-  built-in relation, and adding a relation whose `allowed_targets` include a built-in type
-  (including a mix of custom and built-in types), SHALL count as a modification. mitodoke
-  SHALL reject a configuration that deletes or modifies the built-in definitions with exit
-  code 2.
-specification_ja: |
-  設定ファイルは、独自の型・relation・フィールドを追加できなければならない。設定ファイルは、
-  組み込みの型と、その relation・フィールドを削除も変更もしてはならない。組み込みの型に独自の
-  フィールドを加えることは変更に当たらないが、組み込みのフィールドや OKF のキーと同じ名前の
-  フィールドを加えることは変更に当たらなければならない。設定ファイルが組み込みの型に加えてよい
-  relation は、張り先（`allowed_targets`）が独自の型だけの、独自の relation に限らなければならない。
-  組み込みの relation の張り先に独自の型を加えることと、張り先に組み込みの型を含む relation を
-  加えること（独自の型と組み込みの型が混ざる場合を含む）は、変更に当たらなければならない。mitodoke
-  は、組み込みの定義を削除または変更する設定を exit code 2 で拒まなければならない。
 section: model-config
 status: stable
 derives_from:

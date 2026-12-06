@@ -8,7 +8,6 @@ sources:
   - id: "issue-499"
     resource: "https://github.com/yasunori0418/layat/issues/499"
     title: "#499"
-origin: "Issue #499 の grilling（2026-11-01）で確定"
 justifies:
   - "QA-6de13779-f0bc-4e47-8ffd-3d58de265762"
 generated:
