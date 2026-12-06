@@ -4,7 +4,7 @@ type: adr
 name: "フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる"
 description: "フル ID は frontmatter の id と relation リストだけに書き、H1 は name だけ、省略形は使わない。散文と specification・origin の文字列では item に Markdown リンクで触れ、リンクの直後に name を繰り返さない。"
 section: ids-and-filenames
-status: stable
+status: deprecated
 sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
@@ -16,14 +16,22 @@ supersedes:
   - "ADR-12bab183-d9d7-4210-a45b-c4e6568f297b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:40:43+09:00"
+  at: "2026-12-06T18:35:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:11:02+09:00"
 ---
 # フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - フル ID を書くのは frontmatter の `id:` と relation リストだけにする → [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md)
+> - H1 は `# <name>` とし、8 文字の省略形は使わない → [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md)
+> - 散文では item に Markdown リンクで触れ、リンク文字列にも ID を書かない → [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md)
+> - `specification` / `specification_ja` / `origin` の文字列の中でもリンクにする → 後継なし（撤回。frontmatter にこれらの文字列を持たなくなった。[規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md)、[ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](adr-origin-written-only-in-body-line.md)）
+> - リンクの直後に同じ name を繰り返さず、契約テストが検出する → [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-30
 - 関連: [フル ID は frontmatter だけに書き、item にはリンクで触れる](full-ids-in-frontmatter-only.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。フル ID は frontmatter だけに書き、item にはリンクで触れる ADR を書き直した
