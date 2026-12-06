@@ -19,6 +19,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-06T18:33:50+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:25:52+09:00"
 ---
 # 独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない
 
