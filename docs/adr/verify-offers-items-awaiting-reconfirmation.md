@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T22:53:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:27:01+09:00"
 ---
 # 人の確認を記録する対話は、再確認待ちの item も確認の対象にする
 
