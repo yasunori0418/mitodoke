@@ -26,7 +26,7 @@ specification_ja: |
   `infrastructure` が持たなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:46:18+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:13:25+09:00"
@@ -37,11 +37,10 @@ verified:
 
 ## 仕様
 
-`specification` / `specification_ja` の組を持ち、グラフの仕様側にぶら下がる型は 3 つある。
+規範を持ち、グラフの仕様側にぶら下がる型は 3 つある。
 `use_case` の下の `requirement`、`solution` の下の `quality` と `test_plan` である。この 3 型を
 機械的に見分ける仕組みは無い。形さえ正しければ誤った親も正しい親と区別が付かないので、誤った
-型に置いた item も `sara check` を通る。RFC2119 キーワードの検査も助けにならない。キーワードの
-有無は、空でない `specification` を持つ item なら型を問わず確認される。したがって型の選択は
+型に置いた item も `sara check` を通る。したがって型の選択は
 判断であり、次の規則で決め、レビューだけで守る。
 
 > その規範が**誰を縛るか**を問う。利用者が出会う製品を縛る規範は `requirement`、製品を作る
@@ -60,7 +59,7 @@ verified:
 残りが `quality` になる。
 
 例: 製品が返す結果の意味（CLI の終了コード、API の応答の状態など）、外へ公開するデータ形式の
-構成、矛盾する入力を受けたら処理を止めることは `requirement`。「`specification` は英語で書く」
+構成、矛盾する入力を受けたら処理を止めることは `requirement`。「規範は本文の仕様節に置く」
 「CI で対象の全プラットフォームの検査を回す」は `quality`。テスト環境の範囲、*テストの*対象外と
 する宣言、テストできるようにする手当ては `test_plan`。
 
@@ -92,6 +91,7 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
+- [テスト計画と品質方針を別々の型で受け、どちらも solution を親にする](../adr/test-plan-and-quality-as-separate-types-under-solution.md)
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/norm-type-by-who-it-binds.md) を写し、製品の形態に依らない文面に

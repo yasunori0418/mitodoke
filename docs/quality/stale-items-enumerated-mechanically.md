@@ -61,7 +61,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:53:13+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -99,7 +99,7 @@ item と削除した item は比べず、改名した item は旧パスの内容
 `test_condition` の JSON は旧パスの JSON と比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` で
 ない `test_condition` の対の JSON のうち、git の差分に出たもの、改名した `test_condition` のもの、base に無く
 作業ツリーにあるもの）を JSON として読めないときは、列挙を誤りで終える。対の JSON を数える理由は
-[generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
+[generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 が持つ。
 
 `stale_after` の時刻が現在時刻より前の有効な item（`status` が `deprecated` でないもの。`draft` を含む）は、[期限切れ](../ubiquitous-language/expired.md)として
@@ -129,5 +129,6 @@ item と削除した item は比べず、改名した item は旧パスの内容
 根拠の決定は次の ADR も持つ。
 
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
+- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 - [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
 - [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](../adr/own-docs-exclude-status-line-from-update-check.md)

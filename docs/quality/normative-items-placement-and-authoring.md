@@ -34,7 +34,7 @@ specification_ja: |
   決めた機能は、その `use_case` を `deprecated` にし、作らない理由を散文で補って記録しなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:53:13+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:45+09:00"
@@ -55,24 +55,21 @@ verified:
 ことはレビューで守られる判断になる。採番を手で行わないのは、並列で作業するレーンが同じ番号を
 採ることを構造的に避けるため。
 
-二言語で書く規範は、英語と日本語のどちらも正として扱うことを含む。片方を訳注に降格させると、
-実際に読まれる側の言語で規範の強度が落ちる。強度の対応（SHALL と「〜しなければならない」など）
-まで含めた執筆規約は [specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](specification-shall-family-and-matching-auxiliaries.md) が持ち、これも機械検証されないためレビューで
-守る。
+規範を item のどこに書くかは [規範は item の本文の仕様節に書き、文面の形は定めない](norms-written-in-body-specification-section.md) が持つ。
 
-型の判別基準の具体・採番コマンドの実装・強度の対応表は本 item の規範に含めない。判別は
-[規範の型は、それが誰を縛るかで決める](norm-type-by-who-it-binds.md) が、執筆の規約は [specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](specification-shall-family-and-matching-auxiliaries.md) が、採番の仕組みは [トレーサビリティ検証基盤（sara によるドキュメントグラフの機械検証）](../infrastructure/traceability-verification.md) が持つ。
+型の判別基準の具体と採番コマンドの実装は本 item の規範に含めない。判別は
+[規範の型は、それが誰を縛るかで決める](norm-type-by-who-it-binds.md) が、採番の仕組みは [トレーサビリティ検証基盤（sara によるドキュメントグラフの機械検証）](../infrastructure/traceability-verification.md) が持つ。
 
 ### 棄却した提案と作らないと決めた機能
 
 `use_case`・`requirement`・`design` で棄却した提案は、提案の形の題で `status` を `deprecated` にして
-残す。本文の先頭に棄却した旨を書き、`specification` を持つ型では `specification` も提案の形で書く。
+残す。本文の先頭に棄却した旨を書き、規範を持つ型では「## 仕様」節も提案の形で書く。
 作らないと決めた機能はその `use_case` を `deprecated` にし、作らない理由を散文で補う。`name` が提案を
 表し、`status` が棄却を表すので、棄却 ADR と同じ読み方になる。
 
 肯定の規範が中心で否定が付随するだけの item は対象にしない。題に否定が入っているなら、決定の形に
 改めるだけにする。この範囲にした理由は
-[棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](../adr/rejected-proposals-deprecated-including-use-cases.md) が持つ。
+[棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](../adr/rejected-proposals-deprecated-with-proposal-form-norm-sections.md) が持つ。
 
 ## 出典
 

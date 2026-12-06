@@ -23,7 +23,7 @@ specification_ja: |
   ならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T00:00:08+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:12:40+09:00"
@@ -52,6 +52,10 @@ verified:
 本文は背景・決定・根拠・棄却した代替案の 4 節を持つ。規範の細目（入力・出力・エラー・境界
 条件など）は ADR に書き下さず、要件や設計の item に書いて `justifies` で指す。ADR は「なぜその
 規範にしたか」を残す場所で、規範そのものを定める場所ではない。
+
+ADR の起点（どの議論や作業でその決定に至ったか）は、本文の冒頭の「- 起点:」の行に散文で書き、
+frontmatter には持たない。URL のある外部の出典は、起点の行ではなく frontmatter の `sources` に書く。
+起点の置き場所をこうした理由は [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](../adr/adr-origin-written-only-in-body-line.md) が持つ。
 
 検討して棄却した代替案は、その ADR の「棄却した代替案」節に残す。棄却だけを独立した ADR に
 するのは、棄却に独自の起点（提案の Issue や議論）があるときに限る。
@@ -112,6 +116,10 @@ item を起こしてから張る。決定を item に落とせない ADR は、�
 根拠の決定は次の ADR が持つ。
 
 - [ADR は単独で覆せる決定ごとに 1 本にする](../adr/adr-one-overturnable-decision-each.md)
+
+根拠の決定は次の ADR も持つ。
+
+- [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](../adr/adr-origin-written-only-in-body-line.md)
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/quality/adr-one-decision-four-sections-justifies-by-contribution.md) を写し、製品の形態に依らない文面に
 直したもの。layat での運用の経緯は、原本の出典が持つ。

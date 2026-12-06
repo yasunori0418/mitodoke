@@ -36,7 +36,7 @@ specification_ja: |
   ならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に書かなければならない。
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:40:30+09:00"
+  at: "2026-12-06T18:55:12+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:41+09:00"
@@ -49,7 +49,7 @@ verified:
 
 `docs/model.yaml` はどの `risk` にも 3 つのフィールドを求め、それぞれを `high` / `medium` /
 `low` に限る。しかし enum だけでは値の選び方が何も決まらない。決めずにおくと、並列のレーンが
-それぞれ自前の尺度を作り、item 群は何も順位付けしなくなる。`specification` の書き方と
+それぞれ自前の尺度を作り、item 群は何も順位付けしなくなる。
 `threatens` の張り方を規約として持つのと同じ理由である。以下の規則で尺度を固定し、`level` は
 判断せずに導く。
 
