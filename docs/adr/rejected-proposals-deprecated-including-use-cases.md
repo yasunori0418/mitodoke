@@ -4,7 +4,7 @@ type: adr
 name: "棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す"
 description: "棄却した提案と作らないと決めた機能を記録する use_case・requirement・design は、提案の形の題と本文に棄却の記述を添え、status を deprecated にして残す。"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-80"
     resource: "https://github.com/yasunori0418/mitodoke/issues/80"
@@ -19,14 +19,23 @@ references:
   - "ADR-05ab6fb0-899b-46e7-a853-82ed1b6857ff"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-22T17:23:48+09:00"
+  at: "2026-12-06T18:34:42+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:37:37+09:00"
 ---
 # 棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `use_case`・`requirement`・`design` で棄却した提案は、提案の形の題で `deprecated` にして残し、本文の先頭に棄却した旨を書く → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+> - `specification` を持つ型では `specification` も提案の形で書く → 「## 仕様」節を提案の形で書く決定に変えて [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+> - 作らないと決めた機能はその `use_case` を `deprecated` にし、理由を散文で補う → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+> - 肯定の規範が中心で否定が付随するだけの item は対象にしない → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+> - `deprecated` の `use_case` から導かれた有効な `requirement` を未カバーとして報告する → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+> - 有効な `requirement` を持たない有効な `use_case` を報告する → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [棄却した提案の要件と設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), GitHub Issue #80, `docs/model.md`
 - 起点: issue #80 の grilling（2026-11-22）で確定。棄却した提案の要件と設計は提案の形の題で deprecated にして残す ADR を書き直した
