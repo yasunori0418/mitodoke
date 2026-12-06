@@ -4,7 +4,7 @@ type: adr
 name: "文書運用の規範を 1 主張 1 本の quality の item に持たせる"
 description: "文書運用の規範は 1 主張 1 本の quality の item が持ち、規範文は specification に、判定の手引きは本文に置く。規約文書とスキルは規範を書き写さずリンクし、規範を決めた ADR は justifies をその item へ張る。"
 section: doc-layout
-status: stable
+status: deprecated
 sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
@@ -25,14 +25,22 @@ references:
   - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:42:17+09:00"
+  at: "2026-12-06T18:34:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:11:52+09:00"
 ---
 # 文書運用の規範を 1 主張 1 本の quality の item に持たせる
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 文書運用の規範は、1 主張 1 本の quality の item が持つ → [文書運用の規範を 1 主張 1 本の quality の item の本文に持たせる](doc-operation-norms-held-by-one-claim-quality-items.md)
+> - 規範文は `specification` に置き、判定の手引きは本文に置く → 規範を本文の「## 仕様」節に置き、節の全体を規範とする決定に変えて [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md)
+> - ADR の汎用の規則も quality の item が持つ → [文書運用の規範を 1 主張 1 本の quality の item の本文に持たせる](doc-operation-norms-held-by-one-claim-quality-items.md)
+> - 規約文書とスキルは規範を書き写さず、規範を持つ item へリンクする → [文書運用の規範を 1 主張 1 本の quality の item の本文に持たせる](doc-operation-norms-held-by-one-claim-quality-items.md)
+> - 規範を決めた ADR の `justifies` は、その規範を持つ quality の item へ張る → [文書運用の規範を 1 主張 1 本の quality の item の本文に持たせる](doc-operation-norms-held-by-one-claim-quality-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-30
 - 関連: [sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる](operational-norms-held-by-quality-items.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる ADR を書き直した
