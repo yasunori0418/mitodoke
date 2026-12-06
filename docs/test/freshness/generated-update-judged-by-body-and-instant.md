@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:42:22+09:00"
+  at: "2026-12-06T18:56:56+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:36+09:00"
@@ -27,7 +27,7 @@ generated の更新漏れの判定が、基準のリビジョンとの差分で�
 
 拾う失敗の向きは、
 [generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る](../../risks/generated-update-omission-misjudged.md)
-の 1〜5 つめで、`specification` と対の JSON の変化を数えずに見逃す向き、ほかの frontmatter のキーや対の
+の 1〜4 つめで、対の JSON の変化を数えずに見逃す向き、ほかの frontmatter のキーや対の
 JSON の書式だけの差を数えて余分に報告する向き、`generated.at` の表記だけの書き換えを変更とみなして見逃す
 向きである。risk は本文の変更を数えずに見逃す向きで採点している。どれも更新漏れの定義という同じ規則を
 確かめるので、1 本にまとめた。
@@ -35,7 +35,7 @@ JSON の書式だけの差を数えて余分に報告する向き、`generated.a
 ## テスト設計
 
 技法はデシジョンテーブルにする。挙げるかは、本文に数える箇所のどれが変わったかと、`generated.at` が時刻
-として変わったかの組で決まる。本文に数える箇所は 3 つの条件に分け、どれか 1 つが Y で `generated.at` が
+として変わったかの組で決まる。本文に数える箇所は 2 つの条件に分け、どれか 1 つが Y で `generated.at` が
 変わっていなければ挙げる。frontmatter の外の行が変わっても、変わった行が比較から除く行だけなら挙げない。
 base と比べる対の JSON を JSON として読めないときは、ほかの条件に依らず、`check` は構造の契約の違反として
 報告し（exit code 1）、`fresh` は exit code 2 で終わる。
@@ -47,8 +47,7 @@ base と比べる対の JSON を JSON として読めないときは、ほかの
   （一覧が既定の空のときを含む）と、除く行と除かない行が混ざった変更も選ぶ
 - 変わった行が除く行だけ: 固定で除く `# ` で始まる H1 の行と空白だけの差の変更と、設定に書いた行の先頭の
   文字列で始まる行の変更
-- `specification`: `specification` と `specification_<言語>` の変更
 - 対の JSON: 中身の変化、追加、削除、git が追跡していない JSON、配列の順の差
-- 3 つの条件がすべて N の変更: `name`・`description`・`status`・relation・OKF のキーの変更、対の JSON の
+- 2 つの条件がすべて N の変更: `name`・`description`・`status`・relation・OKF のキーの変更、対の JSON の
   キーの順と空白だけの差、中身が同じまま `test_condition` と一緒に改名した対の JSON
 - `generated.at` の表記だけを書き換えて同じ時刻を指すものは、「時刻として変わった」を N とする
