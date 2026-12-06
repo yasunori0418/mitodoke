@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:09:54+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:05+09:00"
 ---
 # item にできない外部の出典は relation にせず、OKF の sources に URL で書く
 
