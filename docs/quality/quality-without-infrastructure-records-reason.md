@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:53:13+09:00"
+  at: "2026-12-06T22:01:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:03+09:00"
@@ -19,7 +19,7 @@ verified:
 
 ## 仕様
 
-仕組みに支えられない `quality` には `infrastructure_exempt` を書き、理由の 1 文を値にする。書き方は
+`infrastructure` に `satisfies` されない `quality` には `infrastructure_exempt` を書き、理由の 1 文を値にする。書き方は
 `requirement` の `risk_exempt` と同じにする。
 
 支える仕組みをまだ作っていない `quality` には `infrastructure_exempt` を書かない。その仕組みを `status` が
