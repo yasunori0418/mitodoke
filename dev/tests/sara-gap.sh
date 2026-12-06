@@ -239,10 +239,6 @@ name: "follows されないテスト計画"
 status: stable
 derives_from:
   - "SOL-5011a001-0000-4000-8000-000000000001"
-specification: |
-  The test process SHALL leave this test plan unfollowed.
-specification_ja: |
-  テストプロセスはこのテスト計画を follows されない状態に保たなければならない。
 ---
 # TP-77770002: follows されないテスト計画
 MD
@@ -337,7 +333,7 @@ requirement_item() {
   {
     printf -- '---\nid: "%s"\ntype: requirement\nname: "%s"\nsection: product-scope\nstatus: %s\nderives_from:\n' "$id" "$name" "$status"
     printf '  - "%s"\n' "$@"
-    printf 'specification: |\n  The fixture SHALL keep this requirement.\nspecification_ja: |\n  fixture はこの要求を保たなければならない。\n---\n# %s\n' "$name"
+    printf -- '---\n# %s\n' "$name"
   } >"$repo/docs/$file.md"
 }
 

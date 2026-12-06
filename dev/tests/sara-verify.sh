@@ -131,11 +131,7 @@ item() {
 gen='generated:
   by: "claude-code/fixture"
   at: "2026-03-01T00:00:00+09:00"'
-req='specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
-section: product-scope'
+req='section: product-scope'
 
 # 経路と下流（REQ_1・REQ_M から届く DSG_1、深さ 1 の REQ_1 と深さ 2 の DSG_1 から届く RISK_X）、
 # ID の順（DSG_0 < DSG_1 < RISK_X）、deprecated（UC_DEP・REQ_3）、確認済み（REQ_2、generated.at と同じ瞬間を
@@ -240,7 +236,6 @@ $gen
 $human_verified
 YAML
   adr='section: graph-model
-origin: "fixture"
 justifies:
   - "'"$REQ_1"'"'
   item "$repo" adr-1 "$ADR_1" adr "決定 1" <<YAML
@@ -280,10 +275,6 @@ YAML
 id: "$QA_SOL"
 type: quality
 name: "solution の確認の問い"
-specification: "The fixture SHALL ask."
-specification_ja: |
-  solution の問いの 1 行目。
-  solution の問いの 2 行目。
 review_question_for: solution
 status: stable
 derives_from:
@@ -312,8 +303,6 @@ MD
 id: "$QA_UC"
 type: quality
 name: "use_case の確認の問い"
-specification: "The fixture SHALL ask."
-specification_ja: "use_case の問い。"
 review_question_for: use_case
 status: stable
 derives_from:
@@ -361,10 +350,6 @@ derives_from:
 $gen
 YAML
   item "$repo" req-4 "$REQ_4" requirement "古い人の確認を持つ要件" <<YAML
-specification: |
-  The fixture SHALL keep this requirement.
-specification_ja: |
-  fixture はこの要求を保たなければならない。
 status: stable
 derives_from:
   - "$UC_A"
