@@ -20,7 +20,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:51:47+09:00"
+  at: "2026-12-06T19:58:56+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:28+09:00"
@@ -29,7 +29,7 @@ verified:
 
 ## 仕様
 
-- ほかの言語は設定ファイルで選ぶ。mitodoke は、選んだ言語ごとに、ubiquitous_term の `name_<言語>` のフィールドをモデルへ生成する
+- 言語は設定ファイルで選ぶ。mitodoke は、選んだ言語ごとに、ubiquitous_term の `name_<言語>` のフィールドをモデルへ生成する
 
 ## 出典
 
