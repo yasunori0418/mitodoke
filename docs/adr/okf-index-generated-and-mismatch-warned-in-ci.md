@@ -18,8 +18,8 @@ justifies:
 supersedes:
   - "ADR-52dccd7e-666c-46f8-8a8d-1a50dd0f721b"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-05T18:27:49+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-06T18:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:42+09:00"
@@ -29,7 +29,7 @@ verified:
 - ステータス: stable
 - 日付: 2026-12-05
 - 関連: GitHub Issue #160, `dev/scripts/okf-index.sh`, `.github/workflows/check.yml`
-- 起点: issue #160 の PR をマージしたあとの index.md の再生成（2026-12-05）で確定
+- 起点: issue #160 の PR をマージしたあとの index.md の再生成（2026-12-05）で確定。OKF の index.md を sara check の出力から生成してコミットする ADR を、食い違いの扱いを変えて書き直した
 
 ## 背景
 

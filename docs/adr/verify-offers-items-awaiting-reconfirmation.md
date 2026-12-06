@@ -17,8 +17,8 @@ justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-05T22:32:24+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-06T18:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T22:53:41+09:00"
@@ -28,7 +28,7 @@ verified:
 - ステータス: stable
 - 日付: 2026-12-05
 - 関連: [上流より古い item と generated の更新漏れは機械的に列挙する](../quality/stale-items-enumerated-mechanically.md), GitHub Issue #160, `dev/scripts/sara-verify.sh`, `dev/scripts/sara-fresh.sh`
-- 起点: issue #160 の PR をマージしたあとの再確認（2026-12-05）で確定
+- 起点: issue #160 の PR をマージしたあとの再確認（2026-12-05）で、再確認待ちの item を人の確認の記録の対話から選べないことが分かり、確定
 
 ## 背景
 
