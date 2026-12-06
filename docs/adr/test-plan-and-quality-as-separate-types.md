@@ -4,7 +4,7 @@ type: adr
 name: "テスト計画と品質方針を別々の型で受ける"
 description: "テスト計画活動の成果物を test_plan で、品質方針・規約・ガバナンスを quality で受け、どちらも solution を親にして規範文の欄を持つ。"
 section: graph-model
-status: stable
+status: deprecated
 sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
@@ -16,14 +16,20 @@ supersedes:
   - "ADR-34916a83-0cff-4524-a8ff-5a3195af52c3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T06:44:29+09:00"
+  at: "2026-12-06T18:35:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T22:15:10+09:00"
 ---
 # テスト計画と品質方針を別々の型で受ける
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - test_plan と quality を別々の型として設け、受けるものを分ける → [テスト計画と品質方針を別々の型で受け、どちらも solution を親にする](test-plan-and-quality-as-separate-types-under-solution.md)
+> - どちらも solution を親に `derives_from` で張る → [テスト計画と品質方針を別々の型で受け、どちらも solution を親にする](test-plan-and-quality-as-separate-types-under-solution.md)
+> - どちらも `requirement` と同じ `specification` / `specification_ja` を持つ → 規範を本文の「## 仕様」節に置き、frontmatter に規範文のフィールドを持たない決定に変えて [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-30
 - 関連: [テスト計画の型を品質方針の型から分けて設ける](quality-and-test-plan-types.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。テスト計画の型を品質方針の型から分けて設ける ADR を書き直した
