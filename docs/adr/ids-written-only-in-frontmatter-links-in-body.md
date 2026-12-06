@@ -18,7 +18,7 @@ supersedes:
   - "ADR-45ec90f9-db2d-4e2b-9e82-79c53da9a073"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:35:12+09:00"
+  at: "2026-12-06T21:35:57+09:00"
 ---
 # フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる
 
@@ -72,7 +72,3 @@ relation に当たり、問い合わせに渡しても同じ item に当たる�
 
 本文の先頭で ID が分かるが、同じ ID は数行上の frontmatter にある。起票で生成する見出しも、
 見出しから ID を読む仕組みも無いので、書き続ける手間に見合わない。
-
-### `specification` だけ slug のコードスパンをリンク文字列にする
-
-規範文を英語だけで書けるが、リンクの書き方が 2 通りになる。slug から name を引く手間も読み手に残る。
