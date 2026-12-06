@@ -1,6 +1,6 @@
 ---
 name: sara-docs
-description: sara ドキュメントグラフの基盤知識・規約スキル。次のコンテキストが現れたら作業前に必ず読み込む — ① sara.toml と docs/model.yaml を持つリポジトリで docs/ 配下の item（YAML frontmatter に id / type / relation を持つ Markdown）を作成・編集・削除しようとしている。② REQ- / DSG- / RISK- / TC- / CASE- / TP- / QA- / INF- / UC- / SOL- / ADR- / UBQ- 形式の ID、または threatens / mitigates / covers / follows / derives_from / satisfies / refines / justifies といった relation が依頼・ファイル・エラーに現れた。③ sara / sara-new / sara-gap / sara-fresh / sara-verify コマンドを実行しようとしている、または sara check の orphan・broken reference エラーを直そうとしている。④ 要求・要件・設計・リスク・テスト条件・テストケース・ADR を「item として起こして」と依頼された。工程スキル（テスト計画・テスト分析など）が前提とする型・relation・ID・specification 規約の一次の参照先。sara を使わないリポジトリの Markdown ドキュメント一般は対象外。
+description: sara ドキュメントグラフの基盤知識・規約スキル。次のコンテキストが現れたら作業前に必ず読み込む — ① sara.toml と docs/model.yaml を持つリポジトリで docs/ 配下の item（YAML frontmatter に id / type / relation を持つ Markdown）を作成・編集・削除しようとしている。② REQ- / DSG- / RISK- / TC- / CASE- / TP- / QA- / INF- / UC- / SOL- / ADR- / UBQ- 形式の ID、または threatens / mitigates / covers / follows / derives_from / satisfies / refines / justifies といった relation が依頼・ファイル・エラーに現れた。③ sara / sara-new / sara-gap / sara-fresh / sara-verify コマンドを実行しようとしている、または sara check の orphan・broken reference エラーを直そうとしている。④ 要求・要件・設計・リスク・テスト条件・テストケース・ADR を「item として起こして」と依頼された。工程スキル（テスト計画・テスト分析など）が前提とする型・relation・ID・規範の置き場所の規約の一次の参照先。sara を使わないリポジトリの Markdown ドキュメント一般は対象外。
 license: MIT
 ---
 
@@ -78,7 +78,7 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
 
 ## ID 規約（フル UUIDv4）
 
-- ID とファイル名の形式・フル ID を書く場所・散文と `specification` での item への触れ方・ADR の採番は
+- ID とファイル名の形式・フル ID を書く場所・散文での item への触れ方・ADR の採番は
   [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](../../../docs/quality/full-ids-in-frontmatter-links-in-prose.md)。
 - 起票は ADR を含め **`sara-new` コマンド**。採番とファイル名規約の適用、`sara init` の
   呼び出しまでを一手で済ませ、`id:` / `file:` の 2 行を返す。連番を手で振らない
@@ -95,10 +95,10 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
 - 採点の軸（likelihood・impact と、製品が足した軸）の採点と、`level` と test_condition の優先度の導出は
   [risk の level は likelihood と impact から導き、手で決めない](../../../docs/quality/risk-level-derived-from-likelihood-and-impact.md)。
 
-## specification 規約
+## 規範の置き場所
 
-`specification`（英語）と `specification_ja`（日本語）の様式は
-[specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える](../../../docs/quality/specification-shall-family-and-matching-auxiliaries.md)。
+規範は item の本文の `## 仕様` 節に置き、frontmatter に規範文を書かない。規則は
+[規範は item の本文の仕様節に書き、文面の形は定めない](../../../docs/quality/norms-written-in-body-specification-section.md)。
 
 ## 機械的検出の使い分け
 

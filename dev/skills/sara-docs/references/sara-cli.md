@@ -25,8 +25,7 @@ sara-new risk lock-ordering docs/risks -- \
 
 - 返るのは機械可読の 2 行（`id:` = 採番されたフル ID、`file:` = 起票したファイルのパス）。
 - `--` 以降は `sara init` へそのまま渡る。型ごとのオプション（relation・固有フィールド）は
-  `sara init <型> --help` で確認する。requirement / quality / test_plan の
-  `--specification` / `--specification-ja`、
+  `sara init <型> --help` で確認する。
   `requirement` / `design` / `ubiquitous_term` / `adr` / `risk` の `--section`、
   test_case の `--resource` など、モデルの必須フィールドはここで渡す。
   `section` を持つ型で `--section`（`--section=…` でもよい）を省くと、`sara-new` は起票せず
@@ -227,7 +226,7 @@ sara-verify --all  # 確認済みの item も対象にする
   上流の `generated.at` が自身の基準時刻より新しい item で、`sara-fresh` の `stale` の節と同じ item になる。
   人の確認を記録すると基準時刻が進み、再確認待ちでなくなる
 - item ごとの流れ: `leaf <ファイル>` で表示し、閉じたら「記録する・飛ばす・中断する」を選ぶ。`solution` と `use_case`
-  では選ぶ前に、`review_question_for` がその型を指す `quality` の item の確認の問い（`specification_ja`）を出す。
+  では選ぶ前に、`review_question_for` がその型を指す `quality` の item の確認の問い（本文の `## 仕様` 節。無ければ本文の全体）を出す。
   「記録する」では `EDITOR` が開き、コメントを任意で書く。確認の問いは `#` で始まる行として載り、`#` で始まる行は
   コメントから除く。コメントが空でも記録する
 - 記録: frontmatter の `verified` に `by: "human:<id>"` と `at`（UTC オフセット付きの ISO 8601 の現在時刻）の要素を

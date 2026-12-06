@@ -68,13 +68,13 @@ argument-hint: "[台帳のパス（省略時は tmp-agents/terms.md）]"
 
 - `term-avoid` の検査の出力（散文の違反）
 - 綴りの全文検索（[references/commands.md](references/commands.md)）。`term-avoid` は frontmatter を見ないので、
-  `specification_ja` などに残る綴りはこちらでしか見つからない
+  `name`・`description` などに残る綴りはこちらでしか見つからない
 
 見つけた箇所を「ファイル・行・いまの文面・直した後の文面」の一覧にして、承認を取ってから直す。
 
 - 直すのは綴りの置き換えだけにする。文の意味は変えない。
 - `avoid` を削らない。検査も変えない。
-- 次の箇所は直さずに、一覧で別に示して利用者の判断を待つ: 規範の `specification` と `specification_ja`、
+- 次の箇所は直さずに、一覧で別に示して利用者の判断を待つ: 規範の型の `## 仕様` 節、
   `docs/adr/` の本文と name、置き換えると文の意味が変わる箇所。
 - 本文を直した item は `generated` の `by` と `at` を更新する。その下流の item が再確認待ちに挙がるのは直さず、
   `verified` も足さない。

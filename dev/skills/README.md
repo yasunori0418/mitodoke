@@ -7,7 +7,7 @@ mitodoke 自身の開発で使うスキルの正本。default の開発シェル
 
 次の 3 本は暫定で置いている。mitodoke の開発で使いながら直し、後続の作業の中で詳細化を検討する。
 
-- `sara-docs`: 文書管理の基盤の規約（型・relation・ID・`specification`・コマンドの使い方）。layat の `97ec53ae` の
+- `sara-docs`: 文書管理の基盤の規約（型・relation・ID・規範の置き場所・コマンドの使い方）。layat の `97ec53ae` の
   同名のスキルを写し、mitodoke に合わない記述だけを直した。layat とは同期しない
 - `term-record`: 決まった用語を台帳へ記録する
 - `term-apply`: 台帳の語を用語 item にする。用語 item の書式は `sara-docs/references/ubiquitous-language.md` が持つ
