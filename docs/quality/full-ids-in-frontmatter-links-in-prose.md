@@ -14,6 +14,8 @@ verified:
     at: "2026-11-28T21:09:29+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-01T21:53:51+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:23:33+09:00"
 ---
 # フル ID は frontmatter だけに書き、散文では item にリンクで触れる
 
