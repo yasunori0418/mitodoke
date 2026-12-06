@@ -21,7 +21,7 @@ specification_ja: |
   ならない。
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T15:11:21+09:00"
+  at: "2026-12-06T18:53:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:15:53+09:00"
@@ -32,7 +32,7 @@ verified:
 
 ## 仕様
 
-既存のテスト実装から item を起こすときは、次の 3 段の単位で起こす。「対象」は
+テスト系 item は、常に次の 3 段の単位で起こす。「対象」は
 `docs/test/<対象>/` の区分を指す。区分の一覧と並び順は `dev/tests/test-categories.tsv` が持つ。
 
 - CASE はテスト資産（テストファイルやテストシナリオ）の単位で起こす。frontmatter の

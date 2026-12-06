@@ -61,7 +61,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:00:15+09:00"
+  at: "2026-12-06T18:53:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -76,10 +76,13 @@ verified:
 
 sara の構造の検査は、型・relation・接続性が正しいかを見るが、上流の本文が変わったあとに下流が
 古い前提のまま残っているかは見ない。本 item は `generated`・`verified`・`stale_after` を使って、
-読み直しの要る item を 4 つの観点で列挙する。
+読み直しの要る item を次の 4 つの観点で、機械的に列挙する。
 
-再確認待ちは上流の relation を辿って鮮度を比べる。下流の item の基準時刻より上流の
-`generated.at` が新しければ挙げる。辿る relation・基準時刻・除く item の理由は
+再確認待ちは上流の relation を辿って鮮度を比べる。item の基準時刻は、その item の `generated.at` と、
+`generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻とする。`refines`・`derives_from`・
+`satisfies`・`threatens`・`mitigates`・`covers`・`follows` の relation を宣言している item は、指している item の
+`generated.at` が自身の基準時刻より新しいとき、再確認待ちとして挙げる。`justifies` と peer の relation は辿らず、
+`status` が `deprecated` の item は両端のどちらでも除く。辿る relation・基準時刻・除く item の理由は
 [鮮度は上流の relation を辿って下流へ伝播させる](../adr/freshness-propagates-along-upstream-relations.md) が持つ。
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
@@ -93,7 +96,9 @@ item と削除した item は比べず、改名した item は旧パスの内容
 比べない理由は [generated の更新漏れは PR の差分で確かめる](../adr/generated-update-checked-in-pr-diff.md) が持つ。
 `test_condition` では、同じ slug の対の JSON の変化も本文の変化に数える。JSON はキーの順と空白の差を
 数えず、配列の順の差は数える。JSON の追加と削除も、git が追跡していない JSON も数え、改名した
-`test_condition` の JSON は旧パスの JSON と比べる。対の JSON を数える理由は
+`test_condition` の JSON は旧パスの JSON と比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` で
+ない `test_condition` の対の JSON のうち、git の差分に出たもの、改名した `test_condition` のもの、base に無く
+作業ツリーにあるもの）を JSON として読めないときは、列挙を誤りで終える。対の JSON を数える理由は
 [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 が持つ。
 

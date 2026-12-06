@@ -18,7 +18,7 @@ specification_ja: |
   もってこれを満たしたとみなしてはならない。
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:36:46+09:00"
+  at: "2026-12-06T18:53:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -31,6 +31,7 @@ verified:
 
 文書間の参照が指す先を失う、というずれ方は「気づいた人が直す」運用では検出できない。存在
 しない ID への参照・ID の重複・循環は、人が読んで気づく類の誤りではないため、機械検証に置く。
+検証は、要求されたときではなく CI で実行する。
 
 **参照先の実在を確かめる**ことを条件に含めるのが要点になる。ID を文字列として比べる
 だけの確認（grep による比較など）は、存在しない ID を書いても検出できず、到達率だけが
@@ -58,6 +59,7 @@ verified:
 - [親を持たない型を solution・adr・ubiquitous_term に限る](../adr/roots-limited-to-solution-adr-term.md)
 - [sara check を strict モードで回す](../adr/sara-check-strict-mode.md)
 - [テスト計画と品質方針を別々の型で受ける](../adr/test-plan-and-quality-as-separate-types.md)
+- [テスト計画と品質方針を別々の型で受け、どちらも solution を親にする](../adr/test-plan-and-quality-as-separate-types-under-solution.md)
 - [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 - [infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)
@@ -70,6 +72,7 @@ verified:
 - [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
 - [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
+- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 
 model.yaml の型定義・`strict_mode` の設定・採番コマンドは
 [トレーサビリティ検証基盤（sara によるドキュメントグラフの機械検証）](../infrastructure/traceability-verification.md) が持つ。

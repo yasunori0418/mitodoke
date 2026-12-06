@@ -10,7 +10,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:17:53+09:00"
+  at: "2026-12-06T18:53:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:03+09:00"
@@ -27,7 +27,7 @@ verified:
 支える仕組みをまだ作っていない `quality` には `infrastructure_exempt` を書かない。その仕組みを `status` が
 `draft` の item として起こし、`satisfies` を張る。
 
-`infrastructure_exempt` を持つ有効な `quality` は、仕組みで支えない規範の一覧として出す。一覧は情報で、
+`infrastructure_exempt` を持つ有効な `quality` は、仕組みで支えない規範の一覧として機械的に出す。一覧は情報で、
 未カバーではない。
 
 ## 出典

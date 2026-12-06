@@ -10,7 +10,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-22T16:52:17+09:00"
+  at: "2026-12-06T18:53:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:08+09:00"
@@ -22,10 +22,10 @@ verified:
 ## 仕様
 
 AI エージェントによる開発の速度を保つため、`test_condition` は機械で確かめるのを既定にする。人が最終的に
-判断するものだけに `human_judgement` を書き、理由の 1 文を値にする。書き方は `requirement` の
+判断するものだけに `human_judgement` を書き、理由の 1 文を値にする。理由の無い `human_judgement` は書かない。書き方は `requirement` の
 `risk_exempt` と同じにする。
 
-`human_judgement` を持つ有効な `test_condition` は、人が最終的に判断するものの一覧として出す。一覧は人の
+`human_judgement` を持つ有効な `test_condition` は、人が最終的に判断するものの一覧として機械的に出す。一覧は人の
 判断が要る範囲を示す情報で、未カバーではない。人が行うテストの `test_case` は、手順書かテストチャーターの
 ファイルを `resource` で指す。
 
