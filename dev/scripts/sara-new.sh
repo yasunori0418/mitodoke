@@ -15,7 +15,7 @@ usage: sara-new <type> <slug> <dir> -- --description <要約> [<sara init option
   slug   ファイル名（<slug>.md）になる短い識別子（英小文字・数字・ハイフン）。
          同じディレクトリで一意にする。index は使えない
   dir    配置ディレクトリ（カレントからの相対。無ければ作る）
-  --     以降を sara init へそのまま渡す（--name / --specification …）。
+  --     以降を sara init へそのまま渡す（--name / --status …）。
          --description（-d）は必須
          section を持つ型（requirement / design / ubiquitous_term …）では --section も必須
          stale_after を必須にする型（solution）では --stale-after も必須
