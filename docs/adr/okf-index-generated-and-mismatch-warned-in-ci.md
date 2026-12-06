@@ -22,6 +22,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:42+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:26:41+09:00"
 ---
 # OKF の index.md を sara check の出力から生成してコミットし、生成結果との食い違いは CI の warning で知らせる
 
