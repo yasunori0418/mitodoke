@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:36:46+09:00"
+  at: "2026-12-06T22:00:53+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:14:11+09:00"
@@ -22,6 +22,9 @@ verified:
 risk の `level` はすべての採点の軸の値の組から導出表で導かれ（→ [risk の level は likelihood と impact から導き、手で決めない](risk-level-derived-from-likelihood-and-impact.md)）、
 high は見立てを誤ったときの損失が最も大きい。本 item は high の risk について、エージェントが
 書いたまま人が確かめていない状態を機械的に見分けられるようにする。
+
+`level` が high の risk と、`status` が `deprecated` でない `solution` と `use_case` は、`by` が `human:` で始まり、`at` がその item の `generated.at` 以降である `verified` の要素を 1 つ以上持つ。
+この要求はこれらの item 自身にだけ当て、`status` が `deprecated` の item は除く。
 
 数えるのは、`by` が `human:` で始まり、`at` が `generated.at` 以降の `verified` だけになる。
 `generated.at` より前の確認はその後に変わった本文を確かめていない。対象を high の risk 自身と、有効な solution と use_case（`status` が `deprecated` でないもの。`draft` を含む）に限る理由と、medium の risk や
