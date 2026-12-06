@@ -14,6 +14,8 @@ verified:
     at: "2026-11-28T21:09:08+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-05T22:49:54+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:23:28+09:00"
 ---
 # 人が最終的に判断する test_condition は、human_judgement に理由を書いて一覧にする
 
