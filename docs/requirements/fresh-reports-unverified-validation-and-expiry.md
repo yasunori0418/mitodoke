@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:38+09:00"
+  at: "2026-12-06T18:54:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:25+09:00"
@@ -21,6 +21,8 @@ verified:
 # fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する
 
 ## 仕様
+
+`mitodoke fresh` は、見直しの義務として次を報告する。
 
 - 人の確認の無い有効な `solution` と `use_case` を報告する。[人の確認](../ubiquitous-language/human-verification.md)は、`by` が `human:` で始まり、`at` が `generated.at` 以降の `verified` の要素とする
 - `stale_after` が現在時刻より前の有効な item を、[期限切れ](../ubiquitous-language/expired.md)として報告する

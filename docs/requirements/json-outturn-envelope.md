@@ -46,7 +46,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:03:12+09:00"
+  at: "2026-12-06T18:54:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:02+09:00"
@@ -57,7 +57,7 @@ verified:
 
 ## 仕様
 
-mitodoke のサブコマンドは、`--json` を指定されたときに、outturn の結果エンベロープを stdout に
+mitodoke のすべてのサブコマンドは、`--json` を指定されたときに、outturn の結果エンベロープを stdout に
 出す。適合は、schema の検証・リント・id のテストベクタに加えて、§8 の `standalone` まで含める。
 `standalone` の満たし方は
 [設定ファイルは作業ディレクトリから読み、作業ディレクトリを workingDirectory に、設定ファイルのパスと暗黙の入力を info に記録する](config-discovery-and-record.md)

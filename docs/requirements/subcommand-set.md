@@ -90,7 +90,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:40:37+09:00"
+  at: "2026-12-06T18:54:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -127,11 +127,11 @@ verified:
 
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
 リビジョンを解決できないときと、merge-base が無いときは、exit code 2 で終わる。
-generated の更新漏れの本文は、frontmatter の外の行に、frontmatter の `specification` と
-`specification_<言語>` を加えたものとする。`name`・`description`・`status`・relation・OKF のキーの変更は、
-本文の変更に数えない。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、対の JSON
+generated の更新漏れの本文は、frontmatter の外の行とする。frontmatter のキーの変更は、`name`・`description`・
+`status`・relation・OKF のキーを含め、本文の変更に数えない。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、対の JSON
 の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の差を数えずに
-配列の順の差を数えて比べる。base と比べる対の JSON を JSON として読めないときは、`check` は構造の契約の
+配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出たもの、
+改名した `test_condition` のもの、base に無く作業ツリーにあるもの）を JSON として読めないときは、`check` は構造の契約の
 違反として報告し（exit code 1）、`fresh` は exit code 2 で終わる。git が
 追跡していない対の JSON も、
 作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と比べる。基準の
@@ -147,6 +147,7 @@ generated の更新漏れの本文は、frontmatter の外の行に、frontmatte
 - [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](../adr/subcommands-split-with-init.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
+- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 - [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)

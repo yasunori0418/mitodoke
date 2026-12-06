@@ -11,7 +11,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T12:28:25+09:00"
+  at: "2026-12-06T18:54:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T21:59:53+09:00"
@@ -20,8 +20,9 @@ verified:
 
 ## 仕様
 
-`technique` を持つ `test_condition` は因子を同じディレクトリの同じ slug の `<slug>.test-design.json` に
-書く。対は同じディレクトリの同じ slug だけで決め、JSON に書いた ID では決めない。
+mitodoke は、`test_condition` の置き場所にある `<slug>.test-design.json` を、同じディレクトリにある同じ slug の
+`test_condition` の対の JSON として扱う。`technique` を持つ `test_condition` は、因子をこの対の JSON に書く。
+対は同じディレクトリの同じ slug だけで決め、`test_condition` の ID を JSON から読まない。
 
 次の 5 つはそれぞれ構造の契約の違反になる。
 

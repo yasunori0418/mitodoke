@@ -11,7 +11,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:10:59+09:00"
+  at: "2026-12-06T18:54:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:40:54+09:00"
@@ -23,6 +23,9 @@ verified:
 # gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする
 
 ## 仕様
+
+`mitodoke gap` は、次の初めの 3 つをつながりの欠けとして報告し、`human_judgement` と `infrastructure_exempt` の
+一覧を情報として出す。
 
 - 有効な `requirement` を 1 本も持たない有効な `use_case` を報告する。`deprecated` の `requirement` しか持たない `use_case` も報告する
 - 親の `use_case` がすべて `deprecated` の有効な `requirement` を報告する。有効な親が 1 本でも残っていれば報告しない
@@ -36,6 +39,7 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](../adr/rejected-proposals-deprecated-including-use-cases.md)
+- [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](../adr/rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
 - [risk に ISO/IEC 25010:2023 の品質特性を 1 つ必須で持たせる](../adr/risk-quality-characteristic.md)
 - [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](../adr/test-condition-human-judgement.md)
 - [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](../adr/quality-infrastructure-exempt.md)
