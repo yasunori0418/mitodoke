@@ -3,7 +3,7 @@ id: "QA-1f2fac5e-cfc3-46d7-89eb-34a9be7a07bf"
 type: quality
 name: "specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える"
 description: "specification は SHALL 系で書き、specification_ja は同じ強度の規範助動詞で終える"
-status: stable
+status: deprecated
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 specification: |
@@ -23,7 +23,7 @@ specification_ja: |
   Markdown リンクで書かなければならない。
 generated:
   by: "claude-code/claude-fable-5-2"
-  at: "2026-11-20T00:37:16+09:00"
+  at: "2026-12-06T18:55:59+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:38+09:00"
@@ -31,6 +31,8 @@ verified:
     at: "2026-12-05T22:50:18+09:00"
 ---
 # specification は SHALL 系で書き、日本語の規範文は同じ強度の規範助動詞で終える
+
+> **廃止**: この規範は取り下げた。規範の文面は検査せず、文末の形も定めない。決定は [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](../adr/norm-wording-not-inspected-left-to-adopter-tools.md) にある。
 
 ## 仕様
 
