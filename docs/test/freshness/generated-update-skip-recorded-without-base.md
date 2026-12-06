@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:40:37+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-06T22:19:31+09:00"
 ---
 # 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない
 
