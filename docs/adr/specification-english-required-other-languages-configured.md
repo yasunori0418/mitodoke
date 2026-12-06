@@ -4,7 +4,7 @@ type: adr
 name: "specification は英語で必須にし、ほかの言語は設定で選ぶ"
 description: "specification は英語で必須にし、ほかの言語は設定で選んで specification_<言語> と name_<言語> のフィールドを生成する。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -16,14 +16,20 @@ references:
   - "ADR-5cddbc1a-b9bc-46ae-8272-c567153643f9"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:31:34+09:00"
+  at: "2026-12-06T18:32:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:57:43+09:00"
 ---
 # specification は英語で必須にし、ほかの言語は設定で選ぶ
 
-- ステータス: stable
+> **廃止（2026-12-06）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `specification` は英語で必須にする → 後継なし（撤回。frontmatter に規範文のフィールドを持たなくなった。[規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md)）
+> - ほかの言語は設定で選び、`specification_<言語>` を生成する → 後継なし（撤回。frontmatter に規範文のフィールドを持たなくなった。[規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md)）
+> - ほかの言語は設定で選び、`name_<言語>` を生成する → [用語の別言語の名前は、設定で選んだ言語ごとのフィールドに持つ](term-name-fields-generated-per-configured-language.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [specification の必須の強度を SHALL 系の綴りに固定する](specification-shall-family-fixed.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q11）で確定
