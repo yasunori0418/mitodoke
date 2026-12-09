@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:49:01+09:00"
+  at: "2026-12-09T17:40:09+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:41+09:00"
@@ -27,6 +27,9 @@ verified:
 - 比べるのは直接の辺だけとする
 - `generated.at` と `verified[].at` は、文字列ではなく時刻として読んで比べる。UTC オフセットの違う時刻を並べても、順序を誤らない
 - `human:` 以外の actor の `verified` は、基準時刻には数えるが、人の確認には数えない
+- 再確認待ちの item には、基準時刻より新しい `generated.at` を持つ上流を、上流と relation の組ごとに添える。
+  それぞれ、上流の ID、たどった relation の名前、上流の `generated.at` の書かれたままの値を持ち、上流の ID の
+  順に並べる
 - 結果は報告に留め、`verified` を自動で加えない
 
 独自の relation を辿るかは
@@ -40,3 +43,5 @@ verified:
 - [鮮度は上流の relation を辿って下流へ伝播させる](../adr/freshness-propagates-along-upstream-relations.md)
 - [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](../adr/non-human-verified-accepted-not-counted-as-human.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
+- [再確認待ちの item には、基準時刻より新しい上流を、上流と relation の組ごとに添える](../adr/stale-items-list-newer-upstreams.md)
+- [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](../adr/gap-and-fresh-items-ordered-by-id.md)
