@@ -24,7 +24,6 @@ verified:
 - 時刻は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke new` が `generated.at` に書く形と同じにする
 - `verified` への記録は、`verified` のリストの末尾に要素を 1 つ足すだけとし、既存の要素と、ほかのキーは変えない。`generated` も変えない。`verified` を持たない item には、`verified` のリストを加えて要素を書く
 - `mitodoke verify <item>` も、記録した item を 1 つのコミットにする。件名の形と、コミットのあとに未コミットの変更を残さないことは、item を指定しない `mitodoke verify` と同じにする。コメントを入力できるかはこの要件では定めず、コメントが無いときはコミットの本文を書かない
-- `mitodoke verify <item>` は、指定した item のファイルに未コミットの変更があるときは、記録を拒む
 
 コミットの件名の形は
 [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)
