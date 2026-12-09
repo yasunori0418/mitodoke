@@ -9,7 +9,7 @@ mitigates:
   - "RISK-6dc9612e-725d-4531-91f8-e915194ea1dd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:01:47+09:00"
+  at: "2026-12-09T18:07:03+09:00"
 ---
 
 # new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒み、持たない型ではそれらを省ける

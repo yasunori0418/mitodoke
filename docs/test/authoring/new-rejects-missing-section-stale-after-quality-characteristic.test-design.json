@@ -26,6 +26,17 @@
     },
     {
       "when": {
+        "型が section を持つ": "Y",
+        "型が solution である": "N",
+        "型が risk である": "Y",
+        "--section がある": "N",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "Y"
+      },
+      "then": ["起票を拒む"]
+    },
+    {
+      "when": {
         "型が section を持つ": "N",
         "型が solution である": "Y",
         "型が risk である": "N",
