@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:50:48+09:00"
+  at: "2026-12-09T17:38:24+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:55+09:00"
@@ -20,8 +20,14 @@ verified:
 
 - `mitodoke verify <item>` は、端末で人が確認を入力したときだけ、actor が `human:<id>` で現在時刻を持つ要素を item の `verified` に書く
 - 端末からの実行でないときは、記録を書くことを拒む
+- `verified` への記録は、`verified` のリストの末尾に要素を 1 つ足すだけとし、既存の要素と、ほかのキーは変えない。`generated` も変えない。`verified` を持たない item には、`verified` のリストを加えて要素を書く
+- `mitodoke verify <item>` も、記録した item を 1 つのコミットにする。コミットの件名と本文の形、コミットのあとに未コミットの変更を残さないことは、item を指定しない `mitodoke verify` と同じにする
 - 端末からの実行は、標準入力と標準出力の両方が端末である実行を指す。`mitodoke new` と同じ判定を使う。判定を外す環境変数は持たない
 - 時刻は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke new` が `generated.at` に書く形と同じにする
+
+コミットの件名と本文の形は
+[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)
+が定める。
 
 ## 出典
 
@@ -30,3 +36,6 @@ verified:
 - [verify は、端末で人が確認を入力したときだけ確認の記録を書く](../adr/verify-records-human-only-from-terminal.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
+- [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](../adr/verify-appends-verified-without-changing-other-keys.md)
+- [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
+- [item に生成者・確認の記録・期限のフィールドを持たせる](../adr/generated-verified-stale-after-fields.md)
