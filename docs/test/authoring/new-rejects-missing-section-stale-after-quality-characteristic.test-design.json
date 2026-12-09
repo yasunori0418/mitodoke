@@ -16,8 +16,8 @@
     {
       "when": {
         "型が section を持つ": "Y",
-        "型が solution である": "-",
-        "型が risk である": "-",
+        "型が solution である": "N",
+        "型が risk である": "N",
         "--section がある": "N",
         "--stale-after がある": "-",
         "--quality-characteristic がある": "-"
@@ -26,9 +26,9 @@
     },
     {
       "when": {
-        "型が section を持つ": "-",
+        "型が section を持つ": "N",
         "型が solution である": "Y",
-        "型が risk である": "-",
+        "型が risk である": "N",
         "--section がある": "-",
         "--stale-after がある": "N",
         "--quality-characteristic がある": "-"
@@ -37,10 +37,10 @@
     },
     {
       "when": {
-        "型が section を持つ": "-",
-        "型が solution である": "-",
+        "型が section を持つ": "Y",
+        "型が solution である": "N",
         "型が risk である": "Y",
-        "--section がある": "-",
+        "--section がある": "Y",
         "--stale-after がある": "-",
         "--quality-characteristic がある": "N"
       },
