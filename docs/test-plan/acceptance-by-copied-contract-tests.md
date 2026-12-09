@@ -68,8 +68,8 @@ fixture と同じ期待で確かめる。
 
 揃えるのは次の 3 つで、text 出力の見出しと行の形式は揃えない。
 
-- JSON のキー。報告の節の該当は `results[]` の `status` が `failed` の item で、情報の節と到達率は outturn の
-  エンベロープの `result.info` の下で確かめる
+- JSON のキー。報告の節の該当は `results[]` の item で、情報の節と到達率は outturn のエンベロープの
+  `result.info` の下で確かめる
 - exit code。意味はすべてのサブコマンドに共通の exit code の規則に従う（0 は該当なしか書き込みの成功か使い方の
   表示、1 は該当あり、2 は入力や環境の誤り。人の割り込みによる中断は別の exit code）。exit code 1 になる該当は、
   `status` が `failed` の item として確かめる

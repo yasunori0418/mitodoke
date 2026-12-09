@@ -29,7 +29,8 @@ verified:
 - 文書を表す item の `label` は、文書の `name` にする
 - 文書を表す item には、どのサブコマンドでも、文書のファイルの、設定ファイルのあるディレクトリからの
   相対パスを添える
-- 有効な risk を持たない品質特性を表す item の `key` と `label` は、品質特性の値（モデルの enum の値）にする
+- 有効な risk を持たない品質特性を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、
+  品質特性の値（モデルの enum の値）にする
 - `gap` と `fresh` の文書を表す item は、節ごとに、文書の ID の順に並べる
 - item は、`subject.name` が `documents` の、`results[]` のただ 1 つの要素に置く。`check`・`gap`・
   `fresh` は読むだけのサブコマンドなので、`dryRun` を `true` にし、`changes[]` を出さない

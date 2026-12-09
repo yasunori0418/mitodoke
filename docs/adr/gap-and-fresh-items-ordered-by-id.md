@@ -2,7 +2,7 @@
 id: "ADR-017d042e-623c-4dff-a19f-8a29707bf285"
 type: adr
 name: "gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる"
-description: "gap と fresh の結果の item は節ごとに文書の ID の順に並べ、fresh が再確認待ちの item に添える上流も上流の ID の順に並べる。"
+description: "gap と fresh の結果の文書を表す item は節ごとに文書の ID の順に並べ、fresh が再確認待ちの item に添える上流も上流の ID の順に並べる。"
 section: json-output
 status: stable
 sources:
@@ -34,7 +34,8 @@ generated:
 
 ## 決定
 
-`gap` と `fresh` の結果の item は、節ごとに、文書の ID の順に並べる。
+`gap` と `fresh` の結果の文書を表す item は、節ごとに、文書の ID の順に並べる。文書を表さない、有効な risk を
+持たない品質特性の item の並びは、この決定とは別に決める。
 
 `fresh` が再確認待ちの item に添える上流も、上流の ID の順に並べる。
 
