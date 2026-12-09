@@ -16,7 +16,7 @@ threatens:
   - "REQ-69e3ce56-c0ac-4f84-8c08-072bbaf494e8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:39:10+09:00"
+  at: "2026-12-09T17:55:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:50:17+09:00"
@@ -27,12 +27,14 @@ verified:
 
 ## リスク
 
-`new` が拒むべき起票を受け付ける懸念である。失敗の向きは次の 9 つある。
+`new` が拒むべき起票を受け付ける懸念である。失敗の向きは次の 10 つある。
 
 - [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../requirements/new-location-check.md)
   が破れ、型ごとの置き場所と合わない置き場所に起票する
 - 同じ要件が破れ、test_condition と test_case を `docs/test/<区分>/` の形でない置き場所か、設定に無い区分に
   起票する
+- 同じ要件が破れ、照合を通った置き場所のディレクトリが無いときに起票を拒むか、拒んだ起票で置き場所の
+  ディレクトリを作る
 - [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
   が `new` に課す制約が破れ、`description` の無い起票を受け付ける
 - [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](../requirements/new-slug-filename.md)
