@@ -13,7 +13,7 @@ justifies:
   - "REQ-61d75487-4b5d-4b45-aadc-05c9a0ee6390"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:47:59+09:00"
+  at: "2026-12-09T17:55:38+09:00"
 ---
 # slug は英小文字・数字・ハイフンだけからなる空でない文字列に限る
 
@@ -25,7 +25,7 @@ generated:
 ## 背景
 
 写した契約テストは、空・空白・`../escape`・`a/b`・`UPPER`・`under_score`・`dot.ted` の slug の起票を拒み、
-`a1-b2` を受け付けることを期待する。[item のファイル名を同じディレクトリで一意な slug だけにする](../adr/item-filenames-are-unique-slugs.md)
+`a1-b2` を受け付けることを期待する。[item のファイル名を同じディレクトリで一意な slug だけにする](item-filenames-are-unique-slugs.md)
 は、ファイル名を slug にして同じディレクトリの中で一意にすると決めているが、slug に使える文字を決めていない。
 要件にも定めが無かった。
 
