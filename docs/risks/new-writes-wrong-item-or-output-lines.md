@@ -15,7 +15,7 @@ threatens:
   - "REQ-dde5eee8-1d60-4c78-a6de-e7aaf000e6c6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:23+09:00"
+  at: "2026-12-09T17:47:59+09:00"
 ---
 # new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る
 
@@ -51,9 +51,11 @@ generated:
 
 likelihood は medium とした。どちらの軸も、採点した任意のフィールドの値を落とす向きで見る。変わりやすさは高い。
 受け付けるオプションはモデルのフィールドから決まり、設定で独自のフィールドを足すたびに増える。値の綴りも、続く
-引数と `=` の 2 つがある。見逃しやすさは中くらいである。写した契約テストは、`--name`・`--description`・
-`--section` などの値が frontmatter に入ることを確かめているが、独自のフィールドと任意のフィールドの値は
-確かめていない。
+引数と `=` の 2 つがある。見逃しやすさは低い。写した契約テストは、`--name`・`--description`・`--section` などの
+値が frontmatter に入ることを、`=` の綴りを含めて確かめている。片方だけが高いときは medium とする読み替えの
+規則に当てると medium になる。採点は、同じ `new` の書き込みを扱う
+[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](new-writes-wrong-provenance.md)
+に合わせた。
 
 impact は medium とした。誤った値やファイル名、余分なファイルは出荷物の誤動作だが、item を直すか起票し直せば
 回復できる。書いたファイルは git の差分に残るので、取り消せる。
