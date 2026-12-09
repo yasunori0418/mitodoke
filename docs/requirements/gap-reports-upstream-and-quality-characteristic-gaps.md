@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:54:13+09:00"
+  at: "2026-12-09T17:41:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:40:54+09:00"
@@ -24,12 +24,13 @@ verified:
 
 ## 仕様
 
-`mitodoke gap` は、次の初めの 3 つをつながりの欠けとして報告し、`human_judgement` と `infrastructure_exempt` の
+`mitodoke gap` は、次の初めの 4 つをつながりの欠けとして報告し、`human_judgement` と `infrastructure_exempt` の
 一覧を情報として出す。
 
 - 有効な `requirement` を 1 本も持たない有効な `use_case` を報告する。`deprecated` の `requirement` しか持たない `use_case` も報告する
 - 親の `use_case` がすべて `deprecated` の有効な `requirement` を報告する。有効な親が 1 本でも残っていれば報告しない
 - 有効な `risk` を 1 本も持たない品質特性を報告する。設定で理由とともに対象外にした特性は報告しない
+- `follows` の先の `test_plan` がすべて `deprecated` の有効な `test_case` を報告する。`follows` を 1 本も持たない `test_case` は構造の契約の違反で、`gap` は報告しない
 - `human_judgement` を持つ有効な `test_condition` を、人が最終的に判断するものの一覧として出す。一覧は情報で、[つながりの欠け](../ubiquitous-language/missing-connection.md)には数えない
 - `infrastructure_exempt` を持つ `quality` を、`infrastructure` に `satisfies` されない `quality` として報告しない。`infrastructure_exempt` を持つ有効な `quality` を、仕組みで支えない規範の一覧として出す。一覧は情報で、つながりの欠けには数えない
 - 「有効な」は、`status` が `deprecated` でないことを指し、`draft` を含む
@@ -43,3 +44,4 @@ verified:
 - [risk に ISO/IEC 25010:2023 の品質特性を 1 つ必須で持たせる](../adr/risk-quality-characteristic.md)
 - [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](../adr/test-condition-human-judgement.md)
 - [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](../adr/quality-infrastructure-exempt.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)

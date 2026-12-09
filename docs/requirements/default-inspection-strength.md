@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:54:13+09:00"
+  at: "2026-12-09T17:41:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -50,6 +50,13 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 の制約に加えて、[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](generated-by-format.md)
 が拒む `generated.by` の値も数える。
 
+「ID の置き場所」の項目は、フル ID（`<接頭辞>-<フル UUIDv4>`）を frontmatter の `id` と relation のリストの外に書く
+ことと、8 文字の省略形を書くことを違反にする。H1 見出し、本文、frontmatter のほかのキー、リンク文字列、リンク先の
+パス、コードスパンとコードブロックの中も対象にする。検査するのは、読み込みが item として返したファイルだけである。
+接頭辞は、モデルが持つすべての型の接頭辞とする。8 文字の省略形は、英数字と `-` のどちらにも続かない接頭辞、`-`、
+小文字の 16 進の 8 桁が並び、そのあとに 16 進の文字も `-` も続かない文字列とする。大文字の 16 進は拾わない。
+独自の型が UUID でない ID の形を持つときの扱いは定めない。
+
 つながりの欠けは次のものとする。
 
 - covers されない test_condition
@@ -58,6 +65,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - satisfies されない quality
 - 有効な requirement を持たない有効な use_case
 - 親の use_case がすべて deprecated の有効な requirement
+- follows の先の test_plan がすべて deprecated の有効な test_case
 - 有効な risk を持たない品質特性
 
 見直しの義務は次のものとする。
@@ -81,11 +89,21 @@ generated の更新漏れの本文は、frontmatter の外の行とする。fron
 対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
 比べる。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較では、`# ` で始まる H1 の行と、
-空白だけの差を常に除く。そのほかに除く行は、設定に書いた行の先頭の文字列の一覧のどれかで始まる行と
+空白だけの差を常に除く。コードフェンスの中の行は、`# ` で始まっていても H1 の行とみなさず、比較から除かない。そのほかに除く行は、設定に書いた行の先頭の文字列の一覧のどれかで始まる行と
 する。一覧の既定は空にする。
+
+新しく足した item と削除した item は、generated の更新漏れの対象にしない。改名した item は旧パスの内容と比べる。
+base に同じパスが無い item は、同じ ID を持つ base のファイルを旧パスとし、同じ ID を持つファイルが base に
+無ければ新しく足した item とする。Markdown と対の JSON を一緒に改名して中身が同じなら、本文が変わったと
+みなさない。
 
 `human_judgement` を持つ test_condition の一覧は、人が判断する範囲を示す情報で、3 つの分類のどれにも
 当たらない。
+
+### item
+
+item は、sara-core の読み込みが item として返したファイルとする。どのサブコマンドも、item をこの結果からだけ
+得て、自分でディレクトリを走査しない。`.gitignore` に一致する追跡済みのファイルも、sara-core が読むなら item とする。
 
 ### 有効な item
 
@@ -110,6 +128,11 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - ファイルが読み飛ばされたとき、ドキュメントグラフを読み込むほかのサブコマンド（`new`・`index`・`gap`・
   `fresh`・`matrix`・`verify`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
   `new` と `verify` も書き込みを拒む
+- ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify` は、処理を
+  始めずに、入力の誤りとして exit code 2 で終わる。壊れた参照のほか、接続漏れと `solution` の `stale_after` の
+  欠けでも止まる。この 3 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
+  `check` は、この違反を構造の契約の違反として、強さの設定に従って item で報告する。`new`・`index`・`matrix`・
+  `export` は、この違反では止めない
 - モデルを読めないときと、モデルの install が失敗したときは、`check` とドキュメントグラフを読み込む
   サブコマンドが exit code 2 で終わり、組み込みの型へ戻らない
 - `init` と `model` はグラフを読まないので、これらの規則の対象にしない
@@ -119,12 +142,18 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 
 根拠の決定は次の ADR が持つ。
 
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
+- [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
+- [ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める](../adr/id-placement-check-covers-all-type-prefixes-and-short-form.md)
+- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 - [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+- [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)
+- [更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る](../adr/fenced-lines-not-h1-in-update-check.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
