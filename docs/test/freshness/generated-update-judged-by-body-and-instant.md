@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:03:52+09:00"
+  at: "2026-12-09T18:09:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:36+09:00"
@@ -40,7 +40,7 @@ H1 として除いて見逃す向きである。risk は本文の変更を数え
 
 技法はデシジョンテーブルにする。挙げるかは、本文に数える箇所のどれが変わったかと、`generated.at` が時刻
 として変わったかの組で決まる。本文に数える箇所は 2 つの条件に分け、どれか 1 つが Y で `generated.at` が
-変わっていなければ挙げる。新しく足した item と削除した item は、base と比べる対の JSON（新しく足した `test_condition` のものを含む）を読めないときを除き、ほかの条件に
+変わっていなければ挙げる。新しく足した item と削除した item は、base と比べる対の JSON を読めないときを除き、ほかの条件に
 依らず挙げない。frontmatter の外の行が変わっても、変わった行が比較から除く行だけなら挙げない。
 base と比べる対の JSON を JSON として読めないときは、ほかの条件に依らず、`check` は構造の契約の違反として
 報告し（exit code 1）、`fresh` は exit code 2 で終わる。
@@ -57,6 +57,9 @@ base と比べる対の JSON を JSON として読めないときは、ほかの
 - 2 つの条件がどちらも N の変更: `name`・`description`・`status`・relation・OKF のキーの変更、対の JSON の
   キーの順と空白だけの差、中身が同じまま `test_condition` と一緒に改名した対の JSON
 - `generated.at` の表記だけを書き換えて同じ時刻を指すものは、「時刻として変わった」を N とする
+- base と比べる対の JSON を読めない: 要件が挙げる種類の対の JSON（git の差分に出たもの、改名した `test_condition`
+  のもの、base に無く作業ツリーにあるもの）をそれぞれ選ぶ
+- 新しく足した item か削除した item: 新しく足した item と削除した item をそれぞれ選ぶ
 - 改名した item は、base にある同じ ID の item の旧パスと比べる。コミットした改名と、作業ツリーで動かしただけで
   git が追跡していない改名を、本文に数える箇所が変わり `generated.at` が変わっていない「挙げる」規則で選ぶ。本文の大半を書き換えて
   コミットした改名も選ぶ。
