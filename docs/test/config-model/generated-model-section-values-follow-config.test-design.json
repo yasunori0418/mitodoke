@@ -1,0 +1,26 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "section の値を導く型の種類",
+      "classes": [
+        {
+          "name": "設定が section の値と見出しを持つ組み込みの型",
+          "valid": true
+        },
+        {
+          "name": "設定が section の値を持たない型",
+          "valid": true
+        },
+        {
+          "name": "設定が section の値と見出しを持つ独自の型",
+          "valid": true
+        },
+        {
+          "name": "risk",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}
