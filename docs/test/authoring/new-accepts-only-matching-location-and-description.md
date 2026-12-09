@@ -9,7 +9,7 @@ mitigates:
   - "RISK-6dc9612e-725d-4531-91f8-e915194ea1dd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:42:42+09:00"
+  at: "2026-12-09T17:48:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:53+09:00"
@@ -36,4 +36,4 @@ test_case では、置き場所が `docs/test/<区分>/` の形であり、そ�
 [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) の置き場所の照合と区分の照合、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が `new` に課す `description` の必須から取った。
 区分の 2 つの条件は、型が test_condition か test_case のときだけ働く。そのためほかの型の規則では「-」にする。
 置き場所のディレクトリがあるかの条件は、照合を通った起票でだけ働くので、拒む規則では「-」にする。ディレクトリを
-作る規則は、区分を足したあとに最初の item を起こす場面に当たるので、テスト系の型の規則にした。
+作る規則は、型を問わず働くので、テスト系の型とほかの型の両方に置いた。
