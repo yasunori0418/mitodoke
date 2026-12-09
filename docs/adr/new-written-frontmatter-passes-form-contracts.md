@@ -13,7 +13,7 @@ justifies:
   - "REQ-9e6d6c12-4c70-42fe-a843-98f47bdb2b61"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:23+09:00"
+  at: "2026-12-09T17:47:59+09:00"
 ---
 # new が書く frontmatter は、frontmatter の形、OKF のキーの形と値、OKF に重ねる制約の検査に違反しない
 
@@ -40,7 +40,7 @@ OKF に重ねる制約の 3 つに違反しない。受け入れテストは、`
 ## 根拠
 
 `new` が書いた frontmatter を `check` が失敗にする食い違いを、relation の有無に依らない 3 つの契約に絞って
-防げる。オプションで渡した値は、`new` の書き方と `check` の読み方の両方を通るので、食い違いが入りやすい。
+防げる。
 
 ## 棄却した代替案
 
