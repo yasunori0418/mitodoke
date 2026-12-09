@@ -1,0 +1,48 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "枝を決める段",
+      "classes": [
+        {
+          "name": "根で決める",
+          "valid": true
+        },
+        {
+          "name": "途中の段で決める",
+          "valid": true
+        },
+        {
+          "name": "子の無い item まで降りる",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "子の item をたどる relation",
+      "classes": [
+        {
+          "name": "組み込みの relation",
+          "valid": true
+        },
+        {
+          "name": "設定で伝播を宣言した独自の relation",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "item への届き方",
+      "classes": [
+        {
+          "name": "有効な item だけを経由して届く",
+          "valid": true
+        },
+        {
+          "name": "deprecated の item を経由してしか届かない",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}
