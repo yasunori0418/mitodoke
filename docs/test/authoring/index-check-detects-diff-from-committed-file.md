@@ -8,7 +8,7 @@ mitigates:
   - "RISK-30c42d07-666a-4ed2-904f-4be233bf35c6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:43:18+09:00"
+  at: "2026-12-09T17:54:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:28:52+09:00"
@@ -20,8 +20,8 @@ verified:
 
 `index --check` が、生成した結果とコミットされた `index.md` の差分を該当として報告し、exit code 1 で
 終わることを確かめる。生成の対象に無いのに残っている `index.md` も差分として `failed` の item にし、`changes[]` には
-並べないことを確かめる。見る範囲は、型ごとの置き場所のディレクトリとテストの置き場所の下で、その外にある
-`index.md` は差分にしない。差分が無いときは、該当なしの exit code 0 で終わる。
+並べないことを確かめる。見る範囲は、型ごとの置き場所のディレクトリとテストの置き場所の下（すべての深さ）で、その外に
+ある `index.md` は差分にしない。`--check` の無い実行は、残った `index.md` を消さない。差分が無いときは、該当なしの exit code 0 で終わる。
 
 拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) の `index --check` が差分を見逃して exit code 0 で
 終わる向きで、生成の対象に無いのに残っている `index.md` を見逃す向きを含む。この risk はこの向きで採点されている。差分の判定は `check` の構造の契約の `index.md` の差分と

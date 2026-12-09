@@ -9,7 +9,7 @@ mitigates:
   - "RISK-ebcb52c9-5184-4b17-b952-d92b097a5c54"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:43:18+09:00"
+  at: "2026-12-09T17:54:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:03+09:00"
@@ -41,6 +41,6 @@ equivalence_partitioning を選んだ。因子は、item の frontmatter と置�
 列挙と、[OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../../requirements/okf-key-inspection.md)、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md)、[宣言の無い frontmatter のキーは構造の契約の違反とする](../../requirements/undeclared-frontmatter-keys.md)、[test_case は covers と follows をそれぞれ 1 本以上持たなければならない](../../requirements/test-case-link-contract.md)、[item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../../requirements/type-locations-in-config.md)、[level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../../requirements/risk-matrix-configuration.md)、
 [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](../../requirements/test-design-json-pair.md) から取った。ID の置き場所の違反は、frontmatter の `id` と relation のリストの外に書いたフル ID、H1 見出しに書いたフル ID、
 8 文字の省略形、独自の型の接頭辞のフル ID の 4 つのクラスに分けた。違反でないクラスは、既存の item の `description` の欠け、`generated.at` より前の
-`verified` の要素、小数の秒か Z を持つ時刻、その型が宣言していない OKF のキー、省略形の形に当たらない ID に似た文字列のように、要件が違反にしないと定めた形から取った。
+`verified` の要素、小数の秒か Z を持つ時刻、その型が宣言していない OKF のキー、省略形の形に当たらない ID に似た文字列、item でないファイルに書いた ID のように、要件が違反にしないと定めた形から取った。
 `generated.by` が null かキーが欠けた item のクラスは、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) の「`generated` は `by` と `at` を持つ」から
 取り、この要件の違反として 1 件だけ数える。

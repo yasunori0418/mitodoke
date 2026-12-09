@@ -9,6 +9,7 @@
         { "name": "at が generated.at より前の verified の要素", "valid": true },
         { "name": "小数の秒か Z を持つ時刻", "valid": true },
         { "name": "その型が宣言していない OKF のキー", "valid": true },
+        { "name": "item でないファイルに書いたフル ID か 8 文字の省略形", "valid": true },
         { "name": "英数字か - に続くか、大文字の 16 進を持つか、後ろに 16 進か - が続く、省略形でない文字列", "valid": true },
         { "name": "frontmatter の形の違反", "valid": false },
         { "name": "OKF のキーの形の違反", "valid": false },

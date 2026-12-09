@@ -10,7 +10,7 @@ mitigates:
   - "RISK-9b097a3d-e946-4c81-b940-cca8816b33d2"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:43:18+09:00"
+  at: "2026-12-09T17:54:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:50+09:00"
@@ -53,7 +53,8 @@ exit code 2 で終わること、組み込みの型へ戻らないことを定�
 見逃す誤りは、この展開で拾う。
 
 `sara check` の項目の違反は、`check` では強さに従う構造の契約の違反なので、既定の強さの規則だけを置いた。強さで
-報告に下げたときの `check` の結果は、強さの設定を確かめる test_condition が持つ。`gap`・`fresh`・`verify` の規則は、
+報告に下げたときの `check` の結果は、強さの設定を確かめる test_condition が持つ。違反の条件で選ぶ test_case は、
+`gap`・`fresh`・`verify` の規則のそれぞれで、壊れた参照、接続漏れ、`solution` の `stale_after` の欠けを選ぶ。`gap`・`fresh`・`verify` の規則は、
 強さで報告に下げても止まることを示すために Y と N に分けた。`new`・`index`・`matrix`・`export` は、この違反では
 止まらないことを規則で示す。
 
