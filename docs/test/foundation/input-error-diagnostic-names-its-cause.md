@@ -34,6 +34,6 @@ generated:
 class ごとに、その種類の入力だけが原因で exit code 2 になる実行を 1 つ選ぶ。オプションの class は、未知の
 オプションか、起票を拒む理由になったオプションを渡す。環境変数の class は、起票に要る環境変数を欠いた
 実行を選ぶ。ファイルのパスの class は、読めないファイルを持つ入力を選ぶ。ref の class は、解決できない
-基準のリビジョンを渡す。exit code 2 で終わらない実行の exit code は
+基準のリビジョンを渡す。これらの実行が exit code 2 で終わること自体は
 [どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる](subcommand-common-interface.md)
 が確かめる。

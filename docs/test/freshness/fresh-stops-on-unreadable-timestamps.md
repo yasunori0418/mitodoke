@@ -34,4 +34,6 @@ generated:
 item に分けた。`deprecated` の item の値は `fresh` の判定に使わないので、どちらの class も `valid` は true にした。
 
 読めない形の 5 つの class は、有効な item に 1 つずつ持たせて展開し、どれも exit code 2 で終わり、一覧を出さない
-ことを確かめる。`deprecated` の class は、読めない形の 1 つと組み、`fresh` が止まらないことを確かめる。
+ことを確かめる。5 つのうち少なくとも 1 つは `draft` の item に持たせる。どれも読める形の class は有効な item と
+組み、`fresh` が止まらないことを確かめる。`deprecated` の class は、読めない形の 1 つと組み、`fresh` が止まらない
+ことを確かめる。
