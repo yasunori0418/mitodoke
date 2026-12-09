@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:09+09:00"
+  at: "2026-12-09T18:12:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:33+09:00"
@@ -21,7 +21,7 @@ verified:
 ## 仕様
 
 - `mitodoke.yaml` には、`human:<id>` の `<id>` を取るコマンドを定義できる（例: `gh api user --jq .login`、`git config user.name`）
-- `mitodoke verify` は、端末での確認のあと、そのコマンドを実行する人の環境で実行し、その出力から `<id>` を取る
+- `mitodoke verify` は、端末からの実行であることを確かめたあと、item を表示する前に、そのコマンドを実行する人の環境で実行し、その出力から `<id>` を取る
 - 拒む規則を当てる前に、出力の末尾の改行を 1 つだけ取り除く。末尾の CRLF は 1 つの改行として取り除く
 - 取り除いたあとの出力が空のとき、複数行のとき、`"`・`\`・改行を含むとき、またはコマンドが失敗したときは、何も書かずにエラーで終わる。改行が 2 つ続いて終わる出力は、改行が 1 つ残るので拒む
 - 取り除いたあとに残る CR は、LF と同じく改行として拒む
@@ -31,3 +31,4 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](../adr/human-id-from-command-output-after-one-trailing-newline.md)
+- [人の識別子は、端末からの実行であることを確かめたあと、item を表示する前に取る](../adr/human-id-taken-before-showing-items.md)
