@@ -29,7 +29,7 @@ verified:
 - 日数 N の間隔を設定した型の有効な item のうち、`stale_after` が「起点 + N 日」より先のものを報告する。起点は `generated.at` 以降の最新の `human:` の `verified` の時刻で、無ければ `generated.at` とする。間隔を設定していない型は検査しない
 - 設定ファイルは、型ごとの `stale_after` の間隔（日数）を持つ。`mitodoke init` が作る設定ファイルは、`solution` の間隔を 90 日にする
 - `stale_after` を持たない item は、期限切れと間隔の超過のどちらでも検査しない
-- `mitodoke fresh` は、有効な item が判定に使う `generated.at`・`verified[].at`・`stale_after` を時刻として読めないとき、`generated` が無いとき、`verified` がリストでないときは、処理を始めずに exit code 2 で終わる。`check` は同じ入力を構造の契約の違反として報告する
+- `fresh` は、有効な item が判定に使う `generated.at`・`verified[].at`・`stale_after` を時刻として読めないとき、`generated` が無いとき、`verified` がリストでないときは、処理を始めずに exit code 2 で終わる。`check` は同じ入力を構造の契約の違反として報告する
 - 「有効な」は、`status` が `deprecated` でないことを指し、`draft` を含む
 
 ## 出典
