@@ -15,7 +15,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:28:24+09:00"
+  at: "2026-12-09T17:42:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:49:39+09:00"
@@ -35,7 +35,8 @@ verified:
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md)
   が区分ごとの見出しを区分の一覧から導くことに反し、区分の節が欠けるか、一覧に無い節が出る
 - [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
-  の `index --check` が、生成した結果とコミットされた `index.md` の差分を見逃し、exit code 0 で終わる
+  の `index --check` が、生成した結果とコミットされた `index.md` の差分を見逃し、exit code 0 で終わる。生成の対象に
+  無いのに残っている `index.md` を見逃す向きもここに入る
 
 最も重い向きは、`--check` が差分を見逃す向きで、この risk はこの向きで採点する。見逃すと、置き場所や
 区分を変えたあとの古い `index.md` が CI を通って残り、利用者は古い一覧から item を探すことになる。
