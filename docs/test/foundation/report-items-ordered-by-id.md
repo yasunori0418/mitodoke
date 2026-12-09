@@ -1,0 +1,32 @@
+---
+id: "TC-2c713fe0-aad6-4fde-b74d-2afb7beffd30"
+type: test_condition
+name: "gap と fresh の文書を表す結果の item は、節ごとに文書の ID の順に並ぶ"
+description: "gap と fresh の文書を表す結果の item は、節ごとに文書の ID の順に並ぶ"
+technique: equivalence_partitioning
+status: stable
+mitigates:
+  - "RISK-aef109fb-1e12-4363-948f-c67492e957f5"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-09T17:41:39+09:00"
+---
+
+# gap と fresh の文書を表す結果の item は、節ごとに文書の ID の順に並ぶ
+
+## 検証のテーマ
+
+`gap` と `fresh` の結果エンベロープで、文書を表す item が節ごとに文書の ID の順に並ぶことを確かめる。
+[check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md)
+は、`gap` と `fresh` の文書を表す item を、節ごとに文書の ID の順に並べることを定める。
+
+[結果エンベロープの形がサブコマンドによって食い違う](../../risks/envelope-shape-diverges-across-subcommands.md)
+の向きのうち、「`gap` と `fresh` の文書を表す item が、節ごとに文書の ID の順に並ばない」を拾う。
+
+## テスト設計
+
+技法は `equivalence_partitioning` にした。並びの規則はサブコマンドと節によらず 1 つなので、因子の水準を 1 つずつ
+確かめれば足りる。因子はサブコマンドと節の 2 つで、どの水準も入力として有効である。
+
+fixture は、文書の ID の順とファイル名の順が食い違う文書で組む。2 つの順が一致する fixture では、ファイル名の
+順に並べる誤りが結果に表れない。

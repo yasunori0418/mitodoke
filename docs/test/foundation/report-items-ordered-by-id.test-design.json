@@ -1,0 +1,19 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "サブコマンド",
+      "classes": [
+        { "name": "gap", "valid": true },
+        { "name": "fresh", "valid": true }
+      ]
+    },
+    {
+      "name": "節",
+      "classes": [
+        { "name": "1 つの節に文書の該当が 2 件以上ある", "valid": true },
+        { "name": "2 つ以上の節に文書の該当がある", "valid": true }
+      ]
+    }
+  ]
+}

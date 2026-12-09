@@ -6,7 +6,8 @@
       "classes": [
         { "name": "文書", "valid": true },
         { "name": "読み飛ばされたファイル", "valid": true },
-        { "name": "書いたファイル", "valid": true }
+        { "name": "書いたファイル", "valid": true },
+        { "name": "有効な risk を持たない品質特性", "valid": true }
       ]
     },
     {
