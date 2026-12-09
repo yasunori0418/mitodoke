@@ -32,6 +32,12 @@ generated:
 要件の到達率の定義から取った。
 
 展開では、規則を 3 つの到達率のそれぞれに当てる。`test_plan` は免除の欄を持たないので、免除の条件は N だけを
-選ぶ。「連鎖が末端まで届く」の N には、途中の `risk`・`test_condition`・`test_case` が `deprecated` の連鎖と、
-`design` を経由してだけ届く `requirement` を選ぶ。比を丸めないことは、分母が 3 で分子が 1 の fixture で、比が
-1/3 と一致することで確かめる。分母が 0 の規則は、item が 0 件のグラフと、すべての item が免除のグラフで選ぶ。
+選ぶ。「連鎖が末端まで届く」の N には、途中の `risk`・`test_condition`・`test_case` が `deprecated` の連鎖、
+`design` を経由してだけ届く `requirement`、`deprecated` の `infrastructure` にだけ `satisfies` される `quality` を
+選ぶ。比を丸めないことは、分母が 3 で分子が 1 の fixture で、比が 1/3 と一致することで確かめる。分母が 0 の規則は、
+item が 0 件のグラフ、すべての item が免除のグラフ、すべての item が `deprecated` のグラフで選ぶ。値は
+`result.info` の `reach` の下の `total`・`reached`・`ratio` のキーで確かめる。
+
+exit code を変えないことは、つながりの欠けがほかに無く、どの `test_case` にも `follows` されない `test_plan` だけで
+到達率が 1 未満になるグラフで、exit code 0 で終わることで確かめる。ほかの N の例は、つながりの欠けも同時に生むので
+exit code 1 になり、到達率で exit code を変える誤りと区別できない。
