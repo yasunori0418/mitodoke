@@ -52,8 +52,8 @@
         "型が solution である": "N",
         "型が risk である": "N",
         "--section がある": "Y",
-        "--stale-after がある": "-",
-        "--quality-characteristic がある": "-"
+        "--stale-after がある": "N",
+        "--quality-characteristic がある": "N"
       },
       "then": ["起票する"]
     },
@@ -62,9 +62,9 @@
         "型が section を持つ": "N",
         "型が solution である": "Y",
         "型が risk である": "N",
-        "--section がある": "-",
+        "--section がある": "N",
         "--stale-after がある": "Y",
-        "--quality-characteristic がある": "-"
+        "--quality-characteristic がある": "N"
       },
       "then": ["起票する"]
     },
@@ -74,7 +74,7 @@
         "型が solution である": "N",
         "型が risk である": "Y",
         "--section がある": "Y",
-        "--stale-after がある": "-",
+        "--stale-after がある": "N",
         "--quality-characteristic がある": "Y"
       },
       "then": ["起票する"]
@@ -84,9 +84,9 @@
         "型が section を持つ": "N",
         "型が solution である": "N",
         "型が risk である": "N",
-        "--section がある": "-",
-        "--stale-after がある": "-",
-        "--quality-characteristic がある": "-"
+        "--section がある": "N",
+        "--stale-after がある": "N",
+        "--quality-characteristic がある": "N"
       },
       "then": ["起票する"]
     }
