@@ -9,7 +9,7 @@ mitigates:
   - "RISK-4a3f5500-55ca-4930-9bc9-34bfa416b055"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:18:51+09:00"
+  at: "2026-12-09T18:13:07+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:02+09:00"
@@ -20,8 +20,9 @@ verified:
 
 [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md)
 の拒む条件で、末尾の改行を 1 つ除いたあとの識別子のコマンドの出力が空・複数行・`"` や `\` を含むか、
-コマンドが失敗したとき、`verify` が item に何も書かずにエラーで終わることを確かめる。末尾の改行（CRLF を
-含む）を 1 つだけ除いて受け付けることも確かめる。
+コマンドが失敗したとき、`verify` が item に何も書かずにエラーで終わることを確かめる。要件の仕様の 2 つめの項目
+のとおり識別子は item を表示する前に取るので、拒む class では item を 1 つも表示しないことも確かめる。末尾の
+改行（CRLF を含む）を 1 つだけ除いて受け付けることも確かめる。
 
 拾う失敗の向きは、
 [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](../../risks/verify-corrupts-item-or-writes-wrong-record.md)
