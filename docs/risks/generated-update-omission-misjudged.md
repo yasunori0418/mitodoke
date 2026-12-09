@@ -14,7 +14,7 @@ threatens:
   - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:42:18+09:00"
+  at: "2026-12-09T17:54:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:51:42+09:00"
@@ -34,7 +34,7 @@ generated の更新漏れ（基準のリビジョンとの差分で本文が変�
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)
 と
 [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
-は、同じ規則で本文の範囲と基準のリビジョンが無い実行を定める。失敗の向きは次の 7 つある。
+は、同じ規則で本文の範囲と基準のリビジョンが無い実行を定める。失敗の向きは次の 8 つある。
 
 - `test_condition` の対の JSON の変化（追加と削除、git が追跡していない JSON を含む）を本文に数えず、
   更新漏れを見逃す
@@ -43,8 +43,8 @@ generated の更新漏れ（基準のリビジョンとの差分で本文が変�
 - `generated.at` の表記だけを書き換えて同じ時刻を指すときに、`generated.at` が変わったとみなし、
   更新漏れを見逃す
 - 基準のリビジョンを渡さない実行で、検査しなかったことを `check` と `fresh` の結果に記録しない
-- 新しく足した item か削除した item を挙げるか、改名した item を base にある同じ ID の item で見つけずに新しく
-  足した item として外し、更新漏れを見逃す
+- 新しく足した item か削除した item を挙げ、余分に報告する
+- 改名した item を base にある同じ ID の item で見つけずに新しく足した item として外し、更新漏れを見逃す
 - コードフェンスの中の `# ` で始まる行を H1 の行として比較から除き、更新漏れを見逃す
 
 最も重い向きは、本文の変更を数えずに更新漏れを見逃す向きで、この risk はこの向きで採点する。見逃した
