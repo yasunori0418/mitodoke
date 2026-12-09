@@ -31,6 +31,7 @@
         { "name": "deprecated でない supersedes の先", "valid": false },
         { "name": "frontmatter の id と relation のリストの外に書いたフル ID", "valid": false },
         { "name": "H1 見出しに書いたフル ID", "valid": false },
+        { "name": "コードスパンかコードブロックの中に書いたフル ID", "valid": false },
         { "name": "8 文字の省略形", "valid": false },
         { "name": "独自の型の接頭辞のフル ID を本文に持つ item", "valid": false },
         { "name": "生成し直した結果と食い違う index.md", "valid": false },
