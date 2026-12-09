@@ -9,7 +9,7 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:26:23+09:00"
+  at: "2026-12-09T18:31:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:38+09:00"
@@ -35,7 +35,7 @@ verified:
 - 区分の `index.md` は、test_condition と test_case の 2 つの見出しを item が無くても出す
 - 設定が `section` の値と見出しを持つ型だけが節に分かれ、同じ値でも型ごとに設定した見出しが使われる
 - risk の `index.md` の節は、区分の名前を見出しにして区分の一覧の順に並ぶ
-- `section` の節に分けた `index.md` は、item の無い節を出さない。どの節にも item が無い型の `index.md` は題だけになる
+- `section` の節に分けた `index.md` は、item の無い節を出さない。deprecated の item も含めて item を 1 件も持たない型の `index.md` は題だけになる
 - 節の中、節に分けない型の並び、末尾の節のそれぞれで、行がファイル名のバイト順に並ぶ。fixture には、バイト順と、
   大文字と小文字を区別しない順とで並びが分かれるファイル名の item を置く
 
