@@ -16,7 +16,7 @@ threatens:
   - "REQ-22777b11-c3be-4c74-b4f6-49885253b6e1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:15:19+09:00"
+  at: "2026-12-09T18:26:23+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:49:39+09:00"
@@ -55,9 +55,13 @@ verified:
 likelihood は low とした。変わりやすさは低い。この risk が扱う規則は、見出しを置き場所と区分の表から引く
 ことと、生成した結果をコミットされたファイルと比べることである。比べ方は `index --check` と、`check` の
 構造の契約の `index.md` の差分が共有する。共有しても、2 つのサブコマンドが差分があるかという分岐の無い
-1 つの判定を呼ぶだけなので、低いと読む。見逃しやすさも低い。
+1 つの判定を呼ぶだけなので、低いと読む。
+[index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](../requirements/index-md-shape.md)
+が定める 1 行の形・節・並び・末尾の節の規則は、生成した `index.md` を読めば分かる向きに入り、採点した向きの
+変わりやすさには数えない。見逃しやすさも低い。
 写した `dev/tests/okf-index.sh` は、`docs/test/` の区分の節、risk を区分の節に分けること、表に無い
-`section` の値で生成を止めること、ファイル名順の並び、`--check` が食い違うパスを出して exit code 1 で
+`section` の値で生成を止めること、ファイル名順の並び、1 行の形と角括弧のエスケープ、説明に使う段落、
+用語の別言語の名前、deprecated の item の末尾の節、`--check` が食い違うパスを出して exit code 1 で
 終わることを確かめている。
 
 impact は medium とした。古い `index.md` は出荷物の誤動作だが、生成し直せば回復できる。
