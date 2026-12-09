@@ -1,0 +1,47 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "判定に使う値の形",
+      "classes": [
+        {
+          "name": "generated.at・verified[].at・stale_after を時刻として読め、verified がリストである",
+          "valid": true
+        },
+        {
+          "name": "generated が無い",
+          "valid": false
+        },
+        {
+          "name": "generated.at を時刻として読めない",
+          "valid": false
+        },
+        {
+          "name": "verified がリストでない",
+          "valid": false
+        },
+        {
+          "name": "verified[].at を時刻として読めない",
+          "valid": false
+        },
+        {
+          "name": "stale_after を時刻として読めない",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "値を持つ item の status",
+      "classes": [
+        {
+          "name": "有効（stable か draft）",
+          "valid": true
+        },
+        {
+          "name": "deprecated",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "exit code 2 の原因になった入力の種類",
+      "classes": [
+        {
+          "name": "オプション",
+          "valid": false
+        },
+        {
+          "name": "環境変数",
+          "valid": false
+        },
+        {
+          "name": "ファイルのパス",
+          "valid": false
+        },
+        {
+          "name": "ref",
+          "valid": false
+        }
+      ]
+    }
+  ]
+}
