@@ -9,7 +9,7 @@ mitigates:
   - "RISK-915697df-42e9-4d4e-baa3-72153ff25268"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:22:43+09:00"
+  at: "2026-12-09T17:43:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:11+09:00"
@@ -31,6 +31,6 @@ verified:
 
 判定する item と辺の相手の item が有効かの組み合わせで、挙げるか数えるかが決まるので、decision_table を
 選んだ。条件と動作は、[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md) の有効な item の定めと、[ドキュメントグラフの読み込みを 1 つの結果にまとめる](../../design/unified-graph-loading.md) の有効な item の判定から取った。
-展開では、mitigates されない risk、follows の無い test_case、有効な requirement を持たない use_case、親が
+展開では、mitigates されない risk、follows の先がすべて `deprecated` の test_case、有効な requirement を持たない use_case、親が
 すべて `deprecated` の requirement、有効な risk を持たない品質特性などの各節に規則を当てる。`draft` の
 item を有効の側に置くケースも含める。
