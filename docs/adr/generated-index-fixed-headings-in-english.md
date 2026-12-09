@@ -16,7 +16,7 @@ references:
   - "ADR-c158253e-34e3-491b-b4d7-067bc4dceb25"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:16:54+09:00"
+  at: "2026-12-09T18:26:23+09:00"
 ---
 # 生成する index.md の、設定から導かない固定の文言を英語にする
 
@@ -53,7 +53,7 @@ generated:
 末尾の節を「廃止」の意味の語で呼ばないのは、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md) と同じ理由による。`deprecated` は置き換えられた
 決定のほかに、棄却した提案も含む。
 
-設定の見出しを英語以外で書いた製品では、1 つの `index.md` に設定の言語の見出しと英語の見出しが混ざる。
+この決定の裏側として、設定の見出しを英語以外で書いた製品では、1 つの `index.md` に設定の言語の見出しと英語の見出しが混ざる。
 
 ## 棄却した代替案
 

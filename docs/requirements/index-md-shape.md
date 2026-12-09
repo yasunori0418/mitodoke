@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:14:12+09:00"
+  at: "2026-12-09T18:26:23+09:00"
 ---
 # index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する
 
@@ -38,10 +38,10 @@ generated:
   ファイルにする
 - `description` を持つ item は、リンクの後ろに ` - ` で `description` を続ける。`description` を持たない
   item は、本文の最初の段落で代用する
-- `description` も本文の段落も持たない item の行は、` - ` と説明を省き、リンクだけにする。`adr` の行は
-  行末の `status` を残す
 - `adr` の item の行は、行末に ` (<status>)` の形で `status` を添える。ほかの型の行には `status` を
   添えない
+- `description` も本文の段落も持たない item の行は、` - ` と説明を省き、リンクだけにする。`adr` の行は
+  行末の `status` を残す
 - リンク文字列の角括弧（`[` と `]`）は、バックスラッシュでエスケープする。用語に添える別言語の名前の
   角括弧も同じにする
 - ubiquitous_term の行のリンク文字列は、設定で選んだ言語の名前を持つ語では `name（<別言語の名前>）` にし、
