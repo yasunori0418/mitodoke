@@ -9,7 +9,7 @@ mitigates:
   - "RISK-6dc9612e-725d-4531-91f8-e915194ea1dd"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:22:39+09:00"
+  at: "2026-12-09T17:42:42+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:53+09:00"
@@ -22,7 +22,8 @@ verified:
 `new` が、型ごとの置き場所と合い、`description` を持つ起票だけを受け付けることを確かめる。置き場所の照合は
 [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) が、`description` の必須は
 [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が定める。test_condition と
-test_case では、置き場所が `docs/test/<区分>/` の形であり、その区分が設定にあることも条件になる。
+test_case では、置き場所が `docs/test/<区分>/` の形であり、その区分が設定にあることも条件になる。照合を通った置き場所の
+ディレクトリが無ければ、ディレクトリを作って起票することも確かめる。拒んだ起票ではディレクトリを作らない。
 
 拾う失敗の向きは、[new が置き場所の不一致、設定に無い区分、description の無い起票を受け付ける](../../risks/new-accepts-wrong-location-or-missing-description.md) の 3 つである。型ごとの置き場所と合わない置き場所への起票、
 `docs/test/<区分>/` の形でない置き場所か設定に無い区分への起票、`description` の無い起票である。この risk は
@@ -34,3 +35,5 @@ test_case では、置き場所が `docs/test/<区分>/` の形であり、そ�
 規則は条件の組み合わせで起票するか拒むかが決まるので、decision_table を選んだ。条件は
 [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) の置き場所の照合と区分の照合、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が `new` に課す `description` の必須から取った。
 区分の 2 つの条件は、型が test_condition か test_case のときだけ働く。そのためほかの型の規則では「-」にする。
+置き場所のディレクトリがあるかの条件は、照合を通った起票でだけ働くので、拒む規則では「-」にする。ディレクトリを
+作る規則は、区分を足したあとに最初の item を起こす場面に当たるので、テスト系の型の規則にした。

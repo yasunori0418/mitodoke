@@ -1,0 +1,12 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "起票する型",
+      "classes": [
+        { "name": "adr", "valid": true },
+        { "name": "adr のほかの型", "valid": true }
+      ]
+    }
+  ]
+}

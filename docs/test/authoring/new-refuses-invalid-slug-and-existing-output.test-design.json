@@ -1,0 +1,27 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "slug",
+      "classes": [
+        { "name": "英小文字・数字・ハイフンだけの値", "valid": true },
+        { "name": "先頭か末尾がハイフンの値", "valid": true },
+        { "name": "index で始まるほかの値", "valid": true },
+        { "name": "空の値", "valid": false },
+        { "name": "空白を含む値", "valid": false },
+        { "name": "パスの区切りを含む値", "valid": false },
+        { "name": "英大文字を含む値", "valid": false },
+        { "name": "下線を含む値", "valid": false },
+        { "name": "ドットを含む値", "valid": false },
+        { "name": "index", "valid": false }
+      ]
+    },
+    {
+      "name": "出力先",
+      "classes": [
+        { "name": "出力先のファイルが無い", "valid": true },
+        { "name": "出力先のファイルが既にある", "valid": false }
+      ]
+    }
+  ]
+}

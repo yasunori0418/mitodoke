@@ -1,0 +1,29 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "frontmatter の値を渡すオプション",
+      "classes": [
+        { "name": "--name", "valid": true },
+        { "name": "--description", "valid": true },
+        { "name": "-d", "valid": true },
+        { "name": "モデルの組み込みのフィールドのオプション", "valid": true },
+        { "name": "設定で加えた独自のフィールドのオプション", "valid": true }
+      ]
+    },
+    {
+      "name": "値の綴り",
+      "classes": [
+        { "name": "オプションに続く引数", "valid": true },
+        { "name": "オプションの直後の = に続く値", "valid": true }
+      ]
+    },
+    {
+      "name": "--name の有無",
+      "classes": [
+        { "name": "--name がある", "valid": true },
+        { "name": "--name が無い", "valid": true }
+      ]
+    }
+  ]
+}

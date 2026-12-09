@@ -1,0 +1,94 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "型が section を持つ",
+    "型が solution である",
+    "型が risk である",
+    "--section がある",
+    "--stale-after がある",
+    "--quality-characteristic がある"
+  ],
+  "actions": [
+    "起票する",
+    "起票を拒む"
+  ],
+  "rules": [
+    {
+      "when": {
+        "型が section を持つ": "Y",
+        "型が solution である": "-",
+        "型が risk である": "-",
+        "--section がある": "N",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "-"
+      },
+      "then": ["起票を拒む"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "-",
+        "型が solution である": "Y",
+        "型が risk である": "-",
+        "--section がある": "-",
+        "--stale-after がある": "N",
+        "--quality-characteristic がある": "-"
+      },
+      "then": ["起票を拒む"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "-",
+        "型が solution である": "-",
+        "型が risk である": "Y",
+        "--section がある": "-",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "N"
+      },
+      "then": ["起票を拒む"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "Y",
+        "型が solution である": "N",
+        "型が risk である": "N",
+        "--section がある": "Y",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "-"
+      },
+      "then": ["起票する"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "N",
+        "型が solution である": "Y",
+        "型が risk である": "N",
+        "--section がある": "-",
+        "--stale-after がある": "Y",
+        "--quality-characteristic がある": "-"
+      },
+      "then": ["起票する"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "Y",
+        "型が solution である": "N",
+        "型が risk である": "Y",
+        "--section がある": "Y",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "Y"
+      },
+      "then": ["起票する"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "N",
+        "型が solution である": "N",
+        "型が risk である": "N",
+        "--section がある": "-",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "-"
+      },
+      "then": ["起票する"]
+    }
+  ]
+}

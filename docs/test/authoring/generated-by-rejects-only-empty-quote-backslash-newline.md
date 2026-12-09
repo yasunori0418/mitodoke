@@ -10,7 +10,7 @@ mitigates:
   - "RISK-ebcb52c9-5184-4b17-b952-d92b097a5c54"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:02:11+09:00"
+  at: "2026-12-09T17:42:42+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:41+09:00"
@@ -26,10 +26,11 @@ verified:
 だけで、空白だけの値は受け付ける。拒む値と 2 か所の判定は
 [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) が定める。`generated.by` が null の item とキーが欠けた item は、空の値に数えず、
 [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md)
-の違反として数えるので、この条件では扱わない。
+の違反として数えるので、この条件では扱わない。`new` が受け付けた値は、`generated.at` の値とともに二重引用符で
+囲んで書くことも確かめる。書き方は [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](../../requirements/generated-by-source.md) が定める。
 
 拾う失敗の向きは、[new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) のうち、拒むべき値を書く向きと、拒むべきでない値で起票を拒むか書式で
-判定を分ける向きである。前者でこの risk は採点されている。あわせて [check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) のうち、`check` が
+判定を分ける向きと、`generated` の値を二重引用符で囲まずに書く向きである。初めの向きでこの risk は採点されている。あわせて [check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](../../risks/structural-violation-passes-check.md) のうち、`check` が
 既存の item の拒む値を見逃す向きを拾う。
 
 ## テスト設計
@@ -39,4 +40,5 @@ equivalence_partitioning を選んだ。クラスは [generated.by は自由な�
 [new が generated.by の出どころの優先順位か、拒む値の判定を誤る](../../risks/new-writes-wrong-provenance.md) が挙げる拒むべきでない値（スラッシュや空白を含む値）から取った。空白だけの値は、空の値を長さ 0 の文字列
 だけとする要件の定めから、有効のクラスにした。
 各クラスを、`new` の入力と、`check` が検査する既存の item の 2 つの経路に当てる。経路は valid の区別を
-持たないので、因子にしていない。
+持たないので、因子にしていない。受け付けた値を二重引用符で囲んで書くことは、有効のクラスの `new` の起票の結果として
+確かめるので、因子にしていない。
