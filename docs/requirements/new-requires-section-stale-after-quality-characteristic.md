@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:23+09:00"
+  at: "2026-12-09T17:47:58+09:00"
 ---
 # new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒む
 
@@ -18,7 +18,8 @@ generated:
 - `new` は、`section` を持つ型の起票で `--section` が無ければ、起票を拒む
 - `solution` の起票で `--stale-after` が無ければ、起票を拒む
 - `risk` の起票で `--quality-characteristic` が無ければ、起票を拒む
-- これらのフィールドを持たない型の起票では、これらのオプションを省いても拒まない
+- `section` を持たない型では `--section` を、`solution` のほかの型では `--stale-after` を、`risk` のほかの型では
+  `--quality-characteristic` を省いても、起票を拒まない
 
 ## 出典
 
