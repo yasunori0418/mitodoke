@@ -4,7 +4,7 @@ type: adr
 name: "exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする"
 description: "exit code の 0・1・2 の意味と、1 を返す 3 つの場合を、サブコマンドごとの要件に散らさず、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置く。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -13,14 +13,18 @@ justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:56:13+09:00"
+  at: "2026-12-09T17:38:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:51:31+09:00"
 ---
 # exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする
 
-- ステータス: stable
+> **廃止（2026-12-09）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](single-cli-with-subcommands.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](scan-skips-fail-check-and-block-graph-commands.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
