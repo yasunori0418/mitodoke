@@ -41,6 +41,10 @@
         {
           "name": "deprecated の item を経由してしか届かない",
           "valid": true
+        },
+        {
+          "name": "deprecated の item を経由する経路と、有効な item だけの経路の両方で届く",
+          "valid": true
         }
       ]
     }

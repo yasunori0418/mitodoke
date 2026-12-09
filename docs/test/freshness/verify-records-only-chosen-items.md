@@ -22,7 +22,7 @@ verified:
 の対話の実行でも、人が記録すると選んだ item にだけ人の確認を書き、表示しただけの item や飛ばした item には
 書かないことを確かめる。
 コメントのエディタを開くのは記録すると選んだ item だけであること、対話の中断を選んだときに残りの item を
-表示しないことも確かめる。
+表示せず、exit code 0 で終わることも確かめる。
 
 拾う失敗の向きは、
 [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](../../risks/verify-corrupts-item-or-writes-wrong-record.md)
