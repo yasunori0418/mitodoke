@@ -9,7 +9,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:28+09:00"
+  at: "2026-12-09T18:15:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:10+09:00"
@@ -22,6 +22,9 @@ verified:
 
 mitodoke は、適用先の製品の model.yaml と sara.toml を、設定ファイルから生成する。生成物は
 コミットし、設定ファイルから生成し直した結果と差分が無いことを CI で確かめる。
+
+設定ファイルは、型ごとに `section` の値と、値ごとの見出しを持つ。生成する model.yaml は、その型の
+`section` に設定の値だけを許す。
 
 生成する sara.toml は、次の 3 つだけを持つ。
 
