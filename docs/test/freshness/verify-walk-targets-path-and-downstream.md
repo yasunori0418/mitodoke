@@ -34,3 +34,5 @@ test_case を起こせば足りる。どの class も入力として有効なの
 子の item をたどる relation で、組み込みの relation と、設定で伝播を宣言した独自の relation に分ける。もう 1 つは
 item への届き方で、有効な item だけを経由して届く、`deprecated` の item を経由してしか届かない、`deprecated` の
 item を経由する経路と有効な item だけの経路の両方で届くに分ける。両方で届く item は確認の対象に含まれる。
+途中の段で決める test_case では、経路の上の item が、選んだ item の下流でない子を持つように選び、その子が
+確認の対象に入らないことを確かめる。
