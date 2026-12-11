@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:42:58+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:39+09:00"
 ---
 # verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く
 
