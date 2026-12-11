@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:04+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:54+09:00"
 ---
 # 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
 
