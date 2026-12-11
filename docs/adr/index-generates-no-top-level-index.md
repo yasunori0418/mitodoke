@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:28+09:00"
 ---
 # 製品の index は最上位の目次の index.md を生成しない
 
