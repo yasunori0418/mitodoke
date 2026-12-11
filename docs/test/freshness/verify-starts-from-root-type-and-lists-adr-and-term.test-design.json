@@ -1,0 +1,35 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "起点の型",
+      "classes": [
+        {
+          "name": "solution",
+          "valid": true
+        },
+        {
+          "name": "adr",
+          "valid": true
+        },
+        {
+          "name": "ubiquitous_term",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "一覧での選び方",
+      "classes": [
+        {
+          "name": "すべて",
+          "valid": true
+        },
+        {
+          "name": "1 本",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}
