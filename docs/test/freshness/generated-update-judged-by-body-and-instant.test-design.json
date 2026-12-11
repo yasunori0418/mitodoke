@@ -5,33 +5,38 @@
     "frontmatter の外の行の変化が比較から除く行だけである",
     "対の JSON の中身が変わったか、対の JSON が加わるか消えた",
     "generated.at が時刻として変わった",
-    "base と比べる対の JSON を JSON として読めない"
+    "base と比べる対の JSON を JSON として読めない",
+    "新しく足した item か削除した item である"
   ],
   "actions": ["更新漏れとして挙げる", "挙げない", "失敗にする（check は構造の契約の違反で exit code 1、fresh は exit code 2）"],
   "rules": [
     {
-      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "N", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "N", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "N" },
       "then": ["更新漏れとして挙げる"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "Y", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "Y", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "N" },
       "then": ["更新漏れとして挙げる"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "N", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "N", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "N" },
       "then": ["挙げない"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "Y", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "Y", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "N" },
       "then": ["挙げない"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "Y", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N" },
+      "when": { "frontmatter の外の行が変わった": "Y", "frontmatter の外の行の変化が比較から除く行だけである": "Y", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "N", "generated.at が時刻として変わった": "N", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "N" },
       "then": ["挙げない"]
     },
     {
-      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "Y" },
+      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "Y", "新しく足した item か削除した item である": "-" },
       "then": ["失敗にする（check は構造の契約の違反で exit code 1、fresh は exit code 2）"]
+    },
+    {
+      "when": { "frontmatter の外の行が変わった": "-", "frontmatter の外の行の変化が比較から除く行だけである": "-", "対の JSON の中身が変わったか、対の JSON が加わるか消えた": "-", "generated.at が時刻として変わった": "-", "base と比べる対の JSON を JSON として読めない": "N", "新しく足した item か削除した item である": "Y" },
+      "then": ["挙げない"]
     }
   ]
 }

@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:54:13+09:00"
+  at: "2026-12-09T17:41:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-01T21:59:53+09:00"
@@ -41,4 +41,4 @@ mitodoke は、`test_condition` の置き場所にある `<slug>.test-design.jso
 根拠の決定は次の ADR が持つ。
 
 - [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](../adr/test-design-factors-in-paired-json.md)
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)

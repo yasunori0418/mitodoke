@@ -15,7 +15,7 @@ threatens:
   - "REQ-f319e7d0-8a0b-4c3f-92fc-b855e7e90652"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:28:24+09:00"
+  at: "2026-12-09T17:42:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:50:26+09:00"
@@ -54,7 +54,7 @@ verified:
 
 ## 実現性
 
-likelihood は medium とした。変わりやすさは高い。つながりの欠けは 7 種類あり、item と辺の両方に有効かの判定を当て、
+likelihood は medium とした。変わりやすさは高い。つながりの欠けは 8 種類あり、item と辺の両方に有効かの判定を当て、
 同じ判定を `fresh` と共有する。見逃しやすさは低い。写した `dev/tests/sara-gap.sh` は、`deprecated` の
 risk・test_condition・test_case・infrastructure からの辺が覆ったことにならないこと、`follows` の先が
 すべて `deprecated` の test_case を挙げること、`deprecated` を考えた use_case と requirement の節、

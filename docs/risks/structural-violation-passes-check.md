@@ -21,7 +21,7 @@ threatens:
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:01:04+09:00"
+  at: "2026-12-09T17:42:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:59+09:00"
@@ -43,7 +43,8 @@ verified:
 
 - `sara check`: sara の検査が報告する違反と、`solution` の `stale_after` の欠けを通す
 - frontmatter の形: 形の崩れた frontmatter を通す
-- ID の置き場所: 決めた場所に無い ID を通す
+- ID の置き場所: frontmatter の `id` と relation のリストの外に書いたフル ID（H1 見出しを含む）、8 文字の
+  省略形、独自の型の接頭辞の ID を通す
 - test_case とテスト資産の 1:1: 主に
   [テスト資産の一覧の重複、除外、種別を読み誤り、test_case との 1:1 と対応表が狂う](test-asset-inventory-misread.md)
   が受け持つ

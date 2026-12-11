@@ -9,7 +9,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:13+09:00"
+  at: "2026-12-09T18:15:19+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:38+09:00"
@@ -26,6 +26,8 @@ verified:
 - risk の `section` の値にも、テストの区分を使う
 - test_condition と test_case のディレクトリ、risk の `section` の値、区分ごとの index の見出しは、
   すべて同じ一覧から導く
+- risk の index.md は、item を `section` の値ごとの節に分ける。節の見出しは区分の名前にし、節は区分の一覧に
+  書いた順に並べる。区分の index.md の題も区分の名前にする
 
 区分の一覧は、次の 3 つを満たさなければならない。破る設定は、不正な設定として exit code 2 で拒む。
 
@@ -44,3 +46,4 @@ verified:
 
 - [テストの区分を製品の概念にし、中身は設定で決める](../adr/test-categories-configured-per-product.md)
 - [区分の一覧は空でなく重複せず、どの値もディレクトリの名前 1 つとして使えるものに限る](../adr/test-category-list-shape-validated.md)
+- [risk の節はテストの区分と同じ語彙にする](../adr/risk-sections-follow-test-categories.md)

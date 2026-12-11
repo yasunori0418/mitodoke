@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:54:13+09:00"
+  at: "2026-12-09T18:17:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:40:54+09:00"
@@ -24,15 +24,47 @@ verified:
 
 ## 仕様
 
-`mitodoke gap` は、次の初めの 3 つをつながりの欠けとして報告し、`human_judgement` と `infrastructure_exempt` の
-一覧を情報として出す。
+`mitodoke gap` は、次の初めの 4 つをつながりの欠けとして報告し、`human_judgement`・`infrastructure_exempt`・
+`risk_exempt` の一覧と到達率を情報として出す。
 
 - 有効な `requirement` を 1 本も持たない有効な `use_case` を報告する。`deprecated` の `requirement` しか持たない `use_case` も報告する
 - 親の `use_case` がすべて `deprecated` の有効な `requirement` を報告する。有効な親が 1 本でも残っていれば報告しない
-- 有効な `risk` を 1 本も持たない品質特性を報告する。設定で理由とともに対象外にした特性は報告しない
+- 有効な `risk` を 1 本も持たない品質特性を報告する。設定ファイルに特性と理由の組の一覧で宣言して対象外にした特性は
+  報告しない。宣言が無いときと、宣言の一覧が空のときは、どの特性も対象外にしない
+- `follows` の先の `test_plan` がすべて `deprecated` の有効な `test_case` を報告する。`follows` を 1 本も持たない `test_case` は構造の契約の違反で、`gap` は報告しない
 - `human_judgement` を持つ有効な `test_condition` を、人が最終的に判断するものの一覧として出す。一覧は情報で、[つながりの欠け](../ubiquitous-language/missing-connection.md)には数えない
 - `infrastructure_exempt` を持つ `quality` を、`infrastructure` に `satisfies` されない `quality` として報告しない。`infrastructure_exempt` を持つ有効な `quality` を、仕組みで支えない規範の一覧として出す。一覧は情報で、つながりの欠けには数えない
+- `risk_exempt` を持つ `requirement` を、`threatens` されない `requirement` として報告しない。`risk_exempt` を持つ有効な
+  `requirement` を、`risk` を持たない理由を書いた要件の一覧として出す。一覧は情報で、つながりの欠けには数えない
+- `risk_exempt`・`infrastructure_exempt`・`human_judgement` の値が長さ 0 の文字列か null のときは、その欄を持たない
+  ものとして扱う。空白だけの値は値として扱う。`check` は、これらの空の値を違反にしない
+- 品質特性は、ISO/IEC 25010:2023 の 9 つの品質特性（`functional_suitability`・`performance_efficiency`・
+  `compatibility`・`interaction_capability`・`reliability`・`security`・`maintainability`・`flexibility`・`safety`）
+  とする。有効な `risk` を持たない品質特性は、この 9 つの並びの順に出す
+- 対象外の宣言の特性が品質特性の 9 つの値に無いとき、宣言の理由が無いか空のとき、同じ特性を 2 回以上宣言したときは、
+  不正な設定として exit code 2 で終わる
 - 「有効な」は、`status` が `deprecated` でないことを指し、`draft` を含む
+
+到達率は `requirement`・`test_plan`・`quality` の 3 つである。到達率はつながりの欠けに数えず、exit code を変えない。
+
+- `requirement` の到達率の分母は、`risk_exempt` を持たない有効な `requirement` の数とする。分子は、そのうち、有効な
+  `risk` に `threatens` され、その `risk` が有効な `test_condition` に `mitigates` され、その `test_condition` が有効な
+  `test_case` に `covers` されている `requirement` の数とする。`design` を経由するつながりは数えない
+- `test_plan` の到達率の分母は有効な `test_plan` の数、分子はそのうち有効な `test_case` に `follows` されている
+  `test_plan` の数とする
+- `quality` の到達率の分母は、`infrastructure_exempt` を持たない有効な `quality` の数とする。分子は、そのうち有効な
+  `infrastructure` に `satisfies` されている `quality` の数とする
+- 到達率は、分母の数、分子の数、分子を分母で割った比を持つ。比は丸めない。分母が 0 のときの比は 1 とする
+
+情報の一覧と到達率は、`result.info` の次のキーに置く。
+
+- `exempt`: `risk_exempt` を持つ有効な `requirement` の一覧
+- `exempt_quality`: `infrastructure_exempt` を持つ有効な `quality` の一覧
+- `human_judgement`: `human_judgement` を持つ有効な `test_condition` の一覧
+- `reach`: `requirement`・`test_plan`・`quality` のキーごとに、分母の数を `total`、分子の数を `reached`、比を
+  `ratio` に持つ
+
+一覧の要素は、文書の ID の `id`、文書の `name` の `name`、文書のファイルのパスの `file` の 3 つのキーを持つ。
 
 ## 出典
 
@@ -43,3 +75,10 @@ verified:
 - [risk に ISO/IEC 25010:2023 の品質特性を 1 つ必須で持たせる](../adr/risk-quality-characteristic.md)
 - [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](../adr/test-condition-human-judgement.md)
 - [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](../adr/quality-infrastructure-exempt.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す](../adr/requirement-risk-exempt.md)
+- [gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない](../adr/gap-reach-ratios-defined-by-chain-follows-and-satisfies.md)
+- [risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う](../adr/empty-exempt-and-judgement-values-treated-as-absent.md)
+- [対象外の品質特性は、設定ファイルに特性と理由の組の一覧で宣言する](../adr/quality-characteristic-exclusions-declared-in-config.md)
+- [値に無い特性名、理由の無い宣言、同じ特性を重ねた宣言を、不正な設定として拒む](../adr/invalid-quality-characteristic-exclusions-rejected.md)
+- [有効な risk を持たない品質特性は、モデルの enum の順に並べる](../adr/quality-characteristics-without-risk-in-enum-order.md)

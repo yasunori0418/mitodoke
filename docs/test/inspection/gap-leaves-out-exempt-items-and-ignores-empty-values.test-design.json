@@ -1,0 +1,97 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "item が有効である",
+    "欄が risk_exempt か infrastructure_exempt である",
+    "欄を持つ",
+    "値が長さ 0 の文字列か null である"
+  ],
+  "actions": [
+    "情報の一覧に出す",
+    "情報の一覧に出さない",
+    "つながりの欠けとして報告せず、到達率の分母から外す",
+    "欄を持たない item と同じに、つながりの欠けと到達率の分母で数える"
+  ],
+  "rules": [
+    {
+      "when": {
+        "item が有効である": "N",
+        "欄が risk_exempt か infrastructure_exempt である": "-",
+        "欄を持つ": "-",
+        "値が長さ 0 の文字列か null である": "-"
+      },
+      "then": [
+        "情報の一覧に出さない"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "Y",
+        "欄を持つ": "N",
+        "値が長さ 0 の文字列か null である": "-"
+      },
+      "then": [
+        "情報の一覧に出さない",
+        "欄を持たない item と同じに、つながりの欠けと到達率の分母で数える"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "Y",
+        "欄を持つ": "Y",
+        "値が長さ 0 の文字列か null である": "Y"
+      },
+      "then": [
+        "情報の一覧に出さない",
+        "欄を持たない item と同じに、つながりの欠けと到達率の分母で数える"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "Y",
+        "欄を持つ": "Y",
+        "値が長さ 0 の文字列か null である": "N"
+      },
+      "then": [
+        "情報の一覧に出す",
+        "つながりの欠けとして報告せず、到達率の分母から外す"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "N",
+        "欄を持つ": "N",
+        "値が長さ 0 の文字列か null である": "-"
+      },
+      "then": [
+        "情報の一覧に出さない"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "N",
+        "欄を持つ": "Y",
+        "値が長さ 0 の文字列か null である": "Y"
+      },
+      "then": [
+        "情報の一覧に出さない"
+      ]
+    },
+    {
+      "when": {
+        "item が有効である": "Y",
+        "欄が risk_exempt か infrastructure_exempt である": "N",
+        "欄を持つ": "Y",
+        "値が長さ 0 の文字列か null である": "N"
+      },
+      "then": [
+        "情報の一覧に出す"
+      ]
+    }
+  ]
+}

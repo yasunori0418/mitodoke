@@ -15,7 +15,7 @@ threatens:
   - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:28:24+09:00"
+  at: "2026-12-09T17:42:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:51:00+09:00"
@@ -36,7 +36,8 @@ verified:
 - 設定で失敗にした指摘を報告として扱い、`check` が exit code 0 で終わる。既定で失敗の構造の契約を、
   設定が無いのに報告にする向きもここに入る
 - 設定で報告にした指摘を失敗として扱い、`check` が exit code 1 で終わる
-- 読み飛ばされたファイルやモデルを読めないことまで設定で報告に緩み、`check` が通る
+- 読み飛ばされたファイルやモデルを読めないことまで設定で報告に緩み、`check` が通る。構造の契約の「`sara check`」の
+  項目を `check` で報告に緩めたときに、`gap`・`fresh`・`verify` まで止まらずに続ける向きもここに入る
 
 [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
 への辺は、`check` が 3 つの分類をまとめて実行し、指摘ごとに失敗か報告かを設定の強さで決めることを指す。
@@ -49,7 +50,7 @@ verified:
 `status` を選ぶ懸念は
 [指摘のコードの接頭辞、item の status、置き場所が、その実行で働く強さと食い違う](finding-code-and-status-mismatch-strength.md)
 が持ち、読み飛ばしの扱いそのものは
-[読み飛ばされたファイルやモデルを読めないことを見逃し、欠けたグラフのまま検査や書き込みを続ける](partial-graph-treated-as-complete.md)
+[読み込みの前提が成り立たない欠けたグラフや、読み込みが返したのと違う item の集合のまま、検査や書き込みを続ける](partial-graph-treated-as-complete.md)
 が持つ。
 
 ## 実現性
