@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:37:53+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:04+09:00"
 ---
 # gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる
 
