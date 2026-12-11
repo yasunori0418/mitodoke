@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:43:32+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:28+09:00"
 ---
 
 # new は区切りの後のオプションで frontmatter の値を受け取り、name を省けば slug を name にして、検査に違反しない frontmatter を書く
