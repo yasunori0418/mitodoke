@@ -14,7 +14,7 @@ threatens:
   - "REQ-a69187a5-ad91-4cee-bf29-efa34e79f812"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:59+09:00"
+  at: "2026-12-09T17:39:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:06:42+09:00"
@@ -26,7 +26,7 @@ verified:
 ## リスク
 
 `new` が `generated.by` に書く値の出どころを取り違えるか、拒む値の判定を誤る懸念である。失敗の向きは次の
-4 つある。
+5 つある。
 
 - [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](../requirements/generated-by-source.md)
   の優先順位を誤り、引数 `--by` と環境変数 `MITODOKE_GENERATED_BY` の両方があるときに環境変数の値を書く
@@ -36,6 +36,8 @@ verified:
 - [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](../requirements/generated-by-source.md)
   の、識別子のコマンドの出力を拒む規則を当て損ね、空・複数行・`"` や `\` を含む出力か、失敗したコマンドの
   出力から `human:<id>` を作って書く
+- [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](../requirements/generated-by-source.md)
+  の書き方を誤り、`generated.by` か `generated.at` の値を二重引用符で囲まずに書く
 
 最も重い向きは、拒むべき値を書く向きで、この risk はこの向きで採点する。`"`・`\`・改行を含む値は、
 frontmatter の二重引用符の中で YAML として壊れるか別の値に読まれ、その item をグラフから外す原因になる。

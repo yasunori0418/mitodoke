@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:18:51+09:00"
+  at: "2026-12-09T17:39:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:09+09:00"
@@ -32,6 +32,7 @@ verified:
 - どちらも無く、端末からの実行でないときは、起票を拒む
 - 端末からの実行は、標準入力と標準出力の両方が端末である実行を指す。`mitodoke verify` と同じ判定を使う。判定を外す環境変数は持たない
 - `generated.at` は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke verify` が書く形と同じにする
+- `generated.by` と `generated.at` の値は、二重引用符で囲んで書く。frontmatter の中で `generated` を置く位置は定めない
 
 `<id>` を取るコマンドは [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](human-id-command.md) と同じものを使う。
 
@@ -45,3 +46,4 @@ verified:
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
 - [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](../adr/generated-by-source-chosen-by-presence.md)
 - [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](../adr/id-command-output-rules-applied-to-new.md)
+- [new は generated の by と at の値を二重引用符で囲んで書く](../adr/generated-values-written-double-quoted.md)
