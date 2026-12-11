@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:26+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:58+09:00"
 ---
 # 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
 
