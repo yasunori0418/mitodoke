@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:26:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:56:56+09:00"
 ---
 # index.md の行は name と説明（無ければ本文の最初の段落）と adr の status を出し、角括弧をエスケープし、用語には設定で選んだ言語の名前を添える
 
