@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:30+09:00"
 ---
 # verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする
 
