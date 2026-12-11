@@ -10,6 +10,9 @@ derives_from:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-11T10:25:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:01:47+09:00"
 ---
 # new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す
 
