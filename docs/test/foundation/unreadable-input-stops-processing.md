@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:57:15+09:00"
 ---
 
 # ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない
