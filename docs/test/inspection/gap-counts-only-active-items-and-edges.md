@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:11+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:41+09:00"
 ---
 
 # gap はすべての節で有効な item と、両端が有効な辺だけを数える
