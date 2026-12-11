@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:28+09:00"
 ---
 # verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない
 
