@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:38:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:53+09:00"
 ---
 # 成功した起票は、書いた item のファイルと作った置き場所のディレクトリのほかに何も残さない
 
