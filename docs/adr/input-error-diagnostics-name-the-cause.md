@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:36:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:40+09:00"
 ---
 # 入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す
 
