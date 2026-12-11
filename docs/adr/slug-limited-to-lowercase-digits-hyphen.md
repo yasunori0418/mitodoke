@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:55:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:17+09:00"
 ---
 # slug は英小文字・数字・ハイフンだけからなる空でない文字列に限る
 

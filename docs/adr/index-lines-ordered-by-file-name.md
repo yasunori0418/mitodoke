@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:55+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:32+09:00"
 ---
 # index.md の節の中の行は、ファイル名のバイト順に並べる
 

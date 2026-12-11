@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:01:00+09:00"
 ---
 # 下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する
 

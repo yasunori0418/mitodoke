@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:12+09:00"
 ---
 # verify は all のオプションが無ければ確認済みの item を表示せず一覧からも外し、deprecated の item は出さず、候補と一覧の確認済みの item に印を付ける
 

@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:28:52+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:52:37+09:00"
 ---
 
 # index の検査の実行は、生成した結果とコミットされた index.md の差分を該当として報告し、差分が無ければ該当なしで終わる

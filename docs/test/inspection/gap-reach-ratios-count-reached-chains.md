@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:18:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:08+09:00"
 ---
 # gap の到達率は、有効で免除されていない item を分母にして test_case まで届く連鎖を数え、分母が 0 なら 1 になり、exit code を変えない
 

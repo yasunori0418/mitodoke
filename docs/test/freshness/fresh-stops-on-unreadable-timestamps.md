@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:33+09:00"
 ---
 # fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる
 

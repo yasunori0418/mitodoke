@@ -14,6 +14,9 @@ threatens:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:17:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:02:23+09:00"
 ---
 # gap が到達率の分子か分母を誤るか、result.info のキーを取り違える
 

@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:15+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:56:51+09:00"
 ---
 
 # 既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る

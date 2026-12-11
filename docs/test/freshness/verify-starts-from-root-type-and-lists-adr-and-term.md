@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:05:05+09:00"
 ---
 # verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる
 

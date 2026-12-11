@@ -15,6 +15,8 @@ verified:
     at: "2026-12-05T21:29:36+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-06T22:19:25+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:57:03+09:00"
 ---
 # generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる
 

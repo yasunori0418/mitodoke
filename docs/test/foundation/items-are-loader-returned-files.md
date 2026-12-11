@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:54:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:23+09:00"
 ---
 # check は sara-core が item として返したファイルだけを item として数え、frontmatter の無い文書を item にしない
 

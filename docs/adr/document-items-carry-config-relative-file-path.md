@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:37:53+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:53+09:00"
 ---
 # 文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える
 

@@ -14,6 +14,9 @@ threatens:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:17:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:02+09:00"
 ---
 # gap が免除の欄と対象外の品質特性の宣言を読み誤り、品質特性の報告を誤る
 

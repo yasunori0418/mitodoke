@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:47:59+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:57+09:00"
 ---
 # new が書く frontmatter は、frontmatter の形、OKF のキーの形と値、OKF に重ねる制約の検査に違反しない
 

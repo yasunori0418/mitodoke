@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:47:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:51+09:00"
 ---
 # new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け付ける
 

@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:10:56+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:10+09:00"
 ---
 # コメントのエディタの初期の文面に、確認の問いをコメントの行として載せる
 

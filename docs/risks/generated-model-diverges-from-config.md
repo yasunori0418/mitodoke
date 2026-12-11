@@ -25,6 +25,8 @@ verified:
     at: "2026-12-05T21:41:37+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-06T22:21:40+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:02:47+09:00"
 ---
 # 設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す
 

@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:07:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:16+09:00"
 ---
 
 # new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒み、持たない型ではそれらを省ける

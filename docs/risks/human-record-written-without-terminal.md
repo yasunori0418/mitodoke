@@ -21,6 +21,8 @@ verified:
     at: "2026-11-28T21:00:48+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-05T22:52:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:02:25+09:00"
 ---
 # 端末からの実行でないのに、人の確認や human: の generated.by を書く
 

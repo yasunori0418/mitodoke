@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:45+09:00"
 ---
 # fresh はすべての節で、有効な item と両端が有効な辺だけを数える
 

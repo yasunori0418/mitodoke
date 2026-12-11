@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:08+09:00"
 ---
 # 更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける
 

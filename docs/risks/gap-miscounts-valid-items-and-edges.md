@@ -23,6 +23,8 @@ verified:
     at: "2026-12-05T22:52:28+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-06T22:20:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:02:58+09:00"
 ---
 # gap が deprecated の item や片方の端が deprecated の辺を数え、欠けを見逃すか余分に報告する
 

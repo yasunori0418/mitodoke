@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:42:46+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:21+09:00"
 ---
 # verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
 

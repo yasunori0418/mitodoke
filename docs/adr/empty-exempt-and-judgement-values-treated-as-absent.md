@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:55+09:00"
 ---
 # risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う
 

@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:45+09:00"
 ---
 # verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする
 

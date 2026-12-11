@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:23+09:00"
 ---
 # テストの置き場所の index.md は、区分を区分の一覧に書いた順に並べる
 

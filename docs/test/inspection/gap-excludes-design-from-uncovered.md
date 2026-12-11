@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:18+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:47+09:00"
 ---
 
 # gap は design を保証する連鎖の任意の中継点として扱い、risk を持たない design を報告しない

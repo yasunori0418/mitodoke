@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:53+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:21+09:00"
 ---
 
 # new は型ごとの置き場所と合い、テスト系の item では設定にある区分のディレクトリにあり、description を持つ起票だけを受け付ける

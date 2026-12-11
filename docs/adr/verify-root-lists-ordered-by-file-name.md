@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:38+09:00"
 ---
 # verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる
 

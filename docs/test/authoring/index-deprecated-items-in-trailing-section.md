@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:15:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:57:34+09:00"
 ---
 # index.md は deprecated の item を主題の節から外し、末尾の節にまとめる
 

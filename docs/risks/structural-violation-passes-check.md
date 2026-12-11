@@ -31,6 +31,8 @@ verified:
     at: "2026-12-05T21:28:43+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-06T22:20:30+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:11+09:00"
 ---
 # check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない
 

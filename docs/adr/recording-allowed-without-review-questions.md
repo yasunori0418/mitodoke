@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:10:55+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:06+09:00"
 ---
 # 確認の問いを持つ quality が無い型では、問いを出さずに記録できる
 

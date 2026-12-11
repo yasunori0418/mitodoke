@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:21:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:12+09:00"
 ---
 # 人の識別子は、端末からの実行であることを確かめたあと、item を表示する前に取る
 

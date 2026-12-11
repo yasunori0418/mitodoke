@@ -10,6 +10,9 @@ derives_from:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:26:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:01:06+09:00"
 ---
 # index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する
 

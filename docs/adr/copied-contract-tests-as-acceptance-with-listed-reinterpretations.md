@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:37:53+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:48+09:00"
 ---
 # 写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える
 
