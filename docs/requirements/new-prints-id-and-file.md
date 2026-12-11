@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:23+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-11T10:25:29+09:00"
 ---
 # new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す
 
@@ -25,4 +25,4 @@ generated:
 
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
-- [写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える](../adr/copied-contract-tests-as-acceptance-with-one-reinterpretation.md)
+- [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](../adr/copied-contract-tests-as-acceptance-with-listed-reinterpretations.md)
