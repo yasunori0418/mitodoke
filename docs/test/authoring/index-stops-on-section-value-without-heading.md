@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:15:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:56:31+09:00"
 ---
 # index は見出しを持たない section の値の item があると、index.md を書かずに exit code 2 で終わる
 
