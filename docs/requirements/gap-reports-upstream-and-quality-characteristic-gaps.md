@@ -2,7 +2,7 @@
 id: "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
 type: requirement
 name: "gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする"
-description: "mitodoke gap は有効な requirement を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たず対象外にもしていない品質特性をつながりの欠けとして報告し、human_judgement を持つ有効な test_condition と infrastructure_exempt を持つ有効な quality を情報として一覧にする。infrastructure_exempt を持つ quality は satisfies されない quality として報告しない。"
+description: "mitodoke gap は有効な requirement を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たず対象外にもしていない品質特性、follows の先の test_plan がすべて deprecated の有効な test_case をつながりの欠けとして報告し、human_judgement を持つ有効な test_condition、infrastructure_exempt を持つ有効な quality、risk_exempt を持つ有効な requirement の一覧と到達率を情報として出す。infrastructure_exempt を持つ quality は satisfies されない quality として、risk_exempt を持つ requirement は threatens されない requirement として報告しない。"
 section: inspection
 status: stable
 derives_from:
