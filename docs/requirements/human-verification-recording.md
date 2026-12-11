@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:55+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:01:12+09:00"
 ---
 # verify は端末での人の入力があるときだけ人の確認を記録する
 
