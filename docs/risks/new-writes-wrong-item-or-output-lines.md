@@ -16,6 +16,9 @@ threatens:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:47:59+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:02:17+09:00"
 ---
 # new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る
 
