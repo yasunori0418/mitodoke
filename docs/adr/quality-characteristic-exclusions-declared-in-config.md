@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:59+09:00"
 ---
 # 対象外の品質特性は、設定ファイルに特性と理由の組の一覧で宣言する
 
