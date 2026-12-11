@@ -10,6 +10,9 @@ derives_from:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:38:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:01:15+09:00"
 ---
 # new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む
 
