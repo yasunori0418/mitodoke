@@ -12,6 +12,7 @@ sources:
 justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "QA-d9cf5fcb-6363-49eb-9511-48b233c0c978"
+  - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
 references:
   - "ADR-eff65cfa-2fd4-449a-94b2-d4b9948b76e1"
 generated:
