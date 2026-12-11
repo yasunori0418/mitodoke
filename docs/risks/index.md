@@ -6,7 +6,7 @@
 * [結果エンベロープの形がサブコマンドによって食い違う](./envelope-shape-diverges-across-subcommands.md) - 結果エンベロープの形がサブコマンドによって食い違う
 * [指摘のコードの接頭辞、item の status、置き場所が、その実行で働く強さと食い違う](./finding-code-and-status-mismatch-strength.md) - 指摘のコードの接頭辞、item の status、置き場所が、その実行で働く強さと食い違う
 * [端末からの実行でないのに、人の確認や human: の generated.by を書く](./human-record-written-without-terminal.md) - 端末からの実行でないのに、人の確認や human: の generated.by を書く
-* [読み飛ばされたファイルやモデルを読めないことを見逃し、欠けたグラフのまま検査や書き込みを続ける](./partial-graph-treated-as-complete.md) - 読み飛ばされたファイルやモデルを読めないことを見逃し、欠けたグラフのまま検査や書き込みを続ける
+* [読み込みの前提が成り立たない欠けたグラフや、読み込みが返したのと違う item の集合のまま、検査や書き込みを続ける](./partial-graph-treated-as-complete.md) - 読み込みの前提が成り立たない欠けたグラフや、読み込みが返したのと違う item の集合のまま、検査や書き込みを続ける
 * [sara-core の破壊的変更で、読み込みと検査の結果が気づかないうちに変わる](./sara-core-breaking-change-alters-results.md) - sara-core の破壊的変更で、読み込みと検査の結果が気づかないうちに変わる
 * [exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う](./subcommand-interface-drift.md) - exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う
 * [時刻を文字列として比べるか、受け付ける書式を取りこぼし、検査と書き込みで時刻の扱いが食い違う](./timestamp-misread-or-compared-as-string.md) - 時刻を文字列として比べるか、受け付ける書式を取りこぼし、検査と書き込みで時刻の扱いが食い違う
@@ -23,11 +23,14 @@
 
 * [index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](./index-generation-or-check-wrong.md) - index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す
 * [new が置き場所の不一致、設定に無い区分、description の無い起票を受け付ける](./new-accepts-wrong-location-or-missing-description.md) - new が置き場所の不一致、設定に無い区分、description の無い起票を受け付ける
+* [new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る](./new-writes-wrong-item-or-output-lines.md) - new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る
 * [new が generated.by の出どころの優先順位か、拒む値の判定を誤る](./new-writes-wrong-provenance.md) - new が generated.by の出どころの優先順位か、拒む値の判定を誤る
 
 ## inspection
 
 * [gap が deprecated の item や片方の端が deprecated の辺を数え、欠けを見逃すか余分に報告する](./gap-miscounts-valid-items-and-edges.md) - gap が deprecated の item や片方の端が deprecated の辺を数え、欠けを見逃すか余分に報告する
+* [gap が免除の欄と対象外の品質特性の宣言を読み誤り、品質特性の報告を誤る](./gap-misreads-exemptions-and-quality-characteristic-declarations.md) - gap が免除の欄と対象外の品質特性の宣言を読み誤り、品質特性の報告を誤る
+* [gap が到達率の分子か分母を誤るか、result.info のキーを取り違える](./gap-reach-ratio-miscounted.md) - gap が到達率の分子か分母を誤るか、result.info のキーを取り違える
 * [git と設定のコマンドを文書ごとに呼ぶか、辺の突き合わせが item の数の 2 乗で伸び、大きなグラフで CI の検査が使えなくなる](./inspection-time-grows-faster-than-graph.md) - git と設定のコマンドを文書ごとに呼ぶか、辺の突き合わせが item の数の 2 乗で伸び、大きなグラフで CI の検査が使えなくなる
 * [強さの設定が働かず、失敗にする指摘を報告として扱うか、読み込みの前提まで設定で緩む](./strength-setting-misapplied.md) - 強さの設定が働かず、失敗にする指摘を報告として扱うか、読み込みの前提まで設定で緩む
 * [check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない](./structural-violation-passes-check.md) - check が構造の契約の違反を見逃すか、deprecated の item に構造の契約を働かせない
