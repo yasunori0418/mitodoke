@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:36:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:44+09:00"
 ---
 # 未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う
 
