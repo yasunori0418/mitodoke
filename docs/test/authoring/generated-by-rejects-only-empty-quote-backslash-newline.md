@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:18+09:00"
 ---
 
 # generated.by は空の値と二重引用符・バックスラッシュ・改行を含む値だけを、new の入力と check の既存の item で同じく拒む
