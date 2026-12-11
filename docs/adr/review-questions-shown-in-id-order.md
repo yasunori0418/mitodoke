@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:26:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:14+09:00"
 ---
 # 同じ型を指す確認の問いが複数あるときは、quality の ID の順につないで出す
 
