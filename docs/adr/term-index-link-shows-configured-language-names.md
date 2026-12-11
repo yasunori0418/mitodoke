@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:55+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:21+09:00"
 ---
 # 用語のリンク文字列には、設定で選んだ言語ごとの名前を設定の順に添える
 
