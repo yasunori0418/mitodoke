@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:26+09:00"
 ---
 # verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない
 
