@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:26+09:00"
 ---
 
 # 時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified[].at を違反にする
