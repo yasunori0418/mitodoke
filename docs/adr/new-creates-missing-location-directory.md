@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:38:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:48+09:00"
 ---
 # new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない
 
