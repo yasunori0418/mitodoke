@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:57+09:00"
 ---
 # verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む
 
