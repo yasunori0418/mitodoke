@@ -4,15 +4,21 @@
 
 * [fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする](./expiry-and-interval-overrun-reported.md) - fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする
 * [fresh はすべての節で、有効な item と両端が有効な辺だけを数える](./fresh-counts-only-active-items.md) - fresh はすべての節で、有効な item と両端が有効な辺だけを数える
+* [fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる](./fresh-stops-on-unreadable-timestamps.md) - fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる
 * [generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる](./generated-update-judged-by-body-and-instant.md) - generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる
 * [基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない](./generated-update-skip-recorded-without-base.md) - 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない
 * [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](./human-id-rejected-on-invalid-command-output.md) - 識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる
 * [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](./human-verification-counted-by-actor-and-time.md) - 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
 * [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](./stale-follows-direct-edges-of-propagating-relations.md) - 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
+* [再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる](./stale-item-lists-newer-upstreams.md) - 再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる
 * [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](./stale-judged-against-reference-time.md) - 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
 * [verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す](./verify-appends-verified-preserving-frontmatter.md) - verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す
+* [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](./verify-commits-recorded-items-per-file.md) - verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む
+* [verify は all のオプションが無ければ確認済みの item を表示せず一覧からも外し、deprecated の item は出さず、候補と一覧の確認済みの item に印を付ける](./verify-offers-unconfirmed-items-and-marks-confirmed.md) - verify は all のオプションが無ければ確認済みの item を表示せず一覧からも外し、deprecated の item は出さず、候補と一覧の確認済みの item に印を付ける
 * [verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く](./verify-records-only-chosen-items.md) - verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く
 * [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](./verify-shows-review-questions-before-recording.md) - verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
+* [verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる](./verify-starts-from-root-type-and-lists-adr-and-term.md) - verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる
 * [item を指定しない verify は、選んだ枝の item を上流から順に表示する](./verify-walk-shows-branch-upstream-first.md) - item を指定しない verify は、選んだ枝の item を上流から順に表示する
+* [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](./verify-walk-targets-path-and-downstream.md) - verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す
 
 ## テストケース（`test_case`）
