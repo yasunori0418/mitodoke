@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:15+09:00"
 ---
 # verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す
 
