@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:36:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:57+09:00"
 ---
 # exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う
 
