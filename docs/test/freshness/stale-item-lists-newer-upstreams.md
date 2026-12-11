@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:41:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:29+09:00"
 ---
 
 # 再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる
