@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:37+09:00"
 ---
 # index.md を section の節に分けるのは、設定が section の値と見出しを持つ型にする
 
