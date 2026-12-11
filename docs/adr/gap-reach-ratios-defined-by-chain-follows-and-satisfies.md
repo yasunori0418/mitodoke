@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:06+09:00"
 ---
 # gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない
 
