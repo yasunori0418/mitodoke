@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:16:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:44+09:00"
 ---
 # 値に無い特性名、理由の無い宣言、同じ特性を重ねた宣言を、不正な設定として拒む
 
