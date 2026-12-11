@@ -4,7 +4,7 @@ type: adr
 name: "写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ"
 description: "写した契約テストの期待 141 行のうち、書いたファイルの中身・index.md の中身・verify の対話を含む 110 行を受け入れテストに引き継いで、空のグラフで exit code 0 になることを新しく確かめ、term-avoid.sh は受け入れテストにせずリポジトリの検査として残す。"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-75-decisions"
     resource: "https://github.com/yasunori0418/mitodoke/issues/75#issuecomment-7132739249"
@@ -13,14 +13,18 @@ justifies:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-25T00:22:12+09:00"
+  at: "2026-12-09T17:39:11+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:16+09:00"
 ---
 # 写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ
 
-- ステータス: stable
+> **廃止（2026-12-09）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-24
 - 関連: [写した契約テストを CLI の受け入れテストにする](contract-tests-as-cli-acceptance-tests.md), [受け入れテストは fixture だけに依り、実物のモデルを重ねない](acceptance-tests-depend-on-fixtures-only.md), [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), GitHub Issue #75
 - 起点: issue #75 の grilling（2026-11-24）で確定

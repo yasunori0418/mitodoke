@@ -2,13 +2,13 @@
 id: "TP-cf0c38d2-8929-4a69-adef-8d2dc63115df"
 type: test_plan
 name: "CLI の受け入れは、写した契約テストで確かめる"
-description: "mitodoke の CLI の受け入れは、写した契約テストで、result.info の下の JSON のキー・exit code・起票の id: と file: の 2 行を写した fixture と同じ期待で確かめ、要件と食い違う 1 つの期待だけを読み替える。"
+description: "mitodoke の CLI の受け入れは、写した契約テストで、JSON のキー・exit code・起票の id: と file: の 2 行を写した fixture と同じ期待で確かめ、要件と食い違う期待は件ごとに挙げて読み替える。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:04:07+09:00"
+  at: "2026-12-09T17:43:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
@@ -22,17 +22,56 @@ verified:
 mitodoke の CLI の受け入れテストには、写した契約テストを使う。CLI のサブコマンドを、写した
 fixture と同じ期待で確かめる。
 
-ただし、写した期待のうち「`--base` が無い実行では更新漏れのキーを持たない」という期待は、「検査しなかった
-ことの記録のキーを持つ」という期待に読み替える。記録のキーは、
-[結果エンベロープを outturn のモジュールで組み立てる](../design/result-envelope-assembly.md) が決める
-`result.info` の `generated_update_check_skipped` である。そのまま引き継ぐと、基準のリビジョンを渡さない
-`check` と `fresh` が検査しなかったことを記録する、という要件と食い違うからである。読み替える期待は、この
-1 点だけである。
+ただし、写した期待のうち要件と食い違う次の期待は、読み替えて確かめる。そのまま引き継ぐと、要件か ADR が
+決めている挙動と食い違うからである。
+
+- `--base` が無い実行で更新漏れのキーを持たない期待は、検査しなかったことの記録のキーを持つ期待に読み替える。
+  記録のキーは、[結果エンベロープを outturn のモジュールで組み立てる](../design/result-envelope-assembly.md) が
+  決める `result.info` の `generated_update_check_skipped` である
+- 同じ slug の 2 回目の起票の exit code 1 は、exit code 2 に読み替える。既存のファイルを上書きしない期待は
+  そのまま確かめる
+- test_case の置き場所 `docs/test/new-area`・`docs/test/section` は、fixture の設定の区分の一覧にある区分の
+  置き場所として読む
+- 拒否の fixture の置き場所（`docs/no-desc` ほか）は、fixture の設定の requirement の置き場所として読む
+- `section` の値は、fixture の設定から導かれる値として読む。risk の `section` は fixture の区分の一覧の値にする
+- 環境変数 `SARA_NEW_GENERATED_BY` は `MITODOKE_GENERATED_BY` として読む。設定と解除の両方と、診断が名指す名前に
+  当てる
+- `sara check` が起票した item を受け付けることは、`mitodoke check` がその item に、frontmatter の形、OKF の
+  キーの形と値、OKF に重ねる制約の違反を出さないこととして読む
+- `--status 採用` は `--status stable` として読む。exit code 0 の期待は変えない
+- どの節にも該当が無く、到達率だけが 1 未満の `gap` の実行は exit code 0 で終わる期待に読み替え、到達率は
+  `result.info` の値として確かめる
+- follows を 1 本も持たない test_case は `gap` の該当にせず、その test_case だけが欠けたグラフでは exit code 0 で
+  終わる期待に読み替える。follows の欠けは `check` の構造の契約の受け入れテストで確かめる
+- 対象外の品質特性を TSV で宣言する期待は fixture の設定ファイルの宣言に、ヘッダだけの TSV は空の宣言に、TSV が
+  無いことは宣言の無い設定に読み替える
+- 設定ファイルの無いサブディレクトリから `--config` を省いて `gap`・`fresh` を実行する期待は、上のディレクトリを
+  探さず exit code 2 で終わる期待に読み替える
+- `gap` の節の配列の期待は、`result.info` のキーでなく、節ごとに別の契約名の `kind` を持つ、`status` が
+  `failed` の item で確かめる。`key` は文書の ID、`label` は文書の `name` で、品質特性の節ではどちらも特性の
+  値である。`exempt`・`exempt_quality`・`human_judgement`・`reach` は `result.info` の下で確かめる。`kind` の
+  名前の値は、`gap` を実装する子の epic が決める
+- `- ステータス:` の行だけを変えた item を挙げない期待は、fixture の設定の除く行の一覧に `- ステータス:` を
+  書いたうえで確かめる
+- 固定した現在時刻に依る期限切れの期待は、fixture の `stale_after` を実際の現在時刻から十分離して確かめる
+- `index` の契約テストが標準エラーの日本語の文言を探す期待は、文言を確かめない期待に読み替える。exit code、
+  `index.md` を書かないこと、見出しの無い `section` の値を診断が名指すことは確かめる
+- 区分の `index.md` の 2 つの見出し、末尾の節の見出し、テストの置き場所の `index.md` の題の日本語の期待は、
+  英語の固定の文言（`Test conditions`・`Test cases`・`Inactive items`・`Test conditions and test cases`）に
+  読み替える
+- 端末の判定を `SARA_VERIFY_TTY=1` で外して流す期待は、環境変数を使わずに疑似端末で流す。端末でない実行で
+  exit code 2 になる期待は、疑似端末を使わない実行で確かめる
+- テスト資産の一覧か test_case の片方だけが 0 件のときに、診断だけを出して exit code 1 で打ち切る期待は、
+  test_case とテスト資産の 1:1 の違反を `failed` の item で出して exit code 1 で終わる期待に読み替える
+- 除外の一覧に外す理由の無い行があるときに exit code 1 で終わる期待は、不正な設定として exit code 2 で拒む期待に
+  読み替える
 
 揃えるのは次の 3 つで、text 出力の見出しと行の形式は揃えない。
 
-- outturn のエンベロープの `result.info` の下の JSON のキー
-- exit code（0 は該当なし、1 は該当あり、2 は入力や環境の誤り）。exit code 1 になる該当は、
+- JSON のキー。報告の節の該当は `results[]` の item で、情報の節と到達率は outturn のエンベロープの
+  `result.info` の下で確かめる
+- exit code。意味はすべてのサブコマンドに共通の exit code の規則に従う（0 は該当なしか書き込みの成功か使い方の
+  表示、1 は該当あり、2 は入力や環境の誤り。人の割り込みによる中断は別の exit code）。exit code 1 になる該当は、
   `status` が `failed` の item として確かめる
 - 起票で出す `id:` と `file:` の 2 行
 
@@ -46,4 +85,4 @@ fixture と同じ期待で確かめる。
 
 根拠の決定は次の ADR が持つ。
 
-- [写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える](../adr/copied-contract-tests-as-acceptance-with-one-reinterpretation.md)
+- [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](../adr/copied-contract-tests-as-acceptance-with-listed-reinterpretations.md)

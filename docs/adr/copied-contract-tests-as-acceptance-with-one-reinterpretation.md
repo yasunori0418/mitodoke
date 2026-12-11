@@ -4,7 +4,7 @@ type: adr
 name: "写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える"
 description: "写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、--base が無い実行で更新漏れのキーを持たないという期待だけを、検査しなかったことの記録のキーを持つ期待に読み替える。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -21,14 +21,18 @@ references:
   - "ADR-e2dbdd69-660f-44ed-9dbc-090797ffb5ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:23+09:00"
+  at: "2026-12-09T17:39:11+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:01+09:00"
 ---
 # 写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える
 
-- ステータス: stable
+> **廃止（2026-12-09）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](copied-contract-tests-as-acceptance-with-listed-reinterpretations.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [写した契約テストを CLI の受け入れテストにする](contract-tests-as-cli-acceptance-tests.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #4, GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。写した契約テストを CLI の受け入れテストにする ADR を書き直した

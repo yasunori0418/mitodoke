@@ -2,13 +2,13 @@
 id: "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 type: test_plan
 name: "mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる"
-description: "mitodoke 自身のテストを 7 つの区分に分けて単体のテストと受け入れテストの 2 つのレベルで確かめ、受け入れテストは fixture だけに依って、写した契約テストの期待 141 行のうち 110 行を引き継ぐ。"
+description: "mitodoke 自身のテストを 7 つの区分に分けて単体のテストと受け入れテストの 2 つのレベルで確かめ、受け入れテストは fixture だけに依って、写した契約テストの期待を種類ごとに引き継ぐ。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:29+09:00"
+  at: "2026-12-09T17:43:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:11+09:00"
@@ -74,21 +74,26 @@ mitodoke 自身のリポジトリのファイルを読む検査は、どちら�
 
 ### 写した契約テストから引き継ぐ範囲
 
-写した契約テストの期待 141 行のうち、110 行を受け入れテストに引き継ぐ。行数は別の製品から写した契約テスト
-（`dev/tests/*.sh` の 11 本）の期待を、下位のシナリオの単位で数えたものである。内訳は次の表のとおりで
-ある。
+写した契約テスト（`dev/tests/*.sh`）の期待を、種類ごとに受け入れテストへ引き継ぐかを次の表で決める。種類が
+重なる期待は、「引き継がない」の行を優先する。たとえば、`sara-new` が書いたファイルの中身を確かめる期待でも、
+開発用のスクリプトの実装の都合に依るものは引き継がない。ただし、
+[CLI の受け入れは、写した契約テストで確かめる](acceptance-by-copied-contract-tests.md) が読み替えると挙げた期待は、
+この優先によらず、その一覧のとおりに読み替えて引き継ぐ。
 
-| 契約テストの期待の種類 | 行数 | 扱い |
-| --- | --- | --- |
-| `sara-new`・`sara-gap`・`sara-fresh` の、exit code、JSON のキー、`id:` と `file:` の 2 行で確かめる期待 | 52 | 引き継ぐ。JSON のキーは `result.info` の下で確かめる |
-| `sara-new` が書いたファイルの中身を確かめる期待 | 7 | 引き継ぐ |
-| `okf-index` が生成した `index.md` の中身を確かめる期待と、`--check` の exit code | 17 | 引き継ぐ |
-| `sara-verify` の期待 | 26 | 引き継ぐ。疑似端末で流し、ビューアとエディタは設定のコマンドをテスト用のコマンドに差し替える |
-| `okf-frontmatter`・`link-text`・`test-doc-map` の、違反を持つ fixture で判定を確かめる期待 | 8 | 引き継ぐ。`check` の契約ごとの受け入れテストにする |
-| text 出力の見出しと行の形式だけを確かめる期待 | 9 | 引き継がない |
-| 偽の sara に差し替える期待 | 6 | 引き継がない |
-| 実物の `docs/` を読んで違反が 0 件であることを確かめる期待 | 15 | 引き継がない。mitodoke 自身の文書に対する `mitodoke check` が代わりに確かめる |
-| 実際の現在時刻に依る期待 | 1 | 引き継がない |
+| 契約テストの期待の種類 | 扱い |
+| --- | --- |
+| `sara-new`・`sara-gap`・`sara-fresh` の、exit code、JSON、`id:` と `file:` の 2 行で確かめる期待 | 引き継ぐ。報告の節の該当は `results[]` の item で、情報の節と到達率は `result.info` の下で確かめる |
+| `sara-new` が書いたファイルの中身を確かめる期待 | 引き継ぐ |
+| `okf-index` が生成した `index.md` の中身を確かめる期待と、`--check` の exit code | 引き継ぐ |
+| `sara-verify` の期待 | 引き継ぐ。疑似端末で流し、ビューアとエディタは設定のコマンドをテスト用のコマンドに差し替える |
+| `okf-frontmatter`・`link-text`・`test-doc-map` の、違反を持つ fixture で判定を確かめる期待（次の行の 3 つの検査を除く） | 引き継ぐ。`check` の契約ごとの受け入れテストにする |
+| 文書の書き方の 3 つの検査（`name`・H1・リンク文字列の、コードスパンに入っていない山括弧、リンクの直後か直前での同じ `name` の括弧の繰り返し、`sources` の空の `resource` と `id` の重複）の判定を確かめる期待 | 引き継がない。mitodoke 自身のリポジトリの検査として `dev/tests` に残る |
+| text 出力の見出しと行の形式、診断の文言だけを確かめる期待 | 引き継がない |
+| 偽の sara に差し替える期待 | 引き継がない |
+| 実物の `docs/` を読んで違反が 0 件であることを確かめる期待 | 引き継がない。mitodoke 自身の文書に対する `mitodoke check` が代わりに確かめる |
+| mitodoke 自身のリポジトリに固有の走査の範囲と例外の場所に依る期待 | 引き継がない。製品は sara-core が返したファイルだけを item として見る |
+| 現在時刻に依る期待（実際の現在時刻に依る期待と、環境変数で現在時刻を差し替える期待） | 引き継がない |
+| 開発用のスクリプトの実装の都合に依る期待（環境変数・TSV・一時ディレクトリの名前、sara の CLI に合わせた型名の綴り、generated を末尾に置く書き方、テスト用のコマンドに渡す引数、スクリプトの自己テスト） | 引き継がない |
 
 item が 0 件のグラフで exit code 0 になることは、空のグラフの fixture で新しく確かめる。
 
@@ -114,7 +119,7 @@ mitodoke 自身の手順書は `tests/manual/procedures/` に、テストチャ�
 - [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](../adr/two-test-levels-unit-and-acceptance.md)
 - [mitodoke 自身のテストの区分を、CLI の子の epic の範囲に 1 つずつ合わせる](../adr/own-test-categories-follow-cli-epics.md)
 - [受け入れテストは fixture だけに依り、実物のモデルを重ねない](../adr/acceptance-tests-depend-on-fixtures-only.md)
-- [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](../adr/acceptance-scope-inherited-from-copied-contract-tests.md)
+- [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](../adr/acceptance-scope-inherited-by-expectation-kind.md)
 - [mitodoke 自身が対象外にする品質特性を safety だけにする](../adr/safety-excluded-from-quality-characteristics.md)
 - [mitodoke 自身の手順書とテストチャーターを tests/manual/ の下に置く](../adr/own-manual-test-assets-under-tests-manual.md)
 - [現在時刻との境界は、時刻のモジュールの単体のテストで現在時刻を引数で渡して確かめる](../adr/current-time-boundary-checked-by-unit-test.md)
