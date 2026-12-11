@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:25+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T00:56:59+09:00"
 ---
 
 # どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる
