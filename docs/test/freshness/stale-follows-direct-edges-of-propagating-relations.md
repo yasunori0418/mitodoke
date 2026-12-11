@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:04:03+09:00"
 ---
 # 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 
