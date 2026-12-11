@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:36:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:43+09:00"
 ---
 # verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える
 
