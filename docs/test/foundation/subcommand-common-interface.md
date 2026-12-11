@@ -9,8 +9,8 @@ mitigates:
   - "RISK-b7954f84-33d6-419f-ab16-ae6313590e36"
   - "RISK-ee97fa9f-4bf7-453f-8167-a97062282a62"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:40:39+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-11T10:25:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:25+09:00"
@@ -48,7 +48,7 @@ exit code の意味と 1 を返す場合は、前記の
 の向きのうち、exit code の 0・1・2 の意味がサブコマンドによって違う向き、`--json` を持たないサブコマンドがある向き、
 `index` と `model` の `--check` が差分があっても exit code 1 で終わらない向き、引数の誤りと `--help` の扱いがサブコマンドによって
 違う向き、割り込みの中断が exit code 130 で終わらないか、割り込みかビューアの失敗でそれまでの記録を捨てる向きを拾う。
-[読み飛ばされたファイルやモデルを読めないことを見逃し、欠けたグラフのまま検査や書き込みを続ける](../../risks/partial-graph-treated-as-complete.md)
+[読み込みの前提が成り立たない欠けたグラフや、読み込みが返したのと違う item の集合のまま、検査や書き込みを続ける](../../risks/partial-graph-treated-as-complete.md)
 の向きのうち、item が 0 件のグラフを誤りか該当にして、exit code 0 以外で終わる向きも拾う。
 
 ## テスト設計
