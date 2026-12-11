@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:36:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:01+09:00"
 ---
 # fresh は、有効な item の判定に使う時刻を読めないとき、処理を始めずに終える
 
