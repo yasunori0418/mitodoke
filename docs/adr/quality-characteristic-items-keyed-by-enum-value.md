@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:37:53+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:14:01+09:00"
 ---
 # 有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする
 
