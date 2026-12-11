@@ -31,6 +31,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:58:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:12:51+09:00"
 ---
 # 構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる
 
