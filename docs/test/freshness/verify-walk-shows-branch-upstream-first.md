@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:42:56+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:31+09:00"
 ---
 # item を指定しない verify は、選んだ枝の item を上流から順に表示する
 
