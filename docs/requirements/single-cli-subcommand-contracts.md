@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:53+09:00"
+  at: "2026-12-09T17:39:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -48,12 +48,21 @@ sara は crate として組み込み、sara の CLI は呼ばない。sara の C
 
 exit code は、すべてのサブコマンドに共通の 1 つの規則に従う。
 
-- 0 は、該当なしか、書き込みの成功である
+- 0 は、該当なしか、書き込みの成功か、使い方の表示である
 - 1 を返すのは 3 つの場合だけである。`gap` と `fresh` に該当があるとき、`check` に失敗の強さの指摘か
   読み飛ばしがあるとき、`index` と `model` の `--check` に差分があるとき
 - 2 は入力や環境の誤りで、検査や報告の結果を出さず、ファイルを書かずに終わる。`--json` のときは、誤りを
   載せたエンベロープを出す。拒んだ起票と記録、設定の誤り、読むべきファイルが無いこと、テスト資産の一覧を
   作れないこと、基準のリビジョンを解決できないことを含む
+- 未知のオプション、余分な引数、足りない引数、値の無いオプションは、入力の誤りとして 2 で終わる
+- 2 で終わるときの診断の文は、原因になった入力を名指す。名指すのは、オプションの名前、環境変数の名前、
+  ファイルのパス、ref である
+- `verify` の対話の途中でビューアが失敗したときは、それまでの記録を残して 2 で終わる。「ファイルを書かずに
+  終わる」の例外はこれだけである
+- 130 は、`verify` の対話を人が割り込みで中断したときである。そこまでの記録を残して終わる。ビューアが
+  130 で終わったときも中断に数える
+- どのサブコマンドも `--help` を受け付ける。`--help` は使い方を標準出力に出して 0 で終わる。設定ファイルも
+  グラフも読まず、ほかの入力が欠けていても誤りにしない
 - ほかの要件が「拒む」「エラーで終わる」と書く終わり方は、どれも exit code 2 である
 - `--check` の無い `init`・`new`・`index`・`model`・`verify` と、`matrix`・`export` は 1 を返さない
 - `check` のほかのサブコマンドが item か対の JSON を読めないときは 2 で終わる。`check` では、読み飛ばされた
@@ -68,4 +77,8 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 
 - [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](../adr/single-cli-with-subcommands.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
-- [exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする](../adr/exit-codes-shared-by-all-subcommands.md)
+- [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
+- [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)
+- [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
+- [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](../adr/verify-viewer-failure-keeps-records.md)
+- [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](../adr/interrupt-keeps-records-and-exits-as-interrupted.md)
