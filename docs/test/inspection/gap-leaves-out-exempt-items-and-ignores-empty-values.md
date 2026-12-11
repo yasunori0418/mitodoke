@@ -11,6 +11,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:18:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:03:42+09:00"
 ---
 # gap は risk_exempt と infrastructure_exempt を持つ item を欠けから外して一覧に出し、空の値の欄は持たないものとして扱う
 
