@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-12T01:13:21+09:00"
 ---
 # ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める
 
