@@ -271,23 +271,35 @@ fn failure_of(error: &SaraError) -> SaraFailure {
 /// sara-core に種類が増えたらコンパイルの誤りで気づけるよう、wildcard の腕を書かない。
 fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
     let pair = |a: &ItemId, b: &ItemId| vec![a.as_str().to_string(), b.as_str().to_string()];
-    let (kind, ids) = match error {
-        SaraError::DuplicateIdentifier { id } => {
-            (SaraKind::DuplicateIdentifier, vec![id.to_string()])
-        }
+    let with_file = |ids: Vec<String>| {
+        let file = ids.first().and_then(|id| file_of_id(scan, id));
+        (ids, file)
+    };
+    let (kind, (ids, file)) = match error {
+        SaraError::DuplicateIdentifier { id } => (
+            SaraKind::DuplicateIdentifier,
+            with_file(vec![id.to_string()]),
+        ),
         SaraError::InvalidMetadata { file, .. } => {
-            return Ok(metadata_finding(error, file, scan));
+            (SaraKind::InvalidMetadata, metadata_target(file, scan))
         }
-        SaraError::BrokenReference { from, to } => (SaraKind::BrokenReference, pair(from, to)),
-        SaraError::CircularReference { cycle } => (SaraKind::CircularReference, cycle_ids(cycle)),
-        SaraError::InvalidRelationship { from_id, to_id, .. } => {
-            (SaraKind::InvalidRelationship, pair(from_id, to_id))
+        SaraError::BrokenReference { from, to } => {
+            (SaraKind::BrokenReference, with_file(pair(from, to)))
         }
-        SaraError::RedundantRelationship { from_id, to_id } => {
-            (SaraKind::RedundantRelationship, pair(from_id, to_id))
+        // 循環は 1 つのファイルに絞れないので、ファイルを持たない。
+        SaraError::CircularReference { cycle } => {
+            (SaraKind::CircularReference, (cycle_ids(cycle), None))
         }
-        SaraError::OrphanItem { id, .. } => (SaraKind::OrphanItem, vec![id.to_string()]),
-        SaraError::InvalidId { id, .. } => (SaraKind::InvalidId, vec![id.clone()]),
+        SaraError::InvalidRelationship { from_id, to_id, .. } => (
+            SaraKind::InvalidRelationship,
+            with_file(pair(from_id, to_id)),
+        ),
+        SaraError::RedundantRelationship { from_id, to_id } => (
+            SaraKind::RedundantRelationship,
+            with_file(pair(from_id, to_id)),
+        ),
+        SaraError::OrphanItem { id, .. } => (SaraKind::OrphanItem, with_file(vec![id.to_string()])),
+        SaraError::InvalidId { id, .. } => (SaraKind::InvalidId, with_file(vec![id.clone()])),
         SaraError::InvalidFrontmatter { .. }
         | SaraError::MissingFrontmatter { .. }
         | SaraError::InvalidYaml { .. }
@@ -301,17 +313,6 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
         | SaraError::Io(_)
         | SaraError::Gix(_) => return Err(failure_of(error)),
     };
-    // 循環は 1 つのファイルに絞れないので、ファイルを持たない。
-    let file = match kind {
-        SaraKind::CircularReference => None,
-        SaraKind::DuplicateIdentifier
-        | SaraKind::InvalidMetadata
-        | SaraKind::BrokenReference
-        | SaraKind::InvalidRelationship
-        | SaraKind::RedundantRelationship
-        | SaraKind::OrphanItem
-        | SaraKind::InvalidId => ids.first().and_then(|id| file_of_id(scan, id)),
-    };
     Ok(Finding {
         kind,
         message: error.to_string(),
@@ -320,17 +321,11 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
     })
 }
 
-/// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID とファイルを添える。
-fn metadata_finding(error: &SaraError, file: &str, scan: &Scan) -> Finding {
-    let (ids, path) = match unique_doc(scan.docs.iter().filter(|d| d.path == Path::new(file))) {
+/// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID とファイルを返す。
+fn metadata_target(file: &str, scan: &Scan) -> (Vec<String>, Option<PathBuf>) {
+    match unique_doc(scan.docs.iter().filter(|d| d.path == Path::new(file))) {
         Some(doc) => (vec![doc.id.clone()], Some(doc.root.join(&doc.path))),
         None => (Vec::new(), None),
-    };
-    Finding {
-        kind: SaraKind::InvalidMetadata,
-        message: error.to_string(),
-        ids,
-        file: path,
     }
 }
 
@@ -687,6 +682,7 @@ mod tests {
         let cycles = findings_of(&report, SaraKind::CircularReference);
         assert_eq!(cycles.len(), 1, "{report:?}");
         assert_eq!(cycles[0].ids, ["DSG-001"]);
+        assert_eq!(cycles[0].file, None);
     }
 
     #[test]
