@@ -9,10 +9,11 @@ use sara_core::graph::{
     KnowledgeGraph, KnowledgeGraphBuilder, TraversalOptions, TraversalResult, traverse_downstream,
     traverse_upstream,
 };
-use sara_core::model::{Item, ItemId};
+use sara_core::model::{Item, ItemId, ItemType};
+use sara_core::parser::{self, FrontmatterEdit};
 use sara_core::repository::parse_repositories;
 use sara_core::schema::{self, Schema};
-use sara_core::service::check_items;
+use sara_core::service::{InitOptions, InitService, TypeConfig, check_items};
 
 /// モデルの install の誤り。
 #[derive(Debug)]
@@ -334,6 +335,123 @@ fn file_of_id(scan: &Scan, id: &str) -> Option<PathBuf> {
     unique_doc(scan.docs.iter().filter(|d| d.id == id)).map(|doc| doc.root.join(&doc.path))
 }
 
+/// 起票の入力。`id`・`name`・`description` を省くと sara-core が決める。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewItem {
+    pub type_id: String,
+    pub file: PathBuf,
+    pub id: Option<String>,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    /// 値が 1 つのフィールドの名前と値の組。
+    pub text_fields: Vec<(String, String)>,
+    /// 値が列のフィールドの名前と値の組。
+    pub list_fields: Vec<(String, Vec<String>)>,
+    /// relation の id と先の ID の列の組。
+    pub relations: Vec<(String, Vec<String>)>,
+}
+
+/// 起票の結果。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Created {
+    pub id: String,
+    pub type_id: String,
+    pub file: PathBuf,
+}
+
+/// 起票の失敗。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InitFailure {
+    pub message: String,
+}
+
+impl fmt::Display for InitFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for InitFailure {}
+
+/// item を起票してファイルに書く。グラフを渡すと、採番を続け、使われている ID を拒む。
+pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitFailure> {
+    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitFailure {
+        message: format!("unknown item type: {}", item.type_id),
+    })?;
+    let mut config = TypeConfig::new(item_type);
+    for (name, value) in &item.text_fields {
+        config = config.text_field(name, value.clone());
+    }
+    for (name, values) in &item.list_fields {
+        config = config.list_field(name, values.clone());
+    }
+    for (relation, targets) in &item.relations {
+        config = config.relation(relation, targets.clone());
+    }
+    let options = InitOptions::new(item.file.clone(), config)
+        .maybe_id(item.id.clone())
+        .maybe_name(item.name.clone())
+        .maybe_description(item.description.clone());
+    let result = InitService::new()
+        .init(graph.map(|g| &g.graph), &options)
+        .map_err(|e| InitFailure {
+            message: e.to_string(),
+        })?;
+    Ok(Created {
+        id: result.id,
+        type_id: result.item_type.as_str().to_string(),
+        file: result.file,
+    })
+}
+
+/// frontmatter の変更 1 つ。`entry` は `key:` の行と値の行を改行で区切った文字列。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Edit {
+    Set { key: String, entry: String },
+    Remove { key: String },
+}
+
+/// `patch` の失敗。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchError {
+    pub message: String,
+}
+
+impl fmt::Display for PatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for PatchError {}
+
+/// 文書の文字列の、変えるキーの entry だけを書き換えた文字列を返す。`file` は誤りに示すだけで、読み書きしない。
+pub fn patch(content: &str, edits: &[Edit], file: &Path) -> Result<String, PatchError> {
+    let edits: Vec<_> = edits
+        .iter()
+        .map(|edit| match edit {
+            Edit::Set { key, entry } => FrontmatterEdit::Set {
+                key: key.clone(),
+                entry: entry.clone(),
+            },
+            Edit::Remove { key } => FrontmatterEdit::Remove { key: key.clone() },
+        })
+        .collect();
+    parser::patch_frontmatter(content, &edits, file).map_err(|e| PatchError {
+        message: e.to_string(),
+    })
+}
+
+/// 文書の文字列から、キーの entry を `Edit::Set` に戻せる形で返す。
+pub fn entry_of(content: &str, key: &str) -> Option<String> {
+    parser::frontmatter_entry(content, key)
+}
+
+/// 文書の文字列が frontmatter で始まるかを返す。
+pub fn has_frontmatter(content: &str) -> bool {
+    parser::has_frontmatter(content)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -534,5 +652,93 @@ mod tests {
             Vec::<String>::new()
         );
         assert!(graph.upstream("REQ-999", None).is_none());
+    }
+
+    #[test]
+    fn init_item_writes_new_item() {
+        install_test_model();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("req.md");
+        let new = NewItem {
+            type_id: "requirement".to_string(),
+            file: file.clone(),
+            id: Some("REQ-001".to_string()),
+            name: Some("要件".to_string()),
+            text_fields: vec![("status".to_string(), "draft".to_string())],
+            ..NewItem::default()
+        };
+
+        let created = init_item(&new, None).unwrap();
+
+        assert_eq!(created.id, "REQ-001");
+        assert_eq!(created.type_id, "requirement");
+        assert_eq!(created.file, file);
+        let docs = scan(&[dir.path().to_path_buf()]).docs;
+        assert_eq!(docs.len(), 1);
+        assert_eq!(docs[0].status.as_deref(), Some("draft"));
+    }
+
+    #[test]
+    fn init_item_rejects_unknown_type() {
+        install_test_model();
+        let dir = tempfile::tempdir().unwrap();
+        let new = NewItem {
+            type_id: "nosuch".to_string(),
+            file: dir.path().join("x.md"),
+            ..NewItem::default()
+        };
+
+        assert!(init_item(&new, None).is_err());
+    }
+
+    const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\nname: '要件'\nstatus: draft\n---\n# 本文\n";
+
+    #[test]
+    fn patch_keeps_other_lines_and_comments() {
+        let edits = [Edit::Set {
+            key: "status".to_string(),
+            entry: "status: stable".to_string(),
+        }];
+
+        let patched = patch(COMMENTED, &edits, Path::new("req.md")).unwrap();
+
+        assert_eq!(
+            patched,
+            COMMENTED.replace("status: draft", "status: stable")
+        );
+    }
+
+    #[test]
+    fn patch_writes_nested_verified_entry() {
+        let before = "---\nid: \"REQ-001\"\nverified:\n  - by: \"a\"\n    at: \"2026-12-01T09:00:00+09:00\"\nname: \"要件\"\n---\n";
+        let entry = "verified:\n  - by: \"a\"\n    at: \"2026-12-01T09:00:00+09:00\"\n  - by: \"b\"\n    at: \"2026-12-12T09:00:00+09:00\"";
+        let edits = [Edit::Set {
+            key: "verified".to_string(),
+            entry: entry.to_string(),
+        }];
+
+        let patched = patch(before, &edits, Path::new("req.md")).unwrap();
+
+        let expected = format!("---\nid: \"REQ-001\"\n{entry}\nname: \"要件\"\n---\n");
+        assert_eq!(patched, expected);
+        assert_eq!(entry_of(&patched, "verified").as_deref(), Some(entry));
+    }
+
+    #[test]
+    fn patch_removes_key_and_rejects_document_without_frontmatter() {
+        let edits = [Edit::Remove {
+            key: "status".to_string(),
+        }];
+
+        let patched = patch(COMMENTED, &edits, Path::new("req.md")).unwrap();
+
+        assert_eq!(patched, COMMENTED.replace("status: draft\n", ""));
+        assert!(patch("# 本文\n", &edits, Path::new("req.md")).is_err());
+    }
+
+    #[test]
+    fn has_frontmatter_detects_opening_delimiter() {
+        assert!(has_frontmatter(COMMENTED));
+        assert!(!has_frontmatter("# 本文\n"));
     }
 }
