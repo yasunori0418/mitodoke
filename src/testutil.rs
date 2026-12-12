@@ -1,0 +1,56 @@
+//! 単体のテストが共有するモデルを、1 つのプロセスで 1 度だけ install する。
+
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+/// 単体のテスト用のモデル。ID の書式を UUID に限らず、`REQ-001` の形を受ける。
+const TEST_MODEL: &str = r#"item_types:
+  - id: requirement
+    display_name: Requirement
+    prefix: REQ
+    id_format: '{prefix}-{seq:03}'
+    parent_types: []
+    fields:
+      - name: status
+        display_name: Status
+        field_type: !enum
+          values: [draft, stable, deprecated]
+        required: false
+    allowed_targets: []
+  - id: design
+    display_name: Design
+    prefix: DSG
+    id_format: '{prefix}-{seq:03}'
+    parent_types: [requirement]
+    fields: []
+    allowed_targets:
+      - relation: satisfies
+        targets: [requirement]
+relations:
+  - id: satisfies
+    display_name: Satisfies
+    inverse: is_satisfied_by
+    direction: upstream
+    primary: true
+  - id: is_satisfied_by
+    display_name: Is satisfied by
+    inverse: satisfies
+    direction: downstream
+    primary: false
+"#;
+
+static MODEL_PATH: OnceLock<PathBuf> = OnceLock::new();
+
+/// テスト用のモデルを一時ディレクトリに書き出して install し、そのパスを返す。
+/// 走査・検証・起票を呼ぶテストは、それより先にこれを呼ぶ。
+pub fn install_test_model() -> &'static Path {
+    MODEL_PATH.get_or_init(|| {
+        let dir = tempfile::tempdir()
+            .expect("一時ディレクトリを作れる")
+            .keep();
+        let path = dir.join("model.yaml");
+        std::fs::write(&path, TEST_MODEL).expect("モデルを書き出せる");
+        crate::sara::install_model(&path).expect("最初の install は成功する");
+        path
+    })
+}
