@@ -12,7 +12,7 @@ depends_on:
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T17:26:11+09:00"
+  at: "2026-12-12T21:19:54+09:00"
 ---
 # sara-core を呼ぶモジュールが包む関数と外へ渡す型
 
@@ -47,8 +47,8 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `patch` | 文書の文字列、`&[Edit]`、誤りに示すファイルのパス | `Result<String, PatchError>` | `parser::patch_frontmatter` |
 | `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
 | `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
-| `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
-| `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
+| `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
+| `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
 
 ### `src/sara.rs` の型
 
@@ -130,12 +130,18 @@ frontmatter の層は sara-core を使わず、YAML を `serde_yaml` で読む�
 | 型 | 表すもの |
 |---|---|
 | `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前を持つ |
-| `FrontmatterError` | frontmatter を読めなかった理由。閉じの区切りが無いことと、YAML として読めないことを区別する |
+| `FrontmatterError` | frontmatter を読めなかった理由。開きの `---` が 1 行目に単独で無いこと、閉じの区切りが無いこと、YAML として読めないことを区別する |
 
 frontmatter の `---` の区切りは、frontmatter の層が自分で切り出す。sara-core の切り出しの関数は crate の外から
-呼べないためである。`split` が YAML の部分を返す入力と、閉じの区切りが無い誤りを返す入力を「frontmatter を持つ」、
-`None` を返す入力を「持たない」と数える。この判定が、同じ入力に対して sara-core を呼ぶモジュールの
-`has_frontmatter` と同じ結果になることを、frontmatter の層の単体のテストで固定する。
+呼べないためである。`split` が YAML の部分を返す入力と、開きの `---` が 1 行目に単独で無い誤りか閉じの区切りが無い
+誤りを返す入力を「frontmatter を持つ」、`None` を返す入力を「持たない」と数える。この判定が、同じ入力に
+対して sara-core を呼ぶモジュールの `has_frontmatter` と同じ結果になることを、frontmatter の層の単体のテストで
+固定する。
+
+開きの `---` が 1 行目に単独で無い入力は、先頭の空白を除いて `---` で始まるが、1 行目が `---` だけの行でない入力
+である。sara-core の `has_frontmatter` は先頭の空白を除いて `---` で始まれば frontmatter を持つと判定し、YAML の
+切り出しは 1 行目を開きの区切りとして扱う。この入力では sara-core の 2 つの判定の規則が食い違うので、誤りとして
+区別する。
 
 ### `src/load.rs` の関数と型
 
@@ -147,8 +153,8 @@ frontmatter の `---` の区切りは、frontmatter の層が自分で切り出�
 | 型 | 表すもの |
 |---|---|
 | `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
-| `LoadedDoc` | `Doc` と、そのファイルの `Frontmatter` の組 |
-| `LoadError` | モデルを読めないことと、install の失敗を区別する |
+| `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` の組 |
+| `LoadError` | モデルを読めないこと、install の失敗、`check` が指摘でない sara-core の誤り（`SaraFailure`）を返したことを区別する |
 
 公開の `load` は、モデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
 非公開の関数に切り出す。モデルは 1 つのプロセスで 1 度しか install できないので、install 済みのプロセスで
@@ -157,6 +163,13 @@ frontmatter の `---` の区切りは、frontmatter の層が自分で切り出�
 `load` は必ず `check` を呼び、指摘と、作れたときはグラフを結果に入れる。`load` から `build_graph` は呼ばない。
 frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`LoadedDoc::is_active` は、`status` が
 `deprecated` でないことを判定する。
+
+sara-core が item として返したが frontmatter の層が読めない文書（キーが重複した frontmatter など）は、文書の列に
+frontmatter 無しで残し、同じパスを読み飛ばしにも加える。item の集合は sara-core の読み込みと同じままにし、読めない
+ことは読み飛ばしとして表に出す。
+
+読み飛ばしたファイルも frontmatter の層で読み、読めなかった理由を sara-core の読み飛ばしの理由に添える。ファイル
+として読めないもの（存在しない走査の根など）は、sara-core の理由のままにする。
 
 ## 出典
 
