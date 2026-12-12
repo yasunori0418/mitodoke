@@ -16,6 +16,10 @@ const TEST_MODEL: &str = r#"item_types:
         field_type: !enum
           values: [draft, stable, deprecated]
         required: false
+      - name: specification
+        display_name: Specification
+        field_type: text
+        required: false
     allowed_targets: []
   - id: design
     display_name: Design
@@ -25,7 +29,7 @@ const TEST_MODEL: &str = r#"item_types:
     fields: []
     allowed_targets:
       - relation: satisfies
-        targets: [requirement]
+        targets: [requirement, design]
 relations:
   - id: satisfies
     display_name: Satisfies

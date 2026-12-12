@@ -279,7 +279,7 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
             return Ok(metadata_finding(error, file, scan));
         }
         SaraError::BrokenReference { from, to } => (SaraKind::BrokenReference, pair(from, to)),
-        SaraError::CircularReference { .. } => (SaraKind::CircularReference, Vec::new()),
+        SaraError::CircularReference { cycle } => (SaraKind::CircularReference, cycle_ids(cycle)),
         SaraError::InvalidRelationship { from_id, to_id, .. } => {
             (SaraKind::InvalidRelationship, pair(from_id, to_id))
         }
@@ -313,15 +313,25 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
 /// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID とファイルを添える。
 fn metadata_finding(error: &SaraError, file: &str, scan: &Scan) -> Finding {
     let (ids, path) = match unique_doc(scan.docs.iter().filter(|d| d.path == Path::new(file))) {
-        Some(doc) => (vec![doc.id.clone()], doc.root.join(&doc.path)),
-        None => (Vec::new(), PathBuf::from(file)),
+        Some(doc) => (vec![doc.id.clone()], Some(doc.root.join(&doc.path))),
+        None => (Vec::new(), None),
     };
     Finding {
         kind: SaraKind::InvalidMetadata,
         message: error.to_string(),
         ids,
-        file: Some(path),
+        file: path,
     }
+}
+
+/// sara-core が `" -> "` で連ねた循環の文字列から、ID を 1 度ずつ取り出す。
+fn cycle_ids(cycle: &str) -> Vec<String> {
+    let mut seen = HashSet::new();
+    cycle
+        .split(" -> ")
+        .map(str::to_string)
+        .filter(|id| seen.insert(id.clone()))
+        .collect()
 }
 
 /// 文書がちょうど 1 つのときだけ、その文書を返す。
@@ -602,7 +612,79 @@ mod tests {
         let duplicates = findings_of(&report, SaraKind::DuplicateIdentifier);
         assert_eq!(duplicates.len(), 1, "{report:?}");
         assert_eq!(duplicates[0].ids, ["REQ-001"]);
+        assert_eq!(duplicates[0].file, None);
         assert!(report.graph.is_none());
+    }
+
+    const VAGUE_SPEC: &str = "specification: \"曖昧な要件\"\nstatus: stable";
+
+    #[test]
+    fn check_reports_invalid_metadata_without_graph() {
+        let req = REQ_001.replace("status: stable", VAGUE_SPEC);
+        let dir = write_files(&[("req.md", &req)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let invalid = findings_of(&report, SaraKind::InvalidMetadata);
+        assert_eq!(invalid.len(), 1, "{report:?}");
+        assert_eq!(invalid[0].ids, ["REQ-001"]);
+        assert_eq!(invalid[0].file, Some(dir.path().join("req.md")));
+        assert!(report.graph.is_none());
+    }
+
+    #[test]
+    fn check_leaves_metadata_file_unknown_when_path_is_ambiguous() {
+        let req_1 = REQ_001.replace("status: stable", VAGUE_SPEC);
+        let req_2 = req_1.replace("REQ-001", "REQ-002");
+        let (a, b) = (
+            write_files(&[("req.md", &req_1)]),
+            write_files(&[("req.md", &req_2)]),
+        );
+        install_test_model();
+
+        let report = check(&scan(&[a.path().to_path_buf(), b.path().to_path_buf()])).unwrap();
+
+        let invalid = findings_of(&report, SaraKind::InvalidMetadata);
+        assert_eq!(invalid.len(), 2, "{report:?}");
+        assert!(invalid.iter().all(|f| f.ids.is_empty() && f.file.is_none()));
+    }
+
+    #[test]
+    fn check_reports_circular_reference_with_ids() {
+        let d1 = DSG_001.replace("REQ-001", "DSG-002");
+        let d2 = DSG_001
+            .replace("DSG-001", "DSG-002")
+            .replace("REQ-001", "DSG-001");
+        let dir = write_files(&[("req.md", REQ_001), ("d1.md", &d1), ("d2.md", &d2)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let cycles = findings_of(&report, SaraKind::CircularReference);
+        assert_eq!(cycles.len(), 1, "{report:?}");
+        let mut ids = cycles[0].ids.clone();
+        ids.sort_unstable();
+        assert_eq!(ids, ["DSG-001", "DSG-002"]);
+    }
+
+    #[test]
+    fn graph_returns_each_id_once_across_paths() {
+        let d2 = DSG_001.replace("DSG-001", "DSG-002");
+        let d3 = "---\nid: \"DSG-003\"\ntype: design\nname: \"合流\"\nsatisfies:\n  - \"DSG-001\"\n  - \"DSG-002\"\n---\n";
+        let dir = write_files(&[
+            ("req.md", REQ_001),
+            ("d1.md", DSG_001),
+            ("d2.md", &d2),
+            ("d3.md", d3),
+        ]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        let mut up = graph.upstream("DSG-003", None).unwrap();
+        up.sort_unstable();
+        assert_eq!(up, ["DSG-001", "DSG-002", "REQ-001"]);
+        let mut down = graph.downstream("REQ-001", None).unwrap();
+        down.sort_unstable();
+        assert_eq!(down, ["DSG-001", "DSG-002", "DSG-003"]);
     }
 
     #[test]
@@ -676,6 +758,36 @@ mod tests {
         let docs = scan(&[dir.path().to_path_buf()]).docs;
         assert_eq!(docs.len(), 1);
         assert_eq!(docs[0].status.as_deref(), Some("draft"));
+    }
+
+    #[test]
+    fn init_item_writes_relations_and_rejects_used_id_with_graph() {
+        let dir = write_files(&[("req.md", REQ_001)]);
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+        let new = NewItem {
+            type_id: "design".to_string(),
+            file: dir.path().join("dsg.md"),
+            id: Some("DSG-001".to_string()),
+            name: Some("設計".to_string()),
+            relations: vec![("satisfies".to_string(), vec!["REQ-001".to_string()])],
+            ..NewItem::default()
+        };
+        let used = NewItem {
+            file: dir.path().join("other.md"),
+            id: Some("REQ-001".to_string()),
+            ..new.clone()
+        };
+
+        init_item(&new, Some(&graph)).unwrap();
+
+        let docs = scan(&[dir.path().to_path_buf()]).docs;
+        let dsg = docs.iter().find(|d| d.id == "DSG-001").unwrap();
+        assert_eq!(
+            dsg.relations,
+            [("satisfies".to_string(), "REQ-001".to_string())]
+        );
+        assert!(init_item(&used, Some(&graph)).is_err());
+        assert!(!dir.path().join("other.md").exists());
     }
 
     #[test]
