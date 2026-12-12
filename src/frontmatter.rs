@@ -22,7 +22,7 @@ pub struct Frontmatter {
 /// frontmatter を読めなかった理由。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FrontmatterError {
-    /// 文書は `---` で始まるが、1 行目が `---` だけの行でない。
+    /// 先頭の空白を除いて `---` で始まるが、1 行目が `---` だけの行でない。
     MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
     Unclosed,
