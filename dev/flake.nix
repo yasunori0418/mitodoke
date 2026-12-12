@@ -161,7 +161,18 @@
                 jq
                 # dev/skills/ のスキルを .claude/skills/ へ配置する。
                 inputs'.layat.packages.layat
+                # Rust のツールチェーン。版はルートの flake と同じ nixpkgs に従う。
+                cargo
+                rustc
+                clippy
+                rustfmt
+                cargo-llvm-cov
               ];
+              # cargo-llvm-cov は rustc と同じ LLVM の llvm-cov と llvm-profdata を使う。
+              env = {
+                LLVM_COV = "${pkgs.rustc.llvm}/bin/llvm-cov";
+                LLVM_PROFDATA = "${pkgs.rustc.llvm}/bin/llvm-profdata";
+              };
               shellHook = ''
                 export REPO_ROOT=$(git rev-parse --show-superproject-working-tree --show-toplevel)
                 # dev/skills/ を .claude/skills/ に配置する。競合したら待たずに skip する。
@@ -198,9 +209,17 @@
 
             # CI 用: 最小構成 + TERM=dumb
             ci = pkgs.mkShell {
-              packages = [ ];
+              packages = with pkgs; [
+                cargo
+                rustc
+                clippy
+                rustfmt
+                cargo-llvm-cov
+              ];
               env = {
                 TERM = "dumb";
+                LLVM_COV = "${pkgs.rustc.llvm}/bin/llvm-cov";
+                LLVM_PROFDATA = "${pkgs.rustc.llvm}/bin/llvm-profdata";
               };
               shellHook = ''
                 export REPO_ROOT=$(git rev-parse --show-superproject-working-tree --show-toplevel)
