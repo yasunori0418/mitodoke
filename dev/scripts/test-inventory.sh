@@ -43,23 +43,30 @@ esac
 
 mode=$1
 
-# git が追跡する src の .rs を並べ、行頭の #[test] を持つものだけを残す。
+# git が追跡する src の .rs を並べる。
 mapfile -t files < <(git ls-files -- 'src/*.rs' | LC_ALL=C sort)
 
 for f in "${files[@]}"; do
   # #[test] の次に現れる fn の名前を出す。間にある属性の行は読み飛ばす。
+  # fn の名前を取れなかった #[test] は、ファイルと行番号を stderr に出す。
   names=$(awk '
-    /^[[:space:]]*#\[test\][[:space:]]*$/ { pending = 1; next }
+    /^[[:space:]]*#\[test\][[:space:]]*$/ { pending = FNR; next }
+    /#\[test\]/ && !/^[[:space:]]*\/\// {
+      printf "test-inventory.sh: %s:%d: #[test] を読めない\n", FILENAME, FNR > "/dev/stderr"
+    }
     pending && /^[[:space:]]*#\[/ { next }
     pending {
       if (match($0, /^[[:space:]]*(pub(\([^)]*\))?[[:space:]]+)?fn[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/)) {
         s = substr($0, RSTART, RLENGTH)
         sub(/.*fn[[:space:]]+/, "", s)
         print s
+      } else {
+        printf "test-inventory.sh: %s:%d: #[test] の次に fn が無い\n", FILENAME, pending > "/dev/stderr"
       }
       pending = 0
     }
   ' "$f")
+  # fn の名前を 1 つも取れなかったファイルは資産にしない。
   [ -n "$names" ] || continue
   if [ "$mode" = --static ]; then
     printf '%s\tunit\n' "$f"
