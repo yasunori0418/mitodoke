@@ -12,7 +12,7 @@ depends_on:
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T17:19:34+09:00"
+  at: "2026-12-12T17:23:50+09:00"
 ---
 # sara-core を呼ぶモジュールが包む関数と外へ渡す型
 
@@ -47,8 +47,8 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `patch` | 文書の文字列、`&[Edit]`、誤りに示すファイルのパス | `Result<String, PatchError>` | `parser::patch_frontmatter` |
 | `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
 | `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
-| `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。経路ごとの重複を除く。起点が無ければ `None`） | `graph::traverse_upstream` |
-| `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。経路ごとの重複を除く。起点が無ければ `None`） | `graph::traverse_downstream` |
+| `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
+| `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
 
 ### `src/sara.rs` の型
 
@@ -133,8 +133,8 @@ frontmatter の層は sara-core を使わず、YAML を `serde_yaml` で読む�
 | `FrontmatterError` | frontmatter を読めなかった理由。閉じの区切りが無いことと、YAML として読めないことを区別する |
 
 frontmatter の `---` の区切りは、frontmatter の層が自分で切り出す。sara-core の切り出しの関数は crate の外から
-呼べないためである。frontmatter の有無と閉じの区切りの欠けの判定が、sara-core の走査の結果（item として返す、
-読み飛ばす、frontmatter の無いファイルとして黙って飛ばす）と同じになることを、単体のテストで固定する。
+呼べないためである。`split` が frontmatter を持つかどうかの判定は、同じ入力に対して sara-core を呼ぶモジュールの
+`has_frontmatter` と同じ結果になることを、単体のテストで固定する。
 
 ### `src/load.rs` の関数と型
 
