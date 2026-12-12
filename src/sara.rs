@@ -301,7 +301,17 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
         | SaraError::Io(_)
         | SaraError::Gix(_) => return Err(failure_of(error)),
     };
-    let file = ids.first().and_then(|id| file_of_id(scan, id));
+    // 循環は 1 つのファイルに絞れないので、ファイルを持たない。
+    let file = match kind {
+        SaraKind::CircularReference => None,
+        SaraKind::DuplicateIdentifier
+        | SaraKind::InvalidMetadata
+        | SaraKind::BrokenReference
+        | SaraKind::InvalidRelationship
+        | SaraKind::RedundantRelationship
+        | SaraKind::OrphanItem
+        | SaraKind::InvalidId => ids.first().and_then(|id| file_of_id(scan, id)),
+    };
     Ok(Finding {
         kind,
         message: error.to_string(),
@@ -664,6 +674,19 @@ mod tests {
         let mut ids = cycles[0].ids.clone();
         ids.sort_unstable();
         assert_eq!(ids, ["DSG-001", "DSG-002"]);
+        assert_eq!(cycles[0].file, None);
+    }
+
+    #[test]
+    fn check_reports_self_loop_with_single_id() {
+        let dsg = DSG_001.replace("REQ-001", "DSG-001");
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", &dsg)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let cycles = findings_of(&report, SaraKind::CircularReference);
+        assert_eq!(cycles.len(), 1, "{report:?}");
+        assert_eq!(cycles[0].ids, ["DSG-001"]);
     }
 
     #[test]
