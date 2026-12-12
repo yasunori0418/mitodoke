@@ -13,6 +13,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-12T21:19:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-13T00:43:03+09:00"
 ---
 # sara-core を呼ぶモジュールが包む関数と外へ渡す型
 

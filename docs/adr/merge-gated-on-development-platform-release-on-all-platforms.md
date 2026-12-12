@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-13T00:19:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-13T00:43:43+09:00"
 ---
 # マージ前の検証は開発に使うプラットフォームで求め、配布の対象のすべてでの成功はリリース前に求める
 

@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:07+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-13T00:43:24+09:00"
 ---
 
 # 外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る

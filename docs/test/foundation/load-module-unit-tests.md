@@ -12,6 +12,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-12T19:15:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-13T00:42:55+09:00"
 ---
 
 # 読み込みを 1 つにまとめるモジュールの単体のテスト

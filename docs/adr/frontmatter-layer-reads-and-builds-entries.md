@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-12T17:12:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-13T00:43:39+09:00"
 ---
 # frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる
 
