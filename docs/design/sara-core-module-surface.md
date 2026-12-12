@@ -1,0 +1,171 @@
+---
+id: "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
+type: design
+name: "sara-core を呼ぶモジュールが包む関数と外へ渡す型"
+description: "sara-core を呼ぶモジュール・frontmatter の層・読み込みを 1 つにまとめるモジュールが外へ公開する関数と型を、引数・戻り値・中で呼ぶ sara-core の関数で決める"
+section: product-scope
+status: stable
+satisfies:
+  - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
+depends_on:
+  - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
+  - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-12T17:26:11+09:00"
+---
+# sara-core を呼ぶモジュールが包む関数と外へ渡す型
+
+## 設計
+
+sara-core を呼ぶモジュール、frontmatter の層、読み込みを 1 つにまとめるモジュールの 3 つが、モジュールの外へ
+公開する関数と型を決める。モジュールの役割と依存の向きは
+[CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が持つ。この設計の表に
+無い関数と型は、モジュールの外へ公開しない。表の型のフィールド・メソッド・derive は、実装のときに決める。
+
+| モジュール | ファイル |
+|---|---|
+| sara-core を呼ぶモジュール | `src/sara.rs` |
+| frontmatter の層 | `src/frontmatter.rs` |
+| 読み込みを 1 つにまとめるモジュール | `src/load.rs` |
+
+### sara-core の型を外へ出さない
+
+sara-core の型は `src/sara.rs` の外へ出さない。sara-core を呼ぶモジュールは、sara-core の item・グラフ・誤りを
+mitodoke の側の具体の型へ写して渡す。trait は挟まず、別の検証エンジンへ差し替えるための抽象化は作らない。
+sara-core の型が変わったときに直すのは、この写しの 1 か所になる。
+
+### `src/sara.rs` の関数
+
+| 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
+|---|---|---|---|
+| `install_model` | モデルのパス | `Result<(), ModelError>` | `Schema::from_path`、`schema::install` |
+| `scan` | 走査の根の列 | `Scan` | `repository::parse_repositories` |
+| `check` | `&Scan` | `Result<CheckReport, SaraFailure>` | `service::check_items`（strict を無効にする） |
+| `build_graph` | `&Scan` | `Result<DocGraph, SaraFailure>` | `KnowledgeGraphBuilder`（検証しない） |
+| `init_item` | `NewItem`、作れたときは `&DocGraph` | `Result<Created, InitFailure>` | `service::InitService::init` |
+| `patch` | 文書の文字列、`&[Edit]`、誤りに示すファイルのパス | `Result<String, PatchError>` | `parser::patch_frontmatter` |
+| `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
+| `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
+| `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
+| `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
+
+### `src/sara.rs` の型
+
+| 型 | 表すもの |
+|---|---|
+| `Doc` | sara-core が item として返したファイル 1 つ。ID、型の id、`name`、`description`、走査の根と根からの相対パス、`status`、relation（relation の id と先の ID の組）を持つ |
+| `Skipped` | 読み飛ばしたファイル 1 つ。パスと、読み飛ばした理由の文字列を持つ |
+| `Scan` | 走査の結果。`Doc` の列と `Skipped` の列を持ち、検証に渡す sara-core の item をモジュールの中だけで持つ |
+| `Finding` | 検証の指摘 1 つ。`SaraKind`、メッセージ、関わる item の ID、分かるときはファイルを持つ |
+| `SaraKind` | 検証の指摘の種類。sara-core の検証の 8 つの種類と 1 対 1 に対応し、契約名を返す |
+| `CheckReport` | 検証の結果。`Finding` の列と、作れたときは `DocGraph` を持つ |
+| `DocGraph` | ドキュメントグラフ。sara-core のグラフをモジュールの中だけで持ち、mitodoke の ID で受けて mitodoke の型で返す |
+| `Edit` | frontmatter の変更 1 つ。キーと entry の文字列を置く `Set` と、キーを消す `Remove` がある |
+| `NewItem` | 起票の入力。型の id、ファイル、ID、`name`、`description`、フィールド、relation を持つ |
+| `Created` | 起票の結果。ID、型の id、ファイルを持つ |
+| `ModelError` | モデルを読めないことと、install の失敗（2 度目の install を含む）を区別する |
+| `SaraFailure` | sara-core が返した誤り。誤りの種類の名前とメッセージを文字列で持つ |
+| `PatchError` | `patch` の失敗。メッセージを持つ |
+| `InitFailure` | 起票の失敗。メッセージを持つ |
+
+### モデルの install と走査
+
+モデルは 1 つのプロセスで 1 度だけ、走査の前に install する。sara-core は型と relation の解決に install した
+モデルを使い、install の前に走査すると組み込みのモデルで固定されるためである。2 度目の install は
+`ModelError` で返す。
+
+走査は `parse_repositories` を包む。存在しない走査の根は、読み飛ばしとして返る。`sara.toml` は読まず、モデルの
+パスと走査の根を引数で受ける。sara-core は `sara.toml` に書いたパスを作業ディレクトリからの相対で解決するので、
+設定ファイルのディレクトリを基準にするパスと食い違いうる。
+
+型ごとの置き場所の共通の親の下にある、item でないが frontmatter に `type:` を持つファイルは、特別に扱わない。
+sara-core が読み飛ばしたとおりに、読み飛ばしとして報告する。frontmatter の無いファイルは、sara-core が item
+にも読み飛ばしにもしない。
+
+### 検証と、種類から契約名への割り当て
+
+検証は 2 つの関数に分ける。`check` は検証つきで、sara-core の検証を strict を無効にして呼ぶ。`build_graph` は
+検証せずにグラフを組み立てる。検証の前段（重複した ID と必須のフィールド）で止まる入力では、`check` はグラフを
+作らずに指摘だけを返す。この入力を `check` のほかのサブコマンドがどう扱うかは、契約を実装するときに決める。
+
+指摘の種類から契約名への割り当ては、sara-core の誤りの enum を wildcard 無しで match して引く。sara-core に
+種類が増えると、コンパイルの誤りで気づける。検証の 8 つの種類のほかの誤りが指摘として返ったら、内部の誤りと
+して `SaraFailure` で返す。契約名は次の 9 つである。
+
+| sara-core の種類 | 契約名 |
+|---|---|
+| `DuplicateIdentifier` | `duplicate_identifier` |
+| `InvalidMetadata` | `invalid_metadata` |
+| `BrokenReference` | `broken_reference` |
+| `CircularReference` | `circular_reference` |
+| `InvalidRelationship` | `invalid_relationship` |
+| `RedundantRelationship` | `redundant_relationship` |
+| `OrphanItem` | `orphan_item` |
+| `InvalidId` | `invalid_id` |
+| 読み飛ばし | `unreadable_file` |
+
+検証の 8 つの契約名は `SaraKind` から引く。読み飛ばしの契約名は、読み飛ばしの扱いを持つ読み込みを 1 つにまとめる
+モジュールが `Skipped` に割り当てる。契約名から `kind` とコードの文字列を組み立てることと、強さの切り替えは、
+outturn のモジュールが持つ。
+
+### frontmatter の書き込み
+
+`patch` は文書の文字列を受けて、変えるキーの entry だけを書き換えた文字列を返す。ファイルは読み書きしない。
+frontmatter の層は `generated` と `verified` の entry の文字列を作るだけで、`patch` を呼ばない。frontmatter の層と
+sara-core を呼ぶモジュールは、テストでないコードで互いを使わない。ファイルを読み、entry を作り、`patch` して書き戻す組み合わせを
+どこに置くかは、frontmatter を書くサブコマンドを作るときに決める。
+
+### `src/frontmatter.rs` の関数と型
+
+frontmatter の層は sara-core を使わず、YAML を `serde_yaml` で読む。
+
+| 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
+|---|---|---|---|
+| `split` | 文書の文字列 | `Result<Option<&str>, FrontmatterError>`（frontmatter の YAML の部分。frontmatter が無ければ `None`） | なし |
+| `read` | 文書の文字列 | `Result<Frontmatter, FrontmatterError>` | なし |
+| `generated_entry` | `by` と `at` の文字列 | `String`（`generated` の entry） | なし |
+| `verified_entry` | `verified` の要素（`by` と `at` の組）の列 | `String`（`verified` の entry） | なし |
+
+| 型 | 表すもの |
+|---|---|
+| `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前を持つ |
+| `FrontmatterError` | frontmatter を読めなかった理由。閉じの区切りが無いことと、YAML として読めないことを区別する |
+
+frontmatter の `---` の区切りは、frontmatter の層が自分で切り出す。sara-core の切り出しの関数は crate の外から
+呼べないためである。`split` が YAML の部分を返す入力と、閉じの区切りが無い誤りを返す入力を「frontmatter を持つ」、
+`None` を返す入力を「持たない」と数える。この判定が、同じ入力に対して sara-core を呼ぶモジュールの
+`has_frontmatter` と同じ結果になることを、frontmatter の層の単体のテストで固定する。
+
+### `src/load.rs` の関数と型
+
+| 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
+|---|---|---|---|
+| `load` | モデルのパス、走査の根の列 | `Result<Loaded, LoadError>` | なし（`src/sara.rs` の `install_model`・`scan`・`check` と、`src/frontmatter.rs` の `read` を呼ぶ） |
+| `LoadedDoc::is_active` | なし | `bool` | なし |
+
+| 型 | 表すもの |
+|---|---|
+| `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
+| `LoadedDoc` | `Doc` と、そのファイルの `Frontmatter` の組 |
+| `LoadError` | モデルを読めないことと、install の失敗を区別する |
+
+公開の `load` は、モデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
+非公開の関数に切り出す。モデルは 1 つのプロセスで 1 度しか install できないので、install 済みのプロセスで
+読み込みを繰り返し確かめるときは、この非公開の関数を使う。
+
+`load` は必ず `check` を呼び、指摘と、作れたときはグラフを結果に入れる。`load` から `build_graph` は呼ばない。
+frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`LoadedDoc::is_active` は、`status` が
+`deprecated` でないことを判定する。
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)
+- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
+- [Rust で書き、sara-core を crate として組み込む](../adr/rust-cli-embedding-sara-core.md)
+- [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
+- [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
+- [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
+- [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)

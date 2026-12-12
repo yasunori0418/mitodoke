@@ -9,8 +9,8 @@ satisfies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-01T14:36:46+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-12T17:14:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
@@ -81,7 +81,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 根拠の決定は次の ADR が持つ。
 
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
-- [frontmatter を読む層を 1 つ持ち、読み込みを 1 つにまとめる](../adr/single-frontmatter-layer-and-unified-loading.md)
+- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
