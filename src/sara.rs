@@ -605,6 +605,7 @@ mod tests {
         let orphans = findings_of(&report, SaraKind::OrphanItem);
         assert_eq!(orphans.len(), 1, "{report:?}");
         assert_eq!(orphans[0].ids, ["DSG-001"]);
+        assert_eq!(orphans[0].file, Some(dir.path().join("dsg.md")));
         assert!(report.graph.is_some());
     }
 
