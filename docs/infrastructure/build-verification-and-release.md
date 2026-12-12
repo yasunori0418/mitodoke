@@ -30,7 +30,7 @@ mitodoke の CLI をビルドし、マージ前に検証し、リリースする
 
 | 規範・設計 | 今の状態 |
 |---|---|
-| [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](../quality/formatting-and-static-analysis-before-merge.md) | ルートの flake の `checks.clippy`（`-D warnings`）と `checks.treefmt`（rustfmt を含む）を、CI の `nix flake check` が見る。手元では同じ `nix flake check` か、`dev/` の devShell の `cargo clippy` と `cargo fmt` で同じ判定を得る |
+| [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](../quality/formatting-and-static-analysis-before-merge.md) | ルートの flake の `checks.clippy`（`-D warnings`）と `checks.treefmt`（rustfmt を含む）を、CI の `nix flake check` が見る。手元では同じ `nix flake check` か、`dev/` の devShell の `cargo clippy --all-targets -- -D warnings` と `cargo fmt --check` で同じ判定を得る |
 | [カバレッジは報告にとどめ、閾値でマージを止めない](../quality/coverage-reported-without-threshold.md) | CI の `coverage` job が、`dev/` の `ci` シェルの `cargo llvm-cov` の結果を Job Summary に出す。閾値は持たず、required にしていない |
 | [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](../quality/platform-dependent-layers-verified-on-all-platforms.md) | CI の `flake-check` job が、x86_64-linux・aarch64-linux・aarch64-darwin の 3 つで `nix flake check` を毎回流す。main の ruleset で required にはしていない |
 | [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](../quality/version-from-single-source-with-automated-tags.md) | 今は無い。バージョンもタグも無い |
