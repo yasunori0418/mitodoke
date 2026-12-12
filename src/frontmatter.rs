@@ -100,6 +100,42 @@ fn key_name(key: &Value) -> String {
     }
 }
 
+/// `generated` の entry を、`key:` の行と値の行を改行で区切った文字列で返す。
+pub fn generated_entry(by: &str, at: &str) -> String {
+    format!("generated:\n  by: {}\n  at: {}", quote(by), quote(at))
+}
+
+/// `verified` の entry を、要素（`by` と `at` の組）の並びのとおりに返す。
+pub fn verified_entry(entries: &[(&str, &str)]) -> String {
+    if entries.is_empty() {
+        return "verified: []".to_string();
+    }
+    let mut entry = "verified:".to_string();
+    for (by, at) in entries {
+        entry.push_str(&format!("\n  - by: {}\n    at: {}", quote(by), quote(at)));
+    }
+    entry
+}
+
+/// YAML の二重引用符の文字列にする。
+fn quote(s: &str) -> String {
+    let mut quoted = String::with_capacity(s.len() + 2);
+    quoted.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            '\n' => quoted.push_str("\\n"),
+            '\t' => quoted.push_str("\\t"),
+            '\r' => quoted.push_str("\\r"),
+            c if c.is_control() => quoted.push_str(&format!("\\u{:04X}", u32::from(c))),
+            c => quoted.push(c),
+        }
+    }
+    quoted.push('"');
+    quoted
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -189,5 +225,66 @@ mod tests {
     fn read_without_frontmatter_has_no_keys() {
         assert_eq!(read(WITHOUT), Ok(Frontmatter::default()));
         assert_eq!(read("---\n---\n"), Ok(Frontmatter::default()));
+    }
+
+    #[test]
+    fn generated_entry_writes_by_and_at() {
+        assert_eq!(
+            generated_entry("claude-code/x", "2026-12-12T09:00:00+09:00"),
+            "generated:\n  by: \"claude-code/x\"\n  at: \"2026-12-12T09:00:00+09:00\""
+        );
+    }
+
+    #[test]
+    fn verified_entry_writes_each_element() {
+        assert_eq!(
+            verified_entry(&[
+                ("human:a", "2026-12-01T09:00:00+09:00"),
+                ("human:b", "2026-12-12T09:00:00+09:00")
+            ]),
+            "verified:\n  - by: \"human:a\"\n    at: \"2026-12-01T09:00:00+09:00\"\n  - by: \"human:b\"\n    at: \"2026-12-12T09:00:00+09:00\""
+        );
+        assert_eq!(verified_entry(&[]), "verified: []");
+    }
+
+    #[test]
+    fn entries_escape_quotes_and_control_characters() {
+        let by = "a\"b\\c\nd\te";
+        let content = format!("---\n{}\n---\n", generated_entry(by, "t"));
+
+        let generated = read(&content).unwrap().generated.unwrap();
+
+        assert_eq!(generated["by"], Value::from(by));
+    }
+
+    const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\ngenerated:\n  by: \"old\"\n  at: \"2026-11-01T09:00:00+09:00\"\nstatus: draft\n---\n# 本文\n";
+
+    #[test]
+    fn entries_patched_by_sara_read_back() {
+        let edits = [
+            sara::Edit::Set {
+                key: "generated".to_string(),
+                entry: generated_entry("claude-code/x", "2026-12-12T09:00:00+09:00"),
+            },
+            sara::Edit::Set {
+                key: "verified".to_string(),
+                entry: verified_entry(&[("human:a", "2026-12-12T10:00:00+09:00")]),
+            },
+        ];
+
+        let patched = sara::patch(COMMENTED, &edits, std::path::Path::new("req.md")).unwrap();
+        let fm = read(&patched).unwrap();
+
+        let generated: Value =
+            serde_yaml::from_str("by: \"claude-code/x\"\nat: \"2026-12-12T09:00:00+09:00\"")
+                .unwrap();
+        let verified: Value =
+            serde_yaml::from_str("- by: \"human:a\"\n  at: \"2026-12-12T10:00:00+09:00\"").unwrap();
+        assert_eq!(fm.generated, Some(generated));
+        assert_eq!(fm.verified, Some(verified));
+        assert_eq!(fm.keys, ["id", "type", "generated", "status", "verified"]);
+        assert!(patched.contains("id: \"REQ-001\"  # 行末のコメント\n"));
+        assert!(patched.contains("\n# 列 0 のコメント\n"));
+        assert!(patched.ends_with("---\n# 本文\n"));
     }
 }
