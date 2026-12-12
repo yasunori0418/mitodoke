@@ -12,3 +12,5 @@
 # そもそも inventory が列挙しないものは列挙不要:
 #   - dev/scripts/*.sh（inventory / 対応表生成の実装。テスト資産ではなく道具）
 #   - dev/tests/*.sh 自体（契約テストの実装）
+src/frontmatter.rs	区分 foundation の test_condition を持たない、モジュールの単体のテスト
+src/sara.rs	区分 foundation の test_condition を持たない、モジュールの単体のテスト
