@@ -21,8 +21,8 @@ pub struct Loaded {
 #[derive(Debug, Clone, PartialEq)]
 pub struct LoadedDoc {
     pub doc: Doc,
-    /// frontmatter を読めなかったときは空で、そのファイルは読み飛ばしにも入る。
-    pub frontmatter: Frontmatter,
+    /// frontmatter を読めなかったときは `None` で、そのファイルは読み飛ばしにも入る。
+    pub frontmatter: Option<Frontmatter>,
 }
 
 impl LoadedDoc {
@@ -75,20 +75,29 @@ pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
 /// install 済みのモデルで、走査・frontmatter の読み取り・検証を順に行う。
 fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
     let scan = sara::scan(roots);
-    let mut skipped: Vec<Skipped> = scan.skipped.iter().map(explain_skip).collect();
-    let docs = scan
+    let read: Vec<_> = scan
         .docs
         .iter()
-        .map(|doc| {
-            let path = doc.root.join(&doc.path);
-            let frontmatter = read_frontmatter(&path).unwrap_or_else(|reason| {
-                skipped.push(Skipped { path, reason });
-                Frontmatter::default()
-            });
-            LoadedDoc {
-                doc: doc.clone(),
-                frontmatter,
-            }
+        .map(|doc| (doc, read_frontmatter(&doc.root.join(&doc.path))))
+        .collect();
+    let unreadable_docs = read.iter().filter_map(|(doc, result)| {
+        let reason = result.as_ref().err()?;
+        Some(Skipped {
+            path: doc.root.join(&doc.path),
+            reason: reason.clone(),
+        })
+    });
+    let skipped = scan
+        .skipped
+        .iter()
+        .map(explain_skip)
+        .chain(unreadable_docs)
+        .collect();
+    let docs = read
+        .into_iter()
+        .map(|(doc, result)| LoadedDoc {
+            doc: doc.clone(),
+            frontmatter: result.ok(),
         })
         .collect();
     let report = sara::check(&scan).map_err(LoadError::Internal)?;
@@ -162,8 +171,9 @@ mod tests {
         ids.sort_unstable();
         assert_eq!(ids, ["DSG-001", "REQ-001"]);
         let req = loaded.docs.iter().find(|d| d.doc.id == "REQ-001").unwrap();
-        assert!(req.frontmatter.generated.is_some());
-        assert!(req.frontmatter.keys.contains(&"status".to_string()));
+        let frontmatter = req.frontmatter.as_ref().unwrap();
+        assert!(frontmatter.generated.is_some());
+        assert!(frontmatter.keys.contains(&"status".to_string()));
         assert!(loaded.skipped.is_empty());
         assert!(loaded.findings.is_empty(), "{:?}", loaded.findings);
         assert!(loaded.graph.is_some());
@@ -195,10 +205,10 @@ mod tests {
         let loaded = load_dir(&dir);
 
         assert_eq!(loaded.skipped.len(), 1, "{:?}", loaded.skipped);
-        let reason = &loaded.skipped[0].reason;
-        assert!(
-            reason.contains(&FrontmatterError::Unclosed.to_string()),
-            "{reason}"
+        let sara_reason = &sara::scan(&[dir.path().to_path_buf()]).skipped[0].reason;
+        assert_eq!(
+            loaded.skipped[0].reason,
+            format!("{sara_reason} ({})", FrontmatterError::Unclosed)
         );
     }
 
@@ -210,8 +220,8 @@ mod tests {
 
         let loaded = load_installed(std::slice::from_ref(&missing)).unwrap();
 
-        let paths: Vec<_> = loaded.skipped.iter().map(|s| s.path.clone()).collect();
-        assert_eq!(paths, [missing]);
+        let expected = sara::scan(std::slice::from_ref(&missing)).skipped;
+        assert_eq!(loaded.skipped, expected);
     }
 
     #[test]
@@ -266,6 +276,7 @@ mod tests {
             ("req-1.md", REQ_001),
             ("req-2.md", &deprecated),
             ("req-3.md", &draft),
+            ("dsg.md", DSG_001),
         ]);
 
         let loaded = load_dir(&dir);
@@ -281,6 +292,34 @@ mod tests {
         assert!(active("REQ-001"));
         assert!(!active("REQ-002"));
         assert!(active("REQ-003"));
+        assert!(active("DSG-001"));
+    }
+
+    #[test]
+    fn load_keeps_doc_and_reports_skip_when_frontmatter_is_unreadable() {
+        let duplicate_key = REQ_001.replace("status: stable", "status: stable\nnote: 1\nnote: 2");
+        let dir = write_files(&[("req.md", &duplicate_key)]);
+
+        let loaded = load_dir(&dir);
+
+        let docs: Vec<_> = loaded
+            .docs
+            .iter()
+            .map(|d| (d.doc.id.as_str(), d.frontmatter.is_none()))
+            .collect();
+        assert_eq!(docs, [("REQ-001", true)]);
+        let skipped: Vec<_> = loaded
+            .skipped
+            .iter()
+            .map(|s| (s.path.clone(), s.reason.clone()))
+            .collect();
+        assert_eq!(
+            skipped,
+            [(
+                dir.path().join("req.md"),
+                frontmatter::read(&duplicate_key).unwrap_err().to_string()
+            )]
+        );
     }
 
     #[test]
