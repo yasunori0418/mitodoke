@@ -259,12 +259,12 @@
 
 ## 配布と運用
 
-* [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](./all-platforms-verified-before-merge.md) - mitodoke 自身の開発で、プラットフォームの差が出る層をマージ前に配布の対象のすべてのプラットフォームで検証する規範を quality に起こすと決める。 (stable)
 * [CI 向けには CLI と workflow の例だけを用意し、action は配らない](./ci-integration-by-cli-and-workflow-example.md) - CI 連携のために CLI と README の workflow の例だけを用意し、action は配らないと決める。 (stable)
 * [カバレッジは報告にとどめ、閾値でマージを止めない](./coverage-is-reported-not-gated.md) - mitodoke 自身の開発で、カバレッジは報告にとどめ、閾値でマージを止めない規範を quality に起こすと決める。 (stable)
 * [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](./distributed-by-nix-flake-with-sara-cli.md) - mitodoke を Nix flake で配り、組み込む sara-core と同じタグの sara の CLI を一緒に配ると決める。 (stable)
 * [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](./least-privilege-workflows-and-pinned-actions.md) - mitodoke 自身の開発で、workflow に最小権限の permissions を宣言し、外部の action をコミット SHA で固定する規範を quality に起こすと決める。 (stable)
 * [main は PR だけで変え、required の check が成功するまでマージしない](./main-protected-by-required-checks.md) - mitodoke 自身の開発で、main を PR だけで変え、required の check が成功するまでマージせず、直接の push、削除、force push を禁じる規範を quality に起こすと決める。 (stable)
+* [マージ前の検証は開発に使うプラットフォームで求め、配布の対象のすべてでの成功はリリース前に求める](./merge-gated-on-development-platform-release-on-all-platforms.md) - mitodoke 自身の開発で、マージを止める検証を開発に使うプラットフォームに絞り、配布の対象のすべてのプラットフォームでの成功はリリースの前に求めると決める。 (stable)
 * [自身の CI と README の例の同じ形は、mitodoke を入れる段とサブコマンドを呼ぶ段のコマンド行の一致とする](./own-ci-same-form-is-matching-install-and-run-steps.md) - mitodoke 自身の CI と README の workflow の例が同じ形であるとは、mitodoke を入れる段とサブコマンドを呼ぶ段のコマンド行が一致することとし、製品ごとに違う段は比べない。 (stable)
 * [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](./rustfmt-and-clippy-gate-merges.md) - mitodoke 自身の開発で、rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする規範を quality に起こすと決める。 (stable)
 * [sara は必要なときに上げ、Cargo.lock と flake の input を同じタグに揃える](./sara-upgraded-when-needed.md) - sara のタグは要る機能や修正が入ったときに上げ、Cargo.lock と flake の input を同じタグへ揃えると決める。 (stable)
@@ -287,6 +287,7 @@
 * [ADR の失効は supersedes と 廃止 で表す](./adr-supersedes-and-deprecated-status.md) - `docs/model.yaml` は、ADR 間の関係として節単位の部分改訂を表す `revises` だけを持っていた。文書丸ごとの失効を表す `supersedes` と、ステータスの `廃止` は持たなかった。当時は丸ごと失効したADR の実例が無く、実例の無い関係を先に置くと部分改訂に誤用されると考えたためである。 (deprecated)
 * [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](./adr-uuid-ids-and-legacy-type.md) - ADR だけは連番（`ADR-NNNN`）で採番してきた。既存 ADR の相互参照やコミットメッセージでの言及を無効にしないためである。一方、並列レーンで ADR を起こすと、複数のレーンが同じ「次の番号」を取る構造が残っていた。 (deprecated)
 * [ADR は UUID だけで採番する](./adr-uuid-only-numbering.md) - 連番で採番していた旧 ADR は、UUID で採番する新 ADR と並べて `legacy_adr` 型に凍結していた。旧 ADR の決定は 1 決定 1 ADR の新 ADR へすべて移り、旧 ADR は全部 `廃止` になった。docs/adr の外の参照も新 ADR の ID へ付け替え終えている。 (deprecated)
+* [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](./all-platforms-verified-before-merge.md) - mitodoke 自身の開発で、プラットフォームの差が出る層をマージ前に配布の対象のすべてのプラットフォームで検証する規範を quality に起こすと決める。 (deprecated)
 * [設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する](./config-read-from-working-directory-and-recorded.md) - 設定ファイルの指定を省いたときは作業ディレクトリのものだけを読み、実行時の作業ディレクトリと読んだ設定ファイルの絶対パスをエンベロープのトップレベルの info に記録する。 (deprecated)
 * [写した契約テストを CLI の受け入れテストにする](./contract-tests-as-cli-acceptance-tests.md) - 写した契約テストを mitodoke の CLI の受け入れテストにし、outturn の result.info の下の JSON のキー・exit code・起票の id: と file: の 2 行を揃え、text 出力の見出しと行の形式は揃えない。 (deprecated)
 * [写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える](./copied-contract-tests-as-acceptance-with-one-reinterpretation.md) - 写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、--base が無い実行で更新漏れのキーを持たないという期待だけを、検査しなかったことの記録のキーを持つ期待に読み替える。 (deprecated)
