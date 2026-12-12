@@ -21,6 +21,8 @@ pub struct Frontmatter {
 /// frontmatter を読めなかった理由。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FrontmatterError {
+    /// 文書は `---` で始まるが、1 行目が `---` だけの行でない。
+    MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
     Unclosed,
     /// 区切りの中が、キーを持つ YAML の mapping として読めない。
@@ -30,6 +32,9 @@ pub enum FrontmatterError {
 impl fmt::Display for FrontmatterError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::MisplacedOpening => {
+                f.write_str("frontmatter の開きの `---` が 1 行目に単独で無い")
+            }
             Self::Unclosed => f.write_str("frontmatter に閉じの `---` が無い"),
             Self::Yaml { message } => write!(f, "frontmatter を YAML として読めない: {message}"),
         }
@@ -38,14 +43,15 @@ impl fmt::Display for FrontmatterError {
 
 impl std::error::Error for FrontmatterError {}
 
-/// 文書の文字列から frontmatter の YAML の部分を返す。1 行目が `---` でなければ `None` を返す。
+/// 文書の文字列から frontmatter の YAML の部分を返す。先頭の空白を除いて `---` で始まらなければ `None` を返す。
 pub fn split(content: &str) -> Result<Option<&str>, FrontmatterError> {
+    if !content.trim_start().starts_with(DELIMITER) {
+        return Ok(None);
+    }
     let mut lines = content.split_inclusive('\n');
-    let Some(first) = lines.next() else {
-        return Ok(None);
-    };
+    let first = lines.next().unwrap_or_default();
     if first.trim() != DELIMITER {
-        return Ok(None);
+        return Err(FrontmatterError::MisplacedOpening);
     }
     let start = first.len();
     let mut offset = start;
@@ -145,10 +151,19 @@ mod tests {
     const WITHOUT: &str = "# 本文\n";
     const UNCLOSED: &str = "---\nid: \"REQ-001\"\n# 本文\n";
     const SPACED: &str = "  ---\t\nid: \"REQ-001\"\n --- \n# 本文\n";
+    const LEADING_BLANK: &str = "\n---\nid: \"REQ-001\"\n---\n";
 
     #[test]
     fn split_agrees_with_has_frontmatter() {
-        for content in [WITH, WITHOUT, UNCLOSED, SPACED] {
+        for content in [
+            WITH,
+            WITHOUT,
+            UNCLOSED,
+            SPACED,
+            LEADING_BLANK,
+            "----\n",
+            "---x\n",
+        ] {
             let has = !matches!(split(content), Ok(None));
 
             assert_eq!(has, sara::has_frontmatter(content), "{content:?}");
@@ -163,6 +178,11 @@ mod tests {
         assert_eq!(split("---\n---"), Ok(Some("")));
         assert_eq!(split(WITHOUT), Ok(None));
         assert_eq!(split(UNCLOSED), Err(FrontmatterError::Unclosed));
+        assert_eq!(
+            split(LEADING_BLANK),
+            Err(FrontmatterError::MisplacedOpening)
+        );
+        assert_eq!(split("----\n"), Err(FrontmatterError::MisplacedOpening));
     }
 
     #[test]
