@@ -39,6 +39,32 @@ jobs:
       #   env:
       #     TERM: "dumb"
 
+  # ci シェルの cargo llvm-cov の結果を Job Summary に出す。閾値を持たず、required にはしない。
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix
+        with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Report coverage with cargo llvm-cov
+        run: |
+          out="$RUNNER_TEMP/llvm-cov.txt"
+          nix develop '.?dir=dev#ci' -c cargo llvm-cov --summary-only >"$out"
+          cat "$out"
+          {
+            echo '### cargo llvm-cov'
+            echo
+            echo '```'
+            cat "$out"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+
   sara:
     # docs/ の sara グラフの検査と契約テスト。required にはしない。
     # paths-filter を付けず、flake-check job と同じ条件で毎回実行する。
