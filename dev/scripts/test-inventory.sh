@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# テスト資産を列挙する。いまは契約だけを持つ骨組みで、どちらのモードも何も出力しない。
-# Rust のテスト資産の列挙は #6 で実装する。
+# テスト資産を列挙する。資産は `#[test]` を持つ `src` の Rust のファイルで、種別は unit とする。
+# cargo を呼ばず、git ls-files で並べたファイルを行の検索で読む。
 #
 #   dev/scripts/test-inventory.sh --static   # ファイル粒度（契約テストが使う）
 #   dev/scripts/test-inventory.sh --full     # テスト名粒度（対応表生成が使う）
@@ -40,5 +40,34 @@ case "$1" in
     exit 2
     ;;
 esac
+
+mode=$1
+
+# git が追跡する src の .rs を並べ、行頭の #[test] を持つものだけを残す。
+mapfile -t files < <(git ls-files -- 'src/*.rs' | LC_ALL=C sort)
+
+for f in "${files[@]}"; do
+  # #[test] の次に現れる fn の名前を出す。間にある属性の行は読み飛ばす。
+  names=$(awk '
+    /^[[:space:]]*#\[test\][[:space:]]*$/ { pending = 1; next }
+    pending && /^[[:space:]]*#\[/ { next }
+    pending {
+      if (match($0, /^[[:space:]]*(pub(\([^)]*\))?[[:space:]]+)?fn[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/)) {
+        s = substr($0, RSTART, RLENGTH)
+        sub(/.*fn[[:space:]]+/, "", s)
+        print s
+      }
+      pending = 0
+    }
+  ' "$f")
+  [ -n "$names" ] || continue
+  if [ "$mode" = --static ]; then
+    printf '%s\tunit\n' "$f"
+  else
+    printf '%s\n' "$names" | LC_ALL=C sort | while IFS= read -r name; do
+      printf '%s\tunit\t%s\n' "$f" "$name"
+    done
+  fi
+done
 
 exit 0
