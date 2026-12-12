@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     fn read_returns_okf_keys_and_all_key_names() {
-        let content = "---\nid: \"REQ-001\"\ngenerated:\n  by: \"a\"\n  at: \"2026-12-01T09:00:00+09:00\"\nverified: []\nstale_after: \"2027-01-01T00:00:00+09:00\"\nsources:\n  - \"https://example.com\"\nundeclared: 1\n---\n";
+        let content = "---\nid: \"REQ-001\"\ngenerated:\n  by: \"a\"\n  at: \"2026-12-01T09:00:00+09:00\"\nverified: []\nstale_after: \"2027-01-01T00:00:00+09:00\"\nsources:\n  - \"https://example.com\"\nundeclared: 1\n7: x\ntrue: y\n---\n";
 
         let fm = read(content).unwrap();
 
@@ -200,7 +200,9 @@ mod tests {
                 "verified",
                 "stale_after",
                 "sources",
-                "undeclared"
+                "undeclared",
+                "7",
+                "true"
             ]
         );
         let generated: Value =
@@ -270,12 +272,22 @@ mod tests {
 
     #[test]
     fn entries_escape_quotes_and_control_characters() {
-        let by = "a\"b\\c\nd\te";
-        let content = format!("---\n{}\n---\n", generated_entry(by, "t"));
+        let by = "a\"b\\c\nd\te\rf\u{7}g\u{2028}h\u{2029}i\u{FEFF}j";
+        let at = "\"2026\"";
+        let content = format!(
+            "---\n{}\n{}\n---\n",
+            generated_entry(by, at),
+            verified_entry(&[(by, at)])
+        );
 
-        let generated = read(&content).unwrap().generated.unwrap();
+        let fm = read(&content).unwrap();
 
+        let generated = fm.generated.unwrap();
         assert_eq!(generated["by"], Value::from(by));
+        assert_eq!(generated["at"], Value::from(at));
+        let verified = fm.verified.unwrap();
+        assert_eq!(verified[0]["by"], Value::from(by));
+        assert_eq!(verified[0]["at"], Value::from(at));
     }
 
     const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\ngenerated:\n  by: \"old\"\n  at: \"2026-11-01T09:00:00+09:00\"\nstatus: draft\n---\n# 本文\n";
