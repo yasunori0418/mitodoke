@@ -1,4 +1,5 @@
-//! frontmatter の層。frontmatter を YAML として読み、OKF のキーとすべてのキーの名前を返す。
+//! frontmatter の層。frontmatter を YAML として読んで OKF のキーとすべてのキーの名前を返し、
+//! `generated` と `verified` の entry の文字列を作る。
 
 use std::fmt;
 
@@ -25,7 +26,7 @@ pub enum FrontmatterError {
     MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
     Unclosed,
-    /// 区切りの中が、キーを持つ YAML の mapping として読めない。
+    /// 区切りの中を YAML として解析できない、またはトップレベルが mapping でない。
     Yaml { message: String },
 }
 
@@ -116,11 +117,11 @@ pub fn verified_entry(entries: &[(&str, &str)]) -> String {
     if entries.is_empty() {
         return "verified: []".to_string();
     }
-    let mut entry = "verified:".to_string();
-    for (by, at) in entries {
-        entry.push_str(&format!("\n  - by: {}\n    at: {}", quote(by), quote(at)));
-    }
-    entry
+    let elements: String = entries
+        .iter()
+        .map(|(by, at)| format!("\n  - by: {}\n    at: {}", quote(by), quote(at)))
+        .collect();
+    format!("verified:{elements}")
 }
 
 /// YAML の二重引用符の文字列にする。
