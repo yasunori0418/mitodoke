@@ -150,9 +150,9 @@
 * [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](./norms-kept-in-own-repository.md) - mitodoke のリポジトリ自身を mitodoke で管理して規範と文書管理の決定を持ち、適用先の製品は規範を写さず mitodoke の文書として参照する (stable)
 * [製品に CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含める](./product-bundles-cli-model-norms-skills.md) - 製品の範囲を CLI とモデルに加えて文書管理の規範・スキル・欠陥運用の規範までとし、開発の進め方の規範と DoD は含めない (stable)
 * [製品名を mitodoke にする](./product-named-mitodoke.md) - 製品名を、日本語の見届けに由来する mitodoke にし、製品名を含む名前をすべてこの名前から決める (stable)
+* [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](./role-modules-with-writes-through-sara-core-module.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、frontmatter の書き込みを sara-core を呼ぶモジュールに置き、ライブラリとして公開しない。 (stable)
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
 * [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](./single-cli-with-subcommands.md) - 契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る (stable)
-* [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](./single-crate-split-into-role-modules.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、ライブラリとして公開しない。 (stable)
 
 ## モデルと設定
 
@@ -331,6 +331,7 @@
 * [sara-id を廃止し sara init を包む起票ラッパーを使う](./sara-new-wrapper-replaces-sara-id.md) - `sara-id` は devShell 同梱の採番コマンドで、UUIDv4 の採番・8 文字の重複の確認・省略形の出力・型名からprefix への写像・ファイル名素材の組み立てを担っていた。item ファイルの作成は `sara init` が担当した。 (deprecated)
 * [省略形の禁止は起票の機械化と全面移行で担保する](./short-form-ban-enforced-by-tooling.md) - 8 文字の省略形を使わないという規則は [ID はフル UUID に統一し 8 文字省略形を使わない](full-uuid-ids-no-short-form.md) が決めた。本 ADR は、その禁止をどう担保するかだけを決める。担保の方法は、禁止の規則を変えずに単独で覆せる。後から CI の検出を入れるなら、本 ADR だけを廃止すればよい。そのため規則とは別の ADR にする。 (deprecated)
 * [沈黙性を risk のスコア軸にせず本文に書く](./silence-not-a-score-axis.md) - [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md) と決め、`impact` から沈黙の不整合を外した。気づけるかどうかは脅威の性質として重要な情報で、捨てるには惜しい。これをどこに残すかを決める必要があった。 (deprecated)
+* [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](./single-crate-split-into-role-modules.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、ライブラリとして公開しない。 (deprecated)
 * [frontmatter を読む層を 1 つ持ち、読み込みを 1 つにまとめる](./single-frontmatter-layer-and-unified-loading.md) - frontmatter を YAML として読む層を 1 つ持ち、sara-core が返した item と読み飛ばしたファイルだけを読み、どのサブコマンドもこの 2 つを合わせた 1 つの読み込みの結果を使う。 (deprecated)
 * [item のファイル名は slug だけにする](./slug-only-filenames.md) - item のファイル名を `<slug>.md` にし、フル ID は frontmatter と H1 見出しだけに書き、散文は Markdown リンクで item を参照する。 (deprecated)
 * [specification は英語で必須にし、ほかの言語は設定で選ぶ](./specification-english-required-other-languages-configured.md) - specification は英語で必須にし、ほかの言語は設定で選んで specification_<言語> と name_<言語> のフィールドを生成する。 (deprecated)
