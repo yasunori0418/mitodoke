@@ -280,7 +280,7 @@ mod tests {
 
     #[test]
     fn entries_escape_quotes_and_control_characters() {
-        let by = "a\"b\\c\nd\te\rf\u{7}g \u{2028} h \u{2029}--- i\u{FEFF}j\u{FFFE}k\u{FFFF}";
+        let by = "a\"b\\c\nd\te\rf\u{7}g \u{2028} h \u{2029}--- i\u{FEFF}j\u{FFFE}k\u{FFFF}l\u{7F}m \u{85} n";
         let at = "\"2026\"";
         let content = format!(
             "---\n{}\n{}\n---\n",
