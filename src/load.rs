@@ -75,15 +75,19 @@ pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
 /// install 済みのモデルで、走査・frontmatter の読み取り・検証を順に行う。
 fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
     let scan = sara::scan(roots);
-    let read: Vec<_> = scan
+    let read_results: Vec<_> = scan
         .docs
         .iter()
-        .map(|doc| (doc, read_frontmatter(&doc.root.join(&doc.path))))
+        .map(|doc| {
+            let path = doc.root.join(&doc.path);
+            let result = read_frontmatter(&path);
+            (doc, path, result)
+        })
         .collect();
-    let unreadable_docs = read.iter().filter_map(|(doc, result)| {
+    let unreadable_docs = read_results.iter().filter_map(|(_, path, result)| {
         let reason = result.as_ref().err()?;
         Some(Skipped {
-            path: doc.root.join(&doc.path),
+            path: path.clone(),
             reason: reason.clone(),
         })
     });
@@ -93,9 +97,9 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
         .map(explain_skip)
         .chain(unreadable_docs)
         .collect();
-    let docs = read
+    let docs = read_results
         .into_iter()
-        .map(|(doc, result)| LoadedDoc {
+        .map(|(doc, _, result)| LoadedDoc {
             doc: doc.clone(),
             frontmatter: result.ok(),
         })
@@ -194,6 +198,10 @@ mod tests {
             .map(|s| s.path.file_name().unwrap().to_str().unwrap())
             .collect();
         assert_eq!(names, ["unknown-type.md"]);
+        assert_eq!(
+            loaded.skipped,
+            sara::scan(&[dir.path().to_path_buf()]).skipped
+        );
         assert_eq!(loaded.skipped[0].contract_name(), "unreadable_file");
     }
 
