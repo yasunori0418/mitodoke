@@ -135,7 +135,9 @@ fn quote(s: &str) -> String {
             '\n' => quoted.push_str("\\n"),
             '\t' => quoted.push_str("\\t"),
             '\r' => quoted.push_str("\\r"),
-            c if c.is_control() => quoted.push_str(&format!("\\u{:04X}", u32::from(c))),
+            c if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}' | '\u{FEFF}') => {
+                quoted.push_str(&format!("\\u{:04X}", u32::from(c)))
+            }
             c => quoted.push(c),
         }
     }
@@ -272,7 +274,7 @@ mod tests {
 
     #[test]
     fn entries_escape_quotes_and_control_characters() {
-        let by = "a\"b\\c\nd\te\rf\u{7}g\u{2028}h\u{2029}i\u{FEFF}j";
+        let by = "a\"b\\c\nd\te\rf\u{7}g \u{2028} h \u{2029}--- i\u{FEFF}j";
         let at = "\"2026\"";
         let content = format!(
             "---\n{}\n{}\n---\n",
