@@ -31,7 +31,7 @@ jobs:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: nix flake check
-        run: nix flake check -L
+        run: nix flake check
 
       # dev/flake.nix の ci シェルで任意コマンドを実行する場合:
       # - name: Run tests
