@@ -14,7 +14,7 @@ satisfies:
   - "DSG-e6af0d04-58c4-4c32-83d9-7b0d02fb0dab"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:27:50+09:00"
+  at: "2026-12-12T17:37:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:47+09:00"
@@ -30,12 +30,12 @@ mitodoke の CLI をビルドし、マージ前に検証し、リリースする
 
 | 規範・設計 | 今の状態 |
 |---|---|
-| [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](../quality/formatting-and-static-analysis-before-merge.md) | 今は無い。Rust のコードが無い |
-| [カバレッジは報告にとどめ、閾値でマージを止めない](../quality/coverage-reported-without-threshold.md) | 今は無い。カバレッジを計測していない |
-| [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](../quality/platform-dependent-layers-verified-on-all-platforms.md) | 今は無い。CI は ubuntu だけで動いている |
+| [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](../quality/formatting-and-static-analysis-before-merge.md) | ルートの flake の `checks.clippy`（`-D warnings`）と `checks.treefmt`（rustfmt を含む）を、CI の `nix flake check` が見る。手元では同じ `nix flake check` か、`dev/` の devShell の `cargo clippy --all-targets -- -D warnings` と `cargo fmt --check` で同じ判定を得る |
+| [カバレッジは報告にとどめ、閾値でマージを止めない](../quality/coverage-reported-without-threshold.md) | CI の `coverage` job が、`dev/` の `ci` シェルの `cargo llvm-cov` の結果を Job Summary に出す。閾値は持たず、required にしていない |
+| [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](../quality/platform-dependent-layers-verified-on-all-platforms.md) | CI の `flake-check` job が、x86_64-linux・aarch64-linux・aarch64-darwin の 3 つで `nix flake check` を毎回流す。main の ruleset で required にはしていない |
 | [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](../quality/version-from-single-source-with-automated-tags.md) | 今は無い。バージョンもタグも無い |
-| [sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](../quality/sara-version-upgrade-policy.md) | 今は無い。`Cargo.lock` が無い |
-| [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](../quality/workflows-least-privilege-and-pinned-actions.md) | 外部の action のコミット SHA での固定は済んでいる。`permissions` の宣言は `.github/workflows/check.yml` に無い |
+| [sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](../quality/sara-version-upgrade-policy.md) | `Cargo.lock` が sara-core を 0.12.6 に固定し、`dev/flake.lock` が入れる sara の CLI も 0.12.6 である。2 つの版が揃っていることを確かめる仕組みは無い |
+| [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](../quality/workflows-least-privilege-and-pinned-actions.md) | `.github/workflows/check.yml` は先頭で `permissions: contents: read` を宣言し、checkout は `persist-credentials: false` で資格情報を残さない。外部の action はコミット SHA で固定している |
 | [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](../design/acceptance-test-execution.md) | 今は無い。受け入れテストを実行する仕組みが無い |
 
 ## 今の状態

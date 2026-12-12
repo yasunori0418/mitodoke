@@ -420,8 +420,8 @@ if [ "$scan_rc" -ne 0 ]; then
   exit 1
 fi
 
-id_roots=(docs .github dev/scripts)
-id_files=(README.md README.ja.md AGENTS.md sara.toml flake.nix example.envrc example.worktreeinclude example.worktreeskip)
+id_roots=(docs .github dev/scripts src)
+id_files=(README.md README.ja.md AGENTS.md sara.toml flake.nix Cargo.toml example.envrc example.worktreeinclude example.worktreeskip)
 if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
   git ls-files -z -- "${id_roots[@]}" "${id_files[@]}"
 else

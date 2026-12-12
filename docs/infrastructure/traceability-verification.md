@@ -23,8 +23,8 @@ satisfies:
   - "QA-ae2f173b-e4b1-412b-8b1f-bcdc38b46170"
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-06T18:55:59+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-12T19:01:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -71,8 +71,8 @@ verified:
 
 `sara` job が実行する契約テストは、上の表の `dev/tests/` のうち「CI に載せていない」と書いていない
 もの。契約テストを同じ job へ載せるのは、テストが「人が思い出したときだけ動く」状態を避けるため。
-「CI に載せていない」と書いた `dev/scripts/test-doc-matrix.sh` は、CASE が 0 件のいまは exit 1 になるので
-載せていない。#6 で載せる。
+「CI に載せていない」と書いた `dev/scripts/test-doc-matrix.sh` は、CASE が在り、`dev/scripts/test-inventory.sh` が
+Rust のテスト資産を列挙するので exit 0 で終わるが、まだ CI に載せていない。CI に載せるのは epic #220 である。
 
 `sara` job は実物のグラフにも `sara-fresh` を実行し、一覧をログと job のサマリーへ出す。
 pull_request の base ブランチを `--base` に渡す。merge-base を引けるよう、

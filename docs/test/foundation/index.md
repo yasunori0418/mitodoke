@@ -20,3 +20,5 @@
 * [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](./unreadable-input-stops-processing.md) - ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない
 
 ## テストケース（`test_case`）
+
+* [読み込みを 1 つにまとめるモジュールの単体のテスト](./load-module-unit-tests.md) - 読み込みを 1 つにまとめるモジュールが、読み飛ばし・モデルを読めないこと・モデルの install の失敗・sara check の項目の違反を区別して返し、deprecated の文書を有効な item にしないことを単体のテストで確かめる

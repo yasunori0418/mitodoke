@@ -4,7 +4,7 @@ type: adr
 name: "CLI を 1 つの crate にし、役割ごとのモジュールに分ける"
 description: "CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、ライブラリとして公開しない。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
@@ -16,14 +16,18 @@ references:
   - "ADR-7707ddc2-ee32-49a1-9316-918fe860394c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:58:48+09:00"
+  at: "2026-12-12T17:14:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:55:31+09:00"
 ---
 # CLI を 1 つの crate にし、役割ごとのモジュールに分ける
 
-- ステータス: stable
+> **廃止（2026-12-12）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](role-modules-with-writes-through-sara-core-module.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-23
 - 関連: [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](distributed-by-nix-flake-with-sara-cli.md), [sara-core を使う箇所を 1 つのモジュールに集める](../design/sara-core-confined-to-one-module.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定

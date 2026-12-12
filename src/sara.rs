@@ -1,0 +1,876 @@
+//! sara-core を呼ぶ唯一のモジュール。sara-core の型をこのモジュールの外へ出さず、mitodoke の型へ写して渡す。
+
+use std::collections::HashSet;
+use std::fmt;
+use std::path::{Path, PathBuf};
+
+use sara_core::error::SaraError;
+use sara_core::graph::{
+    KnowledgeGraph, KnowledgeGraphBuilder, TraversalOptions, TraversalResult, traverse_downstream,
+    traverse_upstream,
+};
+use sara_core::model::{Item, ItemId, ItemType};
+use sara_core::parser::{self, FrontmatterEdit};
+use sara_core::repository::parse_repositories;
+use sara_core::schema::{self, Schema};
+use sara_core::service::{InitOptions, InitService, TypeConfig, check_items};
+
+/// モデルの install の誤り。
+#[derive(Debug)]
+pub enum ModelError {
+    /// モデルのファイルを読めない、またはモデルとして解釈できない。
+    Unreadable { message: String },
+    /// install に失敗した。同じプロセスでの 2 度目の install を含む。
+    InstallFailed { message: String },
+}
+
+impl fmt::Display for ModelError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unreadable { message } | Self::InstallFailed { message } => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for ModelError {}
+
+/// sara-core が item として返したファイル 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Doc {
+    pub id: String,
+    pub type_id: String,
+    pub name: String,
+    pub description: Option<String>,
+    /// 走査の根。
+    pub root: PathBuf,
+    /// 走査の根からの相対パス。
+    pub path: PathBuf,
+    pub status: Option<String>,
+    /// relation の id と先の ID の組。
+    pub relations: Vec<(String, String)>,
+}
+
+/// 読み飛ばしたファイル 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skipped {
+    pub path: PathBuf,
+    pub reason: String,
+}
+
+/// 走査の結果。検証に渡す sara-core の item はこのモジュールの中だけで持つ。
+#[derive(Debug)]
+pub struct Scan {
+    pub docs: Vec<Doc>,
+    pub skipped: Vec<Skipped>,
+    items: Vec<Item>,
+}
+
+/// モデルを読んで install する。1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
+pub fn install_model(path: &Path) -> Result<(), ModelError> {
+    let model = Schema::from_path(path).map_err(|e| ModelError::Unreadable {
+        message: e.to_string(),
+    })?;
+    schema::install(model).map_err(|_| ModelError::InstallFailed {
+        message: format!("{}: the model is already installed", path.display()),
+    })
+}
+
+/// 走査の根の列を走査する。存在しない根と読めないファイルは読み飛ばしとして返す。
+pub fn scan(roots: &[PathBuf]) -> Scan {
+    let result = parse_repositories(roots);
+    Scan {
+        docs: result.items.iter().map(doc_of).collect(),
+        skipped: result
+            .warnings
+            .into_iter()
+            .map(|w| Skipped {
+                path: w.path,
+                reason: w.reason,
+            })
+            .collect(),
+        items: result.items,
+    }
+}
+
+fn doc_of(item: &Item) -> Doc {
+    let status = item
+        .attributes
+        .get("status")
+        .and_then(|v| v.as_enum().or_else(|| v.as_text()))
+        .cloned();
+    Doc {
+        id: item.id.as_str().to_string(),
+        type_id: item.item_type.as_str().to_string(),
+        name: item.name.clone(),
+        description: item.description.clone(),
+        root: item.source.repository.clone(),
+        path: item.source.file_path.clone(),
+        status,
+        relations: item
+            .relationships
+            .iter()
+            .map(|r| {
+                (
+                    r.relationship_type.as_str().to_string(),
+                    r.to.as_str().to_string(),
+                )
+            })
+            .collect(),
+    }
+}
+
+/// 検証の指摘の種類。sara-core の検証の 8 つの種類と 1 対 1 に対応する。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaraKind {
+    DuplicateIdentifier,
+    InvalidMetadata,
+    BrokenReference,
+    CircularReference,
+    InvalidRelationship,
+    RedundantRelationship,
+    OrphanItem,
+    InvalidId,
+}
+
+impl SaraKind {
+    /// 指摘の種類の契約名を返す。
+    pub fn contract_name(self) -> &'static str {
+        match self {
+            Self::DuplicateIdentifier => "duplicate_identifier",
+            Self::InvalidMetadata => "invalid_metadata",
+            Self::BrokenReference => "broken_reference",
+            Self::CircularReference => "circular_reference",
+            Self::InvalidRelationship => "invalid_relationship",
+            Self::RedundantRelationship => "redundant_relationship",
+            Self::OrphanItem => "orphan_item",
+            Self::InvalidId => "invalid_id",
+        }
+    }
+}
+
+/// 検証の指摘 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finding {
+    pub kind: SaraKind,
+    pub message: String,
+    /// 指摘に関わる item の ID。
+    pub ids: Vec<String>,
+    /// 指摘のファイル。分からないときは `None`。
+    pub file: Option<PathBuf>,
+}
+
+/// ドキュメントグラフ。mitodoke の ID で受けて mitodoke の型で返す。
+pub struct DocGraph {
+    graph: KnowledgeGraph,
+}
+
+impl fmt::Debug for DocGraph {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DocGraph")
+            .field("items", &self.graph.item_count())
+            .finish()
+    }
+}
+
+impl DocGraph {
+    /// 起点から upstream へ届いた item の ID を返す。起点が無ければ `None`。
+    pub fn upstream(&self, id: &str, max_depth: Option<usize>) -> Option<Vec<String>> {
+        let start = ItemId::new_unchecked(id);
+        reached(traverse_upstream(
+            &self.graph,
+            &start,
+            &traversal_options(max_depth),
+        ))
+    }
+
+    /// 起点から downstream へ届いた item の ID を返す。起点が無ければ `None`。
+    pub fn downstream(&self, id: &str, max_depth: Option<usize>) -> Option<Vec<String>> {
+        let start = ItemId::new_unchecked(id);
+        reached(traverse_downstream(
+            &self.graph,
+            &start,
+            &traversal_options(max_depth),
+        ))
+    }
+}
+
+fn traversal_options(max_depth: Option<usize>) -> TraversalOptions {
+    match max_depth {
+        Some(depth) => TraversalOptions::new().with_max_depth(depth),
+        None => TraversalOptions::new(),
+    }
+}
+
+/// 起点を除き、複数の経路で届いた ID を 1 度だけ返す。
+fn reached(result: Option<TraversalResult>) -> Option<Vec<String>> {
+    let mut seen = HashSet::new();
+    let ids = result?
+        .items
+        .into_iter()
+        .filter(|node| node.depth > 0)
+        .map(|node| node.item_id.as_str().to_string())
+        .filter(|id| seen.insert(id.clone()))
+        .collect();
+    Some(ids)
+}
+
+/// 検証の結果。検証の前段で止まったときはグラフを持たない。
+#[derive(Debug)]
+pub struct CheckReport {
+    pub findings: Vec<Finding>,
+    pub graph: Option<DocGraph>,
+}
+
+/// sara-core が返した誤り。誤りの種類の名前とメッセージを持つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SaraFailure {
+    pub kind: String,
+    pub message: String,
+}
+
+impl fmt::Display for SaraFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.kind, self.message)
+    }
+}
+
+impl std::error::Error for SaraFailure {}
+
+/// 走査の結果を、strict を無効にして検証する。
+pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
+    let outcome = check_items(scan.items.clone(), false).map_err(|e| failure_of(&e))?;
+    let findings = outcome
+        .report
+        .issues
+        .iter()
+        .map(|issue| finding_of(&issue.error, scan))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(CheckReport {
+        findings,
+        graph: outcome.graph.map(|graph| DocGraph { graph }),
+    })
+}
+
+/// 走査の結果から、検証せずにグラフを組み立てる。
+pub fn build_graph(scan: &Scan) -> Result<DocGraph, SaraFailure> {
+    KnowledgeGraphBuilder::new()
+        .add_items(scan.items.clone())
+        .build()
+        .map(|graph| DocGraph { graph })
+        .map_err(|e| failure_of(&e))
+}
+
+fn failure_of(error: &SaraError) -> SaraFailure {
+    SaraFailure {
+        kind: error.kind().to_string(),
+        message: error.to_string(),
+    }
+}
+
+/// 検証の 8 つの種類を指摘へ写し、ほかの種類は内部の誤りとして返す。
+/// sara-core に種類が増えたらコンパイルの誤りで気づけるよう、wildcard の腕を書かない。
+fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
+    let pair = |a: &ItemId, b: &ItemId| vec![a.as_str().to_string(), b.as_str().to_string()];
+    let with_file = |ids: Vec<String>| {
+        let file = ids.first().and_then(|id| file_of_id(scan, id));
+        (ids, file)
+    };
+    let (kind, (ids, file)) = match error {
+        SaraError::DuplicateIdentifier { id } => (
+            SaraKind::DuplicateIdentifier,
+            with_file(vec![id.to_string()]),
+        ),
+        SaraError::InvalidMetadata { file, .. } => {
+            (SaraKind::InvalidMetadata, metadata_target(file, scan))
+        }
+        SaraError::BrokenReference { from, to } => {
+            (SaraKind::BrokenReference, with_file(pair(from, to)))
+        }
+        // 循環は 1 つのファイルに絞れないので、ファイルを持たない。
+        SaraError::CircularReference { cycle } => {
+            (SaraKind::CircularReference, (cycle_ids(cycle), None))
+        }
+        SaraError::InvalidRelationship { from_id, to_id, .. } => (
+            SaraKind::InvalidRelationship,
+            with_file(pair(from_id, to_id)),
+        ),
+        SaraError::RedundantRelationship { from_id, to_id } => (
+            SaraKind::RedundantRelationship,
+            with_file(pair(from_id, to_id)),
+        ),
+        SaraError::OrphanItem { id, .. } => (SaraKind::OrphanItem, with_file(vec![id.to_string()])),
+        SaraError::InvalidId { id, .. } => (SaraKind::InvalidId, with_file(vec![id.clone()])),
+        SaraError::InvalidFrontmatter { .. }
+        | SaraError::MissingFrontmatter { .. }
+        | SaraError::InvalidYaml { .. }
+        | SaraError::MissingField { .. }
+        | SaraError::ConfigRead { .. }
+        | SaraError::InvalidConfig { .. }
+        | SaraError::ItemNotFound { .. }
+        | SaraError::Git(_)
+        | SaraError::NonInteractiveTerminal
+        | SaraError::EditFailed(_)
+        | SaraError::Io(_)
+        | SaraError::Gix(_) => return Err(failure_of(error)),
+    };
+    Ok(Finding {
+        kind,
+        message: error.to_string(),
+        ids,
+        file,
+    })
+}
+
+/// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID とファイルを返す。
+fn metadata_target(file: &str, scan: &Scan) -> (Vec<String>, Option<PathBuf>) {
+    match unique_doc(scan.docs.iter().filter(|d| d.path == Path::new(file))) {
+        Some(doc) => (vec![doc.id.clone()], Some(doc.root.join(&doc.path))),
+        None => (Vec::new(), None),
+    }
+}
+
+/// sara-core が `" -> "` で連ねた循環の文字列から、ID を 1 度ずつ取り出す。
+fn cycle_ids(cycle: &str) -> Vec<String> {
+    let mut seen = HashSet::new();
+    cycle
+        .split(" -> ")
+        .map(str::to_string)
+        .filter(|id| seen.insert(id.clone()))
+        .collect()
+}
+
+/// 文書がちょうど 1 つのときだけ、その文書を返す。
+fn unique_doc<'a>(mut docs: impl Iterator<Item = &'a Doc>) -> Option<&'a Doc> {
+    let first = docs.next()?;
+    docs.next().is_none().then_some(first)
+}
+
+/// ID を持つ文書が 1 つだけのとき、そのファイルを返す。
+fn file_of_id(scan: &Scan, id: &str) -> Option<PathBuf> {
+    unique_doc(scan.docs.iter().filter(|d| d.id == id)).map(|doc| doc.root.join(&doc.path))
+}
+
+/// 起票の入力。`id`・`name`・`description` を省くと sara-core が決める。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewItem {
+    pub type_id: String,
+    pub file: PathBuf,
+    pub id: Option<String>,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    /// 値が 1 つのフィールドの名前と値の組。
+    pub text_fields: Vec<(String, String)>,
+    /// 値が列のフィールドの名前と値の組。
+    pub list_fields: Vec<(String, Vec<String>)>,
+    /// relation の id と先の ID の列の組。
+    pub relations: Vec<(String, Vec<String>)>,
+}
+
+/// 起票の結果。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Created {
+    pub id: String,
+    pub type_id: String,
+    pub file: PathBuf,
+}
+
+/// 起票の失敗。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InitFailure {
+    pub message: String,
+}
+
+impl fmt::Display for InitFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for InitFailure {}
+
+/// item を起票してファイルに書く。グラフを渡すと、採番を続け、使われている ID を拒む。
+pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitFailure> {
+    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitFailure {
+        message: format!("unknown item type: {}", item.type_id),
+    })?;
+    let mut config = TypeConfig::new(item_type);
+    for (name, value) in &item.text_fields {
+        config = config.text_field(name, value.clone());
+    }
+    for (name, values) in &item.list_fields {
+        config = config.list_field(name, values.clone());
+    }
+    for (relation, targets) in &item.relations {
+        config = config.relation(relation, targets.clone());
+    }
+    let options = InitOptions::new(item.file.clone(), config)
+        .maybe_id(item.id.clone())
+        .maybe_name(item.name.clone())
+        .maybe_description(item.description.clone());
+    let result = InitService::new()
+        .init(graph.map(|g| &g.graph), &options)
+        .map_err(|e| InitFailure {
+            message: e.to_string(),
+        })?;
+    Ok(Created {
+        id: result.id,
+        type_id: result.item_type.as_str().to_string(),
+        file: result.file,
+    })
+}
+
+/// frontmatter の変更 1 つ。`entry` は `key:` の行と値の行を改行で区切った文字列。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Edit {
+    Set { key: String, entry: String },
+    Remove { key: String },
+}
+
+/// `patch` の失敗。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchError {
+    pub message: String,
+}
+
+impl fmt::Display for PatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for PatchError {}
+
+/// 文書の文字列の、変えるキーの entry だけを書き換えた文字列を返す。`file` は誤りに示すだけで、読み書きしない。
+pub fn patch(content: &str, edits: &[Edit], file: &Path) -> Result<String, PatchError> {
+    let edits: Vec<_> = edits
+        .iter()
+        .map(|edit| match edit {
+            Edit::Set { key, entry } => FrontmatterEdit::Set {
+                key: key.clone(),
+                entry: entry.clone(),
+            },
+            Edit::Remove { key } => FrontmatterEdit::Remove { key: key.clone() },
+        })
+        .collect();
+    parser::patch_frontmatter(content, &edits, file).map_err(|e| PatchError {
+        message: e.to_string(),
+    })
+}
+
+/// 文書の文字列から、キーの entry を `Edit::Set` に戻せる形で返す。
+pub fn entry_of(content: &str, key: &str) -> Option<String> {
+    parser::frontmatter_entry(content, key)
+}
+
+/// 文書の文字列が frontmatter で始まるかを返す。
+pub fn has_frontmatter(content: &str) -> bool {
+    parser::has_frontmatter(content)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::testutil::install_test_model;
+
+    const REQ_001: &str =
+        "---\nid: \"REQ-001\"\ntype: requirement\nname: \"要件\"\nstatus: stable\n---\n# 要件\n";
+    const DSG_001: &str = "---\nid: \"DSG-001\"\ntype: design\nname: \"設計\"\nsatisfies:\n  - \"REQ-001\"\n---\n# 設計\n";
+
+    fn write_files(files: &[(&str, &str)]) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        for (name, content) in files {
+            fs::write(dir.path().join(name), content).unwrap();
+        }
+        dir
+    }
+
+    fn scan_dir(dir: &tempfile::TempDir) -> Scan {
+        install_test_model();
+        scan(&[dir.path().to_path_buf()])
+    }
+
+    #[test]
+    fn second_install_model_returns_error() {
+        let path = install_test_model();
+
+        let result = install_model(path);
+
+        assert!(
+            matches!(result, Err(ModelError::InstallFailed { .. })),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn install_model_reports_unreadable_model() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let result = install_model(&dir.path().join("missing.yaml"));
+
+        assert!(
+            matches!(result, Err(ModelError::Unreadable { .. })),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn scan_maps_items_to_docs() {
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", DSG_001)]);
+
+        let mut docs = scan_dir(&dir).docs;
+        docs.sort_by(|a, b| a.id.cmp(&b.id));
+
+        let ids: Vec<_> = docs.iter().map(|d| d.id.as_str()).collect();
+        assert_eq!(ids, ["DSG-001", "REQ-001"]);
+        let (dsg, req) = (&docs[0], &docs[1]);
+        assert_eq!(req.type_id, "requirement");
+        assert_eq!(req.name, "要件");
+        assert_eq!(req.status.as_deref(), Some("stable"));
+        assert_eq!(req.root, dir.path());
+        assert_eq!(req.path, Path::new("req.md"));
+        assert_eq!(
+            dsg.relations,
+            [("satisfies".to_string(), "REQ-001".to_string())]
+        );
+    }
+
+    #[test]
+    fn scan_reports_missing_root_as_skipped() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("missing");
+        install_test_model();
+
+        let result = scan(std::slice::from_ref(&missing));
+
+        assert!(result.docs.is_empty());
+        let paths: Vec<_> = result.skipped.iter().map(|s| s.path.clone()).collect();
+        assert_eq!(paths, [missing]);
+    }
+
+    #[test]
+    fn scan_skips_unreadable_files_and_ignores_files_without_frontmatter() {
+        let dir = write_files(&[
+            ("req.md", REQ_001),
+            (
+                "unknown-type.md",
+                "---\nid: \"REQ-002\"\ntype: nosuch\nname: \"型が不明\"\n---\n",
+            ),
+            (
+                "bad-enum.md",
+                "---\nid: \"REQ-003\"\ntype: requirement\nname: \"範囲外\"\nstatus: bogus\n---\n",
+            ),
+            ("no-frontmatter.md", "# frontmatter の無い文書\n"),
+        ]);
+
+        let result = scan_dir(&dir);
+
+        let ids: Vec<_> = result.docs.iter().map(|d| d.id.as_str()).collect();
+        assert_eq!(ids, ["REQ-001"]);
+        let mut skipped: Vec<_> = result
+            .skipped
+            .iter()
+            .map(|s| s.path.file_name().unwrap().to_str().unwrap())
+            .collect();
+        skipped.sort_unstable();
+        assert_eq!(skipped, ["bad-enum.md", "unknown-type.md"]);
+    }
+
+    fn findings_of(report: &CheckReport, kind: SaraKind) -> Vec<&Finding> {
+        report.findings.iter().filter(|f| f.kind == kind).collect()
+    }
+
+    #[test]
+    fn check_reports_broken_reference() {
+        let dsg = DSG_001.replace("REQ-001", "REQ-999");
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", &dsg)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let broken = findings_of(&report, SaraKind::BrokenReference);
+        assert_eq!(broken.len(), 1, "{report:?}");
+        assert_eq!(broken[0].ids, ["DSG-001", "REQ-999"]);
+        assert_eq!(broken[0].file, Some(dir.path().join("dsg.md")));
+        assert!(report.graph.is_some());
+    }
+
+    #[test]
+    fn check_reports_orphan_item() {
+        let dsg = "---\nid: \"DSG-001\"\ntype: design\nname: \"接続漏れ\"\n---\n";
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", dsg)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let orphans = findings_of(&report, SaraKind::OrphanItem);
+        assert_eq!(orphans.len(), 1, "{report:?}");
+        assert_eq!(orphans[0].ids, ["DSG-001"]);
+        assert_eq!(orphans[0].file, Some(dir.path().join("dsg.md")));
+        assert!(report.graph.is_some());
+    }
+
+    #[test]
+    fn check_reports_duplicate_identifier_without_graph() {
+        let dir = write_files(&[("a.md", REQ_001), ("b.md", REQ_001)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let duplicates = findings_of(&report, SaraKind::DuplicateIdentifier);
+        assert_eq!(duplicates.len(), 1, "{report:?}");
+        assert_eq!(duplicates[0].ids, ["REQ-001"]);
+        assert_eq!(duplicates[0].file, None);
+        assert!(report.graph.is_none());
+    }
+
+    const VAGUE_SPEC: &str = "specification: \"曖昧な要件\"\nstatus: stable";
+
+    #[test]
+    fn check_reports_invalid_metadata_without_graph() {
+        let req = REQ_001.replace("status: stable", VAGUE_SPEC);
+        let dir = write_files(&[("req.md", &req)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let invalid = findings_of(&report, SaraKind::InvalidMetadata);
+        assert_eq!(invalid.len(), 1, "{report:?}");
+        assert_eq!(invalid[0].ids, ["REQ-001"]);
+        assert_eq!(invalid[0].file, Some(dir.path().join("req.md")));
+        assert!(report.graph.is_none());
+    }
+
+    #[test]
+    fn check_leaves_metadata_file_unknown_when_path_is_ambiguous() {
+        let req_1 = REQ_001.replace("status: stable", VAGUE_SPEC);
+        let req_2 = req_1.replace("REQ-001", "REQ-002");
+        let (a, b) = (
+            write_files(&[("req.md", &req_1)]),
+            write_files(&[("req.md", &req_2)]),
+        );
+        install_test_model();
+
+        let report = check(&scan(&[a.path().to_path_buf(), b.path().to_path_buf()])).unwrap();
+
+        let invalid = findings_of(&report, SaraKind::InvalidMetadata);
+        assert_eq!(invalid.len(), 2, "{report:?}");
+        assert!(invalid.iter().all(|f| f.ids.is_empty() && f.file.is_none()));
+    }
+
+    #[test]
+    fn check_reports_circular_reference_with_ids() {
+        let d1 = DSG_001.replace("REQ-001", "DSG-002");
+        let d2 = DSG_001
+            .replace("DSG-001", "DSG-002")
+            .replace("REQ-001", "DSG-001");
+        let dir = write_files(&[("req.md", REQ_001), ("d1.md", &d1), ("d2.md", &d2)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let cycles = findings_of(&report, SaraKind::CircularReference);
+        assert_eq!(cycles.len(), 1, "{report:?}");
+        let mut ids = cycles[0].ids.clone();
+        ids.sort_unstable();
+        assert_eq!(ids, ["DSG-001", "DSG-002"]);
+        assert_eq!(cycles[0].file, None);
+    }
+
+    #[test]
+    fn check_reports_self_loop_with_single_id() {
+        let dsg = DSG_001.replace("REQ-001", "DSG-001");
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", &dsg)]);
+
+        let report = check(&scan_dir(&dir)).unwrap();
+
+        let cycles = findings_of(&report, SaraKind::CircularReference);
+        assert_eq!(cycles.len(), 1, "{report:?}");
+        assert_eq!(cycles[0].ids, ["DSG-001"]);
+        assert_eq!(cycles[0].file, None);
+    }
+
+    #[test]
+    fn graph_returns_each_id_once_across_paths() {
+        let d2 = DSG_001.replace("DSG-001", "DSG-002");
+        let d3 = "---\nid: \"DSG-003\"\ntype: design\nname: \"合流\"\nsatisfies:\n  - \"DSG-001\"\n  - \"DSG-002\"\n---\n";
+        let dir = write_files(&[
+            ("req.md", REQ_001),
+            ("d1.md", DSG_001),
+            ("d2.md", &d2),
+            ("d3.md", d3),
+        ]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        let mut up = graph.upstream("DSG-003", None).unwrap();
+        up.sort_unstable();
+        assert_eq!(up, ["DSG-001", "DSG-002", "REQ-001"]);
+        let mut down = graph.downstream("REQ-001", None).unwrap();
+        down.sort_unstable();
+        assert_eq!(down, ["DSG-001", "DSG-002", "DSG-003"]);
+    }
+
+    #[test]
+    fn sara_kind_returns_contract_names() {
+        let names: Vec<_> = [
+            SaraKind::DuplicateIdentifier,
+            SaraKind::InvalidMetadata,
+            SaraKind::BrokenReference,
+            SaraKind::CircularReference,
+            SaraKind::InvalidRelationship,
+            SaraKind::RedundantRelationship,
+            SaraKind::OrphanItem,
+            SaraKind::InvalidId,
+        ]
+        .into_iter()
+        .map(SaraKind::contract_name)
+        .collect();
+
+        assert_eq!(
+            names,
+            [
+                "duplicate_identifier",
+                "invalid_metadata",
+                "broken_reference",
+                "circular_reference",
+                "invalid_relationship",
+                "redundant_relationship",
+                "orphan_item",
+                "invalid_id",
+            ]
+        );
+    }
+
+    #[test]
+    fn graph_traverses_upstream_and_downstream_without_origin() {
+        let dsg_002 = DSG_001.replace("DSG-001", "DSG-002");
+        let dir = write_files(&[("req.md", REQ_001), ("d1.md", DSG_001), ("d2.md", &dsg_002)]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        assert_eq!(graph.upstream("DSG-001", None).unwrap(), ["REQ-001"]);
+        let mut down = graph.downstream("REQ-001", None).unwrap();
+        down.sort_unstable();
+        assert_eq!(down, ["DSG-001", "DSG-002"]);
+        assert_eq!(
+            graph.downstream("REQ-001", Some(0)).unwrap(),
+            Vec::<String>::new()
+        );
+        assert!(graph.upstream("REQ-999", None).is_none());
+    }
+
+    #[test]
+    fn init_item_writes_new_item() {
+        install_test_model();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("req.md");
+        let new = NewItem {
+            type_id: "requirement".to_string(),
+            file: file.clone(),
+            id: Some("REQ-001".to_string()),
+            name: Some("要件".to_string()),
+            text_fields: vec![("status".to_string(), "draft".to_string())],
+            ..NewItem::default()
+        };
+
+        let created = init_item(&new, None).unwrap();
+
+        assert_eq!(created.id, "REQ-001");
+        assert_eq!(created.type_id, "requirement");
+        assert_eq!(created.file, file);
+        let docs = scan(&[dir.path().to_path_buf()]).docs;
+        assert_eq!(docs.len(), 1);
+        assert_eq!(docs[0].status.as_deref(), Some("draft"));
+    }
+
+    #[test]
+    fn init_item_writes_relations_and_rejects_used_id_with_graph() {
+        let dir = write_files(&[("req.md", REQ_001)]);
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+        let new = NewItem {
+            type_id: "design".to_string(),
+            file: dir.path().join("dsg.md"),
+            id: Some("DSG-001".to_string()),
+            name: Some("設計".to_string()),
+            relations: vec![("satisfies".to_string(), vec!["REQ-001".to_string()])],
+            ..NewItem::default()
+        };
+        let used = NewItem {
+            file: dir.path().join("other.md"),
+            id: Some("REQ-001".to_string()),
+            ..new.clone()
+        };
+
+        init_item(&new, Some(&graph)).unwrap();
+
+        let docs = scan(&[dir.path().to_path_buf()]).docs;
+        let dsg = docs.iter().find(|d| d.id == "DSG-001").unwrap();
+        assert_eq!(
+            dsg.relations,
+            [("satisfies".to_string(), "REQ-001".to_string())]
+        );
+        assert!(init_item(&used, Some(&graph)).is_err());
+        assert!(!dir.path().join("other.md").exists());
+    }
+
+    #[test]
+    fn init_item_rejects_unknown_type() {
+        install_test_model();
+        let dir = tempfile::tempdir().unwrap();
+        let new = NewItem {
+            type_id: "nosuch".to_string(),
+            file: dir.path().join("x.md"),
+            ..NewItem::default()
+        };
+
+        assert!(init_item(&new, None).is_err());
+    }
+
+    const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\nname: '要件'\nstatus: draft\n---\n# 本文\n";
+
+    #[test]
+    fn patch_keeps_other_lines_and_comments() {
+        let edits = [Edit::Set {
+            key: "status".to_string(),
+            entry: "status: stable".to_string(),
+        }];
+
+        let patched = patch(COMMENTED, &edits, Path::new("req.md")).unwrap();
+
+        assert_eq!(
+            patched,
+            COMMENTED.replace("status: draft", "status: stable")
+        );
+    }
+
+    #[test]
+    fn patch_writes_nested_verified_entry() {
+        let before = "---\nid: \"REQ-001\"\nverified:\n  - by: \"a\"\n    at: \"2026-12-01T09:00:00+09:00\"\nname: \"要件\"\n---\n";
+        let entry = "verified:\n  - by: \"a\"\n    at: \"2026-12-01T09:00:00+09:00\"\n  - by: \"b\"\n    at: \"2026-12-12T09:00:00+09:00\"";
+        let edits = [Edit::Set {
+            key: "verified".to_string(),
+            entry: entry.to_string(),
+        }];
+
+        let patched = patch(before, &edits, Path::new("req.md")).unwrap();
+
+        let expected = format!("---\nid: \"REQ-001\"\n{entry}\nname: \"要件\"\n---\n");
+        assert_eq!(patched, expected);
+        assert_eq!(entry_of(&patched, "verified").as_deref(), Some(entry));
+    }
+
+    #[test]
+    fn patch_removes_key_and_rejects_document_without_frontmatter() {
+        let edits = [Edit::Remove {
+            key: "status".to_string(),
+        }];
+
+        let patched = patch(COMMENTED, &edits, Path::new("req.md")).unwrap();
+
+        assert_eq!(patched, COMMENTED.replace("status: draft\n", ""));
+        assert!(patch("# 本文\n", &edits, Path::new("req.md")).is_err());
+    }
+
+    #[test]
+    fn has_frontmatter_detects_opening_delimiter() {
+        assert!(has_frontmatter(COMMENTED));
+        assert!(!has_frontmatter("# 本文\n"));
+    }
+}

@@ -10,7 +10,7 @@ satisfies:
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:35:41+09:00"
+  at: "2026-12-12T17:14:28+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:40+09:00"
@@ -41,4 +41,4 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
-- [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](../adr/single-crate-split-into-role-modules.md)
+- [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)

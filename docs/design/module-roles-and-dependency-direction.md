@@ -9,7 +9,7 @@ satisfies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:33:43+09:00"
+  at: "2026-12-12T17:19:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:34:10+09:00"
@@ -29,8 +29,8 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
 
 | モジュール | 役割 |
 |---|---|
-| sara-core を呼ぶモジュール | モデルの install、走査、検証、グラフ、起票を持つ。sara の検証の種類から契約名への割り当ての表も持つ |
-| frontmatter を読み書きするモジュール | frontmatter を YAML として読み、OKF のキーと宣言の無いキーを取り出す。`generated` と `verified` を書き、書くときは変えるキーのほかの行とコメントを残す |
+| sara-core を呼ぶモジュール | モデルの install、走査、検証、グラフ、起票、frontmatter の書き込みを持つ。書き込みは、文書の文字列を受けて変えるキーの entry だけを書き換えた文字列を返し、ほかの行とコメントを残す。sara の検証の種類から契約名への割り当ての表も持つ |
+| frontmatter の層 | frontmatter を YAML として読み、OKF のキーと宣言の無いキーを取り出す。`generated` と `verified` を書くための entry の文字列を作り、ファイルは書かない |
 | 読み込みを 1 つにまとめるモジュール | 上の 2 つの結果を合わせた 1 つの読み込みの結果を作る。「有効な item」の判定と、読み飛ばしの扱いを持つ |
 | 設定のモジュール | 設定ファイルを探して読み、検証する |
 | outturn のモジュール | outturn のエンベロープを組み立て、mitodoke のコードを持つ。text 出力もここの結果から作る |
@@ -44,10 +44,10 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
 - sara-core を直接使うのは、sara-core を呼ぶモジュールだけである。ほかのモジュールは sara-core を
   使わない。このモジュールに集める理由は
   [sara-core を使う箇所を 1 つのモジュールに集める](sara-core-confined-to-one-module.md) が持つ
-- 読み込みを 1 つにまとめるモジュールは、sara-core を呼ぶモジュールと、frontmatter を読み書きする
-  モジュールの 2 つを使う
+- 読み込みを 1 つにまとめるモジュールは、sara-core を呼ぶモジュールと、frontmatter の層の 2 つを
+  使う
 - サブコマンドのモジュールは、item を読み込みを 1 つにまとめるモジュールからだけ得る。sara-core を
-  呼ぶモジュールや frontmatter を読み書きするモジュールから、item を直接得ない
+  呼ぶモジュールや frontmatter の層から、item を直接得ない
 - text 出力は、outturn のモジュールが組み立てた結果から作る。サブコマンドのモジュールが text 出力を
   別に組み立てない
 - `check` と、単体の `gap` や `fresh` は、契約のモジュールの同じ実装を呼ぶ
@@ -70,7 +70,7 @@ sara は crate として組み込み、sara の CLI は呼ばない。sara の C
 
 根拠の決定は次の ADR が持つ。
 
-- [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](../adr/single-crate-split-into-role-modules.md)
+- [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
 - [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](../adr/distributed-by-nix-flake-with-sara-cli.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
