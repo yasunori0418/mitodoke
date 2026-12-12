@@ -12,7 +12,7 @@ depends_on:
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T17:23:50+09:00"
+  at: "2026-12-12T17:26:11+09:00"
 ---
 # sara-core を呼ぶモジュールが包む関数と外へ渡す型
 
@@ -113,7 +113,7 @@ outturn のモジュールが持つ。
 
 `patch` は文書の文字列を受けて、変えるキーの entry だけを書き換えた文字列を返す。ファイルは読み書きしない。
 frontmatter の層は `generated` と `verified` の entry の文字列を作るだけで、`patch` を呼ばない。frontmatter の層と
-sara-core を呼ぶモジュールは、互いを使わない。ファイルを読み、entry を作り、`patch` して書き戻す組み合わせを
+sara-core を呼ぶモジュールは、テストでないコードで互いを使わない。ファイルを読み、entry を作り、`patch` して書き戻す組み合わせを
 どこに置くかは、frontmatter を書くサブコマンドを作るときに決める。
 
 ### `src/frontmatter.rs` の関数と型
@@ -133,8 +133,9 @@ frontmatter の層は sara-core を使わず、YAML を `serde_yaml` で読む�
 | `FrontmatterError` | frontmatter を読めなかった理由。閉じの区切りが無いことと、YAML として読めないことを区別する |
 
 frontmatter の `---` の区切りは、frontmatter の層が自分で切り出す。sara-core の切り出しの関数は crate の外から
-呼べないためである。`split` が frontmatter を持つかどうかの判定は、同じ入力に対して sara-core を呼ぶモジュールの
-`has_frontmatter` と同じ結果になることを、単体のテストで固定する。
+呼べないためである。`split` が YAML の部分を返す入力と、閉じの区切りが無い誤りを返す入力を「frontmatter を持つ」、
+`None` を返す入力を「持たない」と数える。この判定が、同じ入力に対して sara-core を呼ぶモジュールの
+`has_frontmatter` と同じ結果になることを、frontmatter の層の単体のテストで固定する。
 
 ### `src/load.rs` の関数と型
 
