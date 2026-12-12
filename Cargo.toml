@@ -1,0 +1,11 @@
+[package]
+name = "mitodoke"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95.0"
+publish = false
+
+[dependencies]
+outturn = { git = "https://github.com/yasunori0418/outturn", rev = "f63de702a29d576cde7101fe5d8e3e268934e119" }
+sara-core = "=0.12.6"
+serde_yaml = "0.9"
