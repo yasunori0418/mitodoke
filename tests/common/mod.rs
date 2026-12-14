@@ -108,7 +108,7 @@ pub fn in_pty(program: &Path, args: &[&str], dir: &Path) -> Run {
     }
 }
 
-/// 疑似端末の補助を確かめるのに使うシェル。PATH から探す。
+/// 子プロセスの標準入力と標準出力が端末かを確かめるのに使うシェル。PATH から探す。
 pub fn sh() -> PathBuf {
     PathBuf::from("sh")
 }
