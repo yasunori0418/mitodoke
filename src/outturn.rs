@@ -842,6 +842,7 @@ mod tests {
             "unexpected argument '--nope' found"
         );
         assert_eq!(v["errors"][0]["detail"]["argument"], "--nope");
+        assert_eq!(v["info"]["configFile"], "/home/alice/project/mitodoke.yaml");
     }
 
     #[test]
@@ -1022,6 +1023,31 @@ mod tests {
     }
 
     #[test]
+    fn merged_item_keeps_change_of_later_item() {
+        let unchanged = ResultItem {
+            kind: FILE_KIND.to_string(),
+            target: Target::File {
+                path: PathBuf::from("docs/index.md"),
+            },
+            findings: vec![finding(Strength::Failure, "docs/index.md is out of date")],
+            change: None,
+        };
+        let changed = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+
+        let v = json(&report(
+            &run("index"),
+            CommandKind::WritesChecked,
+            vec![unchanged, changed],
+            None,
+        ));
+
+        let result = &v["results"][0]["result"];
+        assert_eq!(items_of(&v).len(), 1);
+        assert_eq!(result["changes"][0]["kind"], "modify");
+        assert_eq!(result["changes"][0]["itemId"], result["items"][0]["id"]);
+    }
+
+    #[test]
     fn same_key_with_different_kinds_stay_separate() {
         let items = vec![
             ResultItem::contract(
@@ -1186,6 +1212,23 @@ mod tests {
              docs/index.md\tdocs/index.md\t\n\
              ## changes\n\
              add\tdocs/req/a.md\n\
+             modify\tdocs/index.md\n"
+        );
+    }
+
+    #[test]
+    fn text_of_writes_checked_lists_changes() {
+        let mut item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+        item.findings
+            .push(finding(Strength::Failure, "docs/index.md is out of date"));
+
+        let text = report(&run("index"), CommandKind::WritesChecked, vec![item], None).to_text();
+
+        assert_eq!(
+            text,
+            "## file\n\
+             docs/index.md\tdocs/index.md\t\tE_MITODOKE_FILE\tdocs/index.md is out of date\n\
+             ## changes\n\
              modify\tdocs/index.md\n"
         );
     }
