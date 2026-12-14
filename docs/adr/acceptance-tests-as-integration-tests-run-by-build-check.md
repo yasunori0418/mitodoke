@@ -14,18 +14,19 @@ sources:
     title: "#215 の計画 cli-common-modules の決定（2026-12-14）"
 justifies:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
+  - "DSG-e6af0d04-58c4-4c32-83d9-7b0d02fb0dab"
 references:
   - "ADR-5797f9d8-b199-4abf-909e-9e7ac4579596"
   - "ADR-8188dbd5-87b5-414a-abfb-bfcaa5540ddf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:34:44+09:00"
+  at: "2026-12-14T21:31:24+09:00"
 ---
 # 受け入れテストを統合テストとして置き、ビルドの check で流す
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), [受け入れテストは fixture だけに依り、実物のモデルを重ねない](acceptance-tests-depend-on-fixtures-only.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
+- 関連: [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), [受け入れテストは fixture だけに依り、実物のモデルを重ねない](acceptance-tests-depend-on-fixtures-only.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](../design/acceptance-test-execution.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景
