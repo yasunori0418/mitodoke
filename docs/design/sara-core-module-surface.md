@@ -10,9 +10,10 @@ satisfies:
 depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
+  - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:16:08+09:00"
+  at: "2026-12-15T01:44:57+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:43:03+09:00"
@@ -24,7 +25,8 @@ verified:
 sara-core を呼ぶモジュール、frontmatter の層、読み込みを 1 つにまとめるモジュールの 3 つが、モジュールの外へ
 公開する関数と型を決める。モジュールの役割と依存の向きは
 [CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が持つ。この設計の表に
-無い関数と型は、モジュールの外へ公開しない。表の型のフィールド・メソッド・derive は、実装のときに決める。
+無い関数と型は、モジュールの外へ公開しない。表の型のフィールド・メソッド・derive は、実装のときに決める。誤りの型の
+規則は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
 
 | モジュール | ファイル |
 |---|---|
@@ -42,11 +44,11 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 
 | 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
 |---|---|---|---|
-| `install_model` | モデルのパス | `Result<(), ModelError>` | `Schema::from_path`、`schema::install` |
+| `install_model` | モデルのパス | `Result<(), ModelError>` | `std::fs::read_to_string` でファイルを読んでから `Schema::from_yaml_str`、`schema::install` |
 | `scan` | 走査の根の列 | `Scan` | `repository::parse_repositories` |
-| `check` | `&Scan` | `Result<CheckReport, SaraFailure>` | `service::check_items`（strict を無効にする） |
-| `build_graph` | `&Scan` | `Result<DocGraph, SaraFailure>` | `KnowledgeGraphBuilder`（検証しない） |
-| `init_item` | `NewItem`、作れたときは `&DocGraph` | `Result<Created, InitFailure>` | `service::InitService::init` |
+| `check` | `&Scan` | `Result<CheckReport, GraphError>` | `service::check_items`（strict を無効にする） |
+| `build_graph` | `&Scan` | `Result<DocGraph, GraphError>` | `KnowledgeGraphBuilder`（検証しない） |
+| `init_item` | `NewItem`、作れたときは `&DocGraph` | `Result<Created, InitError>` | `service::InitService::init` |
 | `patch` | 文書の文字列、`&[Edit]`、誤りに示すファイルのパス | `Result<String, PatchError>` | `parser::patch_frontmatter` |
 | `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
 | `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
@@ -68,17 +70,18 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `Edit` | frontmatter の変更 1 つ。キーと entry の文字列を置く `Set` と、キーを消す `Remove` がある |
 | `NewItem` | 起票の入力。型の id、ファイル、ID、`name`、`description`、フィールド、relation を持つ |
 | `Created` | 起票の結果。ID、型の id、ファイルを持つ |
-| `ModelError` | モデルを読めないことと、install の失敗（2 度目の install を含む）を区別する |
-| `SaraFailure` | sara-core が返した誤り。誤りの種類の名前とメッセージを文字列で持つ |
+| `ModelError` | モデルのファイルを読めないこと（`Read`。パスと `io::Error` を持つ）、読んだ内容をモデルとして解釈できないこと（`Invalid`。メッセージを持つ）、install の失敗（`InstallFailed`。パスを持つ。2 度目の install を含む）を区別する |
+| `GraphError` | sara-core が返した誤り。誤りの種類の名前とメッセージを文字列で持つ |
 | `PatchError` | `patch` の失敗。メッセージを持つ |
-| `InitFailure` | 起票の失敗。メッセージを持つ |
+| `InitError` | 起票の失敗。型の id がモデルに無いこと（`UnknownType`。型の id を持つ）、ファイルがすでに frontmatter を持つこと（`FrontmatterExists`。ファイルを持つ）、ID が重複すること（`DuplicateId`。ID とファイルを持つ）、オプションが不正なこと（`InvalidOption`。メッセージを持つ）、ファイルの読み書きの失敗（`Io`。`io::Error` を持つ）を区別する |
 | `BlockError` | `frontmatter_block` の失敗。開きの `---` が 1 行目に単独で無いこと（`MisplacedOpening`）、閉じの区切りが無いこと（`Unclosed`）、sara-core がほかの誤りを返したこと（`Other`。メッセージを持つ）を区別する |
 
 ### モデルの install と走査
 
 モデルは 1 つのプロセスで 1 度だけ、走査の前に install する。sara-core は型と relation の解決に install した
 モデルを使い、install の前に走査すると組み込みのモデルで固定されるためである。2 度目の install は
-`ModelError` で返す。
+`ModelError::InstallFailed` で返す。`install_model` はモデルのファイルを `std::fs::read_to_string` で読んでから
+`Schema::from_yaml_str` を呼び、ファイルを読めないことと内容をモデルとして解釈できないことを区別する。
 
 走査は `parse_repositories` を包む。存在しない走査の根は、読み飛ばしとして返る。`sara.toml` は読まず、モデルの
 パスと走査の根を引数で受ける。sara-core は `sara.toml` に書いたパスを作業ディレクトリからの相対で解決するので、
@@ -96,7 +99,7 @@ sara-core が読み飛ばしたとおりに、読み飛ばしとして報告す�
 
 指摘の種類から契約名への割り当ては、sara-core の誤りの enum を wildcard 無しで match して引く。sara-core に
 種類が増えると、コンパイルの誤りで気づける。検証の 8 つの種類のほかの誤りが指摘として返ったら、内部の誤りと
-して `SaraFailure` で返す。契約名は次の 9 つである。
+して `GraphError` で返す。契約名は次の 9 つである。
 
 | sara-core の種類 | 契約名 |
 |---|---|
@@ -134,13 +137,14 @@ frontmatter の層は sara-core を直接使わず、`frontmatter_block` が返�
 | 型 | 表すもの |
 |---|---|
 | `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前を持つ |
-| `FrontmatterError` | frontmatter を読めなかった理由。開きの `---` が 1 行目に単独で無いこと（`MisplacedOpening`）、閉じの区切りが無いこと（`Unclosed`）、YAML として読めないこと（`Yaml`。メッセージを持つ）、切り出しで sara-core がほかの誤りを返したこと（`Extract`。メッセージを持つ）を区別する |
+| `FrontmatterError` | frontmatter を読めなかった理由。区切りの切り出しの失敗（`Block`。`BlockError` を入れ子で持つ）、YAML として読めないこと（`Yaml`。メッセージを持つ）、YAML としては読めたがトップレベルが mapping でないこと（`NotMapping`）を区別する |
 
 frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`read` は `frontmatter_block` を呼び、返った文字列を
 そのまま YAML として読む。読む文字列は sara-core が item を読むときと同じになり、末尾の改行は無く、CRLF は LF に
 なる。`frontmatter_block` は、`has_frontmatter` が偽の入力に `Ok(None)` を返し、それ以外の入力では空のパスを渡して
 `extract_frontmatter` を呼ぶ。`MissingFrontmatter` を `MisplacedOpening` に、`InvalidFrontmatter` を `Unclosed` に
-写し、ほかの誤りは種類を列挙せずに `Other` に写す。
+写し、ほかの誤りは種類を列挙せずに `Other` に写す。`read` は `frontmatter_block` が返した `BlockError` を、
+`FrontmatterError` の `Block` に入れ子で持つ。
 
 開きの `---` が 1 行目に単独で無い入力は、先頭の空白を除いて `---` で始まるが、1 行目が前後の空白を除いて `---`
 だけの行でない入力である。sara-core の `has_frontmatter` は先頭の空白を除いて `---` で始まれば frontmatter を持つ
@@ -159,7 +163,7 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 |---|---|
 | `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
 | `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` の組 |
-| `LoadError` | モデルを読めないこと、install の失敗、`check` が指摘でない sara-core の誤り（`SaraFailure`）を返したことを区別する |
+| `LoadError` | モデルの誤り（`Model`。`ModelError` を入れ子で持つ）と、`check` が指摘でない sara-core の誤りを返したこと（`Internal`。`GraphError` を入れ子で持つ）を区別する |
 
 公開の `load` は、モデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
 非公開の関数に切り出す。モデルは 1 つのプロセスで 1 度しか install できないので、install 済みのプロセスで
@@ -188,3 +192,5 @@ frontmatter 無しで残し、同じパスを読み飛ばしにも加える。it
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
+- [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](../adr/own-error-types-nested-in-upper-layer-errors.md)
+- [外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ](../adr/foreign-crate-errors-stringified-at-wrapping-module-boundary.md)
