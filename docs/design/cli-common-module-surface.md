@@ -19,7 +19,7 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:12:38+09:00"
+  at: "2026-12-14T18:19:58+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
@@ -253,3 +253,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
 - [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
+- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
