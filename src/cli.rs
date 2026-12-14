@@ -2,12 +2,16 @@
 //! usage-rs の型はこのモジュールの外へ出さない。
 
 use std::ffi::{OsStr, OsString};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use usage_rs::help::Style;
 use usage_rs::{Cli, Error as ArgError, Subcommands};
 
+use crate::config::ConfigError;
+use crate::load::LoadError;
 use crate::outturn::{self, CommonCode, Run, RunError, RunInfo};
+use crate::sara::ModelError;
 use crate::time;
 
 /// Check that quality documents keep their traceability.
@@ -107,5 +111,44 @@ fn run_error_of(error: &ArgError<'static, '_>, diagnostic: &str) -> RunError {
         detail: argument
             .map(|a| vec![("argument".to_string(), a)])
             .unwrap_or_default(),
+    }
+}
+
+/// ファイルの読み書きの誤りの種類から共通コードを選ぶ。
+fn code_of_io(kind: io::ErrorKind) -> CommonCode {
+    match kind {
+        io::ErrorKind::NotFound => CommonCode::NotFound,
+        io::ErrorKind::PermissionDenied => CommonCode::Permission,
+        _ => CommonCode::Io,
+    }
+}
+
+impl From<ConfigError> for RunError {
+    fn from(error: ConfigError) -> Self {
+        let code = match &error {
+            ConfigError::NotFound { .. } => CommonCode::NotFound,
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
+impl From<LoadError> for RunError {
+    fn from(error: LoadError) -> Self {
+        let code = match &error {
+            LoadError::Model(ModelError::Read { source, .. }) => code_of_io(source.kind()),
+            LoadError::Model(ModelError::Invalid { .. }) => CommonCode::Input,
+            LoadError::Model(ModelError::InstallFailed { .. }) | LoadError::Internal(_) => {
+                CommonCode::Internal
+            }
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
     }
 }
