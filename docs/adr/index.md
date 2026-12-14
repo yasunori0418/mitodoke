@@ -155,6 +155,7 @@
 * [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](./interrupt-keeps-records-and-exits-as-interrupted.md) - verify の対話を人が割り込みで中断したときは、そこまでの記録を残して exit code 130 で終わると、exit code の共通の規則に書く。ビューアが 130 で終わったときも中断に数える。 (stable)
 * [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](./items-are-files-returned-by-sara-core-loader.md) - item を sara-core の読み込み（parse_directory）が item として返したファイルとし、mitodoke は自分でディレクトリを走査しない。 (stable)
 * [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](./norms-kept-in-own-repository.md) - mitodoke のリポジトリ自身を mitodoke で管理して規範と文書管理の決定を持ち、適用先の製品は規範を写さず mitodoke の文書として参照する (stable)
+* [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](./own-error-types-nested-in-upper-layer-errors.md) - 自分の誤りの型どうしは、上の層の誤りの型の variant に入れ子にして #[from] か #[source] で持ち、呼び出し元は variant の match で下の層の誤りを取り出す。 (stable)
 * [製品に CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含める](./product-bundles-cli-model-norms-skills.md) - 製品の範囲を CLI とモデルに加えて文書管理の規範・スキル・欠陥運用の規範までとし、開発の進め方の規範と DoD は含めない (stable)
 * [製品名を mitodoke にする](./product-named-mitodoke.md) - 製品名を、日本語の見届けに由来する mitodoke にし、製品名を含む名前をすべてこの名前から決める (stable)
 * [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](./role-modules-with-writes-through-sara-core-module.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、frontmatter の書き込みを sara-core を呼ぶモジュールに置き、ライブラリとして公開しない。 (stable)
