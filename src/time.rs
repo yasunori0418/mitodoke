@@ -126,6 +126,7 @@ mod tests {
             "2026-11-23T04:45:23Z",
             "2026-11-23T13:45:23-03:30",
             "2026-11-23T04:45:23-00:00",
+            "2026-12-31T23:59:60Z",
         ] {
             assert!(parse(text).is_ok(), "{text}");
         }
@@ -159,7 +160,12 @@ mod tests {
 
     #[test]
     fn parse_rejects_nonexistent_date_times_as_out_of_range() {
-        for text in ["2026-02-30T00:00:00+09:00", "2026-11-23T24:00:00+09:00"] {
+        for text in [
+            "2026-02-30T00:00:00+09:00",
+            "2026-11-23T24:00:00+09:00",
+            "2026-11-23T13:45:23+24:00",
+            "2026-11-23T13:45:23+09:60",
+        ] {
             assert_eq!(parse(text), Err(TimestampError::OutOfRange), "{text}");
         }
     }
