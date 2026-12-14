@@ -2,6 +2,7 @@
 //! outturn の crate の型はこのモジュールの外へ出さない。
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use outturn::{Identity, Key, derive_id};
@@ -175,6 +176,7 @@ pub struct RunInfo {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Report {
     envelope: outturn::Envelope,
+    text: String,
     exit_code: u8,
 }
 
@@ -190,6 +192,11 @@ impl Report {
             .expect("エンベロープは文字列のキーの JSON の値だけを持つ");
         json.push('\n');
         json
+    }
+
+    /// 標準出力に出す汎用の text 出力を返す。exit code 2 の結果では空の文字列を返す。
+    pub fn to_text(&self) -> String {
+        self.text.clone()
     }
 }
 
@@ -275,6 +282,7 @@ pub fn report(
     };
     Report {
         envelope,
+        text: text_of(&items, kind),
         exit_code: u8::from(failed),
     }
 }
@@ -310,8 +318,17 @@ pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>)
     };
     Report {
         envelope,
+        text: String::new(),
         exit_code: 2,
     }
+}
+
+/// exit code 2 で終わるときに標準エラーへ出す診断の文。誤り 1 つを `error: <message>` の 1 行にする。
+pub fn diagnostic_text(errors: &[RunError]) -> String {
+    errors
+        .iter()
+        .map(|e| format!("error: {}\n", e.message))
+        .collect()
 }
 
 fn tool() -> outturn::Tool {
@@ -375,6 +392,76 @@ fn label_of(target: &Target) -> String {
         Target::File { path } => path_string(path),
         Target::Value { value } => value.clone(),
     }
+}
+
+fn file_of(target: &Target) -> String {
+    match target {
+        Target::Document { file, .. } => path_string(file),
+        Target::File { .. } | Target::Value { .. } => String::new(),
+    }
+}
+
+/// 汎用の text 出力を作る。item を `kind` ごとにまとめ、`kind` が初めて現れた順に並べる。
+/// 行はタブで区切った `key`・`label`・`file`・コード・メッセージで、指摘 1 つを 1 行にする。
+/// 指摘の無い item は `file` までを書く。`changes[]` を出す種類では `## changes` の節を加える。
+fn text_of(items: &[ResultItem], kind: CommandKind) -> String {
+    if items.is_empty() {
+        return "No findings.\n".to_string();
+    }
+    let mut kinds: Vec<&str> = Vec::new();
+    for item in items {
+        if !kinds.contains(&item.kind.as_str()) {
+            kinds.push(&item.kind);
+        }
+    }
+    let mut out = String::new();
+    for k in kinds {
+        let _ = writeln!(out, "## {k}");
+        for item in items.iter().filter(|i| i.kind == k) {
+            let head = format!(
+                "{}\t{}\t{}",
+                key_of(&item.target),
+                label_of(&item.target),
+                file_of(&item.target)
+            );
+            let failures = item
+                .findings
+                .iter()
+                .filter(|f| f.strength == Strength::Failure);
+            let reports = item
+                .findings
+                .iter()
+                .filter(|f| f.strength == Strength::Report);
+            let mut findings = failures.chain(reports).peekable();
+            if findings.peek().is_none() {
+                let _ = writeln!(out, "{head}");
+            }
+            for f in findings {
+                let _ = writeln!(
+                    out,
+                    "{head}\t{}\t{}",
+                    code_of(&item.kind, f.strength),
+                    f.message
+                );
+            }
+        }
+    }
+    let changes: Vec<_> = items
+        .iter()
+        .filter(|_| kind != CommandKind::ReadOnly)
+        .filter_map(|i| i.change.map(|c| (c, key_of(&i.target))))
+        .collect();
+    if !changes.is_empty() {
+        out.push_str("## changes\n");
+        for (change, path) in changes {
+            let verb = match change {
+                Change::Add => "add",
+                Change::Modify => "modify",
+            };
+            let _ = writeln!(out, "{verb}\t{path}");
+        }
+    }
+    out
 }
 
 /// 失敗の指摘が 1 つでもあれば `failed` にし、最初の失敗を `error` に置く。
@@ -1010,5 +1097,139 @@ mod tests {
 
         assert!(v.get("info").is_none());
         assert!(!v.to_string().contains("configFile"));
+    }
+    #[test]
+    fn text_groups_items_by_kind_in_first_appearance_order() {
+        let items = vec![
+            ResultItem::contract(
+                "orphan_item",
+                doc("REQ-001"),
+                vec![finding(Strength::Report, "item has no upstream")],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "broken_reference",
+                doc("REQ-002"),
+                vec![finding(
+                    Strength::Failure,
+                    "relation target not found: REQ-999",
+                )],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "orphan_item",
+                doc("REQ-003"),
+                vec![finding(Strength::Failure, "item has no upstream")],
+            )
+            .unwrap(),
+        ];
+
+        let text = report(&run("check"), CommandKind::ReadOnly, items, None).to_text();
+
+        assert_eq!(
+            text,
+            "## orphan_item\n\
+             REQ-001\tREQ-001 の名前\tdocs/REQ-001.md\tW_MITODOKE_ORPHAN_ITEM\titem has no upstream\n\
+             REQ-003\tREQ-003 の名前\tdocs/REQ-003.md\tE_MITODOKE_ORPHAN_ITEM\titem has no upstream\n\
+             ## broken_reference\n\
+             REQ-002\tREQ-002 の名前\tdocs/REQ-002.md\tE_MITODOKE_BROKEN_REFERENCE\trelation target not found: REQ-999\n"
+        );
+    }
+
+    #[test]
+    fn text_writes_one_line_per_finding() {
+        let item = ResultItem::contract(
+            "invalid_metadata",
+            doc("REQ-001"),
+            vec![
+                finding(Strength::Report, "r1"),
+                finding(Strength::Failure, "f1"),
+                finding(Strength::Report, "r2"),
+                finding(Strength::Failure, "f2"),
+            ],
+        );
+
+        let text = report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            item.into_iter().collect(),
+            None,
+        )
+        .to_text();
+
+        let head = "REQ-001\tREQ-001 の名前\tdocs/REQ-001.md";
+        assert_eq!(
+            text,
+            format!(
+                "## invalid_metadata\n\
+                 {head}\tE_MITODOKE_INVALID_METADATA\tf1\n\
+                 {head}\tE_MITODOKE_INVALID_METADATA\tf2\n\
+                 {head}\tW_MITODOKE_INVALID_METADATA\tr1\n\
+                 {head}\tW_MITODOKE_INVALID_METADATA\tr2\n"
+            )
+        );
+    }
+
+    #[test]
+    fn text_lists_changes_after_items() {
+        let items = vec![
+            ResultItem::file(PathBuf::from("docs/req/a.md"), Change::Add),
+            ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify),
+        ];
+
+        let text = report(&run("new"), CommandKind::Writes, items, None).to_text();
+
+        assert_eq!(
+            text,
+            "## file\n\
+             docs/req/a.md\tdocs/req/a.md\t\n\
+             docs/index.md\tdocs/index.md\t\n\
+             ## changes\n\
+             add\tdocs/req/a.md\n\
+             modify\tdocs/index.md\n"
+        );
+    }
+
+    #[test]
+    fn text_of_read_only_has_no_changes() {
+        let item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+
+        let text = report(&run("check"), CommandKind::ReadOnly, vec![item], None).to_text();
+
+        assert_eq!(text, "## file\ndocs/index.md\tdocs/index.md\t\n");
+    }
+
+    #[test]
+    fn text_without_items_or_changes_is_no_findings() {
+        let info = Map::from_iter([("skipped".to_string(), Value::Bool(true))]);
+
+        let text = report(&run("check"), CommandKind::ReadOnly, vec![], Some(info)).to_text();
+
+        assert_eq!(text, "No findings.\n");
+    }
+
+    #[test]
+    fn text_of_error_report_is_empty() {
+        let report = error_report(&run("check"), None, vec![input_error()]);
+
+        assert_eq!(report.to_text(), "");
+    }
+
+    #[test]
+    fn diagnostic_text_writes_one_line_per_error() {
+        let errors = vec![
+            input_error(),
+            RunError {
+                code: CommonCode::NotFound,
+                message: "config file not found: /home/alice/project/mitodoke.yaml".to_string(),
+                detail: Vec::new(),
+            },
+        ];
+
+        assert_eq!(
+            diagnostic_text(&errors),
+            "error: unexpected argument '--nope' found\n\
+             error: config file not found: /home/alice/project/mitodoke.yaml\n"
+        );
     }
 }
