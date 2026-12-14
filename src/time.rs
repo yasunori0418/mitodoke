@@ -61,7 +61,7 @@ impl fmt::Display for TimestampError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Format => f.write_str(
-                "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z or ±hh:mm",
+                "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z, +hh:mm or -hh:mm",
             ),
             Self::OutOfRange => f.write_str("not an existing date and time"),
         }
