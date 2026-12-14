@@ -19,12 +19,19 @@ use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items
 /// モデルの install の誤り。
 #[derive(Debug, thiserror::Error)]
 pub enum ModelError {
-    /// モデルのファイルを読めない、またはモデルとして解釈できない。
+    /// モデルのファイルを読めない。
+    #[error("cannot read the model file {}: {source}", path.display())]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    /// 読んだ内容をモデルとして解釈できない。
     #[error("{message}")]
-    Unreadable { message: String },
+    Invalid { message: String },
     /// install に失敗した。同じプロセスでの 2 度目の install を含む。
-    #[error("{message}")]
-    InstallFailed { message: String },
+    #[error("{}: the model is already installed", path.display())]
+    InstallFailed { path: PathBuf },
 }
 
 /// sara-core が item として返したファイル 1 つ。
@@ -60,11 +67,15 @@ pub struct Scan {
 
 /// モデルを読んで install する。1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
 pub fn install_model(path: &Path) -> Result<(), ModelError> {
-    let model = Schema::from_path(path).map_err(|e| ModelError::Unreadable {
+    let yaml = std::fs::read_to_string(path).map_err(|source| ModelError::Read {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    let model = Schema::from_yaml_str(&yaml, path).map_err(|e| ModelError::Invalid {
         message: e.to_string(),
     })?;
     schema::install(model).map_err(|_| ModelError::InstallFailed {
-        message: format!("{}: the model is already installed", path.display()),
+        path: path.to_path_buf(),
     })
 }
 
@@ -532,7 +543,19 @@ mod tests {
         let result = install_model(&dir.path().join("missing.yaml"));
 
         assert!(
-            matches!(result, Err(ModelError::Unreadable { .. })),
+            matches!(&result, Err(ModelError::Read { source, .. }) if source.kind() == io::ErrorKind::NotFound),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn install_model_reports_invalid_model() {
+        let dir = write_files(&[("model.yaml", "item_types: [\n")]);
+
+        let result = install_model(&dir.path().join("model.yaml"));
+
+        assert!(
+            matches!(result, Err(ModelError::Invalid { .. })),
             "{result:?}"
         );
     }

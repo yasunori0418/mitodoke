@@ -41,23 +41,17 @@ impl Skipped {
 /// 読み込みの誤り。
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
-    /// モデルのファイルを読めない、またはモデルとして解釈できない。
-    #[error("{message}")]
-    UnreadableModel { message: String },
-    /// モデルの install に失敗した。同じプロセスでの 2 度目の install を含む。
-    #[error("{message}")]
-    InstallFailed { message: String },
+    /// モデルを読めない、または install に失敗した。
+    #[error(transparent)]
+    Model(#[from] ModelError),
     /// 検証が、指摘でない sara-core の誤りを返した。
-    #[error("{0}")]
-    Internal(GraphError),
+    #[error(transparent)]
+    Internal(#[from] GraphError),
 }
 
 /// モデルを install してから、走査の根の列を読み込む。
 pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
-    sara::install_model(model).map_err(|e| match e {
-        ModelError::Unreadable { message } => LoadError::UnreadableModel { message },
-        ModelError::InstallFailed { message } => LoadError::InstallFailed { message },
-    })?;
+    sara::install_model(model)?;
     load_installed(roots)
 }
 
@@ -93,7 +87,7 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
             frontmatter: result.ok(),
         })
         .collect();
-    let report = sara::check(&scan).map_err(LoadError::Internal)?;
+    let report = sara::check(&scan)?;
     Ok(Loaded {
         docs,
         skipped,
@@ -326,7 +320,21 @@ mod tests {
         let result = load(&dir.path().join("missing.yaml"), &[]);
 
         assert!(
-            matches!(result, Err(LoadError::UnreadableModel { .. })),
+            matches!(result, Err(LoadError::Model(ModelError::Read { .. }))),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn load_reports_invalid_model() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("model.yaml");
+        fs::write(&path, "item_types: [\n").unwrap();
+
+        let result = load(&path, &[]);
+
+        assert!(
+            matches!(result, Err(LoadError::Model(ModelError::Invalid { .. }))),
             "{result:?}"
         );
     }
@@ -338,7 +346,10 @@ mod tests {
         let result = load(path, &[]);
 
         assert!(
-            matches!(result, Err(LoadError::InstallFailed { .. })),
+            matches!(
+                result,
+                Err(LoadError::Model(ModelError::InstallFailed { .. }))
+            ),
             "{result:?}"
         );
     }
