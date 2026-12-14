@@ -19,7 +19,7 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:22:13+09:00"
+  at: "2026-12-14T18:23:10+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
@@ -255,3 +255,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
 - [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)
+- [設定ファイルの絶対パスはリンクを解決せずに作る](../adr/config-file-absolute-path-built-without-resolving-links.md)

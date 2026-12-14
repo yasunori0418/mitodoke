@@ -244,6 +244,7 @@
 ## JSON 出力
 
 * [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](./common-codes-assigned-per-input-error-cause.md) - exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、E_INPUT はツールに渡した入力が規則に反することの意味で使う。 (stable)
+* [設定ファイルの絶対パスはリンクを解決せずに作る](./config-file-absolute-path-built-without-resolving-links.md) - 設定ファイルの絶対パスは、作業ディレクトリと渡されたパスをつないで . と .. を文字の上で畳んで作り、シンボリックリンクを解決しない。 (stable)
 * [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](./contract-name-per-sara-validation-kind.md) - sara の検証を指摘の種類ごとに mitodoke の契約名へ割り当て、読み飛ばしにも契約名を割り当て、kind は契約名の小文字のスネークケース、コードはその大文字に接頭辞を付けたものにする。 (stable)
 * [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](./copied-contract-tests-as-acceptance-with-listed-reinterpretations.md) - 写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、要件と食い違う期待はテスト計画に 1 件ずつ挙げて読み替える。報告の節の該当は failed の item で、情報の節と到達率は result.info の下で確かめる。 (stable)
 * [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](./document-items-carry-config-relative-file-path.md) - 文書を表す item には、どのサブコマンドでも、文書のファイルの、設定ファイルのあるディレクトリからの相対パスを添える。gap の情報の節の行も同じパスを持つ。 (stable)
