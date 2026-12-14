@@ -16,7 +16,7 @@ references:
   - "ADR-c40b2700-401d-4a80-b01a-7841fd8ff37c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:43:32+09:00"
+  at: "2026-12-15T01:53:14+09:00"
 ---
 # 誤りの文は、それだけで診断の 1 行になる文にする
 
@@ -37,7 +37,7 @@ generated:
 - `Display` の文は、それだけで診断の 1 行になる文にする
 - 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
-- 文字列の原因を持つ variant の文は、今の文から変えない
+- 文字列の原因を持つ既存の variant の文は変えない
 
 ## 根拠
 

@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:44:10+09:00"
+  at: "2026-12-15T01:53:14+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
@@ -45,23 +45,26 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - `Display` の文は、それだけで診断の 1 行になる文にする
 - 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
-- 文字列の原因を持つ variant の文は、今の文から変えない
+- 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
+  frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
+  `read` が返す文を、入れ子にする前と同じに保つ
 - 新しい variant の文は英語で書き、パスを持つ variant はそのパスを名指す
 
 ### 入力や環境の誤りへの写し
 
 各モジュールの誤りから `RunError` への写しは、`src/cli.rs` の 1 か所に、誤りの型ごとの `From<…> for RunError`
-として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。
+として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。例外は、原因のファイルの
+パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError` と `LoadError` の 2 つである。ほかの誤りの型の写しは、その型を使うサブコマンドを
   作るときに同じ場所へ加える
-- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、使うサブコマンドが
-  原因のファイルのパスを添えて写す
+- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
+  では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す
 - `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
-  増えたら、コンパイルの誤りで写し漏れに気づける
-- `io::ErrorKind` から共通コードを選ぶ match と、sara-core の検証の誤りを `BlockError::Other`・`ModelError::Invalid`・
-  `PatchError` に写す箇所には、wildcard の腕やまとめた写しを置いてよい。`io::ErrorKind` は列挙を閉じていない
+  増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
+- `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
+  `ModelError::Invalid`・`PatchError` に写す箇所には、wildcard の腕やまとめた写しを置いてよい。`io::ErrorKind` は列挙を閉じていない
 
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
