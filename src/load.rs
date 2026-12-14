@@ -1,7 +1,6 @@
 //! 読み込みを 1 つにまとめるモジュール。sara-core を呼ぶモジュールの走査と検証の結果に、
 //! frontmatter の層が読んだ結果を合わせ、サブコマンドが使う 1 つの読み込みの結果を作る。
 
-use std::fmt;
 use std::path::{Path, PathBuf};
 
 use crate::frontmatter::{self, Frontmatter};
@@ -40,28 +39,18 @@ impl Skipped {
 }
 
 /// 読み込みの誤り。
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum LoadError {
     /// モデルのファイルを読めない、またはモデルとして解釈できない。
+    #[error("{message}")]
     UnreadableModel { message: String },
     /// モデルの install に失敗した。同じプロセスでの 2 度目の install を含む。
+    #[error("{message}")]
     InstallFailed { message: String },
     /// 検証が、指摘でない sara-core の誤りを返した。
+    #[error("{0}")]
     Internal(SaraFailure),
 }
-
-impl fmt::Display for LoadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::UnreadableModel { message } | Self::InstallFailed { message } => {
-                f.write_str(message)
-            }
-            Self::Internal(failure) => failure.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for LoadError {}
 
 /// モデルを install してから、走査の根の列を読み込む。
 pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
