@@ -35,10 +35,10 @@ impl fmt::Display for FrontmatterError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MisplacedOpening => {
-                f.write_str("frontmatter の開きの `---` が 1 行目に単独で無い")
+                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
             }
-            Self::Unclosed => f.write_str("frontmatter に閉じの `---` が無い"),
-            Self::Yaml { message } => write!(f, "frontmatter を YAML として読めない: {message}"),
+            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
+            Self::Yaml { message } => write!(f, "cannot read the frontmatter as YAML: {message}"),
             Self::Extract { message } => write!(f, "cannot extract the frontmatter: {message}"),
         }
     }
@@ -64,7 +64,7 @@ pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
         Value::Mapping(mapping) => mapping,
         _ => {
             return Err(FrontmatterError::Yaml {
-                message: "トップレベルが mapping でない".to_string(),
+                message: "the top level is not a mapping".to_string(),
             });
         }
     };
