@@ -467,6 +467,48 @@ pub fn has_frontmatter(content: &str) -> bool {
     parser::has_frontmatter(content)
 }
 
+/// frontmatter の YAML の部分を切り出せなかった理由。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BlockError {
+    /// 先頭の空白を除いて `---` で始まるが、1 行目が `---` だけの行でない。
+    MisplacedOpening,
+    /// 開きの `---` のあとに閉じの `---` が無い。
+    Unclosed,
+    /// sara-core が、上の 2 つのほかの誤りを返した。
+    Other { message: String },
+}
+
+impl fmt::Display for BlockError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::MisplacedOpening => {
+                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
+            }
+            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
+            Self::Other { message } => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for BlockError {}
+
+/// 文書の文字列から frontmatter の YAML の部分を返す。`has_frontmatter` が偽なら `None` を返す。
+/// YAML の部分は sara-core が返したままで、末尾の改行を持たず、CRLF は LF になる。
+pub fn frontmatter_block(content: &str) -> Result<Option<String>, BlockError> {
+    if !parser::has_frontmatter(content) {
+        return Ok(None);
+    }
+    parser::extract_frontmatter(content, Path::new(""))
+        .map(Some)
+        .map_err(|e| match e {
+            SaraError::MissingFrontmatter { .. } => BlockError::MisplacedOpening,
+            SaraError::InvalidFrontmatter { .. } => BlockError::Unclosed,
+            other => BlockError::Other {
+                message: other.to_string(),
+            },
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -872,5 +914,67 @@ mod tests {
     fn has_frontmatter_detects_opening_delimiter() {
         assert!(has_frontmatter(COMMENTED));
         assert!(!has_frontmatter("# 本文\n"));
+    }
+
+    const WITH: &str = "---\nid: \"REQ-001\"\n---\n# 本文\n";
+    const WITHOUT: &str = "# 本文\n";
+    const UNCLOSED: &str = "---\nid: \"REQ-001\"\n# 本文\n";
+    const SPACED: &str = "  ---\t\nid: \"REQ-001\"\n --- \n# 本文\n";
+    const LEADING_BLANK: &str = "\n---\nid: \"REQ-001\"\n---\n";
+    const CRLF: &str = "---\r\nid: x\r\n---\r\n";
+    const EMPTY_BLOCK: &str = "---\n---";
+
+    #[test]
+    fn frontmatter_block_is_none_exactly_without_frontmatter() {
+        for content in [
+            WITH,
+            WITHOUT,
+            UNCLOSED,
+            SPACED,
+            LEADING_BLANK,
+            CRLF,
+            EMPTY_BLOCK,
+            "----\n",
+            "---x\n",
+            "",
+            "\u{feff}---\nid: x\n---\n",
+        ] {
+            let has = !matches!(frontmatter_block(content), Ok(None));
+
+            assert_eq!(has, has_frontmatter(content), "{content:?}");
+        }
+    }
+
+    #[test]
+    fn frontmatter_block_returns_yaml_between_delimiters() {
+        let some = |s: &str| Ok(Some(s.to_string()));
+
+        assert_eq!(frontmatter_block(WITH), some("id: \"REQ-001\""));
+        assert_eq!(frontmatter_block(SPACED), some("id: \"REQ-001\""));
+        assert_eq!(frontmatter_block(CRLF), some("id: x"));
+        assert_eq!(frontmatter_block(EMPTY_BLOCK), some(""));
+        assert_eq!(
+            frontmatter_block("---\nid: x\n---\n# 本文\n---\nあと\n"),
+            some("id: x")
+        );
+        assert_eq!(frontmatter_block(WITHOUT), Ok(None));
+    }
+
+    #[test]
+    fn frontmatter_block_distinguishes_misplaced_opening_and_unclosed() {
+        for content in [UNCLOSED, "---\n", "---\nid: x\n--- trailing\n"] {
+            assert_eq!(
+                frontmatter_block(content),
+                Err(BlockError::Unclosed),
+                "{content:?}"
+            );
+        }
+        for content in [LEADING_BLANK, "----\n", "---x\n"] {
+            assert_eq!(
+                frontmatter_block(content),
+                Err(BlockError::MisplacedOpening),
+                "{content:?}"
+            );
+        }
     }
 }
