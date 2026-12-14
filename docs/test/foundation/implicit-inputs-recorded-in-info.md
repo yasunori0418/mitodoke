@@ -9,7 +9,7 @@ mitigates:
   - "RISK-5b8d2eda-2f0d-4fd1-838f-4a6a93900e47"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:24:16+09:00"
+  at: "2026-12-14T18:34:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:45:07+09:00"
@@ -35,7 +35,7 @@ verified:
 ## テスト設計
 
 技法は `decision_table` にした。記録する値は「`--config` で指した」「`--by` を渡した」「環境変数
-`MITODOKE_GENERATED_BY` がある」「設定のコマンドの出力から人の識別子を作った」「`verify` で実行した」の 5 つの
+`MITODOKE_GENERATED_BY` がある」「設定のコマンドの出力から人の識別子を作った」「`verify` で実行した」「設定ファイルを読めずに exit code 2 で終わる」の 6 つの
 条件の組で決まり、同じ
 環境変数でも `--by` の有無で記録するかが分かれるからである。条件と動作は前記の要件の文面から取った。
 

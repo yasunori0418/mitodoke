@@ -10,7 +10,8 @@
         { "name": "UTC オフセットを持たない", "valid": false },
         { "name": "秒の無い形", "valid": false },
         { "name": "区切りの無い基本形式", "valid": false },
-        { "name": "空白の区切りや小文字の区切り", "valid": false }
+        { "name": "日付と時刻を空白で区切った", "valid": false },
+        { "name": "区切りの T か Z が小文字", "valid": false }
       ]
     },
     {
