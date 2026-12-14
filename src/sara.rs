@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::fmt;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use sara_core::error::SaraError;
@@ -13,7 +14,7 @@ use sara_core::model::{Item, ItemId, ItemType};
 use sara_core::parser::{self, FrontmatterEdit};
 use sara_core::repository::parse_repositories;
 use sara_core::schema::{self, Schema};
-use sara_core::service::{InitOptions, InitService, TypeConfig, check_items};
+use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items};
 
 /// モデルの install の誤り。
 #[derive(Debug, thiserror::Error)]
@@ -360,16 +361,32 @@ pub struct Created {
 }
 
 /// 起票の失敗。
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-#[error("{message}")]
-pub struct InitFailure {
-    pub message: String,
+#[derive(Debug, thiserror::Error)]
+pub enum InitError {
+    /// モデルに無い型の id を渡した。
+    #[error("unknown item type: {type_id}")]
+    UnknownType { type_id: String },
+    /// ファイルにすでに frontmatter がある。
+    #[error("{} already has frontmatter", file.display())]
+    FrontmatterExists { file: PathBuf },
+    /// ID をほかのファイルがすでに使っている。
+    #[error("identifier {id} is already used by {}", file.display())]
+    DuplicateId { id: String, file: PathBuf },
+    /// 型に合わないオプションを渡した。
+    #[error("{message}")]
+    InvalidOption { message: String },
+    /// ファイルの読み書きに失敗した。
+    #[error("cannot write the item: {source}")]
+    Io {
+        #[source]
+        source: io::Error,
+    },
 }
 
 /// item を起票してファイルに書く。グラフを渡すと、採番を続け、使われている ID を拒む。
-pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitFailure> {
-    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitFailure {
-        message: format!("unknown item type: {}", item.type_id),
+pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitError> {
+    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitError::UnknownType {
+        type_id: item.type_id.clone(),
     })?;
     let mut config = TypeConfig::new(item_type);
     for (name, value) in &item.text_fields {
@@ -387,8 +404,11 @@ pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, In
         .maybe_description(item.description.clone());
     let result = InitService::new()
         .init(graph.map(|g| &g.graph), &options)
-        .map_err(|e| InitFailure {
-            message: e.to_string(),
+        .map_err(|e| match e {
+            service::InitError::FrontmatterExists(file) => InitError::FrontmatterExists { file },
+            service::InitError::InvalidOption(message) => InitError::InvalidOption { message },
+            service::InitError::DuplicateId { id, file } => InitError::DuplicateId { id, file },
+            service::InitError::Io(source) => InitError::Io { source },
         })?;
     Ok(Created {
         id: result.id,
@@ -808,7 +828,11 @@ mod tests {
             dsg.relations,
             [("satisfies".to_string(), "REQ-001".to_string())]
         );
-        assert!(init_item(&used, Some(&graph)).is_err());
+        let result = init_item(&used, Some(&graph));
+        assert!(
+            matches!(&result, Err(InitError::DuplicateId { id, .. }) if id == "REQ-001"),
+            "{result:?}"
+        );
         assert!(!dir.path().join("other.md").exists());
     }
 
@@ -822,7 +846,11 @@ mod tests {
             ..NewItem::default()
         };
 
-        assert!(init_item(&new, None).is_err());
+        let result = init_item(&new, None);
+        assert!(
+            matches!(&result, Err(InitError::UnknownType { type_id }) if type_id == "nosuch"),
+            "{result:?}"
+        );
     }
 
     const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\nname: '要件'\nstatus: draft\n---\n# 本文\n";
