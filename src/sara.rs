@@ -387,7 +387,7 @@ pub enum InitError {
     #[error("{message}")]
     InvalidOption { message: String },
     /// ファイルの読み書きに失敗した。
-    #[error("cannot write the item: {source}")]
+    #[error("cannot read or write the item: {source}")]
     Io {
         #[source]
         source: io::Error,
@@ -874,6 +874,27 @@ mod tests {
             matches!(&result, Err(InitError::UnknownType { type_id }) if type_id == "nosuch"),
             "{result:?}"
         );
+    }
+
+    #[test]
+    fn init_item_rejects_file_with_frontmatter() {
+        install_test_model();
+        let dir = write_files(&[("req.md", REQ_001)]);
+        let file = dir.path().join("req.md");
+        let new = NewItem {
+            type_id: "requirement".to_string(),
+            file: file.clone(),
+            id: Some("REQ-002".to_string()),
+            ..NewItem::default()
+        };
+
+        let result = init_item(&new, None);
+
+        assert!(
+            matches!(&result, Err(InitError::FrontmatterExists { file: f }) if *f == file),
+            "{result:?}"
+        );
+        assert_eq!(fs::read_to_string(&file).unwrap(), REQ_001);
     }
 
     const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\nname: '要件'\nstatus: draft\n---\n# 本文\n";
