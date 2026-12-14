@@ -216,6 +216,8 @@ mod tests {
         );
         assert_eq!(config.relative(&root.path().join("../a.md")), None);
         assert_eq!(config.relative(Path::new("/elsewhere/a.md")), None);
+        let sibling = format!("{}-sibling/a.md", root.path().display());
+        assert_eq!(config.relative(Path::new(&sibling)), None);
     }
 
     #[test]
