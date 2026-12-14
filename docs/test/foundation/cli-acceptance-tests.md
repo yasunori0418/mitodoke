@@ -13,7 +13,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T21:31:58+09:00"
+  at: "2026-12-14T21:38:37+09:00"
 ---
 
 # サブコマンドに共通の引数の読み取りの受け入れテスト
@@ -34,7 +34,7 @@ generated:
 | `--json --help` | `--help` だけのときと同じ使い方を出し、エンベロープを出さない |
 | 未知のオプション（`--nope`）、余分な引数（`extra`）、値の無いオプション（`--config`）、`--nope --help` | exit code 2 で終わり、標準エラーの診断の 1 行目が原因のトークンを名指す |
 | `--version`、`__usage_spec__` | 未知の引数として exit code 2 で終わる |
-| 引数を付けない実行、`--config` だけの実行 | 使い方を標準エラーに出して exit code 2 で終わる |
+| 引数を付けない実行、値を付けた `--config` だけの実行 | 使い方を標準エラーに出して exit code 2 で終わる |
 | `--json` だけの実行 | エンベロープの `errors[0]` が `E_INPUT` で、`message` が `a subcommand is required` になり、`detail` を持たない |
 | `--json --nope`、`--nope --json`、`--json extra`、`--json --config` | 標準出力がエンベロープで、`results` が空、`command` が `mitodoke`、`dryRun` が真、`errors[0].code` が `E_INPUT`、`errors[0].detail.argument` が原因のトークン、`errors[0].message` が text の診断の 1 行目から `error: ` を除いた文になり、標準エラーは空になる |
 | 疑似端末で実行した `--help`、パイプで実行した `--nope` | 出力に ANSI のエスケープが無い |
