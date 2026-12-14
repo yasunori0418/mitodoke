@@ -3,6 +3,7 @@
 mod common;
 
 use std::path::Path;
+use std::process::{Command, Stdio};
 
 use common::{BIN, Run, fixture, in_pty, mitodoke, sh};
 use serde_json::Value;
@@ -139,4 +140,21 @@ fn pty_helper_makes_stdin_and_stdout_terminals() {
 
     assert_eq!(run.code, Some(0), "{run:?}");
     assert_eq!(run.stdout, "TTY\r\n");
+}
+
+#[test]
+fn piped_run_makes_stdin_and_stdout_non_terminals() {
+    let dir = fixture("minimal");
+    let script = "test -t 0 || test -t 1 && echo TTY || echo NOTTY";
+
+    // 補助 mitodoke と同じ標準入出力の構成（標準入力は null、標準出力と標準エラーはパイプ）で sh を起動する。
+    let output = Command::new(sh())
+        .args(["-c", script])
+        .current_dir(dir.path())
+        .stdin(Stdio::null())
+        .output()
+        .expect("sh を起動できる");
+
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "NOTTY\n");
 }
