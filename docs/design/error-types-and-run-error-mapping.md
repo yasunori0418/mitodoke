@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:43:58+09:00"
+  at: "2026-12-15T01:44:10+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
@@ -95,3 +95,4 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [誤りの文は、それだけで診断の 1 行になる文にする](../adr/error-message-self-contained-as-one-line-diagnostic.md)
 - [誤りの型の名前を Error で終える](../adr/error-type-names-end-with-error.md)
 - [誤りの型は、返す関数と同じモジュールに置く](../adr/error-types-placed-with-returning-function.md)
+- [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)

@@ -266,6 +266,7 @@
 * [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](./quality-characteristic-items-keyed-by-enum-value.md) - 有効な risk を持たない品質特性を表す item は、key と label の両方を、モデルの enum にある品質特性の値にする。 (stable)
 * [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](./report-findings-as-success-items-with-warnings.md) - 指摘に働く強さをその実行の exit code を 0 でなくするかで決め、失敗は failed の item と E_MITODOKE_ のコード、報告は success の item と W_MITODOKE_ の警告で表し、gap の情報の節と到達率は result.info に置く。 (stable)
 * [check・gap・fresh の item を契約 × 文書の単位にする](./result-items-per-contract-and-document.md) - check・gap・fresh の結果は、1 つの文書が 1 つの契約に反したことを item 1 つで表し、kind を契約の名前、key を文書の ID にして、成り立った組は item にしない。 (stable)
+* [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](./run-error-mapping-written-once-per-error-type.md) - 各モジュールの誤りから入力や環境の誤り（exit code 2 の誤り）への写しを、サブコマンドに共通の 1 か所に誤りの型ごとの変換として書き、今ある誤りの型の写しは単体のテストで共通コードを固定する。 (stable)
 * [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](./skipped-update-check-recorded-in-result-info.md) - 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査しなかったことを result.info の真偽値のキー generated_update_check_skipped（値は true）で記録し、検査した実行ではこのキーを出さない。text 出力は同じ結果から 1 行を出す。 (stable)
 * [用語の一覧の JSON は export の出力とし、サブコマンドを加えない](./terms-json-provided-by-export.md) - 用語の一覧の JSON は、export が用語の item の info の下に出す宣言したフィールドの avoid とし、専用のサブコマンドを加えず、deprecated の用語も載せる。 (stable)
 * [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](./tool-specific-error-and-warning-codes.md) - 契約の違反と報告は E_MITODOKE_<契約名> と W_MITODOKE_<契約名> のツール別のコードで統一し、強さの設定で接頭辞だけを切り替え、入力や環境の誤りには outturn の共通コードを使う。 (stable)
