@@ -148,6 +148,7 @@
 * [誤りの文は、それだけで診断の 1 行になる文にする](./error-message-self-contained-as-one-line-diagnostic.md) - 誤りの Display の文をそれだけで診断の 1 行になる文にし、入れ子の variant は下の層の文をそのまま出し、io::Error を持つ variant は原因の文を含め、文字列の原因を持つ variant の文は変えない。 (stable)
 * [誤りの型の名前を Error で終える](./error-type-names-end-with-error.md) - 誤りの型の名前を Error で終え、Failure で終わる今の誤りの型の名前を改める。 (stable)
 * [誤りの型を thiserror の derive で書く](./error-types-derived-with-thiserror.md) - 誤りの型の Display・source・下の層の誤りからの変換を thiserror の derive の属性で型の定義の場所に書き、Display と std::error::Error を手で実装しない。 (stable)
+* [誤りの型は、返す関数と同じモジュールに置く](./error-types-placed-with-returning-function.md) - 誤りの型を、それを返す関数と同じモジュールに置き、誤りの型を 1 つのファイルに集めない。 (stable)
 * [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](./exit-code-rule-shared-and-usage-display-succeeds.md) - exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置き、0 の意味に使い方の表示を含めて、どのサブコマンドも --help で使い方を出して exit code 0 で終わるようにする。 (stable)
 * [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](./external-processes-limited-to-git-and-configured-commands.md) - mitodoke が実行中に呼ぶ外部のプロセスを git と設定ファイルに書かれたコマンドだけにし、sara は crate として組み込み、flake で一緒に配る sara の CLI は呼ばない。 (stable)
 * [外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ](./foreign-crate-errors-stringified-at-wrapping-module-boundary.md) - 外の crate の誤りは型のまま持たず、包むモジュールの境界で文字列にするか自分の variant の区別だけを残し、std の io::Error は #[source] で型のまま持つ。 (stable)
