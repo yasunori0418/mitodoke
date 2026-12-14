@@ -10,7 +10,7 @@ satisfies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T17:14:28+09:00"
+  at: "2026-12-14T18:21:15+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:37:37+09:00"
@@ -31,7 +31,8 @@ OKF のキーの検査、`new` と `verify` の書き込み、`fresh` と `check
 
 ### 受け付ける書式
 
-- UTC オフセット付きの ISO 8601 を受け付ける。小数の秒と `Z` も受け付ける
+- UTC オフセット付きの ISO 8601 を受け付ける。小数の秒と `Z` も受け付ける。受け付ける形は
+  `YYYY-MM-DDTHH:MM:SS` に任意の小数の秒と `Z` か `±hh:mm` が続く形に限る
 - 現在時刻より厳密に後の `generated.at` と `verified[].at` は、OKF のキーの値の違反にする。現在時刻と同じ時刻は
   違反にしない
 
@@ -55,3 +56,4 @@ OKF のキーの検査、`new` と `verify` の書き込み、`fresh` と `check
 - [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)
 - [UTC オフセットがゼロのときも、時刻を +00:00 の数値のオフセットで書く](../adr/zero-utc-offset-written-as-plus-zero.md)
 - [現在時刻と同じ時刻は違反にせず、現在時刻より厳密に後の時刻だけを違反にする](../adr/timestamp-equal-to-now-not-a-violation.md)
+- [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)

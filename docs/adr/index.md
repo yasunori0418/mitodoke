@@ -38,6 +38,7 @@
 * [OKF v0.2 と互換の frontmatter キーを item に足す](./okf-compatible-frontmatter.md) - OKF v0.2 と互換の frontmatter キーを sara の item に足す方針と、バンドル単位の適合を追わない範囲を決める (stable)
 * [status を OKF の 3 値にし、いまも有効かだけを表す](./status-three-okf-values.md) - status の値を OKF の draft・stable・deprecated にし、検討中・有効・もう有効でないを表す。提案を棄却した ADR も deprecated にし、棄却したことは決定節に書く。 (stable)
 * [test_case はテスト資産の識別子を resource に持つ](./test-case-resource-holds-asset-identifier.md) - test_case は対応するテスト資産の識別子を OKF の resource キーに 1 つ持ち、値はテスト資産の列挙が出す識別子と同じ文字列にする。 (stable)
+* [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](./timestamp-accepted-form-limited-to-extended-format-with-seconds.md) - UTC オフセット付きの ISO 8601 として受け付ける時刻を、YYYY-MM-DDTHH:MM:SS に任意の小数の秒と Z か ±hh:mm が続く形に限り、秒の無い形・基本形式・空白の区切り・小文字の区切りを受け付けない。 (stable)
 * [現在時刻と同じ時刻は違反にせず、現在時刻より厳密に後の時刻だけを違反にする](./timestamp-equal-to-now-not-a-violation.md) - generated.at と verified[].at が現在時刻と同じときは違反にせず、現在時刻より厳密に後のときだけ OKF のキーの値の違反にする。 (stable)
 * [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](./timestamps-accepted-written-and-compared-as-instants.md) - UTC オフセット付きの ISO 8601 を受け付けて現在時刻より先の時刻を違反にし、書くときはローカルのオフセット付きの秒までの形にし、比べるときは時刻として読む。 (stable)
 * [UTC オフセットがゼロのときも、時刻を +00:00 の数値のオフセットで書く](./zero-utc-offset-written-as-plus-zero.md) - new と verify は、ローカルの UTC オフセットがゼロのときも Z を使わず、+00:00 の数値のオフセットで時刻を書く。 (stable)
