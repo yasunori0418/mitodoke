@@ -1,8 +1,6 @@
 //! frontmatter の層。frontmatter を YAML として読んで OKF のキーとすべてのキーの名前を返し、
 //! `generated` と `verified` の entry の文字列を作る。区切りの切り出しは sara-core を呼ぶモジュールに任せる。
 
-use std::fmt;
-
 use serde_yaml::Value;
 
 use crate::sara::{self, BlockError};
@@ -19,32 +17,21 @@ pub struct Frontmatter {
 }
 
 /// frontmatter を読めなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum FrontmatterError {
     /// 先頭の空白を除いて `---` で始まるが、1 行目が前後の空白を除いて `---` だけの行でない。
+    #[error("the opening `---` of the frontmatter is not alone on the first line")]
     MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
+    #[error("the closing `---` of the frontmatter is missing")]
     Unclosed,
     /// 区切りの中を YAML として解析できない、またはトップレベルが mapping でない。
+    #[error("cannot read the frontmatter as YAML: {message}")]
     Yaml { message: String },
     /// 区切りの切り出しで、sara-core が上の 2 つの区切りの誤りのほかの誤りを返した。
+    #[error("cannot extract the frontmatter: {message}")]
     Extract { message: String },
 }
-
-impl fmt::Display for FrontmatterError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::MisplacedOpening => {
-                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
-            }
-            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
-            Self::Yaml { message } => write!(f, "cannot read the frontmatter as YAML: {message}"),
-            Self::Extract { message } => write!(f, "cannot extract the frontmatter: {message}"),
-        }
-    }
-}
-
-impl std::error::Error for FrontmatterError {}
 
 /// 文書の frontmatter を読む。frontmatter の無い文書は、キーを 1 つも持たない結果を返す。
 pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
