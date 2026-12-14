@@ -1,12 +1,11 @@
 //! frontmatter の層。frontmatter を YAML として読んで OKF のキーとすべてのキーの名前を返し、
-//! `generated` と `verified` の entry の文字列を作る。
+//! `generated` と `verified` の entry の文字列を作る。区切りの切り出しは sara-core を呼ぶモジュールに任せる。
 
 use std::fmt;
 
 use serde_yaml::Value;
 
-/// frontmatter を開き、閉じる行。行の前後の空白は区切りの判定に含めない。
-const DELIMITER: &str = "---";
+use crate::sara::{self, BlockError};
 
 /// 読んだ frontmatter。OKF のキーの値は型を問わず YAML の値のまま持つ。
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -28,6 +27,8 @@ pub enum FrontmatterError {
     Unclosed,
     /// 区切りの中を YAML として解析できない、またはトップレベルが mapping でない。
     Yaml { message: String },
+    /// 区切りの切り出しで、sara-core が上の 2 つの区切りの誤りのほかの誤りを返した。
+    Extract { message: String },
 }
 
 impl fmt::Display for FrontmatterError {
@@ -38,39 +39,24 @@ impl fmt::Display for FrontmatterError {
             }
             Self::Unclosed => f.write_str("frontmatter に閉じの `---` が無い"),
             Self::Yaml { message } => write!(f, "frontmatter を YAML として読めない: {message}"),
+            Self::Extract { message } => write!(f, "cannot extract the frontmatter: {message}"),
         }
     }
 }
 
 impl std::error::Error for FrontmatterError {}
 
-/// 文書の文字列から frontmatter の YAML の部分を返す。先頭の空白を除いて `---` で始まらなければ `None` を返す。
-pub fn split(content: &str) -> Result<Option<&str>, FrontmatterError> {
-    if !content.trim_start().starts_with(DELIMITER) {
-        return Ok(None);
-    }
-    let mut lines = content.split_inclusive('\n');
-    let first = lines.next().unwrap_or_default();
-    if first.trim() != DELIMITER {
-        return Err(FrontmatterError::MisplacedOpening);
-    }
-    let start = first.len();
-    let mut offset = start;
-    for line in lines {
-        if line.trim() == DELIMITER {
-            return Ok(Some(&content[start..offset]));
-        }
-        offset += line.len();
-    }
-    Err(FrontmatterError::Unclosed)
-}
-
 /// 文書の frontmatter を読む。frontmatter の無い文書は、キーを 1 つも持たない結果を返す。
 pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
-    let Some(yaml) = split(content)? else {
+    let block = sara::frontmatter_block(content).map_err(|e| match e {
+        BlockError::MisplacedOpening => FrontmatterError::MisplacedOpening,
+        BlockError::Unclosed => FrontmatterError::Unclosed,
+        BlockError::Other { message } => FrontmatterError::Extract { message },
+    })?;
+    let Some(yaml) = block else {
         return Ok(Frontmatter::default());
     };
-    let value: Value = serde_yaml::from_str(yaml).map_err(|e| FrontmatterError::Yaml {
+    let value: Value = serde_yaml::from_str(&yaml).map_err(|e| FrontmatterError::Yaml {
         message: e.to_string(),
     })?;
     let mapping = match value {
@@ -156,42 +142,23 @@ mod tests {
     use super::*;
     use crate::sara;
 
-    const WITH: &str = "---\nid: \"REQ-001\"\n---\n# 本文\n";
     const WITHOUT: &str = "# 本文\n";
     const UNCLOSED: &str = "---\nid: \"REQ-001\"\n# 本文\n";
     const SPACED: &str = "  ---\t\nid: \"REQ-001\"\n --- \n# 本文\n";
     const LEADING_BLANK: &str = "\n---\nid: \"REQ-001\"\n---\n";
 
     #[test]
-    fn split_agrees_with_has_frontmatter() {
-        for content in [
-            WITH,
-            WITHOUT,
-            UNCLOSED,
-            SPACED,
-            LEADING_BLANK,
-            "----\n",
-            "---x\n",
-        ] {
-            let has = !matches!(split(content), Ok(None));
-
-            assert_eq!(has, sara::has_frontmatter(content), "{content:?}");
-        }
+    fn read_distinguishes_misplaced_opening_and_unclosed() {
+        assert_eq!(read(UNCLOSED), Err(FrontmatterError::Unclosed));
+        assert_eq!(read(LEADING_BLANK), Err(FrontmatterError::MisplacedOpening));
+        assert_eq!(read(SPACED).unwrap().keys, ["id"]);
     }
 
     #[test]
-    fn split_returns_yaml_between_delimiters() {
-        assert_eq!(split(WITH), Ok(Some("id: \"REQ-001\"\n")));
-        assert_eq!(split(SPACED), Ok(Some("id: \"REQ-001\"\n")));
-        assert_eq!(split("---\r\nid: x\r\n---\r\n"), Ok(Some("id: x\r\n")));
-        assert_eq!(split("---\n---"), Ok(Some("")));
-        assert_eq!(split(WITHOUT), Ok(None));
-        assert_eq!(split(UNCLOSED), Err(FrontmatterError::Unclosed));
-        assert_eq!(
-            split(LEADING_BLANK),
-            Err(FrontmatterError::MisplacedOpening)
-        );
-        assert_eq!(split("----\n"), Err(FrontmatterError::MisplacedOpening));
+    fn read_last_block_scalar_has_no_trailing_newline() {
+        let fm = read("---\nid: x\nsources: |\n  a\n---\n# 本文\n").unwrap();
+
+        assert_eq!(fm.sources, Some(Value::from("a")));
     }
 
     #[test]
