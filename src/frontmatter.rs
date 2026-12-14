@@ -187,6 +187,10 @@ mod tests {
             read("---\n- REQ-001\n---\n"),
             Err(FrontmatterError::NotMapping)
         );
+        assert_eq!(
+            FrontmatterError::NotMapping.to_string(),
+            "cannot read the frontmatter as YAML: the top level is not a mapping"
+        );
     }
 
     #[test]
@@ -195,12 +199,7 @@ mod tests {
             message: "reason".to_string(),
         });
 
-        assert!(
-            error
-                .to_string()
-                .starts_with("cannot extract the frontmatter: "),
-            "{error}"
-        );
+        assert_eq!(error.to_string(), "cannot extract the frontmatter: reason");
     }
 
     #[test]
