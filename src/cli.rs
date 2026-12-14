@@ -98,13 +98,7 @@ fn run_error_of(error: &ArgError<'static, '_>, diagnostic: &str) -> RunError {
         ArgError::UnknownFlag { token } | ArgError::UnexpectedArg { token } => {
             Some(String::from_utf8_lossy(token).into_owned())
         }
-        ArgError::MissingFlagValue { flag } => Some(
-            flag.longs
-                .first()
-                .map(|long| format!("--{long}"))
-                .unwrap_or_else(|| flag.name.to_string()),
-        ),
-        ArgError::MissingRequired { name } => Some(name.to_string()),
+        ArgError::MissingFlagValue { flag } => flag.longs.first().map(|long| format!("--{long}")),
         _ => None,
     };
     RunError {
