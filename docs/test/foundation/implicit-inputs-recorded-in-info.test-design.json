@@ -5,14 +5,16 @@
     "--by を渡した",
     "環境変数 MITODOKE_GENERATED_BY がある",
     "設定のコマンドの出力から人の識別子を作った",
-    "verify で実行した"
+    "verify で実行した",
+    "設定ファイルを読めずに exit code 2 で終わる"
   ],
   "actions": [
     "workingDirectory に作業ディレクトリを出し、info に書かない",
     "info に読んだ設定ファイルの絶対パスを記録する",
     "info に環境変数の値を記録する",
     "info に環境変数の値を記録しない",
-    "info に人の識別子を記録する"
+    "info に人の識別子を記録する",
+    "info に設定ファイルのパスを記録しない"
   ],
   "rules": [
     {
@@ -21,7 +23,8 @@
         "--by を渡した": "Y",
         "環境変数 MITODOKE_GENERATED_BY がある": "Y",
         "設定のコマンドの出力から人の識別子を作った": "N",
-        "verify で実行した": "N"
+        "verify で実行した": "N",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
@@ -35,7 +38,8 @@
         "--by を渡した": "N",
         "環境変数 MITODOKE_GENERATED_BY がある": "Y",
         "設定のコマンドの出力から人の識別子を作った": "N",
-        "verify で実行した": "N"
+        "verify で実行した": "N",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
@@ -49,7 +53,8 @@
         "--by を渡した": "N",
         "環境変数 MITODOKE_GENERATED_BY がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "Y",
-        "verify で実行した": "N"
+        "verify で実行した": "N",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
@@ -63,7 +68,8 @@
         "--by を渡した": "N",
         "環境変数 MITODOKE_GENERATED_BY がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "Y",
-        "verify で実行した": "Y"
+        "verify で実行した": "Y",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
@@ -77,7 +83,8 @@
         "--by を渡した": "N",
         "環境変数 MITODOKE_GENERATED_BY がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "N",
-        "verify で実行した": "-"
+        "verify で実行した": "-",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
@@ -90,11 +97,26 @@
         "--by を渡した": "N",
         "環境変数 MITODOKE_GENERATED_BY がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "N",
-        "verify で実行した": "-"
+        "verify で実行した": "-",
+        "設定ファイルを読めずに exit code 2 で終わる": "N"
       },
       "then": [
         "workingDirectory に作業ディレクトリを出し、info に書かない",
         "info に読んだ設定ファイルの絶対パスを記録する"
+      ]
+    },
+    {
+      "when": {
+        "--config で指した": "-",
+        "--by を渡した": "-",
+        "環境変数 MITODOKE_GENERATED_BY がある": "-",
+        "設定のコマンドの出力から人の識別子を作った": "-",
+        "verify で実行した": "-",
+        "設定ファイルを読めずに exit code 2 で終わる": "Y"
+      },
+      "then": [
+        "workingDirectory に作業ディレクトリを出し、info に書かない",
+        "info に設定ファイルのパスを記録しない"
       ]
     }
   ]

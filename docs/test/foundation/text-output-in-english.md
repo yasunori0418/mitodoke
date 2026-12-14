@@ -3,12 +3,13 @@ id: "TC-60c61199-5d73-4bc4-9387-87521c61a288"
 type: test_condition
 name: "既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る"
 description: "既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る"
+technique: equivalence_partitioning
 status: stable
 mitigates:
   - "RISK-b7954f84-33d6-419f-ab16-ae6313590e36"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:24:24+09:00"
+  at: "2026-12-14T18:24:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:15+09:00"
@@ -30,8 +31,11 @@ verified:
 [exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う](../../risks/subcommand-interface-drift.md)
 の向きのうち、既定の text 出力の見出しや診断の文が英語でないか、言語を切り替える仕組みを持つ向きを拾う。
 
-確かめ方は、日本語の `name` を持つ fixture を、実行環境の言語の設定を変えて流し、出力が一致することと、`name` と
-`description` 以外の行が英語であることを比べる。
+## テスト設計
 
-`technique` は付けない。確かめるのは言語の設定を変えても出力が変わらないことで、因子の水準に当たる値を要件が
-決めていない。
+技法は `equivalence_partitioning` にした。確かめるのは、実行環境の言語の設定を変えても出力が変わらないことで、
+因子は「実行環境の言語の設定」の 1 つである。水準は、言語を設定しない `LC_ALL=C` と、日本語の
+`LC_ALL=ja_JP.UTF-8` の 2 つのクラスにした。英語のほかの言語に切り替わる誤りは、日本語の設定で表に出る。
+
+どちらのクラスでも、日本語の `name` と `description` を持つ fixture を流す。「英語である」は、2 つのクラスで出力が
+一致することと、出力から item の `name` と `description` を除いた部分が ASCII の文字だけであることで判定する。
