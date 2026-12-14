@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:43:08+09:00"
+  at: "2026-12-15T01:43:20+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
@@ -91,3 +91,4 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [誤りの型を thiserror の derive で書く](../adr/error-types-derived-with-thiserror.md)
 - [型を消す誤りの扱いを使わず、公開の関数は具体の誤りの型を返す](../adr/concrete-error-types-without-type-erasure.md)
 - [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](../adr/own-error-types-nested-in-upper-layer-errors.md)
+- [外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ](../adr/foreign-crate-errors-stringified-at-wrapping-module-boundary.md)
