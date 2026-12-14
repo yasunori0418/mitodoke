@@ -145,7 +145,7 @@
 * [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](./argument-errors-exit-as-input-errors.md) - 未知のオプション、余分な引数、足りない引数、値の無いオプションは、どのサブコマンドでも入力の誤りとして exit code 2 で終わると、exit code の共通の規則に書く。 (stable)
 * [引数の読み取りに usage-rs を使う](./arguments-parsed-by-usage-rs.md) - CLI の引数の読み取りに usage-rs の derive を版を固定して使い、未知のオプションを誤りにし、--version と使い方の仕様を出すサブコマンドと help サブコマンドを持たない。 (stable)
 * [型を消す誤りの扱いを使わず、公開の関数は具体の誤りの型を返す](./concrete-error-types-without-type-erasure.md) - anyhow などの型を消す crate と、公開の関数の戻り値の Box<dyn Error> を使わず、公開の関数が返す誤りをどれも自分の具体の誤りの型にする。 (stable)
-* [誤りの文は、それだけで診断の 1 行になる文にする](./error-message-self-contained-as-one-line-diagnostic.md) - 誤りの Display の文をそれだけで診断の 1 行になる文にし、入れ子の variant は下の層の文をそのまま出し、io::Error を持つ variant は原因の文を含め、文字列の原因を持つ variant の文は変えない。 (stable)
+* [誤りの文は、それだけで診断の 1 行になる文にする](./error-message-self-contained-as-one-line-diagnostic.md) - 誤りの Display の文をそれだけで診断の 1 行になる文にし、入れ子の variant は下の層の文をそのまま出し、io::Error を持つ variant は原因の文を含め、文字列の原因を持つ既存の variant の文は原則として変えない。 (stable)
 * [誤りの型の名前を Error で終える](./error-type-names-end-with-error.md) - 誤りの型の名前を Error で終え、Failure で終わる今の誤りの型の名前を改める。 (stable)
 * [誤りの型を thiserror の derive で書く](./error-types-derived-with-thiserror.md) - 誤りの型の Display・source・下の層の誤りからの変換を thiserror の derive の属性で型の定義の場所に書き、Display と std::error::Error を手で実装しない。 (stable)
 * [誤りの型は、返す関数と同じモジュールに置く](./error-types-placed-with-returning-function.md) - 誤りの型を、それを返す関数と同じモジュールに置き、誤りの型を 1 つのファイルに集めない。 (stable)

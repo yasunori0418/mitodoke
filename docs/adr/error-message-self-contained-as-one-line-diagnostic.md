@@ -2,7 +2,7 @@
 id: "ADR-7f32ed8a-2882-42e1-a378-91651c563b78"
 type: adr
 name: "誤りの文は、それだけで診断の 1 行になる文にする"
-description: "誤りの Display の文をそれだけで診断の 1 行になる文にし、入れ子の variant は下の層の文をそのまま出し、io::Error を持つ variant は原因の文を含め、文字列の原因を持つ variant の文は変えない。"
+description: "誤りの Display の文をそれだけで診断の 1 行になる文にし、入れ子の variant は下の層の文をそのまま出し、io::Error を持つ variant は原因の文を含め、文字列の原因を持つ既存の variant の文は原則として変えない。"
 section: product-scope
 status: stable
 sources:
@@ -16,7 +16,7 @@ references:
   - "ADR-c40b2700-401d-4a80-b01a-7841fd8ff37c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:53:14+09:00"
+  at: "2026-12-15T01:56:37+09:00"
 ---
 # 誤りの文は、それだけで診断の 1 行になる文にする
 
@@ -38,6 +38,9 @@ generated:
 - 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
 - 文字列の原因を持つ既存の variant の文は変えない
+
+例外として、frontmatter の区切りの切り出しで sara-core がほかの誤りを返したときの文は、切り出しの失敗であることを示す
+前半を下の層の variant の文へ移す。上の層が下の層の文をそのまま出しても、利用者に見える文は入れ子にする前と変わらない。
 
 ## 根拠
 

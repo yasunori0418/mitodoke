@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:53:14+09:00"
+  at: "2026-12-15T01:56:37+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
