@@ -19,7 +19,7 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:23:10+09:00"
+  at: "2026-12-14T18:34:53+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
@@ -256,3 +256,6 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
 - [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)
 - [設定ファイルの絶対パスはリンクを解決せずに作る](../adr/config-file-absolute-path-built-without-resolving-links.md)
+- [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
+- [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
+- [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
