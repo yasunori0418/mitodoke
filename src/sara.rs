@@ -16,23 +16,15 @@ use sara_core::schema::{self, Schema};
 use sara_core::service::{InitOptions, InitService, TypeConfig, check_items};
 
 /// モデルの install の誤り。
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum ModelError {
     /// モデルのファイルを読めない、またはモデルとして解釈できない。
+    #[error("{message}")]
     Unreadable { message: String },
     /// install に失敗した。同じプロセスでの 2 度目の install を含む。
+    #[error("{message}")]
     InstallFailed { message: String },
 }
-
-impl fmt::Display for ModelError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Unreadable { message } | Self::InstallFailed { message } => f.write_str(message),
-        }
-    }
-}
-
-impl std::error::Error for ModelError {}
 
 /// sara-core が item として返したファイル 1 つ。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -222,19 +214,12 @@ pub struct CheckReport {
 }
 
 /// sara-core が返した誤り。誤りの種類の名前とメッセージを持つ。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{kind}: {message}")]
 pub struct SaraFailure {
     pub kind: String,
     pub message: String,
 }
-
-impl fmt::Display for SaraFailure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.kind, self.message)
-    }
-}
-
-impl std::error::Error for SaraFailure {}
 
 /// 走査の結果を、strict を無効にして検証する。
 pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
@@ -375,18 +360,11 @@ pub struct Created {
 }
 
 /// 起票の失敗。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{message}")]
 pub struct InitFailure {
     pub message: String,
 }
-
-impl fmt::Display for InitFailure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for InitFailure {}
 
 /// item を起票してファイルに書く。グラフを渡すと、採番を続け、使われている ID を拒む。
 pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitFailure> {
@@ -427,18 +405,11 @@ pub enum Edit {
 }
 
 /// `patch` の失敗。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{message}")]
 pub struct PatchError {
     pub message: String,
 }
-
-impl fmt::Display for PatchError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for PatchError {}
 
 /// 文書の文字列の、変えるキーの entry だけを書き換えた文字列を返す。`file` は誤りに示すだけで、読み書きしない。
 pub fn patch(content: &str, edits: &[Edit], file: &Path) -> Result<String, PatchError> {
@@ -468,29 +439,18 @@ pub fn has_frontmatter(content: &str) -> bool {
 }
 
 /// frontmatter の YAML の部分を切り出せなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum BlockError {
     /// 先頭の空白を除いて `---` で始まるが、1 行目が前後の空白を除いて `---` だけの行でない。
+    #[error("the opening `---` of the frontmatter is not alone on the first line")]
     MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
+    #[error("the closing `---` of the frontmatter is missing")]
     Unclosed,
     /// sara-core が、上の 2 つのほかの誤りを返した。
+    #[error("{message}")]
     Other { message: String },
 }
-
-impl fmt::Display for BlockError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::MisplacedOpening => {
-                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
-            }
-            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
-            Self::Other { message } => f.write_str(message),
-        }
-    }
-}
-
-impl std::error::Error for BlockError {}
 
 /// 文書の文字列から frontmatter の YAML の部分を返す。`has_frontmatter` が偽なら `None` を返す。
 /// YAML の部分は sara-core が返したままで、末尾の改行を持たず、CRLF は LF になる。
