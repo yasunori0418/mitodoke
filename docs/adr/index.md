@@ -111,6 +111,7 @@
 ## risk・テスト系 item・欠陥
 
 * [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](./acceptance-scope-inherited-by-expectation-kind.md) - 写した契約テストから受け入れテストに引き継ぐ範囲を、期待の行数を持たずに、期待の種類ごとの引き継ぐ・引き継がないの表で決める。空のグラフで exit code 0 になることを新しく確かめ、避ける綴りの検査はリポジトリの検査として残す。 (stable)
+* [受け入れテストを統合テストとして置き、ビルドの check で流す](./acceptance-tests-as-integration-tests-run-by-build-check.md) - 受け入れテストを Rust の統合テストとして tests/ に置き、fixture を tests/fixtures/<名前>/ に置いて、新しい check を加えずにビルドの check で流す。 (stable)
 * [受け入れテストは fixture だけに依り、実物のモデルを重ねない](./acceptance-tests-depend-on-fixtures-only.md) - mitodoke の受け入れテストの fixture は自分の mitodoke.yaml を持って実物の docs/model.yaml を重ねず、実物の文書は mitodoke 自身の文書に対する mitodoke check で別に確かめる。 (stable)
 * [追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く](./added-axis-reading-in-product-norm.md) - 追加した採点の軸の値をどう選ぶかは mitodoke の規範に持たず、軸を追加した製品が自身の規範に書く。 (stable)
 * [自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](./check-decay-inherits-guarded-impact.md) - 自動検証が何も確かめなくなる risk の impact は、その検証が守っていた退行の impact を引き継ぎ、引き継ぎ元をリンクで名指しする。 (stable)
