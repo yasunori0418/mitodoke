@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:39:18+09:00"
+  at: "2026-12-14T18:17:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -84,3 +84,4 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
 - [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](../adr/verify-viewer-failure-keeps-records.md)
 - [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](../adr/interrupt-keeps-records-and-exits-as-interrupted.md)
+- [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)

@@ -141,6 +141,7 @@
 ## 製品の範囲と構成
 
 * [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](./argument-errors-exit-as-input-errors.md) - 未知のオプション、余分な引数、足りない引数、値の無いオプションは、どのサブコマンドでも入力の誤りとして exit code 2 で終わると、exit code の共通の規則に書く。 (stable)
+* [引数の読み取りに usage-rs を使う](./arguments-parsed-by-usage-rs.md) - CLI の引数の読み取りに usage-rs の derive を版を固定して使い、未知のオプションを誤りにし、--version と使い方の仕様を出すサブコマンドと help サブコマンドを持たない。 (stable)
 * [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](./exit-code-rule-shared-and-usage-display-succeeds.md) - exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置き、0 の意味に使い方の表示を含めて、どのサブコマンドも --help で使い方を出して exit code 0 で終わるようにする。 (stable)
 * [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](./external-processes-limited-to-git-and-configured-commands.md) - mitodoke が実行中に呼ぶ外部のプロセスを git と設定ファイルに書かれたコマンドだけにし、sara は crate として組み込み、flake で一緒に配る sara の CLI は呼ばない。 (stable)
 * [frontmatter の区切りの切り出しを sara-core に委ね、frontmatter の層は sara-core を呼ぶモジュールの関数を呼ぶ](./frontmatter-delimiters-extracted-through-sara-core.md) - frontmatter の --- の区切りの切り出しを sara-core の extract_frontmatter に委ね、frontmatter の層は sara-core を呼ぶモジュールが包む関数を呼んで、返った文字列をそのまま YAML として読む。 (stable)
