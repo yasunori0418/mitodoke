@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:39:24+09:00"
+  at: "2026-12-15T01:42:34+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
@@ -83,3 +83,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
 | `LoadError::Internal`（検証が指摘でない sara-core の誤りを返した） | `E_INTERNAL` |
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [誤りの型を thiserror の derive で書く](../adr/error-types-derived-with-thiserror.md)
