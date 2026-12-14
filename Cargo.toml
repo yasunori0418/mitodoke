@@ -11,6 +11,8 @@ outturn = { git = "https://github.com/yasunori0418/outturn", rev = "f63de702a29d
 sara-core = "=0.12.7"
 serde_json = "1"
 serde_yaml = "0.9"
+usage-rs = "=7.6.0"
 
 [dev-dependencies]
+libc = "0.2"
 tempfile = "3"
