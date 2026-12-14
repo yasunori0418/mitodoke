@@ -152,3 +152,66 @@ impl From<LoadError> for RunError {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::*;
+    use crate::sara::GraphError;
+
+    fn read_error(kind: io::ErrorKind) -> LoadError {
+        LoadError::Model(ModelError::Read {
+            path: PathBuf::from("/work/model.yaml"),
+            source: io::Error::from(kind),
+        })
+    }
+
+    #[test]
+    fn config_not_found_maps_to_notfound_and_names_the_path() {
+        let error = RunError::from(ConfigError::NotFound {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        });
+
+        assert_eq!(error.code, CommonCode::NotFound);
+        assert!(error.message.contains("/work/mitodoke.yaml"), "{error:?}");
+        assert!(error.detail.is_empty());
+    }
+
+    #[test]
+    fn unreadable_model_file_maps_by_io_error_kind() {
+        for (kind, code) in [
+            (io::ErrorKind::NotFound, CommonCode::NotFound),
+            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
+            (io::ErrorKind::InvalidData, CommonCode::Io),
+        ] {
+            let error = RunError::from(read_error(kind));
+
+            assert_eq!(error.code, code, "{kind:?}");
+            assert!(error.message.contains("/work/model.yaml"), "{error:?}");
+        }
+    }
+
+    #[test]
+    fn invalid_model_maps_to_input() {
+        let error = RunError::from(LoadError::Model(ModelError::Invalid {
+            message: "Invalid config file /work/model.yaml: x".to_string(),
+        }));
+
+        assert_eq!(error.code, CommonCode::Input);
+    }
+
+    #[test]
+    fn install_failure_and_graph_error_map_to_internal() {
+        let install = RunError::from(LoadError::Model(ModelError::InstallFailed {
+            path: PathBuf::from("/work/model.yaml"),
+        }));
+        let graph = RunError::from(LoadError::Internal(GraphError {
+            kind: "Io".to_string(),
+            message: "x".to_string(),
+        }));
+
+        assert_eq!(install.code, CommonCode::Internal);
+        assert_eq!(graph.code, CommonCode::Internal);
+    }
+}
