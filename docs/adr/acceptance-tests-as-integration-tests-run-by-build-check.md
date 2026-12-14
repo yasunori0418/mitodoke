@@ -19,7 +19,7 @@ references:
   - "ADR-8188dbd5-87b5-414a-abfb-bfcaa5540ddf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:22:12+09:00"
+  at: "2026-12-14T18:34:44+09:00"
 ---
 # 受け入れテストを統合テストとして置き、ビルドの check で流す
 
@@ -41,7 +41,7 @@ generated:
 
 受け入れテストは Rust の統合テストとして `tests/` に置く。fixture は `tests/fixtures/<名前>/` に置き、補助は
 `tests/common/` に置く。新しい check は加えず、ビルドの check がビルドに `tests/` を入れて流す。疑似端末で
-実行する補助は `tests/common/` に置き、unsafe をその 1 か所に閉じる。
+実行する補助の unsafe は、`tests/common/` の 1 か所に閉じる。
 
 ## 根拠
 
