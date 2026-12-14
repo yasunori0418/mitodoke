@@ -216,13 +216,13 @@ pub struct CheckReport {
 /// sara-core が返した誤り。誤りの種類の名前とメッセージを持つ。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("{kind}: {message}")]
-pub struct SaraFailure {
+pub struct GraphError {
     pub kind: String,
     pub message: String,
 }
 
 /// 走査の結果を、strict を無効にして検証する。
-pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
+pub fn check(scan: &Scan) -> Result<CheckReport, GraphError> {
     let outcome = check_items(scan.items.clone(), false).map_err(|e| failure_of(&e))?;
     let findings = outcome
         .report
@@ -237,7 +237,7 @@ pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
 }
 
 /// 走査の結果から、検証せずにグラフを組み立てる。
-pub fn build_graph(scan: &Scan) -> Result<DocGraph, SaraFailure> {
+pub fn build_graph(scan: &Scan) -> Result<DocGraph, GraphError> {
     KnowledgeGraphBuilder::new()
         .add_items(scan.items.clone())
         .build()
@@ -245,8 +245,8 @@ pub fn build_graph(scan: &Scan) -> Result<DocGraph, SaraFailure> {
         .map_err(|e| failure_of(&e))
 }
 
-fn failure_of(error: &SaraError) -> SaraFailure {
-    SaraFailure {
+fn failure_of(error: &SaraError) -> GraphError {
+    GraphError {
         kind: error.kind().to_string(),
         message: error.to_string(),
     }
@@ -254,7 +254,7 @@ fn failure_of(error: &SaraError) -> SaraFailure {
 
 /// 検証の 8 つの種類を指摘へ写し、ほかの種類は内部の誤りとして返す。
 /// sara-core に種類が増えたらコンパイルの誤りで気づけるよう、wildcard の腕を書かない。
-fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
+fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, GraphError> {
     let pair = |a: &ItemId, b: &ItemId| vec![a.as_str().to_string(), b.as_str().to_string()];
     let with_file = |ids: Vec<String>| {
         let file = ids.first().and_then(|id| file_of_id(scan, id));

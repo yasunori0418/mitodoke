@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::frontmatter::{self, Frontmatter};
-use crate::sara::{self, Doc, DocGraph, Finding, ModelError, SaraFailure, Skipped};
+use crate::sara::{self, Doc, DocGraph, Finding, GraphError, ModelError, Skipped};
 
 /// 1 つの読み込みの結果。
 #[derive(Debug)]
@@ -49,7 +49,7 @@ pub enum LoadError {
     InstallFailed { message: String },
     /// 検証が、指摘でない sara-core の誤りを返した。
     #[error("{0}")]
-    Internal(SaraFailure),
+    Internal(GraphError),
 }
 
 /// モデルを install してから、走査の根の列を読み込む。
