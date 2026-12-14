@@ -1,0 +1,111 @@
+//! 引数を読んでサブコマンドを呼び分ける処理。共通のオプションを読み、引数の誤りを exit code 2 で終える。
+//! usage-rs の型はこのモジュールの外へ出さない。
+
+use std::ffi::{OsStr, OsString};
+use std::path::{Path, PathBuf};
+
+use usage_rs::help::Style;
+use usage_rs::{Cli, Error as ArgError, Subcommands};
+
+use crate::outturn::{self, CommonCode, Run, RunError, RunInfo};
+use crate::time;
+
+/// Check that quality documents keep their traceability.
+#[derive(Debug, Cli)]
+#[usage(
+    bin = "mitodoke",
+    version,
+    unknown_flags = "error",
+    spec_endpoint = false,
+    disable_version_flag,
+    disable_help_subcommand
+)]
+struct Args {
+    /// Print the result as a JSON envelope
+    #[usage(long, global)]
+    json: bool,
+    /// Read this config file instead of mitodoke.yaml in the working directory
+    #[usage(long, global, value_name = "path")]
+    config: Option<PathBuf>,
+    #[usage(subcommand)]
+    command: Command,
+}
+
+/// サブコマンドの一覧。
+#[derive(Debug, Subcommands)]
+enum Command {}
+
+/// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Output {
+    pub stdout: String,
+    pub stderr: String,
+    pub exit_code: u8,
+}
+
+/// 引数（プログラムの名前を含めない）を読んで実行する。`working_dir` は絶対パスで渡す。
+pub fn run(args: &[OsString], working_dir: &Path) -> Output {
+    let (started, offset) = time::read_clock();
+    let argv: Vec<&OsStr> = args.iter().map(OsString::as_os_str).collect();
+    let error = match Args::parse_from(&argv) {
+        Ok(parsed) => match parsed.command {},
+        Err(error) => error,
+    };
+    if let ArgError::Help { cmd, long } = &error {
+        return Output {
+            stdout: Args::render_help_styled(cmd, *long, Style::PLAIN).unwrap_or_default(),
+            stderr: String::new(),
+            exit_code: 0,
+        };
+    }
+    let diagnostic = usage_rs::render_failure_plain(Args::spec(), &argv, &error);
+    // --json が誤りより後ろにあっても、引数の列にその語があればエンベロープを出す。
+    if !argv.contains(&OsStr::new("--json")) {
+        return Output {
+            stdout: String::new(),
+            stderr: diagnostic,
+            exit_code: 2,
+        };
+    }
+    let finished = time::read_clock().0;
+    let run = Run {
+        command: outturn::UNKNOWN_COMMAND.to_string(),
+        started_at: time::write(&started, offset),
+        finished_at: time::write(&finished, offset),
+        working_directory: working_dir.to_path_buf(),
+        info: RunInfo::default(),
+    };
+    let report = outturn::error_report(&run, None, vec![run_error_of(&error, &diagnostic)]);
+    Output {
+        stdout: report.to_json(),
+        stderr: String::new(),
+        exit_code: report.exit_code(),
+    }
+}
+
+/// 引数の誤りを `E_INPUT` の誤りにする。文は診断の 1 行目から `error: ` を除いたもので、原因のトークンを添える。
+fn run_error_of(error: &ArgError<'static, '_>, diagnostic: &str) -> RunError {
+    if matches!(error, ArgError::MissingSubcommand) {
+        return RunError {
+            code: CommonCode::Input,
+            message: "a subcommand is required".to_string(),
+            detail: Vec::new(),
+        };
+    }
+    let first = diagnostic.lines().next().unwrap_or_default();
+    let message = first.strip_prefix("error: ").unwrap_or(first).to_string();
+    let argument = match error {
+        ArgError::UnknownFlag { token } | ArgError::UnexpectedArg { token } => {
+            Some(String::from_utf8_lossy(token).into_owned())
+        }
+        ArgError::MissingFlagValue { flag } => flag.longs.first().map(|long| format!("--{long}")),
+        _ => None,
+    };
+    RunError {
+        code: CommonCode::Input,
+        message,
+        detail: argument
+            .map(|a| vec![("argument".to_string(), a)])
+            .unwrap_or_default(),
+    }
+}

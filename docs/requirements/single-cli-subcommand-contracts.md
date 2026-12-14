@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:39:18+09:00"
+  at: "2026-12-14T18:18:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -63,8 +63,9 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
   終わる」の例外はこれだけである
 - 130 は、`verify` の対話を人が割り込みで中断したときである。そこまでの記録を残して終わる。ビューアが
   130 で終わったときも中断に数える
-- どのサブコマンドも `--help` を受け付ける。`--help` は使い方を標準出力に出して 0 で終わる。設定ファイルも
-  グラフも読まず、ほかの入力が欠けていても誤りにしない
+- どのサブコマンドも `--help` を受け付ける。短い形は `-h` である。`--help` は使い方を標準出力に出して 0 で
+  終わる。設定ファイルもグラフも読まず、ほかの入力が欠けていても誤りにしない。`--help` と引数の誤りは、引数を
+  左から読んで先に現れたほうで決まる
 - ほかの要件が「拒む」「エラーで終わる」と書く終わり方は、どれも exit code 2 である
 - `--check` の無い `init`・`new`・`index`・`model`・`verify` と、`matrix`・`export` は 1 を返さない
 - `check` のほかのサブコマンドが item か対の JSON を読めないときは 2 で終わる。`check` では、読み飛ばされた
@@ -84,3 +85,5 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
 - [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](../adr/verify-viewer-failure-keeps-records.md)
 - [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](../adr/interrupt-keeps-records-and-exits-as-interrupted.md)
+- [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
+- [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)

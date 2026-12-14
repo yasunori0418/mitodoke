@@ -33,6 +33,7 @@
                 ./Cargo.toml
                 ./Cargo.lock
                 ./src
+                ./tests
               ];
             };
             cargoLock = {

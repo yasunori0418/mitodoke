@@ -1,0 +1,1278 @@
+//! outturn のエンベロープを組み立て、mitodoke のコードと exit code を決める。
+//! outturn の crate の型はこのモジュールの外へ出さない。
+
+use std::collections::HashMap;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use outturn::{Identity, Key, derive_id};
+use serde_json::{Map, Value};
+
+/// `results[]` のただ 1 つの要素の `subject.name`。
+pub const SUBJECT: &str = "documents";
+
+/// 書いたファイルを表す item の `kind`。
+pub const FILE_KIND: &str = "file";
+
+/// その実行で指摘に働く強さ。exit code を 0 でなくするなら失敗、しないなら報告である。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Strength {
+    Failure,
+    Report,
+}
+
+/// 契約名から item の `kind` を作る。契約名をそのまま使う。
+pub fn kind_of(contract: &str) -> String {
+    contract.to_string()
+}
+
+/// 契約名と強さから指摘のコードを作る。失敗は `E_MITODOKE_`、報告は `W_MITODOKE_` で始まる。
+pub fn code_of(contract: &str, strength: Strength) -> String {
+    let prefix = match strength {
+        Strength::Failure => "E",
+        Strength::Report => "W",
+    };
+    format!("{prefix}_MITODOKE_{}", contract.to_ascii_uppercase())
+}
+
+/// サブコマンドが決まる前に誤りで終わった実行の `command`。
+pub const UNKNOWN_COMMAND: &str = "mitodoke";
+
+/// 入力や環境の誤り（exit code 2）に使う outturn の共通コード。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommonCode {
+    Input,
+    NotFound,
+    Io,
+    Permission,
+    Precondition,
+    Internal,
+}
+
+impl CommonCode {
+    /// コードの文字列を返す。
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Input => "E_INPUT",
+            Self::NotFound => "E_NOTFOUND",
+            Self::Io => "E_IO",
+            Self::Permission => "E_PERMISSION",
+            Self::Precondition => "E_PRECONDITION",
+            Self::Internal => "E_INTERNAL",
+        }
+    }
+}
+
+/// 入力や環境の誤り 1 つ。`message` は英語で、原因の入力を名指す。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunError {
+    pub code: CommonCode,
+    pub message: String,
+    /// `detail` に置くキーと値の組。
+    pub detail: Vec<(String, String)>,
+}
+
+/// item 1 つに付く指摘。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finding {
+    pub strength: Strength,
+    pub message: String,
+}
+
+/// item が表すもの。`key` と `label` と item の `info` はここから決まる。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Target {
+    /// 文書。`key` は ID、`label` は `name`、`info.file` は設定ファイルのあるディレクトリからの相対パス。
+    Document {
+        id: String,
+        name: String,
+        file: PathBuf,
+    },
+    /// 文書の ID を持たないファイル。`key` と `label` は設定ファイルのあるディレクトリからの相対パス。
+    File { path: PathBuf },
+    /// 値で表すもの。`key` と `label` は値。
+    Value { value: String },
+}
+
+/// ファイルに加えた変更、または加えるはずだった変更。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    Add,
+    Modify,
+}
+
+/// 結果の item 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResultItem {
+    pub kind: String,
+    pub target: Target,
+    pub findings: Vec<Finding>,
+    pub change: Option<Change>,
+}
+
+impl ResultItem {
+    /// 契約と対象の組の item を作る。指摘が 1 つも無ければ item にしないので `None` を返す。
+    pub fn contract(contract: &str, target: Target, findings: Vec<Finding>) -> Option<Self> {
+        (!findings.is_empty()).then(|| Self {
+            kind: kind_of(contract),
+            target,
+            findings,
+            change: None,
+        })
+    }
+
+    /// 書いたファイル、または書くはずだったファイルの item を作る。パスは設定ファイルのあるディレクトリからの相対パス。
+    pub fn file(path: PathBuf, change: Change) -> Self {
+        Self {
+            kind: FILE_KIND.to_string(),
+            target: Target::File { path },
+            findings: Vec::new(),
+            change: Some(change),
+        }
+    }
+}
+
+/// サブコマンドの種類。`dryRun` と `changes[]` の出し方を決める。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommandKind {
+    /// 読むだけ。`dryRun` は真で、`changes[]` を出さない。
+    ReadOnly,
+    /// ファイルを書く。`dryRun` は偽で、`changes[]` に書いた変更を並べる。
+    Writes,
+    /// `--check` を付けた生成。`dryRun` は真で、`changes[]` に書くはずだった変更を並べる。
+    WritesChecked,
+}
+
+impl CommandKind {
+    fn dry_run(self) -> bool {
+        self != Self::Writes
+    }
+}
+
+/// 実行 1 つの情報。時刻は書く書式の文字列で受ける。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Run {
+    /// サブコマンドの名前。決まる前の誤りでは `UNKNOWN_COMMAND` を使う。
+    pub command: String,
+    pub started_at: String,
+    pub finished_at: String,
+    /// 実行時の作業ディレクトリの絶対パス。
+    pub working_directory: PathBuf,
+    pub info: RunInfo,
+}
+
+/// トップレベルの `info` に記録する暗黙の入力。読んだものと使ったものだけを `Some` にする。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RunInfo {
+    /// 読んだ設定ファイルの絶対パス（`configFile`）。
+    pub config_file: Option<PathBuf>,
+    /// 環境変数 `MITODOKE_GENERATED_BY` から取った値（`generatedByEnv`）。
+    pub generated_by_env: Option<String>,
+    /// 設定のコマンドの出力から作った人の識別子（`humanId`）。
+    pub human_id: Option<String>,
+}
+
+/// 組み立てた結果と exit code。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Report {
+    envelope: outturn::Envelope,
+    text: String,
+    exit_code: u8,
+}
+
+impl Report {
+    /// exit code（0・1・2）を返す。
+    pub fn exit_code(&self) -> u8 {
+        self.exit_code
+    }
+
+    /// `--json` で出すエンベロープの文字列を返す。末尾に改行を付ける。
+    pub fn to_json(&self) -> String {
+        let mut json = serde_json::to_string_pretty(&self.envelope)
+            .expect("エンベロープは文字列のキーの JSON の値だけを持つ");
+        json.push('\n');
+        json
+    }
+
+    /// 標準出力に出す汎用の text 出力を返す。exit code 2 の結果では空の文字列を返す。
+    pub fn to_text(&self) -> String {
+        self.text.clone()
+    }
+}
+
+/// 結果のエンベロープを組み立てる。`failed` の item があれば exit code は 1、無ければ 0 になる。
+/// 同じ `kind` と `key` の item は最初の位置に 1 つにまとめ、item は渡された順に並べる。
+/// item の id を導出できなければ `E_INTERNAL` の誤りの結果を返す。
+pub fn report(
+    run: &Run,
+    kind: CommandKind,
+    items: Vec<ResultItem>,
+    result_info: Option<Map<String, Value>>,
+) -> Report {
+    let items = merge_same_items(items);
+    let mut built = Vec::with_capacity(items.len());
+    let mut changes = Vec::new();
+    for item in &items {
+        let id = match derive_id(&Identity {
+            kind: item.kind.clone(),
+            key: Key::String(key_of(&item.target)),
+        }) {
+            Ok(id) => id,
+            Err(e) => {
+                return error_report(
+                    run,
+                    Some(kind),
+                    vec![RunError {
+                        code: CommonCode::Internal,
+                        message: e.to_string(),
+                        detail: Vec::new(),
+                    }],
+                );
+            }
+        };
+        if let (Some(change), true) = (item.change, kind != CommandKind::ReadOnly) {
+            changes.push(outturn::Change {
+                kind: match change {
+                    Change::Add => outturn::ChangeKind::Add,
+                    Change::Modify => outturn::ChangeKind::Modify,
+                },
+                item_id: id.clone(),
+                reversible: true,
+                info: None,
+            });
+        }
+        built.push(item_of(id, item));
+    }
+    let failed = built
+        .iter()
+        .any(|i| i.status == outturn::ItemStatus::Failed);
+    let status = if failed {
+        outturn::Status::Error
+    } else {
+        outturn::Status::Success
+    };
+    let envelope = outturn::Envelope {
+        spec_version: 1,
+        tool: tool(),
+        command: run.command.clone(),
+        status,
+        dry_run: kind.dry_run(),
+        started_at: run.started_at.clone(),
+        finished_at: run.finished_at.clone(),
+        working_directory: path_string(&run.working_directory),
+        errors: Vec::new(),
+        warnings: Vec::new(),
+        info: run_info(&run.info),
+        results: vec![outturn::SubjectResult {
+            subject: outturn::Subject {
+                name: SUBJECT.to_string(),
+            },
+            status,
+            generation: None,
+            started_at: run.started_at.clone(),
+            finished_at: run.finished_at.clone(),
+            errors: Vec::new(),
+            warnings: Vec::new(),
+            result: outturn::ResultBody {
+                items: built,
+                changes,
+                info: result_info.map(Value::Object),
+            },
+        }],
+    };
+    Report {
+        envelope,
+        text: text_of(&items, kind),
+        exit_code: u8::from(failed),
+    }
+}
+
+/// 入力や環境の誤りで終わる実行のエンベロープを組み立てる。`results[]` は空で、exit code は 2 になる。
+/// `dryRun` は、サブコマンドの種類が決まっていればその値、決まる前は真にする。
+pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>) -> Report {
+    let envelope = outturn::Envelope {
+        spec_version: 1,
+        tool: tool(),
+        command: run.command.clone(),
+        status: outturn::Status::Error,
+        dry_run: kind.is_none_or(CommandKind::dry_run),
+        started_at: run.started_at.clone(),
+        finished_at: run.finished_at.clone(),
+        working_directory: path_string(&run.working_directory),
+        errors: errors
+            .into_iter()
+            .map(|e| outturn::Error {
+                code: e.code.as_str().to_string(),
+                message: e.message,
+                detail: (!e.detail.is_empty()).then(|| {
+                    e.detail
+                        .into_iter()
+                        .map(|(k, v)| (k, Value::String(v)))
+                        .collect()
+                }),
+            })
+            .collect(),
+        warnings: Vec::new(),
+        info: run_info(&run.info),
+        results: Vec::new(),
+    };
+    Report {
+        envelope,
+        text: String::new(),
+        exit_code: 2,
+    }
+}
+
+/// exit code 2 で終わるときに標準エラーへ出す診断の文。誤り 1 つを `error: <message>` の 1 行にする。
+pub fn diagnostic_text(errors: &[RunError]) -> String {
+    errors
+        .iter()
+        .map(|e| format!("error: {}\n", e.message))
+        .collect()
+}
+
+fn tool() -> outturn::Tool {
+    outturn::Tool {
+        name: env!("CARGO_PKG_NAME").to_string(),
+        version: env!("CARGO_PKG_VERSION").to_string(),
+    }
+}
+
+/// 値のあるキーだけを持つ `info` を作る。どのキーにも値が無ければ `info` を出さない。
+fn run_info(info: &RunInfo) -> Option<Value> {
+    let mut map = Map::new();
+    if let Some(path) = &info.config_file {
+        map.insert("configFile".into(), Value::String(path_string(path)));
+    }
+    if let Some(value) = &info.generated_by_env {
+        map.insert("generatedByEnv".into(), Value::String(value.clone()));
+    }
+    if let Some(value) = &info.human_id {
+        map.insert("humanId".into(), Value::String(value.clone()));
+    }
+    (!map.is_empty()).then_some(Value::Object(map))
+}
+
+/// 同じ `kind` と `key` の item を、最初に現れた位置に 1 つにまとめる。指摘は現れた順に並べる。
+fn merge_same_items(items: Vec<ResultItem>) -> Vec<ResultItem> {
+    let mut index: HashMap<(String, String), usize> = HashMap::new();
+    let mut merged: Vec<ResultItem> = Vec::new();
+    for item in items {
+        let key = (item.kind.clone(), key_of(&item.target));
+        match index.get(&key) {
+            Some(&i) => {
+                merged[i].findings.extend(item.findings);
+                merged[i].change = merged[i].change.or(item.change);
+            }
+            None => {
+                index.insert(key, merged.len());
+                merged.push(item);
+            }
+        }
+    }
+    merged
+}
+
+/// パスを JSON の文字列にする。UTF-8 でない部分は置き換え文字になる。
+fn path_string(path: &Path) -> String {
+    path.to_string_lossy().into_owned()
+}
+
+fn key_of(target: &Target) -> String {
+    match target {
+        Target::Document { id, .. } => id.clone(),
+        Target::File { path } => path_string(path),
+        Target::Value { value } => value.clone(),
+    }
+}
+
+fn label_of(target: &Target) -> String {
+    match target {
+        Target::Document { name, .. } => name.clone(),
+        Target::File { path } => path_string(path),
+        Target::Value { value } => value.clone(),
+    }
+}
+
+fn file_of(target: &Target) -> String {
+    match target {
+        Target::Document { file, .. } => path_string(file),
+        Target::File { .. } | Target::Value { .. } => String::new(),
+    }
+}
+
+/// 汎用の text 出力を作る。item を `kind` ごとにまとめ、`kind` が初めて現れた順に並べる。
+/// 行はタブで区切った `key`・`label`・`file`・コード・メッセージで、指摘 1 つを 1 行にする。
+/// 指摘の無い item は `file` までを書く。`changes[]` を出す種類では `## changes` の節を加える。
+fn text_of(items: &[ResultItem], kind: CommandKind) -> String {
+    if items.is_empty() {
+        return "No findings.\n".to_string();
+    }
+    let mut kinds: Vec<&str> = Vec::new();
+    for item in items {
+        if !kinds.contains(&item.kind.as_str()) {
+            kinds.push(&item.kind);
+        }
+    }
+    let mut out = String::new();
+    for k in kinds {
+        let _ = writeln!(out, "## {k}");
+        for item in items.iter().filter(|i| i.kind == k) {
+            let head = format!(
+                "{}\t{}\t{}",
+                key_of(&item.target),
+                label_of(&item.target),
+                file_of(&item.target)
+            );
+            let failures = item
+                .findings
+                .iter()
+                .filter(|f| f.strength == Strength::Failure);
+            let reports = item
+                .findings
+                .iter()
+                .filter(|f| f.strength == Strength::Report);
+            let mut findings = failures.chain(reports).peekable();
+            if findings.peek().is_none() {
+                let _ = writeln!(out, "{head}");
+            }
+            for f in findings {
+                let _ = writeln!(
+                    out,
+                    "{head}\t{}\t{}",
+                    code_of(&item.kind, f.strength),
+                    f.message
+                );
+            }
+        }
+    }
+    let changes: Vec<_> = items
+        .iter()
+        .filter(|_| kind != CommandKind::ReadOnly)
+        .filter_map(|i| i.change.map(|c| (c, key_of(&i.target))))
+        .collect();
+    if !changes.is_empty() {
+        out.push_str("## changes\n");
+        for (change, path) in changes {
+            let verb = match change {
+                Change::Add => "add",
+                Change::Modify => "modify",
+            };
+            let _ = writeln!(out, "{verb}\t{path}");
+        }
+    }
+    out
+}
+
+/// 失敗の指摘が 1 つでもあれば `failed` にし、最初の失敗を `error` に置く。
+/// 2 つめからの失敗のメッセージは `error.detail.additional` に並べ、報告の指摘は `warnings` に置く。
+fn item_of(id: String, item: &ResultItem) -> outturn::Item {
+    let contract = item.kind.as_str();
+    let mut failures = item
+        .findings
+        .iter()
+        .filter(|f| f.strength == Strength::Failure);
+    let error = failures.next().map(|first| {
+        let rest: Vec<Value> = failures.map(|f| Value::String(f.message.clone())).collect();
+        outturn::Error {
+            code: code_of(contract, Strength::Failure),
+            message: first.message.clone(),
+            detail: (!rest.is_empty())
+                .then(|| Map::from_iter([("additional".to_string(), Value::Array(rest))])),
+        }
+    });
+    let warnings = item
+        .findings
+        .iter()
+        .filter(|f| f.strength == Strength::Report)
+        .map(|f| outturn::Warning {
+            code: code_of(contract, Strength::Report),
+            message: f.message.clone(),
+            detail: None,
+        })
+        .collect();
+    let info = match &item.target {
+        Target::Document { file, .. } => Some(Value::Object(Map::from_iter([(
+            "file".to_string(),
+            Value::String(path_string(file)),
+        )]))),
+        Target::File { .. } | Target::Value { .. } => None,
+    };
+    outturn::Item {
+        id,
+        kind: item.kind.clone(),
+        label: Some(label_of(&item.target)),
+        status: if error.is_some() {
+            outturn::ItemStatus::Failed
+        } else {
+            outturn::ItemStatus::Success
+        },
+        error,
+        warnings,
+        info,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn doc(id: &str) -> Target {
+        Target::Document {
+            id: id.to_string(),
+            name: format!("{id} の名前"),
+            file: PathBuf::from(format!("docs/{id}.md")),
+        }
+    }
+
+    fn finding(strength: Strength, message: &str) -> Finding {
+        Finding {
+            strength,
+            message: message.to_string(),
+        }
+    }
+
+    fn item_json(item: &ResultItem) -> Value {
+        serde_json::to_value(item_of("id".to_string(), item)).unwrap()
+    }
+
+    #[test]
+    fn kind_is_contract_name_and_code_prefix_follows_strength() {
+        assert_eq!(kind_of("broken_reference"), "broken_reference");
+        assert_eq!(
+            code_of("broken_reference", Strength::Failure),
+            "E_MITODOKE_BROKEN_REFERENCE"
+        );
+        assert_eq!(
+            code_of("broken_reference", Strength::Report),
+            "W_MITODOKE_BROKEN_REFERENCE"
+        );
+    }
+
+    #[test]
+    fn common_codes_are_outturn_codes_starting_with_e() {
+        let codes: Vec<_> = [
+            CommonCode::Input,
+            CommonCode::NotFound,
+            CommonCode::Io,
+            CommonCode::Permission,
+            CommonCode::Precondition,
+            CommonCode::Internal,
+        ]
+        .into_iter()
+        .map(CommonCode::as_str)
+        .collect();
+
+        assert_eq!(
+            codes,
+            [
+                "E_INPUT",
+                "E_NOTFOUND",
+                "E_IO",
+                "E_PERMISSION",
+                "E_PRECONDITION",
+                "E_INTERNAL"
+            ]
+        );
+        assert!(codes.iter().all(|c| c.starts_with("E_")));
+    }
+
+    #[test]
+    fn failure_finding_makes_failed_item_with_error() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "no upstream")],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["kind"], "orphan_item");
+        assert_eq!(got["status"], "failed");
+        assert_eq!(got["error"]["code"], "E_MITODOKE_ORPHAN_ITEM");
+        assert_eq!(got["error"]["message"], "no upstream");
+        assert!(got.get("warnings").is_none());
+    }
+
+    #[test]
+    fn report_only_findings_make_success_item_with_warnings() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Report, "no upstream")],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["kind"], "orphan_item");
+        assert_eq!(got["status"], "success");
+        assert!(got.get("error").is_none());
+        assert_eq!(got["warnings"][0]["code"], "W_MITODOKE_ORPHAN_ITEM");
+        assert_eq!(got["warnings"][0]["message"], "no upstream");
+    }
+
+    #[test]
+    fn failure_with_reports_keeps_both_placements() {
+        let item = ResultItem::contract(
+            "invalid_metadata",
+            doc("REQ-001"),
+            vec![
+                finding(Strength::Report, "r"),
+                finding(Strength::Failure, "f"),
+            ],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["status"], "failed");
+        assert_eq!(got["error"]["code"], "E_MITODOKE_INVALID_METADATA");
+        assert_eq!(got["error"]["message"], "f");
+        assert_eq!(got["warnings"][0]["code"], "W_MITODOKE_INVALID_METADATA");
+        assert_eq!(got["warnings"][0]["message"], "r");
+    }
+
+    #[test]
+    fn same_contract_keeps_kind_when_only_strength_changes() {
+        let failure = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "x")],
+        )
+        .unwrap();
+        let report = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Report, "x")],
+        )
+        .unwrap();
+
+        let (failure, report) = (item_json(&failure), item_json(&report));
+
+        assert_eq!(failure["kind"], report["kind"]);
+        assert_eq!(failure["error"]["code"], "E_MITODOKE_ORPHAN_ITEM");
+        assert_eq!(report["warnings"][0]["code"], "W_MITODOKE_ORPHAN_ITEM");
+    }
+
+    #[test]
+    fn pair_without_findings_is_not_an_item() {
+        assert!(ResultItem::contract("orphan_item", doc("REQ-001"), vec![]).is_none());
+    }
+
+    #[test]
+    fn extra_failures_go_to_error_detail_additional() {
+        let item = ResultItem::contract(
+            "invalid_metadata",
+            doc("REQ-001"),
+            vec![
+                finding(Strength::Failure, "f1"),
+                finding(Strength::Failure, "f2"),
+                finding(Strength::Failure, "f3"),
+            ],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["error"]["message"], "f1");
+        assert_eq!(
+            got["error"]["detail"]["additional"],
+            serde_json::json!(["f2", "f3"])
+        );
+    }
+
+    #[test]
+    fn single_failure_has_no_error_detail() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "x")],
+        )
+        .unwrap();
+
+        assert!(item_json(&item)["error"].get("detail").is_none());
+    }
+
+    #[test]
+    fn document_item_label_is_name_and_info_file_is_relative_path() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "x")],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["label"], "REQ-001 の名前");
+        assert_eq!(got["info"]["file"], "docs/REQ-001.md");
+    }
+
+    #[test]
+    fn file_item_has_file_kind_and_path_label_without_info() {
+        let item = ResultItem::file(PathBuf::from("docs/req/a.md"), Change::Add);
+
+        let got = item_json(&item);
+
+        assert_eq!(got["kind"], "file");
+        assert_eq!(got["label"], "docs/req/a.md");
+        assert_eq!(got["status"], "success");
+        assert!(got.get("info").is_none());
+    }
+
+    #[test]
+    fn value_item_label_is_value() {
+        let item = ResultItem::contract(
+            "uncovered_characteristic",
+            Target::Value {
+                value: "security".to_string(),
+            },
+            vec![finding(Strength::Report, "x")],
+        )
+        .unwrap();
+
+        let got = item_json(&item);
+
+        assert_eq!(got["label"], "security");
+        assert!(got.get("info").is_none());
+    }
+
+    fn run(command: &str) -> Run {
+        Run {
+            command: command.to_string(),
+            started_at: "2026-12-14T13:00:00+09:00".to_string(),
+            finished_at: "2026-12-14T13:00:01+09:00".to_string(),
+            working_directory: PathBuf::from("/home/alice/project"),
+            info: RunInfo {
+                config_file: Some(PathBuf::from("/home/alice/project/mitodoke.yaml")),
+                ..RunInfo::default()
+            },
+        }
+    }
+
+    fn json(report: &Report) -> Value {
+        serde_json::from_str(&report.to_json()).unwrap()
+    }
+
+    fn items_of(v: &Value) -> &Vec<Value> {
+        v["results"][0]["result"]["items"].as_array().unwrap()
+    }
+
+    fn input_error() -> RunError {
+        RunError {
+            code: CommonCode::Input,
+            message: "unexpected argument '--nope' found".to_string(),
+            detail: vec![("argument".to_string(), "--nope".to_string())],
+        }
+    }
+
+    fn assert_single_documents_result(v: &Value) {
+        let results = v["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0]["subject"]["name"], "documents");
+        assert!(v.get("errors").is_none());
+    }
+
+    #[test]
+    fn writes_rule_lists_written_files_as_changes() {
+        let items = vec![
+            ResultItem::file(PathBuf::from("docs/req/a.md"), Change::Add),
+            ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify),
+        ];
+
+        let report = report(&run("new"), CommandKind::Writes, items, None);
+
+        let v = json(&report);
+        assert_single_documents_result(&v);
+        assert_eq!(v["dryRun"], false);
+        let result = &v["results"][0]["result"];
+        assert_eq!(result["items"][0]["kind"], "file");
+        assert_eq!(result["changes"][0]["kind"], "add");
+        assert_eq!(result["changes"][0]["itemId"], result["items"][0]["id"]);
+        assert_eq!(result["changes"][1]["kind"], "modify");
+        assert_eq!(result["changes"][1]["itemId"], result["items"][1]["id"]);
+        assert_eq!(report.exit_code(), 0);
+    }
+
+    #[test]
+    fn writes_checked_rule_is_dry_run_with_changes_and_failed_items() {
+        let mut item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+        item.findings
+            .push(finding(Strength::Failure, "docs/index.md is out of date"));
+
+        let report = report(&run("index"), CommandKind::WritesChecked, vec![item], None);
+
+        let v = json(&report);
+        assert_single_documents_result(&v);
+        assert_eq!(v["dryRun"], true);
+        assert_eq!(items_of(&v)[0]["status"], "failed");
+        assert_eq!(v["results"][0]["result"]["changes"][0]["kind"], "modify");
+        assert_eq!(report.exit_code(), 1);
+    }
+
+    #[test]
+    fn read_only_rule_is_dry_run_without_changes() {
+        let item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+
+        let report = report(&run("check"), CommandKind::ReadOnly, vec![item], None);
+
+        let v = json(&report);
+        assert_single_documents_result(&v);
+        assert_eq!(v["dryRun"], true);
+        assert!(v["results"][0]["result"].get("changes").is_none());
+    }
+
+    #[test]
+    fn exit_code_2_rule_empties_results_and_puts_errors_at_top_level() {
+        let report = error_report(
+            &run("check"),
+            Some(CommandKind::ReadOnly),
+            vec![input_error()],
+        );
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 2);
+        assert_eq!(v["status"], "error");
+        assert_eq!(v["results"], serde_json::json!([]));
+        assert_eq!(v["errors"][0]["code"], "E_INPUT");
+        assert_eq!(
+            v["errors"][0]["message"],
+            "unexpected argument '--nope' found"
+        );
+        assert_eq!(v["errors"][0]["detail"]["argument"], "--nope");
+        assert_eq!(v["info"]["configFile"], "/home/alice/project/mitodoke.yaml");
+    }
+
+    #[test]
+    fn error_without_detail_has_no_detail() {
+        let error = RunError {
+            detail: Vec::new(),
+            ..input_error()
+        };
+
+        let v = json(&error_report(&run("check"), None, vec![error]));
+
+        assert!(v["errors"][0].get("detail").is_none());
+    }
+
+    #[test]
+    fn exit_code_2_command_and_dry_run_follow_known_command_kind() {
+        let cases = [
+            (UNKNOWN_COMMAND, None, true),
+            ("new", Some(CommandKind::Writes), false),
+            ("index", Some(CommandKind::WritesChecked), true),
+            ("check", Some(CommandKind::ReadOnly), true),
+        ];
+
+        for (command, kind, dry_run) in cases {
+            let v = json(&error_report(&run(command), kind, vec![input_error()]));
+
+            assert_eq!(v["command"], command);
+            assert_eq!(v["dryRun"], dry_run, "{command}");
+        }
+    }
+
+    #[test]
+    fn envelope_carries_run_fields() {
+        let v = json(&report(&run("check"), CommandKind::ReadOnly, vec![], None));
+
+        assert_eq!(v["specVersion"], 1);
+        assert_eq!(v["tool"]["name"], "mitodoke");
+        assert_eq!(v["command"], "check");
+        assert_eq!(v["startedAt"], "2026-12-14T13:00:00+09:00");
+        assert_eq!(v["finishedAt"], "2026-12-14T13:00:01+09:00");
+        assert_eq!(v["workingDirectory"], "/home/alice/project");
+        assert_eq!(v["results"][0]["startedAt"], "2026-12-14T13:00:00+09:00");
+    }
+
+    #[test]
+    fn result_info_is_passed_through() {
+        let info = Map::from_iter([(
+            "generated_update_check_skipped".to_string(),
+            Value::Bool(true),
+        )]);
+
+        let v = json(&report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            vec![],
+            Some(info),
+        ));
+
+        assert_eq!(
+            v["results"][0]["result"]["info"]["generated_update_check_skipped"],
+            true
+        );
+    }
+
+    #[test]
+    fn item_id_is_derived_from_kind_and_key() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "x")],
+        );
+
+        let v = json(&report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            item.into_iter().collect(),
+            None,
+        ));
+
+        let id = derive_id(&Identity {
+            kind: "orphan_item".to_string(),
+            key: Key::String("REQ-001".to_string()),
+        })
+        .unwrap();
+        assert_eq!(items_of(&v)[0]["id"], id.as_str());
+    }
+
+    #[test]
+    fn failure_findings_make_exit_code_1_and_status_error() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Failure, "x")],
+        );
+
+        let report = report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            item.into_iter().collect(),
+            None,
+        );
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 1);
+        assert_eq!(v["status"], "error");
+        assert_eq!(v["results"][0]["status"], "error");
+        assert!(!report.to_json().contains("E_PRECONDITION"));
+    }
+
+    #[test]
+    fn report_only_findings_make_exit_code_0_and_status_success() {
+        let item = ResultItem::contract(
+            "orphan_item",
+            doc("REQ-001"),
+            vec![finding(Strength::Report, "x")],
+        );
+
+        let report = report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            item.into_iter().collect(),
+            None,
+        );
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(v["status"], "success");
+        assert_eq!(v["results"][0]["status"], "success");
+    }
+
+    #[test]
+    fn no_items_make_exit_code_0() {
+        let report = report(&run("check"), CommandKind::ReadOnly, vec![], None);
+
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(json(&report)["status"], "success");
+    }
+
+    #[test]
+    fn same_kind_and_key_merge_into_one_item() {
+        let items = vec![
+            ResultItem::contract(
+                "invalid_metadata",
+                doc("REQ-001"),
+                vec![finding(Strength::Report, "a")],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "invalid_metadata",
+                doc("REQ-002"),
+                vec![finding(Strength::Report, "b")],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "invalid_metadata",
+                doc("REQ-001"),
+                vec![
+                    finding(Strength::Failure, "c"),
+                    finding(Strength::Failure, "d"),
+                ],
+            )
+            .unwrap(),
+        ];
+
+        let v = json(&report(&run("check"), CommandKind::ReadOnly, items, None));
+
+        let got = items_of(&v);
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0]["label"], "REQ-001 の名前");
+        assert_eq!(got[0]["status"], "failed");
+        assert_eq!(got[0]["error"]["message"], "c");
+        assert_eq!(
+            got[0]["error"]["detail"]["additional"],
+            serde_json::json!(["d"])
+        );
+        assert_eq!(got[0]["warnings"][0]["message"], "a");
+        assert_eq!(got[1]["label"], "REQ-002 の名前");
+    }
+
+    #[test]
+    fn merged_item_keeps_change_of_later_item() {
+        let unchanged = ResultItem {
+            kind: FILE_KIND.to_string(),
+            target: Target::File {
+                path: PathBuf::from("docs/index.md"),
+            },
+            findings: vec![finding(Strength::Failure, "docs/index.md is out of date")],
+            change: None,
+        };
+        let changed = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+
+        let v = json(&report(
+            &run("index"),
+            CommandKind::WritesChecked,
+            vec![unchanged, changed],
+            None,
+        ));
+
+        let result = &v["results"][0]["result"];
+        assert_eq!(items_of(&v).len(), 1);
+        assert_eq!(result["changes"][0]["kind"], "modify");
+        assert_eq!(result["changes"][0]["itemId"], result["items"][0]["id"]);
+    }
+
+    #[test]
+    fn same_key_with_different_kinds_stay_separate() {
+        let items = vec![
+            ResultItem::contract(
+                "orphan_item",
+                doc("REQ-001"),
+                vec![finding(Strength::Report, "a")],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "broken_reference",
+                doc("REQ-001"),
+                vec![finding(Strength::Report, "b")],
+            )
+            .unwrap(),
+        ];
+
+        let v = json(&report(&run("check"), CommandKind::ReadOnly, items, None));
+
+        assert_eq!(items_of(&v).len(), 2);
+    }
+
+    #[test]
+    fn items_keep_given_order() {
+        let items = ["REQ-003", "REQ-001", "REQ-002"]
+            .into_iter()
+            .filter_map(|id| {
+                ResultItem::contract("orphan_item", doc(id), vec![finding(Strength::Report, "x")])
+            })
+            .collect();
+
+        let v = json(&report(&run("check"), CommandKind::ReadOnly, items, None));
+
+        let labels: Vec<_> = items_of(&v).iter().map(|i| i["label"].clone()).collect();
+        assert_eq!(
+            labels,
+            ["REQ-003 の名前", "REQ-001 の名前", "REQ-002 の名前"]
+        );
+    }
+
+    #[test]
+    fn top_level_info_has_only_valued_keys_in_camel_case() {
+        let mut r = run("new");
+        r.info.human_id = Some("human:alice".to_string());
+
+        let v = json(&report(&r, CommandKind::Writes, vec![], None));
+
+        let keys: Vec<_> = v["info"].as_object().unwrap().keys().cloned().collect();
+        assert_eq!(keys, ["configFile", "humanId"]);
+        assert_eq!(v["info"]["configFile"], "/home/alice/project/mitodoke.yaml");
+
+        r.info.generated_by_env = Some("claude-code/x".to_string());
+        let v = json(&report(&r, CommandKind::Writes, vec![], None));
+        let keys: Vec<_> = v["info"].as_object().unwrap().keys().cloned().collect();
+        assert_eq!(keys, ["configFile", "generatedByEnv", "humanId"]);
+    }
+
+    #[test]
+    fn info_is_omitted_without_any_value() {
+        let mut r = run("check");
+        r.info = RunInfo::default();
+
+        let v = json(&report(&r, CommandKind::ReadOnly, vec![], None));
+
+        assert!(v.get("info").is_none());
+    }
+
+    #[test]
+    fn error_report_without_read_config_file_has_no_config_file() {
+        let mut r = run(UNKNOWN_COMMAND);
+        r.info = RunInfo::default();
+
+        let v = json(&error_report(&r, None, vec![input_error()]));
+
+        assert!(v.get("info").is_none());
+        assert!(!v.to_string().contains("configFile"));
+    }
+    #[test]
+    fn text_groups_items_by_kind_in_first_appearance_order() {
+        let items = vec![
+            ResultItem::contract(
+                "orphan_item",
+                doc("REQ-001"),
+                vec![finding(Strength::Report, "item has no upstream")],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "broken_reference",
+                doc("REQ-002"),
+                vec![finding(
+                    Strength::Failure,
+                    "relation target not found: REQ-999",
+                )],
+            )
+            .unwrap(),
+            ResultItem::contract(
+                "orphan_item",
+                doc("REQ-003"),
+                vec![finding(Strength::Failure, "item has no upstream")],
+            )
+            .unwrap(),
+        ];
+
+        let text = report(&run("check"), CommandKind::ReadOnly, items, None).to_text();
+
+        assert_eq!(
+            text,
+            "## orphan_item\n\
+             REQ-001\tREQ-001 の名前\tdocs/REQ-001.md\tW_MITODOKE_ORPHAN_ITEM\titem has no upstream\n\
+             REQ-003\tREQ-003 の名前\tdocs/REQ-003.md\tE_MITODOKE_ORPHAN_ITEM\titem has no upstream\n\
+             ## broken_reference\n\
+             REQ-002\tREQ-002 の名前\tdocs/REQ-002.md\tE_MITODOKE_BROKEN_REFERENCE\trelation target not found: REQ-999\n"
+        );
+    }
+
+    #[test]
+    fn text_writes_one_line_per_finding() {
+        let item = ResultItem::contract(
+            "invalid_metadata",
+            doc("REQ-001"),
+            vec![
+                finding(Strength::Report, "r1"),
+                finding(Strength::Failure, "f1"),
+                finding(Strength::Report, "r2"),
+                finding(Strength::Failure, "f2"),
+            ],
+        );
+
+        let text = report(
+            &run("check"),
+            CommandKind::ReadOnly,
+            item.into_iter().collect(),
+            None,
+        )
+        .to_text();
+
+        let head = "REQ-001\tREQ-001 の名前\tdocs/REQ-001.md";
+        assert_eq!(
+            text,
+            format!(
+                "## invalid_metadata\n\
+                 {head}\tE_MITODOKE_INVALID_METADATA\tf1\n\
+                 {head}\tE_MITODOKE_INVALID_METADATA\tf2\n\
+                 {head}\tW_MITODOKE_INVALID_METADATA\tr1\n\
+                 {head}\tW_MITODOKE_INVALID_METADATA\tr2\n"
+            )
+        );
+    }
+
+    #[test]
+    fn text_lists_changes_after_items() {
+        let items = vec![
+            ResultItem::file(PathBuf::from("docs/req/a.md"), Change::Add),
+            ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify),
+        ];
+
+        let text = report(&run("new"), CommandKind::Writes, items, None).to_text();
+
+        assert_eq!(
+            text,
+            "## file\n\
+             docs/req/a.md\tdocs/req/a.md\t\n\
+             docs/index.md\tdocs/index.md\t\n\
+             ## changes\n\
+             add\tdocs/req/a.md\n\
+             modify\tdocs/index.md\n"
+        );
+    }
+
+    #[test]
+    fn text_of_writes_checked_lists_changes() {
+        let mut item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+        item.findings
+            .push(finding(Strength::Failure, "docs/index.md is out of date"));
+
+        let text = report(&run("index"), CommandKind::WritesChecked, vec![item], None).to_text();
+
+        assert_eq!(
+            text,
+            "## file\n\
+             docs/index.md\tdocs/index.md\t\tE_MITODOKE_FILE\tdocs/index.md is out of date\n\
+             ## changes\n\
+             modify\tdocs/index.md\n"
+        );
+    }
+
+    #[test]
+    fn text_of_read_only_has_no_changes() {
+        let item = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
+
+        let text = report(&run("check"), CommandKind::ReadOnly, vec![item], None).to_text();
+
+        assert_eq!(text, "## file\ndocs/index.md\tdocs/index.md\t\n");
+    }
+
+    #[test]
+    fn text_without_items_or_changes_is_no_findings() {
+        let info = Map::from_iter([("skipped".to_string(), Value::Bool(true))]);
+
+        let text = report(&run("check"), CommandKind::ReadOnly, vec![], Some(info)).to_text();
+
+        assert_eq!(text, "No findings.\n");
+    }
+
+    #[test]
+    fn text_of_error_report_is_empty() {
+        let report = error_report(&run("check"), None, vec![input_error()]);
+
+        assert_eq!(report.to_text(), "");
+    }
+
+    #[test]
+    fn diagnostic_text_writes_one_line_per_error() {
+        let errors = vec![
+            input_error(),
+            RunError {
+                code: CommonCode::NotFound,
+                message: "config file not found: /home/alice/project/mitodoke.yaml".to_string(),
+                detail: Vec::new(),
+            },
+        ];
+
+        assert_eq!(
+            diagnostic_text(&errors),
+            "error: unexpected argument '--nope' found\n\
+             error: config file not found: /home/alice/project/mitodoke.yaml\n"
+        );
+    }
+}

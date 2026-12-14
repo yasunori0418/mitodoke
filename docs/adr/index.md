@@ -38,6 +38,7 @@
 * [OKF v0.2 と互換の frontmatter キーを item に足す](./okf-compatible-frontmatter.md) - OKF v0.2 と互換の frontmatter キーを sara の item に足す方針と、バンドル単位の適合を追わない範囲を決める (stable)
 * [status を OKF の 3 値にし、いまも有効かだけを表す](./status-three-okf-values.md) - status の値を OKF の draft・stable・deprecated にし、検討中・有効・もう有効でないを表す。提案を棄却した ADR も deprecated にし、棄却したことは決定節に書く。 (stable)
 * [test_case はテスト資産の識別子を resource に持つ](./test-case-resource-holds-asset-identifier.md) - test_case は対応するテスト資産の識別子を OKF の resource キーに 1 つ持ち、値はテスト資産の列挙が出す識別子と同じ文字列にする。 (stable)
+* [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](./timestamp-accepted-form-limited-to-extended-format-with-seconds.md) - UTC オフセット付きの ISO 8601 として受け付ける時刻を、YYYY-MM-DDTHH:MM:SS に任意の小数の秒と Z か ±hh:mm が続く形に限り、秒の無い形・基本形式・空白の区切り・小文字の区切りを受け付けない。 (stable)
 * [現在時刻と同じ時刻は違反にせず、現在時刻より厳密に後の時刻だけを違反にする](./timestamp-equal-to-now-not-a-violation.md) - generated.at と verified[].at が現在時刻と同じときは違反にせず、現在時刻より厳密に後のときだけ OKF のキーの値の違反にする。 (stable)
 * [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](./timestamps-accepted-written-and-compared-as-instants.md) - UTC オフセット付きの ISO 8601 を受け付けて現在時刻より先の時刻を違反にし、書くときはローカルのオフセット付きの秒までの形にし、比べるときは時刻として読む。 (stable)
 * [UTC オフセットがゼロのときも、時刻を +00:00 の数値のオフセットで書く](./zero-utc-offset-written-as-plus-zero.md) - new と verify は、ローカルの UTC オフセットがゼロのときも Z を使わず、+00:00 の数値のオフセットで時刻を書く。 (stable)
@@ -110,6 +111,7 @@
 ## risk・テスト系 item・欠陥
 
 * [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](./acceptance-scope-inherited-by-expectation-kind.md) - 写した契約テストから受け入れテストに引き継ぐ範囲を、期待の行数を持たずに、期待の種類ごとの引き継ぐ・引き継がないの表で決める。空のグラフで exit code 0 になることを新しく確かめ、避ける綴りの検査はリポジトリの検査として残す。 (stable)
+* [受け入れテストを統合テストとして置き、ビルドの check で流す](./acceptance-tests-as-integration-tests-run-by-build-check.md) - 受け入れテストを Rust の統合テストとして tests/ に置き、fixture を tests/fixtures/<名前>/ に置いて、新しい check を加えずにビルドの check で流す。 (stable)
 * [受け入れテストは fixture だけに依り、実物のモデルを重ねない](./acceptance-tests-depend-on-fixtures-only.md) - mitodoke の受け入れテストの fixture は自分の mitodoke.yaml を持って実物の docs/model.yaml を重ねず、実物の文書は mitodoke 自身の文書に対する mitodoke check で別に確かめる。 (stable)
 * [追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く](./added-axis-reading-in-product-norm.md) - 追加した採点の軸の値をどう選ぶかは mitodoke の規範に持たず、軸を追加した製品が自身の規範に書く。 (stable)
 * [自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](./check-decay-inherits-guarded-impact.md) - 自動検証が何も確かめなくなる risk の impact は、その検証が守っていた退行の impact を引き継ぎ、引き継ぎ元をリンクで名指しする。 (stable)
@@ -141,9 +143,12 @@
 ## 製品の範囲と構成
 
 * [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](./argument-errors-exit-as-input-errors.md) - 未知のオプション、余分な引数、足りない引数、値の無いオプションは、どのサブコマンドでも入力の誤りとして exit code 2 で終わると、exit code の共通の規則に書く。 (stable)
+* [引数の読み取りに usage-rs を使う](./arguments-parsed-by-usage-rs.md) - CLI の引数の読み取りに usage-rs の derive を版を固定して使い、未知のオプションを誤りにし、--version と使い方の仕様を出すサブコマンドと help サブコマンドを持たない。 (stable)
 * [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](./exit-code-rule-shared-and-usage-display-succeeds.md) - exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置き、0 の意味に使い方の表示を含めて、どのサブコマンドも --help で使い方を出して exit code 0 で終わるようにする。 (stable)
 * [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](./external-processes-limited-to-git-and-configured-commands.md) - mitodoke が実行中に呼ぶ外部のプロセスを git と設定ファイルに書かれたコマンドだけにし、sara は crate として組み込み、flake で一緒に配る sara の CLI は呼ばない。 (stable)
+* [frontmatter の区切りの切り出しを sara-core に委ね、frontmatter の層は sara-core を呼ぶモジュールの関数を呼ぶ](./frontmatter-delimiters-extracted-through-sara-core.md) - frontmatter の --- の区切りの切り出しを sara-core の extract_frontmatter に委ね、frontmatter の層は sara-core を呼ぶモジュールが包む関数を呼んで、返った文字列をそのまま YAML として読む。 (stable)
 * [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](./frontmatter-layer-reads-and-builds-entries.md) - frontmatter を YAML として読む層を 1 つ持ち、sara-core が返した item と読み飛ばしたファイルだけを読んで書き込みの entry の文字列を作り、どのサブコマンドもこの 2 つを合わせた 1 つの読み込みの結果を使う。 (stable)
+* [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](./help-or-argument-error-decided-by-first-occurrence.md) - 引数を左から読み、--help と引数の誤りは先に現れたほうで終わり方を決め、--help が決めた実行は --json があっても使い方の text を出して exit code 0 で終わり、エンベロープを出さない。 (stable)
 * [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](./input-error-diagnostics-name-the-cause.md) - exit code 2 で終わるときの診断の文は、原因になったオプションの名前・環境変数の名前・ファイルのパス・ref を名指すと、exit code の共通の規則に書く。文面と、--json の誤りに載せるものは定めない。 (stable)
 * [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](./interrupt-keeps-records-and-exits-as-interrupted.md) - verify の対話を人が割り込みで中断したときは、そこまでの記録を残して exit code 130 で終わると、exit code の共通の規則に書く。ビューアが 130 で終わったときも中断に数える。 (stable)
 * [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](./items-are-files-returned-by-sara-core-loader.md) - item を sara-core の読み込み（parse_directory）が item として返したファイルとし、mitodoke は自分でディレクトリを走査しない。 (stable)
@@ -238,6 +243,8 @@
 
 ## JSON 出力
 
+* [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](./common-codes-assigned-per-input-error-cause.md) - exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、E_INPUT はツールに渡した入力が規則に反することの意味で使う。 (stable)
+* [設定ファイルの絶対パスはリンクを解決せずに作る](./config-file-absolute-path-built-without-resolving-links.md) - 設定ファイルの絶対パスは、作業ディレクトリと渡されたパスをつないで . と .. を文字の上で畳んで作り、シンボリックリンクを解決しない。 (stable)
 * [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](./contract-name-per-sara-validation-kind.md) - sara の検証を指摘の種類ごとに mitodoke の契約名へ割り当て、読み飛ばしにも契約名を割り当て、kind は契約名の小文字のスネークケース、コードはその大文字に接頭辞を付けたものにする。 (stable)
 * [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](./copied-contract-tests-as-acceptance-with-listed-reinterpretations.md) - 写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、要件と食い違う期待はテスト計画に 1 件ずつ挙げて読み替える。報告の節の該当は failed の item で、情報の節と到達率は result.info の下で確かめる。 (stable)
 * [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](./document-items-carry-config-relative-file-path.md) - 文書を表す item には、どのサブコマンドでも、文書のファイルの、設定ファイルのあるディレクトリからの相対パスを添える。gap の情報の節の行も同じパスを持つ。 (stable)

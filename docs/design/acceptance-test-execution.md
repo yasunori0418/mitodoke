@@ -2,9 +2,9 @@
 id: "DSG-e6af0d04-58c4-4c32-83d9-7b0d02fb0dab"
 type: design
 name: "受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する"
-description: "テスト計画 4 本が定めた受け入れテストの実行の仕方をまとめ、それを実行する仕組みを draft で表す"
+description: "テスト計画 4 本が定めた受け入れテストの実行の仕方をまとめ、受け入れテストを Rust の統合テストとして置いてビルドの check で流す仕組みと、まだ無い部分を加える範囲を決める"
 section: product-scope
-status: draft
+status: stable
 satisfies:
   - "TP-cf0c38d2-8929-4a69-adef-8d2dc63115df"
   - "TP-2d0beccd-8660-4804-8637-4c4e83736efe"
@@ -12,7 +12,7 @@ satisfies:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:57:47+09:00"
+  at: "2026-12-14T21:38:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:32+09:00"
@@ -35,7 +35,63 @@ verified:
 | [outturn への適合は受け入れテストで --json の出力のサンプルを schema に照らして確かめる](../test-plan/outturn-conformance-by-schema-check.md) | `--json` の出力のサンプルを、outturn の flake の `lib.mkSchemaCheck` で schema に照らす |
 | [sara の挙動に依る検査は、mitodoke の結果を期待にして受け入れテストで確かめる](../test-plan/sara-dependent-inspections-checked-by-mitodoke-results.md) | sara の挙動を確かめた実験の入力を fixture にし、mitodoke の結果を期待にする |
 
+## 詳細
+
+### 置き場所と流し方
+
+受け入れテストは Rust の統合テストとして `tests/` の直下に `.rs` のファイルで置き、補助は `tests/common/mod.rs`、
+fixture は `tests/fixtures/<名前>/` に置く。ルートの flake はパッケージのビルドに `tests/` を入れ、ビルドの check の
+`cargo test` が単体のテストと一緒に受け入れテストを流す。受け入れテストのための check は加えない。手元では
+`dev/` の devShell の `cargo test` で同じテストが流れる。
+
+### fixture と補助
+
+| 補助 | すること |
+|---|---|
+| `fixture` | `tests/fixtures/<名前>/` を一時ディレクトリに写して返す。テストは写しを作業ディレクトリにし、元の fixture を書き換えない |
+| `mitodoke` | ビルドしたバイナリ（`BIN`）を、渡した作業ディレクトリと引数で実行する。標準入力は空にし、標準出力と標準エラーはパイプで受けて、exit code と一緒に返す |
+| `in_pty` | 標準入力と標準出力を疑似端末にしてプログラムを実行し、標準エラーはパイプで受ける。標準出力には端末に出た文字が CRLF のまま入る |
+| `sh` | 子プロセスの標準入力と標準出力が端末かを確かめるのに使うシェル |
+
+fixture は自分の `mitodoke.yaml` を持ち、実物の `docs/model.yaml` を重ねない。
+
+### 疑似端末
+
+`in_pty` は C ライブラリの `openpty` で疑似端末を開く。unsafe はこの関数の中だけに置く。ビルドの check の
+sandbox では、ビルドの標準入力と標準出力は端末でないが、疑似端末は開ける。疑似端末の補助そのものは、補助で
+実行した子プロセスの標準入力と標準出力が端末になることを `tests/cli.rs` のテストで確かめる。バイナリを実行する
+補助と同じ構成（標準入力は空、標準出力と標準エラーはパイプ）で起動した子プロセスでは、どちらも端末でないことも
+同じファイルで確かめる。
+
+疑似端末を使うテストはプラットフォームを限らず、CI の 3 つのプラットフォームの `nix flake check` で流す。
+あるプラットフォームで疑似端末を開けないと分かったら、そのテストと `in_pty` に同じ `cfg` を付けて Linux に限り、
+その事実をこの節に書く。
+
+### テスト資産の種別
+
+`dev/scripts/test-inventory.sh` は、`#[test]` を持つ `tests/` の直下の `.rs` を種別 `acceptance` で列挙する。
+`tests/common/` と `tests/fixtures/` は列挙しない。受け入れテストのファイル 1 つに test_case を 1 本起こし、
+`resource` にそのファイルを書く。
+
+### 2 つ目のテストのファイル
+
+統合テストはファイルごとに別の crate になり、`mod common;` で補助を取り込む。補助の一部だけを使うファイルを
+加えると、使わない補助が未使用の項目になり、`clippy --all-targets -- -D warnings` が失敗する。2 つ目のファイルを
+加えるときは、そのファイルの `mod common;` に未使用の項目の扱いを付ける。
+
 ## 今の状態
 
-仕組みはまだ無い。mitodoke の CLI のコードが無く、受け入れテストを実行するものも無い。
-#6 の子の epic が仕組みを作り、そのときに詳細を書いて `status` を `stable` にする。
+受け入れテストを流す仕組みと、引数の読み取りを確かめる `tests/cli.rs` がある。上のテスト計画の表のうち、
+次の 3 つはまだ無い。
+
+| まだ無いもの | 加えるとき |
+|---|---|
+| `--json` の出力のサンプルを schema に照らす check | 結果を受け渡すサブコマンド（`export`）と outturn への適合の検証を作るとき |
+| git と設定のコマンドを、呼ばれた回数を数えるテスト用のコマンドに差し替えること | 検査のサブコマンド（`check`・`gap`・`matrix`）と、再確認と人の確認のサブコマンド（`fresh`・`verify`）を作るとき |
+| sara の挙動を確かめた実験の入力を写した fixture | 検査のサブコマンド（`check`・`gap`・`matrix`）を作るとき |
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)

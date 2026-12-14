@@ -1,0 +1,261 @@
+---
+id: "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
+type: design
+name: "サブコマンドが共通に使うモジュールが外へ公開する関数と型"
+description: "設定・outturn・時刻・端末のモジュールと呼び分けの処理が外へ公開する関数と型を、引数・戻り値・誤りの区別で決める"
+section: product-scope
+status: stable
+satisfies:
+  - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
+  - "REQ-d97dc7f2-36d9-4677-ab39-5cae92843bc5"
+  - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
+  - "REQ-0abd8c28-b3ef-46ee-b111-bd5bd38e4e89"
+  - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
+depends_on:
+  - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
+  - "DSG-b70a4bcf-fa63-4b19-a123-1076b32df625"
+  - "DSG-e5c2e54c-e8e3-429b-b640-9f30f74c223f"
+  - "DSG-492d1939-13ab-48b3-bfa1-cf3aded23b97"
+  - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-14T18:45:02+09:00"
+---
+# サブコマンドが共通に使うモジュールが外へ公開する関数と型
+
+## 設計
+
+サブコマンドが共通に使うモジュールが、モジュールの外へ公開する関数と型を決める。モジュールの役割と依存の向きは
+[CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が持つ。この設計の表に
+無い関数・型・メソッド・誤りの区別は、モジュールの外へ公開しない。非公開の関数と型、表の型の非公開のフィールドと
+derive、誤りの文面は、実装のときに決める。
+
+| 役割 | ファイル |
+|---|---|
+| 設定ファイルを探して読むモジュール | `src/config.rs` |
+| outturn のエンベロープを組み立て、コードを持つモジュール | `src/outturn.rs` |
+| 共通のモジュール（時刻の読み書きと比較） | `src/time.rs` |
+| 共通のモジュール（端末からの実行の判定） | `src/terminal.rs` |
+| サブコマンドのモジュールのうち、どのサブコマンドにも共通の部分 | `src/cli.rs` |
+| 受け入れテストの補助 | `tests/common/mod.rs` |
+
+共通のモジュールの役割は、時刻と端末の 2 つのファイルが分けて持つ。`src/cli.rs` は、サブコマンドのモジュールの
+役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
+持つ。サブコマンドごとの引数の型は、そのサブコマンドのモジュールに置く。
+
+### crate の型を外へ出さない
+
+| crate | 型を出してよい範囲 |
+|---|---|
+| chrono | `src/time.rs` の中だけ |
+| outturn | `src/outturn.rs` の中だけ。`serde_json` の `Map` と `Value` は `report` の引数に出してよい |
+| usage-rs | `src/cli.rs` の中だけ |
+
+`src/outturn.rs` は `src/time.rs` を使わず、実行の開始と終了の時刻を文字列で受ける。
+
+### `src/config.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| 定数 `FILE_NAME` | なし | `mitodoke.yaml` |
+| `locate` | `working_dir: &Path`、`config: Option<&Path>` | `Result<ConfigFile, ConfigError>` |
+| `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
+| `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
+| `ConfigError` | なし | variant は `NotFound { path }` の 1 つ |
+
+`locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
+探さない。選んだパスが通常のファイルとして無ければ `NotFound` を返す。ディレクトリを指したときと、権限が無くて
+調べられないときも `NotFound` にする。設定ファイルの中身は読まない。
+
+絶対パスは、作業ディレクトリと渡されたパスをつなぎ、`.` と `..` を文字の上で畳んで作る。シンボリックリンクは
+解決しない。`relative` は、設定ファイルのあるディレクトリの外のパスに `None` を返し、`..` で始まる相対パスを
+作らない。外のパスをどう表すかは、呼び出すサブコマンドが決める。
+
+### `src/time.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `Timestamp` | なし | 読んだ時刻。`Eq` と `Ord` は時刻として比べる |
+| `Timestamp::is_after` | `&self`、`now: &Timestamp` | `bool`（`now` より厳密に後のときだけ真） |
+| `LocalOffset` | なし | 書くときに使う UTC オフセット |
+| `LocalOffset::east_seconds` | `i32` | `Option<Self>` |
+| `TimestampError` | なし | variant は `Format` と `OutOfRange` |
+| `parse` | `&str` | `Result<Timestamp, TimestampError>` |
+| `write` | `&Timestamp`、`LocalOffset` | `String` |
+| `read_clock` | なし | `(Timestamp, LocalOffset)`（現在時刻とローカルのオフセット） |
+
+時刻を読む crate は chrono（`default-features = false`、features は `std` と `clock`）にする。
+
+受け付ける形は `YYYY-MM-DDTHH:MM:SS` に任意の小数の秒と `Z` か `±hh:mm` が続く形に限る。年は 4 桁に限り、小数の
+秒の桁数は限らない。`-00:00` は受け付けて `+00:00` と同じ時刻として扱い、秒の `60` は chrono の読み取りのとおり
+受け付ける。誤りは次の 2 つに分ける。
+
+| 入力 | 誤り |
+|---|---|
+| 空白の区切り、小文字の `t` と `z`、`+0900`、秒の無い形、区切りの無い基本形式、前後の空白 | `Format` |
+| 形は合うが存在しない日時（`2026-02-30`、`24:00:00` など） | `OutOfRange` |
+
+`write` は、渡されたオフセットで秒までの形を書き、ゼロのオフセットを `+00:00` と書く。実際の時計とローカルの
+オフセットを読むのは `read_clock` だけにする。時間帯の情報が無い環境では、オフセットを `+00:00` にする。ほかの
+関数は現在時刻とオフセットを引数で受ける。
+
+### `src/terminal.rs` の関数
+
+| 関数 | 引数 | 戻り値 |
+|---|---|---|
+| `is_terminal_run` | `stdin_is_terminal: bool`、`stdout_is_terminal: bool` | `bool`（両方が真のときだけ真） |
+| `current_run_is_terminal` | なし | `bool`（今の実行の stdin と stdout を調べて `is_terminal_run` に渡した結果） |
+
+判定を外す環境変数は持たない。
+
+### `src/outturn.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| 定数 `SUBJECT`・`FILE_KIND`・`UNKNOWN_COMMAND` | なし | `documents`・`file`・`mitodoke` |
+| `Strength` | なし | `Failure`・`Report` |
+| `kind_of` | 契約名 `&str` | `String`（item の `kind`） |
+| `code_of` | 契約名 `&str`、`Strength` | `String`（`E_MITODOKE_` か `W_MITODOKE_` のコード） |
+| `CommonCode` | なし | `Input`・`NotFound`・`Io`・`Permission`・`Precondition`・`Internal` |
+| `CommonCode::as_str` | なし | outturn の共通コードの文字列（`E_INPUT` など） |
+| `RunError` | なし | exit code 2 の誤り 1 つ。`code`、`message`、`detail` を持つ |
+| `Finding` | なし | 指摘 1 つ。`strength` と `message` を持つ |
+| `Target` | なし | item の対象。`Document { id, name, file }`・`File { path }`・`Value { value }` |
+| `Change` | なし | `Add`・`Modify` |
+| `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
+| `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
+| `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
+| `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
+| `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
+| `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
+| `Report` | なし | 組み立てた結果 |
+| `Report::exit_code` | なし | `u8` |
+| `Report::to_json` | なし | `String`（エンベロープ） |
+| `Report::to_text` | なし | `String`（汎用の text 出力） |
+| `report` | `&Run`、`CommandKind`、`Vec<ResultItem>`、`Option<serde_json::Map<String, serde_json::Value>>`（`result.info`） | `Report` |
+| `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
+| `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
+
+### exit code 2 の原因と共通コード
+
+exit code 2 で終わる誤りには、原因ごとに次の共通コードを置く。`E_INPUT` は「ツールに渡した入力が規則に反する」の
+意味で使う。
+
+| 原因 | 共通コード |
+|---|---|
+| 引数の誤り、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、読めない item か対の JSON | `E_INPUT` |
+| 読むべき設定ファイルやモデルのファイルが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
+| ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
+| 権限が足りないこと | `E_PERMISSION` |
+| 拒んだ起票と記録 | `E_PRECONDITION` |
+| モデルの install の失敗、想定外の誤り | `E_INTERNAL` |
+
+サブコマンドを登録しない基盤が実行で出すのは、引数の誤りの `E_INPUT` だけである。設定ファイルが無いことの
+`E_NOTFOUND` は、設定ファイルを読むサブコマンドが `ConfigError` から写す。
+
+### `info` のキーと item の `file`
+
+トップレベルの `info` のキーは `configFile`（読んだ設定ファイルの絶対パス）・`generatedByEnv`（環境変数
+`MITODOKE_GENERATED_BY` から取った値）・`humanId`（設定のコマンドの出力から作った人の識別子）にする。値のある
+キーだけを出し、すべて無ければ `info` を出さない。文書を表す item の `info` のキー `file` に、設定ファイルの
+あるディレクトリからの相対パスを置く。`result.info` のキーの書き方は、そのキーを出すサブコマンドが決める。
+
+### エンベロープの細部
+
+- 1 つの item に失敗の指摘が複数あるときは、最初の指摘を `error` に置き、残りのメッセージを
+  `error.detail.additional` に文字列の配列で置く
+- 同じ `kind` と `key` の item は 1 つにまとめる
+- 書いたファイルを表す item の `kind` は `file` にする
+- item は渡された順のまま並べる
+- `CommandKind::ReadOnly` では `changes[]` を出さない
+- exit code 2 のエンベロープの `command` は、サブコマンドが決まっていればその名前、決まる前は `mitodoke` に
+  する。`dryRun` は、サブコマンドが決まっていればその種類の値、決まる前は `true` にする
+
+### 汎用の text 出力
+
+`Report::to_text` は次の形で標準出力に出す文を作る。
+
+- item を `kind` ごとにまとめ、`kind` が初めて現れた順に並べる。見出しは `## <kind>` にする
+- item 1 つを 1 行にし、タブで区切って `key`・`label`・`file`・コード・メッセージの順に書く。指摘の無い item は
+  `key`・`label`・`file` までを書く。warnings が複数ある item は warning ごとに 1 行にする
+- `changes[]` は `## changes` の見出しと、`add\t<パス>`・`modify\t<パス>` の行で書く
+- item も changes も無い結果は `No findings.` の 1 行にする
+- `result.info` の中身は出さない
+
+exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し、標準出力には何も出さない。
+
+### `src/cli.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `Output` | なし | 実行の結果。`stdout`、`stderr`、`exit_code` を持つ |
+| `run` | `args: &[OsString]`、`working_dir: &Path` | `Output` |
+
+引数の型とサブコマンドの enum は非公開にする。基盤はサブコマンドを 1 つも登録しない。`src/cli.rs` と
+`src/main.rs` には単体のテストを置かず、受け入れテストで確かめる。
+
+### 引数の読み取り
+
+- 引数は usage-rs の derive で読み、`unknown_flags = "error"`・`spec_endpoint = false`・
+  `disable_version_flag`・`disable_help_subcommand` を書く。`--version`、`__usage_spec__`、`help` サブコマンドは
+  持たない。`-h` は `--help` の短い形として残す
+- 引数を左から読み、`--help` と引数の誤りは先に現れたほうで決める。`--help` が決めた実行は、`--json` があっても
+  使い方の text を標準出力に出して exit code 0 で終わり、エンベロープを出さない。引数の誤りは exit code 2 で終わる
+- 引数の読み取りが誤りで終わったときは、引数の列に `--json` という語があればエンベロープを標準出力に出し、
+  標準エラーには何も出さない。`--json` が誤りより後ろにあっても同じにする
+- usage-rs は `--json=false` のような値を見ずに `--json` として扱う。この挙動は直さない
+- 使い方と引数の誤りの文には、端末でも色を付けない。引数の誤りは `render_failure_plain` で、使い方は色を
+  付けない `render_help_styled` で作る
+- text の引数の誤りは、usage-rs が作る診断をそのまま標準エラーに出す。エンベロープの `errors[].message` は
+  同じ診断の 1 行目から `error: ` を除いた文にし、原因のトークンを `errors[].detail.argument` に置く。コードは
+  `E_INPUT` にする
+- 引数を付けない実行とサブコマンドの無い実行は exit code 2 で終わる。text では使い方を標準エラーに出す。`--json`
+  があればエンベロープに `E_INPUT` の誤りを載せ、`errors[].message` を `a subcommand is required` にして
+  `detail` を出さない。名指す入力が無いので、この誤りは原因を名指す規則の対象にしない
+- 作業ディレクトリを取れないときは、エンベロープを出さずに診断の文を標準エラーに出して exit code 2 で終わる
+
+引数の誤りの診断だけは、outturn のモジュールでなく引数を読む crate が作る。
+
+### `tests/common/mod.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| 定数 `BIN` | なし | ビルドした mitodoke のバイナリのパス |
+| `Run` | なし | 実行の結果。`code`、`stdout`、`stderr` を持つ |
+| `fixture` | `name: &str` | `tempfile::TempDir`（`tests/fixtures/<名前>/` を写した一時ディレクトリ） |
+| `mitodoke` | `dir: &Path`、`args: &[&str]` | `Run` |
+| `in_pty` | `program: &Path`、`args: &[&str]`、`dir: &Path` | `Run`（疑似端末で実行した結果） |
+| `sh` | なし | `PathBuf`（疑似端末で動かすシェルのパス） |
+
+受け入れテストは Rust の統合テストとして `tests/` に置き、fixture は `tests/fixtures/<名前>/` に置く。`openpty`
+の unsafe は `in_pty` に閉じる。疑似端末の補助を確かめるテストは `tests/cli.rs` に置く。
+
+### 誤りの文の言語
+
+`src` の誤りの型の `Display` の文は、すべて英語にする。引数を読む型の doc コメントは、usage-rs が使い方の本文に
+するので英語で書く。
+
+### サブコマンドが加えるもの
+
+- サブコマンドの登録と、サブコマンドごとの引数の型
+- 設定ファイルの中身を YAML として読むことと検証（`src/config.rs` に加える）
+- `check`・`gap`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
+  加える）
+- `index` と `model` の `--check` の差分の item の `kind`
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)
+- [Rust で書き、sara-core を crate として組み込む](../adr/rust-cli-embedding-sara-core.md)
+- [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
+- [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
+- [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
+- [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
+- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
+- [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)
+- [設定ファイルの絶対パスはリンクを解決せずに作る](../adr/config-file-absolute-path-built-without-resolving-links.md)
+- [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
+- [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
+- [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)

@@ -7,7 +7,13 @@
         { "name": "UTC オフセット付きで秒まで", "valid": true },
         { "name": "小数の秒を持つ", "valid": true },
         { "name": "Z を付けた", "valid": true },
-        { "name": "UTC オフセットを持たない", "valid": false }
+        { "name": "UTC オフセットを持たない", "valid": false },
+        { "name": "秒の無い形", "valid": false },
+        { "name": "区切りの無い基本形式", "valid": false },
+        { "name": "日付と時刻を空白で区切った", "valid": false },
+        { "name": "T か Z が小文字", "valid": false },
+        { "name": "UTC オフセットにコロンが無い", "valid": false },
+        { "name": "前後に空白がある", "valid": false }
       ]
     },
     {

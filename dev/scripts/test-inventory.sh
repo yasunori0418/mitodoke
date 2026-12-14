@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# テスト資産を列挙する。資産は `#[test]` を持つ `src` の Rust のファイルで、種別は unit とする。
+# テスト資産を列挙する。資産は `#[test]` を持つ Rust のファイルで、`src` の下は種別 unit、
+# `tests` の直下は種別 acceptance とする。
 # cargo を呼ばず、git ls-files で並べたファイルを行の検索で読む。
 #
 #   dev/scripts/test-inventory.sh --static   # ファイル粒度（契約テストが使う）
@@ -43,10 +44,14 @@ esac
 
 mode=$1
 
-# git が追跡する src の .rs を並べる。
-mapfile -t files < <(git ls-files -- 'src/*.rs' | LC_ALL=C sort)
+# git が追跡する src の .rs と tests の直下の .rs を並べる。tests の下のディレクトリ（補助と fixture）は含めない。
+mapfile -t files < <(git ls-files -- 'src/*.rs' ':(glob)tests/*.rs' | LC_ALL=C sort)
 
 for f in "${files[@]}"; do
+  case "$f" in
+    tests/*) kind=acceptance ;;
+    *) kind=unit ;;
+  esac
   # #[test] の次に現れる fn の名前を出す。間にある属性の行は読み飛ばす。
   # fn の名前を取れなかった #[test] は、ファイルと行番号を stderr に出す。
   names=$(awk '
@@ -69,10 +74,10 @@ for f in "${files[@]}"; do
   # fn の名前を 1 つも取れなかったファイルは資産にしない。
   [ -n "$names" ] || continue
   if [ "$mode" = --static ]; then
-    printf '%s\tunit\n' "$f"
+    printf '%s\t%s\n' "$f" "$kind"
   else
     printf '%s\n' "$names" | LC_ALL=C sort | while IFS= read -r name; do
-      printf '%s\tunit\t%s\n' "$f" "$name"
+      printf '%s\t%s\t%s\n' "$f" "$kind" "$name"
     done
   fi
 done
