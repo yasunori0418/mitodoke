@@ -19,7 +19,7 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:34:53+09:00"
+  at: "2026-12-14T18:45:02+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
@@ -123,8 +123,8 @@ derive、誤りの文面は、実装のときに決める。
 | `Target` | なし | item の対象。`Document { id, name, file }`・`File { path }`・`Value { value }` |
 | `Change` | なし | `Add`・`Modify` |
 | `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
-| `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | 契約と対象の組の item |
-| `ResultItem::file` | 書いたファイルのパス、`Change` | `kind` が `file` の item |
+| `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
+| `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
 | `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
