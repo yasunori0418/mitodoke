@@ -479,7 +479,7 @@ pub enum BlockError {
     #[error("the closing `---` of the frontmatter is missing")]
     Unclosed,
     /// sara-core が、上の 2 つのほかの誤りを返した。
-    #[error("{message}")]
+    #[error("cannot extract the frontmatter: {message}")]
     Other { message: String },
 }
 

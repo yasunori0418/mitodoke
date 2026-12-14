@@ -119,8 +119,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::frontmatter::FrontmatterError;
-    use crate::sara::SaraKind;
+    use crate::sara::{BlockError, SaraKind};
     use crate::testutil::install_test_model;
 
     const REQ_001: &str =
@@ -199,7 +198,7 @@ mod tests {
         let sara_reason = &sara::scan(&[dir.path().to_path_buf()]).skipped[0].reason;
         assert_eq!(
             loaded.skipped[0].reason,
-            format!("{sara_reason} ({})", FrontmatterError::Unclosed)
+            format!("{sara_reason} ({})", BlockError::Unclosed)
         );
     }
 
