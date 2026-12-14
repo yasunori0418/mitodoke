@@ -104,6 +104,17 @@ mod tests {
     }
 
     #[test]
+    fn without_option_selects_working_directory_file() {
+        let root = tree(&["work/mitodoke.yaml"]);
+        let work = root.path().join("work");
+
+        let config = locate(&work, None).unwrap();
+
+        assert_eq!(config.path, work.join(FILE_NAME));
+        assert_eq!(config.dir, work);
+    }
+
+    #[test]
     fn without_option_selects_working_directory_over_parent() {
         let root = tree(&["mitodoke.yaml", "work/mitodoke.yaml"]);
         let work = root.path().join("work");
@@ -164,8 +175,14 @@ mod tests {
 
         let config = locate(&work, Some(Path::new("./../other/./custom.yaml"))).unwrap();
 
-        assert_eq!(config.path, root.path().join("other/custom.yaml"));
-        assert_eq!(config.dir, root.path().join("other"));
+        assert_eq!(
+            config.path.as_os_str(),
+            root.path().join("other/custom.yaml").as_os_str()
+        );
+        assert_eq!(
+            config.dir.as_os_str(),
+            root.path().join("other").as_os_str()
+        );
     }
 
     #[cfg(unix)]
@@ -191,8 +208,11 @@ mod tests {
             Some(PathBuf::from("docs/req/a.md"))
         );
         assert_eq!(
-            config.relative(&root.path().join("docs/../b.md")),
-            Some(PathBuf::from("b.md"))
+            config
+                .relative(&root.path().join("docs/./../b.md"))
+                .unwrap()
+                .as_os_str(),
+            "b.md"
         );
         assert_eq!(config.relative(&root.path().join("../a.md")), None);
         assert_eq!(config.relative(Path::new("/elsewhere/a.md")), None);
