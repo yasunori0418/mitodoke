@@ -9,7 +9,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:54:13+09:00"
+  at: "2026-12-14T18:18:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:02+09:00"
@@ -28,7 +28,8 @@ mitodoke のすべてのサブコマンドは、`--json` を指定されたと�
 [設定ファイルは作業ディレクトリから読み、作業ディレクトリを workingDirectory に、設定ファイルのパスと暗黙の入力を info に記録する](config-discovery-and-record.md)
 が定める。
 
-`--json` の出力は、利用者が選んだときだけ出す第 2 の契約である。`--json` を付けない実行の
+`--json` の出力は、利用者が選んだときだけ出す第 2 の契約である。`--help` が決めた実行は、`--json` があっても
+使い方を出し、エンベロープを出さない。`--json` を付けない実行の
 text 出力は、この要求によって変わらない。
 
 outturn は exit code の 0 を `success` に、0 以外を `error` に結ぶ。サブコマンドが該当ありで
@@ -60,3 +61,4 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
+- [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
