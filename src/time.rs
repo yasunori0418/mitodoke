@@ -1,34 +1,13 @@
 //! 時刻の読み書きと比較。受け付ける書式、書く書式、時刻としての比べ方をここに置く。
 //! 現在時刻とローカルの UTC オフセットは引数で受け、実際の時計を読むのは `read_clock` だけにする。
 
-use std::cmp::Ordering;
 use std::fmt;
 
 use chrono::{DateTime, FixedOffset, Local, SecondsFormat};
 
 /// UTC オフセット付きの時刻。比較と等価は時刻としての前後で決まり、表記の違いを問わない。
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Timestamp(DateTime<FixedOffset>);
-
-impl PartialEq for Timestamp {
-    fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
-    }
-}
-
-impl Eq for Timestamp {}
-
-impl PartialOrd for Timestamp {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-impl Ord for Timestamp {
-    fn cmp(&self, other: &Self) -> Ordering {
-        self.0.cmp(&other.0)
-    }
-}
 
 impl Timestamp {
     /// `now` より厳密に後の時刻か。`now` と同じ時刻は偽を返す。
