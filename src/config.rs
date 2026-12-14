@@ -1,6 +1,5 @@
 //! 設定のモジュール。読む設定ファイルを決め、設定ファイルのあるディレクトリからの相対パスを作る。
 
-use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 /// `--config` を省いたときに作業ディレクトリで読む設定ファイルの名前。
@@ -16,21 +15,12 @@ pub struct ConfigFile {
 }
 
 /// 読む設定ファイルを決められなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
     /// 選んだパスに通常のファイルが無い。パスは絶対パスである。
+    #[error("config file not found: {}", path.display())]
     NotFound { path: PathBuf },
 }
-
-impl fmt::Display for ConfigError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::NotFound { path } => write!(f, "config file not found: {}", path.display()),
-        }
-    }
-}
-
-impl std::error::Error for ConfigError {}
 
 /// 読む設定ファイルを決める。`config` があればそのパス、無ければ作業ディレクトリの `mitodoke.yaml` を選ぶ。
 /// 上のディレクトリは探さず、ファイルの中身は読まない。`working_dir` は絶対パスで渡す。
