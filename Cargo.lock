@@ -1253,6 +1253,7 @@ dependencies = [
  "chrono",
  "outturn",
  "sara-core",
+ "serde_json",
  "serde_yaml",
  "tempfile",
 ]
