@@ -189,6 +189,7 @@ mod tests {
 
             assert_eq!(error.code, code, "{kind:?}");
             assert!(error.message.contains("/work/model.yaml"), "{error:?}");
+            assert!(error.detail.is_empty());
         }
     }
 
