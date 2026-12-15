@@ -17,7 +17,7 @@ references:
   - "ADR-de680290-f34d-4283-8f47-6cd21ed8b73e"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T07:24:42+09:00"
+  at: "2026-12-16T08:03:24+09:00"
 ---
 # mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う
 
