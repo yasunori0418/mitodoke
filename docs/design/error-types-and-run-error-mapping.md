@@ -85,6 +85,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | 誤り | 共通コード |
 |---|---|
 | `ConfigError::NotFound` | `E_NOTFOUND` |
+| `ConfigError::Read`（設定ファイルを読めない） | `io::ErrorKind` から選ぶ |
+| `ConfigError::Invalid`（不正な設定） | `E_INPUT` |
+| `ConfigError::AltersBuiltin`（組み込みの定義を変える設定） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::Read`（モデルのファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
