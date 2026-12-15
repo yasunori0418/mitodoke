@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:45:02+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:12+09:00"
 ---
 # 引数の読み取りに usage-rs を使う
 
