@@ -37,6 +37,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
   当たるものは、[組み込みの定義は設定で削除も変更もできない](builtin-definitions-immutable.md) が決める
 - mitodoke が定めていない項目を持つ設定は、不正な設定である。独自の定義の中は、組み込む版の sara-core の
   読み方に従う
+- 省ける項目の空の値は、省いたときと同じに扱う。中身が空の設定ファイルは、必須の項目が無い不正な設定である
 
 ## 出典
 
@@ -46,3 +47,4 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
 - [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
 - [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](../adr/config-notation-follows-embedded-sara-core.md)
 - [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
+- [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](../adr/empty-optional-keys-and-value-rules-for-languages-and-intervals.md)
