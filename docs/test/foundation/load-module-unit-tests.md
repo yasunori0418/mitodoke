@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:42:55+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:17:38+09:00"
 ---
 
 # 読み込みを 1 つにまとめるモジュールの単体のテスト
