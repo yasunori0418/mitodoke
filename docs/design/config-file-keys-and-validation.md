@@ -153,3 +153,4 @@ generated:
 - [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](../adr/config-notation-follows-embedded-sara-core.md)
 - [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
 - [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする](../adr/config-top-level-key-per-input-in-snake-case.md)
+- [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
