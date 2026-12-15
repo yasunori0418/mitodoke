@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:43:20+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:26+09:00"
 ---
 # 外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ
 
