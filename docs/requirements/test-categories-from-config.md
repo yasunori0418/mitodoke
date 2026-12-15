@@ -31,6 +31,7 @@ verified:
 - risk の index.md は、item を `section` の値ごとの節に分ける。節の見出しは区分の名前にし、節は区分の一覧に
   書いた順に並べる。区分の index.md の題も区分の名前にする
 
+区分の一覧は必須で、一覧を持たない設定も、空の一覧と同じく不正な設定として exit code 2 で拒む。
 区分の一覧は、次の 3 つを満たさなければならない。破る設定は、不正な設定として exit code 2 で拒む。
 
 - 空でない
@@ -49,3 +50,4 @@ verified:
 - [テストの区分を製品の概念にし、中身は設定で決める](../adr/test-categories-configured-per-product.md)
 - [区分の一覧は空でなく重複せず、どの値もディレクトリの名前 1 つとして使えるものに限る](../adr/test-category-list-shape-validated.md)
 - [risk の節はテストの区分と同じ語彙にする](../adr/risk-sections-follow-test-categories.md)
+- [区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む](../adr/test-category-list-required.md)
