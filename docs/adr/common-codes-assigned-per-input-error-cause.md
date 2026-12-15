@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:19:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:14+09:00"
 ---
 # 入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる
 
