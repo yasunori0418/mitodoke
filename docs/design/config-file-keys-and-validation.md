@@ -1,0 +1,154 @@
+---
+id: "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
+type: design
+name: "設定ファイルのキーと読み込みの検証"
+description: "mitodoke.yaml のトップレベルのキー、キーごとの形と拒む規則、読み込みと検証のステップの関数、設定のモジュールが外へ公開する関数と型を決める"
+section: product-scope
+status: stable
+satisfies:
+  - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
+  - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
+  - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
+  - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
+  - "REQ-ade865fa-90ea-43c3-b504-4566bb9582ae"
+  - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
+  - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
+  - "REQ-fe865691-be47-4ddf-b878-01fc88c0a549"
+  - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
+depends_on:
+  - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
+  - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
+  - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-16T07:22:17+09:00"
+---
+# 設定ファイルのキーと読み込みの検証
+
+## 設計
+
+設定ファイル `mitodoke.yaml` のキーと、設定のモジュール（`src/config.rs`）が設定を読んで検証する手順を決める。モジュールの
+役割と依存の向きは [CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が、
+設定ファイルを探す `locate` は [サブコマンドが共通に使うモジュールが外へ公開する関数と型](cli-common-module-surface.md) が持つ。
+この設計の表に無い関数と型は、モジュールの外へ公開しない。
+
+### キーの一覧
+
+設定の入力 1 つにトップレベルのキーを 1 つ置き、名前は英語のスネークケースにする。
+
+| キー | 必須 | 値の形 |
+|---|---|---|
+| `locations` | 必須 | 型の名前から `path` と `title` への対応 |
+| `test_categories` | 必須 | 文字列の列 |
+| `sections` | 省ける | 型の名前から `value` と `heading` の組の列への対応 |
+| `term_languages` | 省ける | 文字列の列 |
+| `stale_after_days` | 省ける | 型の名前から 1 以上の整数への対応 |
+| `risk_matrix` | 省ける | `axes`（軸の名前の列）と `rows`（軸の値を `axes` の順に並べ、最後に `level` を置いた列の列） |
+| `custom` | 省ける | `item_types` と `relations`。sara の model.yaml と同じ書き方 |
+| `propagating_relations` | 省ける | 独自の relation の `id` の列 |
+
+- この 8 つのほかのキーは、定めていないキーとして拒む。対象外の品質特性の宣言のキー `quality_characteristic_exclusions` は
+  名前だけを決め、読む処理を加えるまでは同じく拒む
+- 省けるキーは、空の値を省いたときと同じに扱う。`sections` の中で値の列が空の型も、書いていない型と同じに扱う
+- 中身が空の設定ファイルは、必須のキーが無い設定として拒む
+
+### キーごとの形と拒む規則
+
+拒む設定はどれも exit code 2 で終える。「呼び方」は誤りの文と型の区別で、不正な設定は `ConfigError::Invalid`、組み込みの
+定義の変更は `ConfigError::AltersBuiltin` にする。
+
+| キー | 拒む設定 | 呼び方 |
+|---|---|---|
+| 全体 | YAML として読めない、同じキーが重なる、定めていないキー、値の型が違う、必須のキーが無い | 不正な設定 |
+| `locations` | test_condition か test_case を書く、モデルに無い型を書く、パスが空・絶対パス・`..` を含む、2 つの型で同じパス、`docs/test` かその下のパス、ある型のパスが別の型のパスか `docs/test` の親になる、`title` が空、組み込みの 10 型のどれかが無い | 不正な設定 |
+| `test_categories` | 空、同じ値が 2 つ、`docs/test/` の下のディレクトリの名前 1 つとして使えない値 | 不正な設定 |
+| `sections` | `risk` を書く、モデルに無い型を書く、空の `value`、同じ型の中で重なる `value`、空の `heading` | 不正な設定 |
+| `term_languages` | 英小文字・数字・アンダースコアのほかの文字を含む値、重なる値 | 不正な設定 |
+| `stale_after_days` | モデルに無い型を書く、0 以下か整数でない値 | 不正な設定 |
+| `risk_matrix` | 同じ軸を 2 回名指す、`level` を軸に名指す、risk のフィールドでない軸、値の集合が low・medium・high でないフィールドの軸、`likelihood` か `impact` が無い、行の値の数が軸の数より 1 多くない、low・medium・high でない値、同じ組を 2 回並べる、組が欠ける | 不正な設定（`likelihood`・`impact`・`level` の値の集合を変えるものは組み込みの定義の変更） |
+| `custom.item_types` | 同じ `id` が 2 つ、組み込みの型か別の独自の型と同じ `prefix`、独自の型に使えない名前のフィールド、同じ型に同じ名前のフィールドが 2 つ | 不正な設定 |
+| `custom.item_types`（組み込みの型と同じ `id`） | `fields` と `allowed_targets` のほかの属性を書く（値が同じでも）、使えない名前のフィールドを加える、組み込みの relation の張り先を加える、`direction` が `upstream` でない relation を加える、張り先に組み込みの型を含む relation を加える | 組み込みの定義の変更 |
+| `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
+| `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
+
+- `locations` のパスは、`.` の要素を畳み、末尾の `/` を無視して比べる。`docs/test` との比べ方は畳んだパスの要素の
+  前方一致で、同じパスも入れ子と同じ文で拒む。`docs/testing` は受け付ける
+- `sections` は、型の名前の規則を値の空より先に当てる。test_condition と test_case の `sections` は受け付ける
+- `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
+  ステップの誤りになる
+- `custom.relations` に無い relation を組み込みの型に加える定義は、設定のモジュールでは拒まず、sara-core の読み込みに任せる
+
+### 独自のフィールドに使えない名前
+
+使えない名前の一覧は、組み込みの定義のモジュールが `status`・`stale_after`・`section`、OKF のキー（`generated`・
+`verified`・`sources`）、sara のキー（`id`・`type`・`name`・`description`）の 10 個として持つ。組み込みの型への追加では、
+これに加えてその型の組み込みのフィールドの名前と、`ubiquitous_term` では `term_languages` から生成する `name_<言語>` を拒む。
+独自の型の定義でも同じ 10 個を拒む。
+
+### 読み込みと検証のステップ
+
+`read` は、ファイルを読んでから `parse` を呼ぶ。`parse` は、次のステップの関数を `Result` の `and_then` でつなぐだけにする。
+各ステップは `fn(Config) -> Result<Config, Problem>` の形で、違反を見つけたら `Err` を返し、無ければ受けた設定を返す。
+設定を書き換えるのは、パスを畳むステップと空の列を除くステップだけにする。誤りは最初に見つけた 1 つだけを返す。
+
+| 順 | ステップ | 確かめること |
+|---|---|---|
+| 1 | `reject_duplicate_keys` | YAML のキーの重なり |
+| 2 | `deserialize` | YAML として読めること、定めていないキー、値の型、必須のキー、中身が空のファイル |
+| 3 | `config_of`（`map`） | 読んだ値から `Config` を作る。組み込みの型と同じ `id` の項目を取り出す |
+| 4 | `check_custom_ids` | `custom` の `id` と `prefix` の重なり |
+| 5 | `check_builtin_attributes` | 組み込みの型への追加が `fields` と `allowed_targets` のほかを書かないこと |
+| 6 | `check_builtin_relations` | 組み込みの型へ加える relation の向きと張り先、組み込みの relation の再定義 |
+| 7 | `check_field_names` | 使えない名前のフィールドと、同じ型の中のフィールドの名前の重なり |
+| 8 | `check_test_categories` | 区分の一覧の空・重なり・名前 |
+| 9 | `check_term_languages` | 言語の値の文字と重なり |
+| 10 | `check_location_types` | 置き場所に書いた型 |
+| 11 | `fold_location_paths` | パスの形を確かめて畳む（設定を書き換える） |
+| 12 | `check_location_overlaps` | 同じパス、入れ子、`docs/test` との重なり |
+| 13 | `check_location_titles` | 空の題 |
+| 14 | `check_builtin_locations` | 組み込みの 10 型の置き場所の欠け |
+| 15 | `check_sections` | `sections` の型と値と見出し（空の列を除く。設定を書き換える） |
+| 16 | `check_stale_after_days` | 間隔の型と値 |
+| 17 | `check_risk_matrix` | 導出表の軸と行 |
+| 18 | `check_propagating_relations` | 伝播の宣言 |
+
+各ステップには単体のテストを書き、読み込みのステップだけを通した設定をそのステップに直接渡して確かめる。
+
+独自の定義を sara-core が受け付けるかは、設定のモジュールでは確かめない。設定を読むサブコマンドは、設定を読み、検証し、
+モデルを組み立てて sara-core に読ませるまでを、生成のモジュールの 1 つの関数で呼ぶ。sara-core が独自の定義を拒んだ理由は、
+組み立てたモデルの中の位置（項目の番号と行と列）を除き、`invalid config file <path>: custom: <理由>` の文で報告する。
+
+### `src/config.rs` の関数と型
+
+既存の `FILE_NAME`・`locate`・`ConfigFile`・`ConfigFile::relative` に、次を加える。
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom` |
+| `Location` | なし | `path: PathBuf`、`title: String` |
+| `Section` | なし | `value: String`、`heading: String` |
+| `RiskMatrix` | なし | `axes: Vec<String>`、`rows: Vec<Vec<String>>` |
+| `Custom` | なし | `additions: Vec<Addition>`（組み込みの型への追加）、`item_types`・`relations`（`serde_yaml` の `Value` の列） |
+| `Addition` | なし | `type_id: String`、`fields`・`allowed_targets`（`serde_yaml` の `Value` の列） |
+| `ConfigError` | なし | 下の表の 4 つの variant |
+
+### 誤りの型と文と共通コード
+
+| variant | 文 | 共通コード |
+|---|---|---|
+| `ConfigError::NotFound { path }` | `config file not found: <path>` | `E_NOTFOUND` |
+| `ConfigError::Read { path, source }` | `cannot read the config file <path>: <io の文>` | `io::ErrorKind` から選ぶ |
+| `ConfigError::Invalid { path, message }` | `invalid config file <path>: <message>` | `E_INPUT` |
+| `ConfigError::AltersBuiltin { path, message }` | `config file <path> changes the built-in definitions: <message>` | `E_INPUT` |
+
+`message` は、違反したキーと値を名指す英語の文にする。設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
+`info` の `configFile` を記録する。`NotFound` と `Read` のときは記録しない。
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](../adr/config-file-mitodoke-yaml.md)
+- [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](../adr/config-notation-follows-embedded-sara-core.md)
+- [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
