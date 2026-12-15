@@ -17,9 +17,10 @@ depends_on:
   - "DSG-e5c2e54c-e8e3-429b-b640-9f30f74c223f"
   - "DSG-492d1939-13ab-48b3-bfa1-cf3aded23b97"
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
+  - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:45:02+09:00"
+  at: "2026-12-15T01:44:57+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
@@ -151,7 +152,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 | モデルの install の失敗、想定外の誤り | `E_INTERNAL` |
 
 サブコマンドを登録しない基盤が実行で出すのは、引数の誤りの `E_INPUT` だけである。設定ファイルが無いことの
-`E_NOTFOUND` は、設定ファイルを読むサブコマンドが `ConfigError` から写す。
+`E_NOTFOUND` は、設定ファイルを読むサブコマンドが、`src/cli.rs` にある `ConfigError` の写しを使って出す。
 
 ### `info` のキーと item の `file`
 
@@ -190,9 +191,15 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 |---|---|---|
 | `Output` | なし | 実行の結果。`stdout`、`stderr`、`exit_code` を持つ |
 | `run` | `args: &[OsString]`、`working_dir: &Path` | `Output` |
+| `From<ConfigError> for RunError` | `ConfigError` | `RunError`（設定ファイルの誤りの写し） |
+| `From<LoadError> for RunError` | `LoadError` | `RunError`（読み込みの誤りの写し） |
 
-引数の型とサブコマンドの enum は非公開にする。基盤はサブコマンドを 1 つも登録しない。`src/cli.rs` と
-`src/main.rs` には単体のテストを置かず、受け入れテストで確かめる。
+引数の型とサブコマンドの enum は非公開にする。基盤はサブコマンドを 1 つも登録しない。`src/cli.rs` は、各モジュールの
+誤りから `RunError` への写しを持ち、今あるのは `ConfigError` と `LoadError` の写しである。写しの規則と共通コードの
+表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
+
+`src/main.rs` には単体のテストを置かない。`src/cli.rs` の単体のテストは、誤りから `RunError` への写しだけを確かめ、
+呼び分けの処理は受け入れテストで確かめる。
 
 ### 引数の読み取り
 
@@ -259,3 +266,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
+- [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)

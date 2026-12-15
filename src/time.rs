@@ -1,8 +1,6 @@
 //! 時刻の読み書きと比較。受け付ける書式、書く書式、時刻としての比べ方をここに置く。
 //! 現在時刻とローカルの UTC オフセットは引数で受け、実際の時計を読むのは `read_clock` だけにする。
 
-use std::fmt;
-
 use chrono::{DateTime, FixedOffset, Local, SecondsFormat};
 
 /// UTC オフセット付きの時刻。比較と等価は時刻としての前後で決まり、表記の違いを問わない。
@@ -28,26 +26,17 @@ impl LocalOffset {
 }
 
 /// 時刻を読めなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum TimestampError {
     /// `YYYY-MM-DDTHH:MM:SS` に任意の小数の秒と `Z` か `±hh:mm` が続く形でない。
+    #[error(
+        "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z, +hh:mm or -hh:mm"
+    )]
     Format,
     /// 形は合うが、日時として存在しない。
+    #[error("not an existing date and time")]
     OutOfRange,
 }
-
-impl fmt::Display for TimestampError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Format => f.write_str(
-                "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z, +hh:mm or -hh:mm",
-            ),
-            Self::OutOfRange => f.write_str("not an existing date and time"),
-        }
-    }
-}
-
-impl std::error::Error for TimestampError {}
 
 /// 時刻を読む。受け付けるのは `YYYY-MM-DDTHH:MM:SS` に任意の小数の秒と `Z` か `±hh:mm` が続く形だけである。
 pub fn parse(text: &str) -> Result<Timestamp, TimestampError> {

@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::fmt;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use sara_core::error::SaraError;
@@ -13,26 +14,25 @@ use sara_core::model::{Item, ItemId, ItemType};
 use sara_core::parser::{self, FrontmatterEdit};
 use sara_core::repository::parse_repositories;
 use sara_core::schema::{self, Schema};
-use sara_core::service::{InitOptions, InitService, TypeConfig, check_items};
+use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items};
 
 /// モデルの install の誤り。
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum ModelError {
-    /// モデルのファイルを読めない、またはモデルとして解釈できない。
-    Unreadable { message: String },
+    /// モデルのファイルを読めない。
+    #[error("cannot read the model file {}: {source}", path.display())]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    /// 読んだ内容をモデルとして解釈できない。
+    #[error("{message}")]
+    Invalid { message: String },
     /// install に失敗した。同じプロセスでの 2 度目の install を含む。
-    InstallFailed { message: String },
+    #[error("{}: the model is already installed", path.display())]
+    InstallFailed { path: PathBuf },
 }
-
-impl fmt::Display for ModelError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Unreadable { message } | Self::InstallFailed { message } => f.write_str(message),
-        }
-    }
-}
-
-impl std::error::Error for ModelError {}
 
 /// sara-core が item として返したファイル 1 つ。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,11 +67,15 @@ pub struct Scan {
 
 /// モデルを読んで install する。1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
 pub fn install_model(path: &Path) -> Result<(), ModelError> {
-    let model = Schema::from_path(path).map_err(|e| ModelError::Unreadable {
+    let yaml = std::fs::read_to_string(path).map_err(|source| ModelError::Read {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    let model = Schema::from_yaml_str(&yaml, path).map_err(|e| ModelError::Invalid {
         message: e.to_string(),
     })?;
     schema::install(model).map_err(|_| ModelError::InstallFailed {
-        message: format!("{}: the model is already installed", path.display()),
+        path: path.to_path_buf(),
     })
 }
 
@@ -222,22 +226,15 @@ pub struct CheckReport {
 }
 
 /// sara-core が返した誤り。誤りの種類の名前とメッセージを持つ。
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SaraFailure {
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{kind}: {message}")]
+pub struct GraphError {
     pub kind: String,
     pub message: String,
 }
 
-impl fmt::Display for SaraFailure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.kind, self.message)
-    }
-}
-
-impl std::error::Error for SaraFailure {}
-
 /// 走査の結果を、strict を無効にして検証する。
-pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
+pub fn check(scan: &Scan) -> Result<CheckReport, GraphError> {
     let outcome = check_items(scan.items.clone(), false).map_err(|e| failure_of(&e))?;
     let findings = outcome
         .report
@@ -252,7 +249,7 @@ pub fn check(scan: &Scan) -> Result<CheckReport, SaraFailure> {
 }
 
 /// 走査の結果から、検証せずにグラフを組み立てる。
-pub fn build_graph(scan: &Scan) -> Result<DocGraph, SaraFailure> {
+pub fn build_graph(scan: &Scan) -> Result<DocGraph, GraphError> {
     KnowledgeGraphBuilder::new()
         .add_items(scan.items.clone())
         .build()
@@ -260,8 +257,8 @@ pub fn build_graph(scan: &Scan) -> Result<DocGraph, SaraFailure> {
         .map_err(|e| failure_of(&e))
 }
 
-fn failure_of(error: &SaraError) -> SaraFailure {
-    SaraFailure {
+fn failure_of(error: &SaraError) -> GraphError {
+    GraphError {
         kind: error.kind().to_string(),
         message: error.to_string(),
     }
@@ -269,7 +266,7 @@ fn failure_of(error: &SaraError) -> SaraFailure {
 
 /// 検証の 8 つの種類を指摘へ写し、ほかの種類は内部の誤りとして返す。
 /// sara-core に種類が増えたらコンパイルの誤りで気づけるよう、wildcard の腕を書かない。
-fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, SaraFailure> {
+fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, GraphError> {
     let pair = |a: &ItemId, b: &ItemId| vec![a.as_str().to_string(), b.as_str().to_string()];
     let with_file = |ids: Vec<String>| {
         let file = ids.first().and_then(|id| file_of_id(scan, id));
@@ -375,23 +372,32 @@ pub struct Created {
 }
 
 /// 起票の失敗。
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InitFailure {
-    pub message: String,
+#[derive(Debug, thiserror::Error)]
+pub enum InitError {
+    /// モデルに無い型の id を渡した。
+    #[error("unknown item type: {type_id}")]
+    UnknownType { type_id: String },
+    /// ファイルにすでに frontmatter がある。
+    #[error("{} already has frontmatter", file.display())]
+    FrontmatterExists { file: PathBuf },
+    /// ID をほかのファイルがすでに使っている。
+    #[error("identifier {id} is already used by {}", file.display())]
+    DuplicateId { id: String, file: PathBuf },
+    /// 型に合わないオプションを渡した。
+    #[error("{message}")]
+    InvalidOption { message: String },
+    /// ファイルの読み書きに失敗した。
+    #[error("cannot read or write the item: {source}")]
+    Io {
+        #[source]
+        source: io::Error,
+    },
 }
-
-impl fmt::Display for InitFailure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for InitFailure {}
 
 /// item を起票してファイルに書く。グラフを渡すと、採番を続け、使われている ID を拒む。
-pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitFailure> {
-    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitFailure {
-        message: format!("unknown item type: {}", item.type_id),
+pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, InitError> {
+    let item_type = ItemType::from_id(&item.type_id).ok_or_else(|| InitError::UnknownType {
+        type_id: item.type_id.clone(),
     })?;
     let mut config = TypeConfig::new(item_type);
     for (name, value) in &item.text_fields {
@@ -409,8 +415,11 @@ pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, In
         .maybe_description(item.description.clone());
     let result = InitService::new()
         .init(graph.map(|g| &g.graph), &options)
-        .map_err(|e| InitFailure {
-            message: e.to_string(),
+        .map_err(|e| match e {
+            service::InitError::FrontmatterExists(file) => InitError::FrontmatterExists { file },
+            service::InitError::InvalidOption(message) => InitError::InvalidOption { message },
+            service::InitError::DuplicateId { id, file } => InitError::DuplicateId { id, file },
+            service::InitError::Io(source) => InitError::Io { source },
         })?;
     Ok(Created {
         id: result.id,
@@ -427,18 +436,11 @@ pub enum Edit {
 }
 
 /// `patch` の失敗。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{message}")]
 pub struct PatchError {
     pub message: String,
 }
-
-impl fmt::Display for PatchError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for PatchError {}
 
 /// 文書の文字列の、変えるキーの entry だけを書き換えた文字列を返す。`file` は誤りに示すだけで、読み書きしない。
 pub fn patch(content: &str, edits: &[Edit], file: &Path) -> Result<String, PatchError> {
@@ -468,29 +470,18 @@ pub fn has_frontmatter(content: &str) -> bool {
 }
 
 /// frontmatter の YAML の部分を切り出せなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum BlockError {
     /// 先頭の空白を除いて `---` で始まるが、1 行目が前後の空白を除いて `---` だけの行でない。
+    #[error("the opening `---` of the frontmatter is not alone on the first line")]
     MisplacedOpening,
     /// 開きの `---` のあとに閉じの `---` が無い。
+    #[error("the closing `---` of the frontmatter is missing")]
     Unclosed,
     /// sara-core が、上の 2 つのほかの誤りを返した。
+    #[error("cannot extract the frontmatter: {message}")]
     Other { message: String },
 }
-
-impl fmt::Display for BlockError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::MisplacedOpening => {
-                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
-            }
-            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
-            Self::Other { message } => f.write_str(message),
-        }
-    }
-}
-
-impl std::error::Error for BlockError {}
 
 /// 文書の文字列から frontmatter の YAML の部分を返す。`has_frontmatter` が偽なら `None` を返す。
 /// YAML の部分は sara-core が返したままで、末尾の改行を持たず、CRLF は LF になる。
@@ -552,7 +543,19 @@ mod tests {
         let result = install_model(&dir.path().join("missing.yaml"));
 
         assert!(
-            matches!(result, Err(ModelError::Unreadable { .. })),
+            matches!(&result, Err(ModelError::Read { source, .. }) if source.kind() == io::ErrorKind::NotFound),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn install_model_reports_invalid_model() {
+        let dir = write_files(&[("model.yaml", "item_types: [\n")]);
+
+        let result = install_model(&dir.path().join("model.yaml"));
+
+        assert!(
+            matches!(result, Err(ModelError::Invalid { .. })),
             "{result:?}"
         );
     }
@@ -848,7 +851,11 @@ mod tests {
             dsg.relations,
             [("satisfies".to_string(), "REQ-001".to_string())]
         );
-        assert!(init_item(&used, Some(&graph)).is_err());
+        let result = init_item(&used, Some(&graph));
+        assert!(
+            matches!(&result, Err(InitError::DuplicateId { id, .. }) if id == "REQ-001"),
+            "{result:?}"
+        );
         assert!(!dir.path().join("other.md").exists());
     }
 
@@ -862,7 +869,32 @@ mod tests {
             ..NewItem::default()
         };
 
-        assert!(init_item(&new, None).is_err());
+        let result = init_item(&new, None);
+        assert!(
+            matches!(&result, Err(InitError::UnknownType { type_id }) if type_id == "nosuch"),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn init_item_rejects_file_with_frontmatter() {
+        install_test_model();
+        let dir = write_files(&[("req.md", REQ_001)]);
+        let file = dir.path().join("req.md");
+        let new = NewItem {
+            type_id: "requirement".to_string(),
+            file: file.clone(),
+            id: Some("REQ-002".to_string()),
+            ..NewItem::default()
+        };
+
+        let result = init_item(&new, None);
+
+        assert!(
+            matches!(&result, Err(InitError::FrontmatterExists { file: f }) if *f == file),
+            "{result:?}"
+        );
+        assert_eq!(fs::read_to_string(&file).unwrap(), REQ_001);
     }
 
     const COMMENTED: &str = "---\nid: \"REQ-001\"  # 行末のコメント\ntype: requirement\n# 列 0 のコメント\nname: '要件'\nstatus: draft\n---\n# 本文\n";

@@ -1,8 +1,6 @@
 //! frontmatter の層。frontmatter を YAML として読んで OKF のキーとすべてのキーの名前を返し、
 //! `generated` と `verified` の entry の文字列を作る。区切りの切り出しは sara-core を呼ぶモジュールに任せる。
 
-use std::fmt;
-
 use serde_yaml::Value;
 
 use crate::sara::{self, BlockError};
@@ -19,40 +17,22 @@ pub struct Frontmatter {
 }
 
 /// frontmatter を読めなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum FrontmatterError {
-    /// 先頭の空白を除いて `---` で始まるが、1 行目が前後の空白を除いて `---` だけの行でない。
-    MisplacedOpening,
-    /// 開きの `---` のあとに閉じの `---` が無い。
-    Unclosed,
-    /// 区切りの中を YAML として解析できない、またはトップレベルが mapping でない。
+    /// frontmatter の YAML の部分を切り出せない。
+    #[error(transparent)]
+    Block(#[from] BlockError),
+    /// 区切りの中を YAML として解析できない。
+    #[error("cannot read the frontmatter as YAML: {message}")]
     Yaml { message: String },
-    /// 区切りの切り出しで、sara-core が上の 2 つの区切りの誤りのほかの誤りを返した。
-    Extract { message: String },
+    /// YAML としては読めたが、トップレベルが mapping でない。
+    #[error("cannot read the frontmatter as YAML: the top level is not a mapping")]
+    NotMapping,
 }
-
-impl fmt::Display for FrontmatterError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::MisplacedOpening => {
-                f.write_str("the opening `---` of the frontmatter is not alone on the first line")
-            }
-            Self::Unclosed => f.write_str("the closing `---` of the frontmatter is missing"),
-            Self::Yaml { message } => write!(f, "cannot read the frontmatter as YAML: {message}"),
-            Self::Extract { message } => write!(f, "cannot extract the frontmatter: {message}"),
-        }
-    }
-}
-
-impl std::error::Error for FrontmatterError {}
 
 /// 文書の frontmatter を読む。frontmatter の無い文書は、キーを 1 つも持たない結果を返す。
 pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
-    let block = sara::frontmatter_block(content).map_err(|e| match e {
-        BlockError::MisplacedOpening => FrontmatterError::MisplacedOpening,
-        BlockError::Unclosed => FrontmatterError::Unclosed,
-        BlockError::Other { message } => FrontmatterError::Extract { message },
-    })?;
+    let block = sara::frontmatter_block(content)?;
     let Some(yaml) = block else {
         return Ok(Frontmatter::default());
     };
@@ -62,11 +42,7 @@ pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
     let mapping = match value {
         Value::Null => return Ok(Frontmatter::default()),
         Value::Mapping(mapping) => mapping,
-        _ => {
-            return Err(FrontmatterError::Yaml {
-                message: "the top level is not a mapping".to_string(),
-            });
-        }
+        _ => return Err(FrontmatterError::NotMapping),
     };
     let mut fm = Frontmatter::default();
     for (key, value) in mapping {
@@ -149,8 +125,11 @@ mod tests {
 
     #[test]
     fn read_distinguishes_misplaced_opening_and_unclosed() {
-        assert_eq!(read(UNCLOSED), Err(FrontmatterError::Unclosed));
-        assert_eq!(read(LEADING_BLANK), Err(FrontmatterError::MisplacedOpening));
+        assert_eq!(read(UNCLOSED), Err(BlockError::Unclosed.into()));
+        assert_eq!(
+            read(LEADING_BLANK),
+            Err(BlockError::MisplacedOpening.into())
+        );
         assert_eq!(read(SPACED).unwrap().keys, ["id"]);
     }
 
@@ -203,12 +182,29 @@ mod tests {
     }
 
     #[test]
+    fn read_rejects_top_level_that_is_not_a_mapping() {
+        assert_eq!(
+            read("---\n- REQ-001\n---\n"),
+            Err(FrontmatterError::NotMapping)
+        );
+        assert_eq!(
+            FrontmatterError::NotMapping.to_string(),
+            "cannot read the frontmatter as YAML: the top level is not a mapping"
+        );
+    }
+
+    #[test]
+    fn other_block_error_names_the_extraction() {
+        let error = FrontmatterError::from(BlockError::Other {
+            message: "reason".to_string(),
+        });
+
+        assert_eq!(error.to_string(), "cannot extract the frontmatter: reason");
+    }
+
+    #[test]
     fn read_rejects_unreadable_yaml() {
-        for content in [
-            "---\nid: [\n---\n",
-            "---\n- REQ-001\n---\n",
-            "---\nid: a\nid: b\n---\n",
-        ] {
+        for content in ["---\nid: [\n---\n", "---\nid: a\nid: b\n---\n"] {
             let result = read(content);
 
             assert!(
@@ -216,7 +212,7 @@ mod tests {
                 "{content:?}: {result:?}"
             );
         }
-        assert_eq!(read(UNCLOSED), Err(FrontmatterError::Unclosed));
+        assert_eq!(read(UNCLOSED), Err(BlockError::Unclosed.into()));
     }
 
     #[test]

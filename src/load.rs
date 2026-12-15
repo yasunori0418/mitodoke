@@ -1,11 +1,10 @@
 //! 読み込みを 1 つにまとめるモジュール。sara-core を呼ぶモジュールの走査と検証の結果に、
 //! frontmatter の層が読んだ結果を合わせ、サブコマンドが使う 1 つの読み込みの結果を作る。
 
-use std::fmt;
 use std::path::{Path, PathBuf};
 
 use crate::frontmatter::{self, Frontmatter};
-use crate::sara::{self, Doc, DocGraph, Finding, ModelError, SaraFailure, Skipped};
+use crate::sara::{self, Doc, DocGraph, Finding, GraphError, ModelError, Skipped};
 
 /// 1 つの読み込みの結果。
 #[derive(Debug)]
@@ -40,35 +39,19 @@ impl Skipped {
 }
 
 /// 読み込みの誤り。
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum LoadError {
-    /// モデルのファイルを読めない、またはモデルとして解釈できない。
-    UnreadableModel { message: String },
-    /// モデルの install に失敗した。同じプロセスでの 2 度目の install を含む。
-    InstallFailed { message: String },
+    /// モデルを読めない、または install に失敗した。
+    #[error(transparent)]
+    Model(#[from] ModelError),
     /// 検証が、指摘でない sara-core の誤りを返した。
-    Internal(SaraFailure),
+    #[error(transparent)]
+    Internal(#[from] GraphError),
 }
-
-impl fmt::Display for LoadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::UnreadableModel { message } | Self::InstallFailed { message } => {
-                f.write_str(message)
-            }
-            Self::Internal(failure) => failure.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for LoadError {}
 
 /// モデルを install してから、走査の根の列を読み込む。
 pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
-    sara::install_model(model).map_err(|e| match e {
-        ModelError::Unreadable { message } => LoadError::UnreadableModel { message },
-        ModelError::InstallFailed { message } => LoadError::InstallFailed { message },
-    })?;
+    sara::install_model(model)?;
     load_installed(roots)
 }
 
@@ -104,7 +87,7 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
             frontmatter: result.ok(),
         })
         .collect();
-    let report = sara::check(&scan).map_err(LoadError::Internal)?;
+    let report = sara::check(&scan)?;
     Ok(Loaded {
         docs,
         skipped,
@@ -136,8 +119,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::frontmatter::FrontmatterError;
-    use crate::sara::SaraKind;
+    use crate::sara::{BlockError, SaraKind};
     use crate::testutil::install_test_model;
 
     const REQ_001: &str =
@@ -216,7 +198,7 @@ mod tests {
         let sara_reason = &sara::scan(&[dir.path().to_path_buf()]).skipped[0].reason;
         assert_eq!(
             loaded.skipped[0].reason,
-            format!("{sara_reason} ({})", FrontmatterError::Unclosed)
+            format!("{sara_reason} ({})", BlockError::Unclosed)
         );
     }
 
@@ -337,7 +319,21 @@ mod tests {
         let result = load(&dir.path().join("missing.yaml"), &[]);
 
         assert!(
-            matches!(result, Err(LoadError::UnreadableModel { .. })),
+            matches!(result, Err(LoadError::Model(ModelError::Read { .. }))),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn load_reports_invalid_model() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("model.yaml");
+        fs::write(&path, "item_types: [\n").unwrap();
+
+        let result = load(&path, &[]);
+
+        assert!(
+            matches!(result, Err(LoadError::Model(ModelError::Invalid { .. }))),
             "{result:?}"
         );
     }
@@ -349,7 +345,10 @@ mod tests {
         let result = load(path, &[]);
 
         assert!(
-            matches!(result, Err(LoadError::InstallFailed { .. })),
+            matches!(
+                result,
+                Err(LoadError::Model(ModelError::InstallFailed { .. }))
+            ),
             "{result:?}"
         );
     }

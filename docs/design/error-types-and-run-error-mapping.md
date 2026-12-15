@@ -1,0 +1,101 @@
+---
+id: "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
+type: design
+name: "誤りの型の書き方と、入力や環境の誤りへの写し"
+description: "誤りの型を thiserror の derive で書き、自分の誤りの型を入れ子で持ち、入力や環境の誤りへの写しをサブコマンドに共通の 1 か所に誤りの型ごとに書く規則と、誤りの variant から共通コードへの表を決める"
+section: product-scope
+status: stable
+satisfies:
+  - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
+  - "REQ-0abd8c28-b3ef-46ee-b111-bd5bd38e4e89"
+depends_on:
+  - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
+generated:
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-15T01:56:37+09:00"
+---
+# 誤りの型の書き方と、入力や環境の誤りへの写し
+
+## 設計
+
+CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunError`）と共通コードへの写しを決める。モジュールの
+役割と依存の向きは [CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が
+持つ。モジュールごとの公開の関数と誤りの型の表は、モジュールの表を持つ設計が持ち、この設計の規則に従う。
+
+### 誤りの型の書き方
+
+- 誤りの型は thiserror の derive で書く。誤りの文は `#[error(...)]`、原因は `#[source]`、下の層の誤りからの
+  変換は `#[from]` で、型の定義の場所に書く。`Display` と `std::error::Error` を手で実装しない
+- 型を消す誤りの扱いを使わない。`anyhow` などの型を消す crate を使わず、`Box<dyn Error>` を公開の関数の戻り値に
+  しない。公開の関数が返す誤りは、どれも自分の具体の誤りの型にする
+- 誤りの型の名前は `Error` で終える
+- 誤りの型は、それを返す関数と同じモジュールに置く。誤りの型を 1 つのファイルに集めない
+
+### 原因の持ち方
+
+- 自分の誤りの型は、上の層の誤りの型の variant に入れ子で持ち、`#[from]` か `#[source]` を付ける。呼び出し元は
+  上の層の variant を match して、下の層の誤りを取り出す
+- 外の crate（sara-core・serde_yaml・chrono・usage-rs・outturn）の誤りは型のまま持たない。包むモジュールの境界で、
+  文字列にするか、自分の variant の区別だけを残す
+- std の `io::Error` は `#[source]` で型のまま持つ
+- 呼び出し元が区別したい原因は、variant を増やして表す。呼び出し元に文字列の中身で原因を読み分けさせない
+
+### 誤りの文
+
+- `Display` の文は、それだけで診断の 1 行になる文にする
+- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す
+- `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
+- 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
+  frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
+  `read` が返す文を、入れ子にする前と同じに保つ
+- 新しい variant の文は英語で書き、パスを持つ variant はそのパスを名指す
+
+### 入力や環境の誤りへの写し
+
+各モジュールの誤りから `RunError` への写しは、`src/cli.rs` の 1 か所に、誤りの型ごとの `From<…> for RunError`
+として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。例外は、原因のファイルの
+パスを自分で持たない誤りの型である。
+
+- 今ある写しは、`ConfigError` と `LoadError` の 2 つである。ほかの誤りの型の写しは、その型を使うサブコマンドを
+  作るときに同じ場所へ加える
+- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
+  では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す
+- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない
+- 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
+  増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
+- `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
+  `ModelError::Invalid`・`PatchError` に写す箇所には、wildcard の腕やまとめた写しを置いてよい。`io::ErrorKind` は列挙を閉じていない
+
+### `io::ErrorKind` から共通コードを選ぶ規則
+
+`io::Error` を持つ variant の共通コードは、`io::ErrorKind` から選ぶ。選ぶ関数は `src/cli.rs` に非公開で 1 つ
+置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。
+
+| `io::ErrorKind` | 共通コード |
+|---|---|
+| `NotFound` | `E_NOTFOUND` |
+| `PermissionDenied` | `E_PERMISSION` |
+| ほかの種類 | `E_IO` |
+
+### variant から共通コードへの表
+
+| 誤り | 共通コード |
+|---|---|
+| `ConfigError::NotFound` | `E_NOTFOUND` |
+| `LoadError::Model` の `ModelError::Read`（モデルのファイルを読めない） | `io::ErrorKind` から選ぶ |
+| `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
+| `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
+| `LoadError::Internal`（検証が指摘でない sara-core の誤りを返した） | `E_INTERNAL` |
+
+## 出典
+
+根拠の決定は次の ADR が持つ。
+
+- [誤りの型を thiserror の derive で書く](../adr/error-types-derived-with-thiserror.md)
+- [型を消す誤りの扱いを使わず、公開の関数は具体の誤りの型を返す](../adr/concrete-error-types-without-type-erasure.md)
+- [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](../adr/own-error-types-nested-in-upper-layer-errors.md)
+- [外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ](../adr/foreign-crate-errors-stringified-at-wrapping-module-boundary.md)
+- [誤りの文は、それだけで診断の 1 行になる文にする](../adr/error-message-self-contained-as-one-line-diagnostic.md)
+- [誤りの型の名前を Error で終える](../adr/error-type-names-end-with-error.md)
+- [誤りの型は、返す関数と同じモジュールに置く](../adr/error-types-placed-with-returning-function.md)
+- [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
