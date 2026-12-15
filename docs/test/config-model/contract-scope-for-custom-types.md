@@ -46,4 +46,5 @@ test_condition が拾う。独自の relation で再確認待ちを伝播させ�
 [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](../../requirements/inspection-scope-for-custom-types.md)
 の 2 つの区分から取った。組み込みの名前を条件に持たない契約は item の型によらず働くので、その規則では
 item の型を問わない。この規則の test_case は、独自の型の item に契約が働くことを必ず含める。型と置き場所の
-一致は、この規則の test_case の 1 つとして展開する。
+一致は、この規則の test_case の 1 つとして展開する。`status`・`stale_after`・`section` は組み込みのフィールドに
+数えないので、これらの名前だけを条件に持つ契約もこの規則に入る。

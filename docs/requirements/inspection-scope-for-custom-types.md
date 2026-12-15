@@ -25,8 +25,12 @@ mitodoke の検査は、独自の型の item に及ぶかどうかで次の 2 �
 - 組み込みの型だけに働かせる: 組み込みの型・relation・フィールドの名前を条件に持つ契約
 - 独自の型を含むすべての型に働かせる: それ以外の契約
 
+組み込みのフィールドは、組み込みの型の定義が持つフィールドのうち、`status`・`stale_after`・`section` を除いたものを
+指す。この 3 つは mitodoke が独自の型にも生成するので、これらの名前だけを条件に持つ契約は、独自の型の item にも働く。
+
 ## 出典
 
 根拠の決定は次の ADR が持つ。
 
 - [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](../adr/builtin-only-contracts-closed-by-rule.md)
+- [組み込みのフィールドは status・stale_after・section を除いたものを指し、この 3 つは mitodoke が独自の型にも生成する](../adr/builtin-fields-exclude-status-stale-after-and-section.md)
