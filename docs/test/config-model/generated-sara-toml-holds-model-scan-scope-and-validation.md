@@ -29,7 +29,7 @@ verified:
 - `model_schema` が、同じ設定から生成した model.yaml を指す
 - `repositories.paths` が、走査の範囲と一致する。走査の範囲は
   [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../../requirements/type-locations-in-config.md)
-  のとおり、設定が持つ型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つである
+  のとおり、設定が持つ型ごとの置き場所とテストの置き場所 `docs/test/` のすべてを含む最も深いディレクトリ 1 つである
 - `validation` の設定のもとで、`sara check` の合否が `check` の構造の契約「`sara check`」の合否と同じになる
 
 これら 3 つ以外の設定を持たないことも確かめる。
