@@ -30,7 +30,7 @@ generated:
 設定ファイル `mitodoke.yaml` のキーと、設定のモジュール（`src/config.rs`）が設定を読んで検証する手順を決める。モジュールの
 役割と依存の向きは [CLI のモジュールを役割で分け、依存の向きを決める](module-roles-and-dependency-direction.md) が、
 設定ファイルを探す `locate` は [サブコマンドが共通に使うモジュールが外へ公開する関数と型](cli-common-module-surface.md) が持つ。
-この設計の表に無い関数と型は、モジュールの外へ公開しない。
+この設計の表に無い関数と型は、ほかの設計の公開の項目の表にあるものを除き、モジュールの外へ公開しない。
 
 ### キーの一覧
 
@@ -65,7 +65,7 @@ generated:
 | `sections` | `risk` を書く、モデルに無い型を書く、空の `value`、同じ型の中で重なる `value`、空の `heading` | 不正な設定 |
 | `term_languages` | 英小文字・数字・アンダースコアのほかの文字を含む値、重なる値 | 不正な設定 |
 | `stale_after_days` | モデルに無い型を書く、0 以下か整数でない値 | 不正な設定 |
-| `risk_matrix` | 同じ軸を 2 回名指す、`level` を軸に名指す、risk のフィールドでない軸、値の集合が low・medium・high でないフィールドの軸、`likelihood` か `impact` が無い、行の値の数が軸の数より 1 多くない、low・medium・high でない値、同じ組を 2 回並べる、組が欠ける | 不正な設定（`likelihood`・`impact`・`level` の値の集合を変えるものは組み込みの定義の変更） |
+| `risk_matrix` | 同じ軸を 2 回名指す、`level` を軸に名指す、risk のフィールドでない軸、値の集合が low・medium・high でないフィールドの軸、`likelihood` か `impact` が無い、行の値の数が軸の数より 1 多くない、low・medium・high でない値、同じ組を 2 回並べる、組が欠ける | 不正な設定 |
 | `custom.item_types` | 同じ `id` が 2 つ、組み込みの型か別の独自の型と同じ `prefix`、独自の型に使えない名前のフィールド、同じ型に同じ名前のフィールドが 2 つ | 不正な設定 |
 | `custom.item_types`（組み込みの型と同じ `id`） | `fields` と `allowed_targets` のほかの属性を書く（値が同じでも）、使えない名前のフィールドを加える、組み込みの relation の張り先を加える、`direction` が `upstream` でない relation を加える、張り先に組み込みの型を含む relation を加える | 組み込みの定義の変更 |
 | `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
@@ -88,7 +88,7 @@ generated:
 ### 読み込みと検証のステップ
 
 `read` は、ファイルを読んでから `parse` を呼ぶ。`parse` は、次のステップの関数を `Result` の `and_then` でつなぐだけにする。
-各ステップは `fn(Config) -> Result<Config, Problem>` の形で、違反を見つけたら `Err` を返し、無ければ受けた設定を返す。
+4 番目からのステップは `fn(Config) -> Result<Config, Problem>` の形で、違反を見つけたら `Err` を返し、無ければ受けた設定を返す。
 設定を書き換えるのは、パスを畳むステップと空の列を除くステップだけにする。誤りは最初に見つけた 1 つだけを返す。
 
 | 順 | ステップ | 確かめること |
