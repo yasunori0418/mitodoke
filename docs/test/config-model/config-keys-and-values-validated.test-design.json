@@ -21,7 +21,7 @@
           "valid": false
         },
         {
-          "name": "必須のキーを欠く",
+          "name": "置き場所のキーを欠く",
           "valid": false
         },
         {
@@ -35,6 +35,14 @@
         {
           "name": "YAML のキーが重なる",
           "valid": false
+        },
+        {
+          "name": "YAML として読めない",
+          "valid": false
+        },
+        {
+          "name": "値の型が違う",
+          "valid": false
         }
       ]
     },
@@ -43,6 +51,10 @@
       "classes": [
         {
           "name": "組み込みの 10 型と独自の型の置き場所を持つ",
+          "valid": true
+        },
+        {
+          "name": "docs/testing のように docs/test と先頭の文字列だけが同じパス",
           "valid": true
         },
         {
@@ -92,6 +104,10 @@
         },
         {
           "name": "モデルに無い型を書く",
+          "valid": false
+        },
+        {
+          "name": "risk かモデルに無い型を、空の列で書く",
           "valid": false
         },
         {
@@ -163,6 +179,27 @@
         },
         {
           "name": "組み込みの型と同じ prefix",
+          "valid": false
+        },
+        {
+          "name": "別の独自の型と同じ prefix",
+          "valid": false
+        },
+        {
+          "name": "同じ型に同じ名前のフィールドが 2 つ",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "独自の relation の定義",
+      "classes": [
+        {
+          "name": "id が重ならない",
+          "valid": true
+        },
+        {
+          "name": "同じ id の relation が 2 つ",
           "valid": false
         }
       ]
