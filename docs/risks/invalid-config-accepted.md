@@ -41,8 +41,8 @@ verified:
 - [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../requirements/test-categories-from-config.md):
   空の一覧、同じ値を 2 回持つ一覧、ディレクトリの名前 1 つとして使えない値を持つ一覧のような、区分の一覧の
   誤り
-- [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` の
-  書き方として成り立たない独自の定義
+- [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): 組み込む版の sara-core が
+  model.yaml として受け付けない独自の定義
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
   `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
 - [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md):
