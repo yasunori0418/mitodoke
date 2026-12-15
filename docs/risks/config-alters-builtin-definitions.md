@@ -34,8 +34,8 @@ verified:
 
 - [組み込みの定義は設定で削除も変更もできない](../requirements/builtin-definitions-immutable.md):
   設定が組み込みの型の relation やフィールドを削除または変更できるか、組み込みの relation の張り先への
-  独自の型の追加、張り先に組み込みの型を含む relation の追加、組み込みのフィールドや OKF のキーと同じ名前の
-  フィールドの追加が通る
+  独自の型の追加、張り先に組み込みの型を含む relation か `direction` が `upstream` でない relation の追加、
+  要件が変更に当たると定めた名前のフィールドの追加が通る
 - [組み込みの型は 12 型で、すべて必須とする](../requirements/twelve-builtin-types.md): 設定で組み込みの型を
   選ぶか外せる
 - [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](../requirements/risk-matrix-configuration.md):
@@ -51,7 +51,7 @@ verified:
 ## 実現性
 
 likelihood は medium とした。変わりやすさは低い。規則は組み込みの定義を変えさせないという 1 つの禁止と、
-許す追加（独自のフィールドと、張り先が独自の型だけの独自の relation）の範囲からなる。見逃しやすさは高い。設定ファイルを読む処理がまだ無く、
+許す追加（独自のフィールドと、張り先が独自の型だけで `direction` が `upstream` の独自の relation）の範囲からなる。見逃しやすさは高い。設定ファイルを読む処理がまだ無く、
 写した契約テストはどれも設定による組み込みの定義の変更を確かめていない。
 
 impact は medium とした。変更された定義での検査は出荷物の誤動作だが、設定を直して再実行すれば回復できる。
