@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:56:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:19+09:00"
 ---
 # 誤りの文は、それだけで診断の 1 行になる文にする
 
