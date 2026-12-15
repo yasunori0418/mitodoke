@@ -21,6 +21,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:44:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:18:49+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 
