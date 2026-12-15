@@ -13,6 +13,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T20:14:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:17:57+09:00"
 ---
 
 # outturn のモジュールの単体のテスト
