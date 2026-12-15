@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:23:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:17+09:00"
 ---
 # 設定ファイルの絶対パスはリンクを解決せずに作る
 

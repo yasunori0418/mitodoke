@@ -14,6 +14,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T21:38:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:17:50+09:00"
 ---
 
 # サブコマンドに共通の引数の読み取りの受け入れテスト

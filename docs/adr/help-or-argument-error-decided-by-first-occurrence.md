@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:37:47+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:30+09:00"
 ---
 # 使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す
 

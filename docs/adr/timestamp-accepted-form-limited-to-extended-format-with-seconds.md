@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:45:02+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:37+09:00"
 ---
 # 受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る
 

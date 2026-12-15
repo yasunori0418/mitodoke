@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:43:07+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:32+09:00"
 ---
 # 自分の誤りの型は、上の層の誤りの型に入れ子で持つ
 

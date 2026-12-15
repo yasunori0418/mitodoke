@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:53:14+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:35+09:00"
 ---
 # 入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く
 

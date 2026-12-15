@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T18:15:52+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:28+09:00"
 ---
 # frontmatter の区切りの切り出しを sara-core に委ね、frontmatter の層は sara-core を呼ぶモジュールの関数を呼ぶ
 

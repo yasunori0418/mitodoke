@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T21:31:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:10+09:00"
 ---
 # 受け入れテストを統合テストとして置き、ビルドの check で流す
 

@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:42:55+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:15+09:00"
 ---
 # 型を消す誤りの扱いを使わず、公開の関数は具体の誤りの型を返す
 

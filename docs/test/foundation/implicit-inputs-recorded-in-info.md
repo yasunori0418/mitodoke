@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:45:07+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:20:45+09:00"
 ---
 
 # エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する

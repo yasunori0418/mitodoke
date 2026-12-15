@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:43:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:21+09:00"
 ---
 # 誤りの型の名前を Error で終える
 
