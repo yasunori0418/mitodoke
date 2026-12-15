@@ -24,7 +24,8 @@ verified:
 
 `mitodoke.yaml` に書いた独自の型・relation・フィールドの定義を、sara の model.yaml として成り立つかどうかの
 境で受け付けるか拒むかが分かれることを確かめる。独自の relation ごとの再確認待ちの伝播の宣言を受け付けて
-読み取り、`direction` が `upstream` でない relation への宣言を拒むことも確かめる。
+読み取り、`direction` が `upstream` でない relation、組み込みの relation、設定が定義していない relation への宣言を
+拒むことも確かめる。
 [設定ファイルは YAML の mitodoke.yaml とする](../../requirements/config-file-format.md) は、独自の定義を、
 mitodoke が組み込む版の sara-core が model.yaml として受け付ける書き方（YAML のタグ、アンカー、エイリアスを
 含む）のすべてで書けることと、不正な設定を exit code 2 で拒むことを求める。

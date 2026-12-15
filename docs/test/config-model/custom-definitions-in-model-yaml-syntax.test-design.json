@@ -32,7 +32,9 @@
       "classes": [
         { "name": "宣言しない", "valid": true },
         { "name": "direction が upstream の relation に伝播させると宣言する", "valid": true },
-        { "name": "direction が downstream か peer の relation に伝播を宣言する", "valid": false }
+        { "name": "direction が downstream か peer の relation に伝播を宣言する", "valid": false },
+        { "name": "組み込みの relation に伝播を宣言する", "valid": false },
+        { "name": "独自の定義に無い relation に伝播を宣言する", "valid": false }
       ]
     }
   ]
