@@ -14,6 +14,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-14T19:41:56+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:17:44+09:00"
 ---
 
 # 時刻のモジュールの単体のテスト
