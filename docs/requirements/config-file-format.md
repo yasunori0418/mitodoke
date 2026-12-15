@@ -27,6 +27,8 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
 - 「書き方のすべて」の正本は、組み込む版の sara-core である。書き方の一覧は要件に持たない
 - フィールドの型を表す `field_type: !enum` と `!list text`、YAML のアンカーとエイリアスもこの書き方に
   含まれる
+- 組み込みの型への追加だけは例外で、組み込みの型と同じ型の定義に、加えるフィールドと張れる relation だけを書く。
+  この定義は sara の model.yaml の型の定義としては成り立たないので、mitodoke が先に取り出して組み込みの定義に重ねる
 
 設定ファイルを読むすべてのサブコマンドは、読むときに設定を検証する。不正な設定と、組み込みの定義を変える
 設定は、処理を始める前に exit code 2 で拒む。
@@ -48,3 +50,4 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
 - [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](../adr/config-notation-follows-embedded-sara-core.md)
 - [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
 - [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](../adr/empty-optional-keys-and-value-rules-for-languages-and-intervals.md)
+- [組み込みの型への追加は同じ id の項目に fields と allowed_targets だけを書き、mitodoke が取り出して組み込みの定義に重ねる](../adr/builtin-type-additions-under-same-id-fields-and-targets-only.md)
