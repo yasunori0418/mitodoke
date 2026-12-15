@@ -16,7 +16,7 @@ references:
   - "ADR-e5a7ce60-d40f-4034-ad37-5292830aa2fa"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T07:23:19+09:00"
+  at: "2026-12-16T07:24:42+09:00"
 ---
 # section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む
 

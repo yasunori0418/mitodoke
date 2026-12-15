@@ -15,7 +15,7 @@ references:
   - "ADR-08714a6d-aa8c-40df-8d09-553879930a59"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T07:23:03+09:00"
+  at: "2026-12-16T07:24:42+09:00"
 ---
 # stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く
 
