@@ -31,7 +31,8 @@ verified:
   `description` のフィールドを書く設定は、不正な設定として拒む
 - 組み込みの型と同じ型の定義に、加えるフィールドと張れる relation のほかの属性を書くことは、値が組み込みの定義と
   同じでも変更に当たる
-- 組み込みの型に加えてよい relation は、張り先（`allowed_targets`）が独自の型だけの、独自の relation に限る
+- 組み込みの型に加えてよい relation は、張り先（`allowed_targets`）が独自の型だけで、`direction` が `upstream` の、
+  独自の relation に限る。独自の型が組み込みの relation で組み込みの型へ張る定義は、変更に当たらない
 - 組み込みの relation の張り先に独自の型を加えることは、変更に当たる
 - 張り先に組み込みの型を含む relation を加えることは、独自の型と組み込みの型が混ざる場合も含めて、変更に
   当たる
@@ -48,3 +49,4 @@ verified:
 - [組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る](../adr/builtin-types-gain-only-custom-relations-to-custom-types.md)
 - [組み込みの型への追加は同じ id の項目に fields と allowed_targets だけを書き、mitodoke が取り出して組み込みの定義に重ねる](../adr/builtin-type-additions-under-same-id-fields-and-targets-only.md)
 - [独自のフィールドに使えない名前の一覧を、組み込みの型への追加と独自の型の定義の両方に当てる](../adr/reserved-field-names-rejected-on-all-types.md)
+- [組み込みの型に加えてよい独自の relation を、direction が upstream のものに限る](../adr/builtin-types-gain-only-upstream-custom-relations.md)
