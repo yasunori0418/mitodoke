@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-15T01:43:58+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-15T20:21:24+09:00"
 ---
 # 誤りの型は、返す関数と同じモジュールに置く
 
