@@ -159,3 +159,4 @@ generated:
 - [区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む](../adr/test-category-list-required.md)
 - [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](../adr/section-field-generated-only-for-types-with-values.md)
 - [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](../adr/empty-optional-keys-and-value-rules-for-languages-and-intervals.md)
+- [導出表は軸の名前の列と値の組の行で書き、表が risk の独自のフィールドを名指すことを軸の追加の宣言にする](../adr/risk-matrix-axes-declared-by-naming-in-table.md)
