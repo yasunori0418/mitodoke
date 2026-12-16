@@ -6,8 +6,7 @@
       "classes": [
         { "name": "導出表が無く、軸を追加していない", "valid": true },
         { "name": "導出表があり、軸を追加していない", "valid": true },
-        { "name": "導出表があり、軸を追加している", "valid": true },
-        { "name": "導出表が無く、軸を追加している", "valid": false }
+        { "name": "導出表があり、軸を追加している", "valid": true }
       ]
     },
     {
@@ -15,9 +14,9 @@
       "classes": [
         { "name": "likelihood と impact と、追加した軸のすべてを持つ", "valid": true },
         { "name": "likelihood か impact を欠く", "valid": false },
-        { "name": "追加した軸を欠く", "valid": false },
         { "name": "risk のフィールドに無い軸を名指す", "valid": false },
-        { "name": "同じ軸を 2 回以上名指す", "valid": false }
+        { "name": "同じ軸を 2 回以上名指す", "valid": false },
+        { "name": "level を軸に名指す", "valid": false }
       ]
     },
     {
@@ -25,7 +24,8 @@
       "classes": [
         { "name": "すべての組をちょうど 1 回ずつ対応させる", "valid": true },
         { "name": "組が欠ける", "valid": false },
-        { "name": "同じ組を 2 回以上対応させる", "valid": false }
+        { "name": "同じ組を 2 回以上対応させる", "valid": false },
+        { "name": "行の値の数が軸の数より 1 多くない", "valid": false }
       ]
     },
     {

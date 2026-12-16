@@ -1,0 +1,212 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "キーの有無と全体の形",
+      "classes": [
+        {
+          "name": "必須のキーだけを持つ",
+          "valid": true
+        },
+        {
+          "name": "省けるキーをすべて持つ",
+          "valid": true
+        },
+        {
+          "name": "省けるキーを空の値で持つ",
+          "valid": true
+        },
+        {
+          "name": "定めていないキーを持つ",
+          "valid": false
+        },
+        {
+          "name": "置き場所のキーを欠く",
+          "valid": false
+        },
+        {
+          "name": "区分の一覧のキーを欠く",
+          "valid": false
+        },
+        {
+          "name": "中身が空のファイル",
+          "valid": false
+        },
+        {
+          "name": "YAML のキーが重なる",
+          "valid": false
+        },
+        {
+          "name": "YAML として読めない",
+          "valid": false
+        },
+        {
+          "name": "値の型が違う",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "locations",
+      "classes": [
+        {
+          "name": "組み込みの 10 型と独自の型の置き場所を持つ",
+          "valid": true
+        },
+        {
+          "name": "docs/testing のように docs/test と先頭の文字列だけが同じパス",
+          "valid": true
+        },
+        {
+          "name": "組み込みの 10 型のどれかを欠く",
+          "valid": false
+        },
+        {
+          "name": "test_condition か test_case を書く",
+          "valid": false
+        },
+        {
+          "name": "モデルに無い型を書く",
+          "valid": false
+        },
+        {
+          "name": "空・絶対・.. を含むパス",
+          "valid": false
+        },
+        {
+          "name": "2 つの型で同じパス（. や末尾の / だけが違うパスを含む）",
+          "valid": false
+        },
+        {
+          "name": "docs/test かその下のパス",
+          "valid": false
+        },
+        {
+          "name": "別の型か docs/test の親になるパス",
+          "valid": false
+        },
+        {
+          "name": "空の title",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "sections",
+      "classes": [
+        {
+          "name": "値と見出しを持つ組み込みの型と独自の型",
+          "valid": true
+        },
+        {
+          "name": "risk を書く",
+          "valid": false
+        },
+        {
+          "name": "モデルに無い型を書く",
+          "valid": false
+        },
+        {
+          "name": "risk かモデルに無い型を、空の列で書く",
+          "valid": false
+        },
+        {
+          "name": "空の value",
+          "valid": false
+        },
+        {
+          "name": "同じ型の中で重なる value",
+          "valid": false
+        },
+        {
+          "name": "空の heading",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "term_languages",
+      "classes": [
+        {
+          "name": "英小文字・数字・アンダースコアの重ならない値",
+          "valid": true
+        },
+        {
+          "name": "空の文字列の値",
+          "valid": false
+        },
+        {
+          "name": "ほかの文字を含む値",
+          "valid": false
+        },
+        {
+          "name": "重なる値",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "stale_after_days",
+      "classes": [
+        {
+          "name": "モデルにある型に 1 以上の整数",
+          "valid": true
+        },
+        {
+          "name": "モデルに無い型",
+          "valid": false
+        },
+        {
+          "name": "0 以下の値",
+          "valid": false
+        },
+        {
+          "name": "整数でない値",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "独自の型の定義",
+      "classes": [
+        {
+          "name": "使えない名前の無いフィールド",
+          "valid": true
+        },
+        {
+          "name": "使えない名前のフィールド",
+          "valid": false
+        },
+        {
+          "name": "同じ id の型が 2 つ（組み込みの型への追加が 2 つある場合を含む）",
+          "valid": false
+        },
+        {
+          "name": "組み込みの型と同じ prefix",
+          "valid": false
+        },
+        {
+          "name": "別の独自の型と同じ prefix",
+          "valid": false
+        },
+        {
+          "name": "同じ型に同じ名前のフィールドが 2 つ",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "独自の relation の定義",
+      "classes": [
+        {
+          "name": "id が重ならない",
+          "valid": true
+        },
+        {
+          "name": "同じ id の relation が 2 つ",
+          "valid": false
+        }
+      ]
+    }
+  ]
+}

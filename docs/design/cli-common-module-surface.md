@@ -20,7 +20,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:44:57+09:00"
+  at: "2026-12-16T09:25:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -65,11 +65,15 @@ derive、誤りの文面は、実装のときに決める。
 | `locate` | `working_dir: &Path`、`config: Option<&Path>` | `Result<ConfigFile, ConfigError>` |
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
-| `ConfigError` | なし | variant は `NotFound { path }` の 1 つ |
+| `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom` を持つ |
+| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
+| `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
 
 `locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
 探さない。選んだパスが通常のファイルとして無ければ `NotFound` を返す。ディレクトリを指したときと、権限が無くて
-調べられないときも `NotFound` にする。設定ファイルの中身は読まない。
+調べられないときも `NotFound` にする。`locate` は設定ファイルの中身を読まない。中身を読んで検証するのは `read` で、
+規則は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ。
 
 絶対パスは、作業ディレクトリと渡されたパスをつなぎ、`.` と `..` を文字の上で畳んで作る。シンボリックリンクは
 解決しない。`relative` は、設定ファイルのあるディレクトリの外のパスに `None` を返し、`..` で始まる相対パスを
@@ -270,3 +274,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
+- [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)

@@ -16,7 +16,7 @@ threatens:
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:55+09:00"
+  at: "2026-12-16T09:25:40+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:03+09:00"
@@ -30,8 +30,8 @@ verified:
 適用先の製品が独自の型・relation・フィールドを定義したときに、mitodoke がそれを受け付けないか、扱う範囲を
 誤る懸念である。失敗の向きは次の 4 つある。
 
-- [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): sara の `model.yaml` が
-  受け付ける書き方（YAML のタグを含む）の一部を `mitodoke.yaml` に書けない
+- [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): 組み込む版の sara-core が
+  model.yaml として受け付ける書き方（YAML のタグ、アンカー、エイリアスを含む）の一部を `mitodoke.yaml` に書けない
 - [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](../requirements/inspection-scope-for-custom-types.md):
   組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):

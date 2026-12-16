@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:13+09:00"
+  at: "2026-12-16T09:25:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:08+09:00"
@@ -29,6 +29,7 @@ mitodoke は、再確認待ちの item を判定するとき、組み込みの 7
   item を上流とする
 - 伝播の宣言は、`direction` が `upstream` の relation にだけ書ける。`downstream` と `peer` の relation に
   伝播を宣言した設定は、不正な設定として exit code 2 で拒む
+- 組み込みの relation と、設定が定義していない relation に伝播を宣言した設定も、不正な設定として exit code 2 で拒む
 - 宣言していない独自の relation は、上流を向いていても再確認待ちを伝播させない
 
 ## 出典
@@ -37,3 +38,4 @@ mitodoke は、再確認待ちの item を判定するとき、組み込みの 7
 
 - [再確認待ちは、設定で宣言した独自の relation も辿る](../adr/custom-relations-declare-staleness-propagation.md)
 - [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](../adr/propagation-declared-only-on-upstream-custom-relations.md)
+- [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む](../adr/propagating-custom-relations-listed-at-top-level.md)

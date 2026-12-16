@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:56:37+09:00"
+  at: "2026-12-16T09:25:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
@@ -85,6 +85,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | 誤り | 共通コード |
 |---|---|
 | `ConfigError::NotFound` | `E_NOTFOUND` |
+| `ConfigError::Read`（設定ファイルを読めない） | `io::ErrorKind` から選ぶ |
+| `ConfigError::Invalid`（不正な設定） | `E_INPUT` |
+| `ConfigError::AltersBuiltin`（組み込みの定義を変える設定） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::Read`（モデルのファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
