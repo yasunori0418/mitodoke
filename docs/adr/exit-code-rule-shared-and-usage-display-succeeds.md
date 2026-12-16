@@ -15,7 +15,7 @@ supersedes:
   - "ADR-1065ece6-cd52-44a6-865c-184a064c7250"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:36:57+09:00"
+  at: "2026-12-16T10:50:02+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:12:57+09:00"

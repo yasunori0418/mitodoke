@@ -72,7 +72,6 @@
 * [verify は item ごとに、記録する・次へ進む・中断するを選ばせる](./verify-offers-record-skip-or-abort-per-item.md) - item を指定しない verify は、表示した item ごとに、確認を記録するか、記録せずに次へ進むか、対話を中断するかを人に選ばせる。記録せずに次へ進んだ item には何も書かず、コメントのエディタも開かない。 (stable)
 * [verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる](./verify-root-lists-ordered-by-file-name.md) - verify が起点に adr か ubiquitous_term を選んだときに出す item の一覧は、ファイル名の順（バイト順）に並べる。 (stable)
 * [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](./verify-starts-from-solution-adr-or-term.md) - item を指定しない verify は、はじめに、確認を始める型を solution・adr・ubiquitous_term の 3 つから人に選ばせる。 (stable)
-* [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](./verify-viewer-failure-keeps-records.md) - verify の対話の途中でビューアが失敗したときは、それまでの記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の、ただ 1 つの例外にする。 (stable)
 * [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](./verify-walk-targets-path-and-all-downstream.md) - item を指定しない verify は、根の solution から子の item を 1 段ずつ人に選ばせ、根から選んだ item までの経路と、選んだ item の下流のすべてを確認の対象にする。子の item は、再確認待ちの判定と同じ relation でたどる。 (stable)
 
 ## ADR と規範文の書き方
@@ -167,6 +166,7 @@
 * [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](./role-modules-with-writes-through-sara-core-module.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、frontmatter の書き込みを sara-core を呼ぶモジュールに置き、ライブラリとして公開しない。 (stable)
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
 * [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](./single-cli-with-subcommands.md) - 契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る (stable)
+* [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model の書き込みが途中で失敗したときは先に書いたファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 2 つだけにする。 (stable)
 
 ## モデルと設定
 
@@ -389,3 +389,4 @@
 * [用語を ubiquitous_term の item で管理する](./ubiquitous-term-type.md) - 用語の正名・避ける綴り・定義は、`CONTEXT.md`（日本語の長い定義）と `docs/glossary.md` / `docs/glossary.ja.md`（英日の短い定義）の 3 ファイルが重ねて持っていた。3 ファイルの同期は手作業で、語の数も定義の中身もすでに食い違っている。用語を 2 語足すだけで 5 ファイルを直す必要があった（#644）。 (deprecated)
 * [用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ](./ubiquitous-terms-listed-by-generated-index.md) - 用語は 1 語 1 ファイルの ubiquitous_term の item で管理し、語の一覧は `docs/ubiquitous-language/index.md` に生成して、`docs/glossary.md` と glossary-index の契約テストは廃止する (deprecated)
 * [宣言の無い frontmatter のキーを構造の契約の違反にする](./undeclared-frontmatter-keys-rejected.md) - sara の組み込みのキーでも、model で宣言されたフィールドや relation でもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、OKF のキーは違反にしない。 (deprecated)
+* [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](./verify-viewer-failure-keeps-records.md) - verify の対話の途中でビューアが失敗したときは、それまでの記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の、ただ 1 つの例外にする。 (deprecated)

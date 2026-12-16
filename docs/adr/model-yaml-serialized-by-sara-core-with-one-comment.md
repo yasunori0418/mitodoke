@@ -15,7 +15,7 @@ references:
   - "ADR-7d849821-e40a-40f1-a0c4-39382e8e03c6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:35:18+09:00"
+  at: "2026-12-16T10:50:02+09:00"
 ---
 # model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く
 

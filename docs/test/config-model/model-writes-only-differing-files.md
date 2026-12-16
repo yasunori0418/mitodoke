@@ -9,7 +9,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:35:24+09:00"
+  at: "2026-12-16T10:50:08+09:00"
 ---
 
 # model は --check が無いとき、生成した内容と違うファイルだけを書き、同じ内容のファイルを item にしない

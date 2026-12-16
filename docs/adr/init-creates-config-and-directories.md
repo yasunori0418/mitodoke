@@ -21,7 +21,7 @@ references:
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:35:18+09:00"
+  at: "2026-12-16T10:50:02+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:32:42+09:00"

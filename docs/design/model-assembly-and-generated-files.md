@@ -21,7 +21,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:35:21+09:00"
+  at: "2026-12-16T10:50:05+09:00"
 ---
 # 組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く
 
