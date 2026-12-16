@@ -34,6 +34,15 @@ mod frontmatter;
     test,
     allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
 )]
+mod generate;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+)]
+#[cfg_attr(
+    test,
+    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
+)]
 mod load;
 #[cfg_attr(
     not(test),
