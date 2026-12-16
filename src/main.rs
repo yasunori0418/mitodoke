@@ -1,3 +1,12 @@
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+)]
+#[cfg_attr(
+    test,
+    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
+)]
+mod builtin;
 mod cli;
 #[cfg_attr(
     not(test),
