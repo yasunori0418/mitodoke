@@ -1,5 +1,6 @@
 //! 設定のモジュール。読む設定ファイルを決め、設定ファイルのあるディレクトリからの相対パスを作る。
 
+use std::io;
 use std::path::{Component, Path, PathBuf};
 
 /// `--config` を省いたときに作業ディレクトリで読む設定ファイルの名前。
@@ -14,12 +15,22 @@ pub struct ConfigFile {
     pub dir: PathBuf,
 }
 
-/// 読む設定ファイルを決められなかった理由。
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+/// 設定ファイルを決められないか、読めないか、検証で拒んだ理由。パスは絶対パスである。
+#[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
-    /// 選んだパスに通常のファイルが無い。パスは絶対パスである。
+    /// 選んだパスに通常のファイルが無い。
     #[error("config file not found: {}", path.display())]
     NotFound { path: PathBuf },
+    /// 設定ファイルを読めない。
+    #[error("cannot read the config file {}: {source}", path.display())]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    /// YAML として読めないか、規則を破る設定である。
+    #[error("invalid config file {}: {message}", path.display())]
+    Invalid { path: PathBuf, message: String },
 }
 
 /// 読む設定ファイルを決める。`config` があればそのパス、無ければ作業ディレクトリの `mitodoke.yaml` を選ぶ。
@@ -77,8 +88,11 @@ mod tests {
         dir
     }
 
-    fn not_found(path: PathBuf) -> Result<ConfigFile, ConfigError> {
-        Err(ConfigError::NotFound { path })
+    fn assert_not_found(result: Result<ConfigFile, ConfigError>, expected: PathBuf) {
+        match result {
+            Err(ConfigError::NotFound { path }) => assert_eq!(path, expected),
+            other => panic!("NotFound でない: {other:?}"),
+        }
     }
 
     #[test]
@@ -120,7 +134,7 @@ mod tests {
         let root = tree(&["mitodoke.yaml", "work/doc.md"]);
         let work = root.path().join("work");
 
-        assert_eq!(locate(&work, None), not_found(work.join(FILE_NAME)));
+        assert_not_found(locate(&work, None), work.join(FILE_NAME));
     }
 
     #[test]
@@ -128,7 +142,7 @@ mod tests {
         let root = tree(&["work/doc.md"]);
         let work = root.path().join("work");
 
-        assert_eq!(locate(&work, None), not_found(work.join(FILE_NAME)));
+        assert_not_found(locate(&work, None), work.join(FILE_NAME));
     }
 
     #[test]
@@ -136,13 +150,10 @@ mod tests {
         let root = tree(&["mitodoke.yaml", "other/custom.yaml"]);
         let missing = root.path().join("other/missing.yaml");
 
-        assert_eq!(
-            locate(root.path(), Some(&missing)),
-            not_found(missing.clone())
-        );
-        assert_eq!(
+        assert_not_found(locate(root.path(), Some(&missing)), missing.clone());
+        assert_not_found(
             locate(root.path(), Some(Path::new("other"))),
-            not_found(root.path().join("other"))
+            root.path().join("other"),
         );
     }
 

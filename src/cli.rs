@@ -127,6 +127,8 @@ impl From<ConfigError> for RunError {
     fn from(error: ConfigError) -> Self {
         let code = match &error {
             ConfigError::NotFound { .. } => CommonCode::NotFound,
+            ConfigError::Read { source, .. } => code_of_io(source.kind()),
+            ConfigError::Invalid { .. } => CommonCode::Input,
         };
         RunError {
             code,
@@ -214,5 +216,35 @@ mod tests {
 
         assert_eq!(install.code, CommonCode::Internal);
         assert_eq!(graph.code, CommonCode::Internal);
+    }
+
+    #[test]
+    fn unreadable_config_file_maps_by_io_error_kind() {
+        for (kind, code) in [
+            (io::ErrorKind::NotFound, CommonCode::NotFound),
+            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
+            (io::ErrorKind::InvalidData, CommonCode::Io),
+        ] {
+            let error = RunError::from(ConfigError::Read {
+                path: PathBuf::from("/work/mitodoke.yaml"),
+                source: io::Error::from(kind),
+            });
+
+            assert_eq!(error.code, code, "{kind:?}");
+            assert!(error.message.contains("/work/mitodoke.yaml"), "{error:?}");
+            assert!(error.detail.is_empty());
+        }
+    }
+
+    #[test]
+    fn invalid_config_maps_to_input() {
+        let error = RunError::from(ConfigError::Invalid {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+            message: "x".to_string(),
+        });
+
+        assert_eq!(error.code, CommonCode::Input);
+        assert_eq!(error.message, "invalid config file /work/mitodoke.yaml: x");
+        assert!(error.detail.is_empty());
     }
 }
