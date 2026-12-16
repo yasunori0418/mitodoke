@@ -16,6 +16,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T21:32:20+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:53:48+09:00"
 ---
 
 # モデルの生成のモジュールの単体のテスト
