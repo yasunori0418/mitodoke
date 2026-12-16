@@ -102,6 +102,34 @@ pub struct Section {
     pub heading: String,
 }
 
+/// level の導出表。`rows` の 1 行は `axes` の順の軸の値と、最後の level の値である。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RiskMatrix {
+    pub axes: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
+/// 組み込みの型 1 つに加える独自のフィールドと relation の張り先。sara の model.yaml の書き方のまま持つ。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Addition {
+    pub type_id: String,
+    pub fields: Vec<Value>,
+    pub allowed_targets: Vec<Value>,
+    /// 設定に書いた項目そのもの。組み込みの型の属性を書いていないかを確かめるのに使う。
+    definition: Value,
+}
+
+/// 独自の定義。型と relation の定義は sara の model.yaml の書き方のまま持つ。
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Custom {
+    /// 組み込みの型への追加。設定に書いた順に並ぶ。
+    pub additions: Vec<Addition>,
+    /// 独自の型の定義。
+    pub item_types: Vec<Value>,
+    /// 独自の relation の定義。
+    pub relations: Vec<Value>,
+}
+
 /// 検証した設定。省けるキーを省いた設定は、空の値を持つ。
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -113,6 +141,11 @@ pub struct Config {
     pub term_languages: Vec<String>,
     /// 型の名前から `stale_after` の間隔の日数。
     pub stale_after_days: BTreeMap<String, u32>,
+    /// 設定に書いた導出表。書いていなければ `None`。
+    pub risk_matrix: Option<RiskMatrix>,
+    /// 再確認待ちを伝播させる独自の relation の名前。
+    pub propagating_relations: Vec<String>,
+    pub custom: Custom,
 }
 
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
@@ -129,6 +162,7 @@ pub fn read(file: &ConfigFile) -> Result<Config, ConfigError> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Problem {
     Invalid(String),
+    AltersBuiltin(String),
 }
 
 impl Problem {
@@ -136,12 +170,17 @@ impl Problem {
         let path = path.to_path_buf();
         match self {
             Self::Invalid(message) => ConfigError::Invalid { path, message },
+            Self::AltersBuiltin(message) => ConfigError::AltersBuiltin { path, message },
         }
     }
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T, Problem> {
     Err(Problem::Invalid(message.into()))
+}
+
+fn alters<T>(message: impl Into<String>) -> Result<T, Problem> {
+    Err(Problem::AltersBuiltin(message.into()))
 }
 
 #[derive(Deserialize)]
@@ -152,6 +191,24 @@ struct RawConfig {
     sections: Option<BTreeMap<String, Option<Vec<Section>>>>,
     term_languages: Option<Vec<Text>>,
     stale_after_days: Option<BTreeMap<String, u32>>,
+    risk_matrix: Option<RawRiskMatrix>,
+    propagating_relations: Option<Vec<Text>>,
+    custom: Option<RawCustom>,
+}
+
+/// 中身が空の `risk_matrix` を省いたときと同じに扱うために、キーの有無を残して読む。
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRiskMatrix {
+    axes: Option<Vec<Text>>,
+    rows: Option<Vec<Vec<Text>>>,
+}
+
+/// `custom` の中は sara-core の読み方に従い、知らないキーを拒まない。
+#[derive(Default, Deserialize)]
+struct RawCustom {
+    item_types: Option<Vec<Value>>,
+    relations: Option<Vec<Value>>,
 }
 
 /// 列の要素にする文字列の欄。
@@ -170,6 +227,10 @@ fn parse(text: &str) -> Result<Config, Problem> {
     reject_duplicate_keys(text)
         .and_then(|()| deserialize(text))
         .map(config_of)
+        .and_then(check_custom_ids)
+        .and_then(check_builtin_attributes)
+        .and_then(check_builtin_relations)
+        .and_then(check_field_names)
         .and_then(check_test_categories)
         .and_then(check_term_languages)
         .and_then(check_location_types)
@@ -179,6 +240,8 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_builtin_locations)
         .and_then(check_sections)
         .and_then(check_stale_after_days)
+        .and_then(check_risk_matrix)
+        .and_then(check_propagating_relations)
 }
 
 /// 型つきの読み込みは同じキーの重なりを後勝ちで通すので、先に `Value` として読んで拒む。
@@ -205,26 +268,252 @@ fn deserialize(text: &str) -> Result<RawConfig, Problem> {
 fn config_of(raw: RawConfig) -> Config {
     Config {
         locations: raw.locations,
-        test_categories: raw.test_categories.into_iter().map(|t| t.0).collect(),
+        test_categories: strings(raw.test_categories),
         sections: raw
             .sections
             .unwrap_or_default()
             .into_iter()
             .map(|(type_id, values)| (type_id, values.unwrap_or_default()))
             .collect(),
-        term_languages: raw
-            .term_languages
-            .unwrap_or_default()
-            .into_iter()
-            .map(|t| t.0)
-            .collect(),
+        term_languages: strings(raw.term_languages.unwrap_or_default()),
         stale_after_days: raw.stale_after_days.unwrap_or_default(),
+        risk_matrix: raw.risk_matrix.and_then(risk_matrix_of),
+        propagating_relations: strings(raw.propagating_relations.unwrap_or_default()),
+        custom: custom_of(raw.custom.unwrap_or_default()),
     }
 }
 
-/// モデルが持つ型の名前か。
-fn is_model_type(type_id: &str) -> bool {
-    builtin::type_def(type_id).is_some()
+fn strings(texts: Vec<Text>) -> Vec<String> {
+    texts.into_iter().map(|t| t.0).collect()
+}
+
+/// `axes` と `rows` の片方だけを書いた導出表は、もう片方を空にして残し、導出表のステップで拒む。
+fn risk_matrix_of(raw: RawRiskMatrix) -> Option<RiskMatrix> {
+    (raw.axes.is_some() || raw.rows.is_some()).then(|| RiskMatrix {
+        axes: strings(raw.axes.unwrap_or_default()),
+        rows: raw
+            .rows
+            .unwrap_or_default()
+            .into_iter()
+            .map(strings)
+            .collect(),
+    })
+}
+
+/// 型の定義を、組み込みの型と同じ `id` の項目（追加）と独自の型に分ける。
+fn custom_of(raw: RawCustom) -> Custom {
+    let mut custom = Custom {
+        relations: raw.relations.unwrap_or_default(),
+        ..Custom::default()
+    };
+    for definition in raw.item_types.unwrap_or_default() {
+        match str_at(&definition, "id").filter(|id| builtin::type_def(id).is_some()) {
+            Some(id) => custom.additions.push(Addition {
+                type_id: id.to_string(),
+                fields: seq_at(&definition, "fields").to_vec(),
+                allowed_targets: seq_at(&definition, "allowed_targets").to_vec(),
+                definition,
+            }),
+            None => custom.item_types.push(definition),
+        }
+    }
+    custom
+}
+
+/// モデルが持つ型の名前か。組み込みの型と独自の型を数える。
+fn is_model_type(config: &Config, type_id: &str) -> bool {
+    let mut custom_types = config.custom.item_types.iter();
+    builtin::type_def(type_id).is_some() || custom_types.any(|t| str_at(t, "id") == Some(type_id))
+}
+
+fn str_at<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
+    value.get(key).and_then(Value::as_str)
+}
+
+fn seq_at<'a>(value: &'a Value, key: &str) -> &'a [Value] {
+    value
+        .get(key)
+        .and_then(Value::as_sequence)
+        .map_or(&[], Vec::as_slice)
+}
+
+/// relation の向き。sara-core は `upstream` のほかに、タグで書いた `!upstream` も受け付ける。
+fn direction(relation: &Value) -> Option<String> {
+    match relation.get("direction")? {
+        Value::Tagged(tagged) => Some(tagged.tag.to_string().trim_start_matches('!').to_string()),
+        other => other.as_str().map(str::to_string),
+    }
+}
+
+/// 独自の型・組み込みの型への追加・独自の relation の `id` の重なりと、`prefix` の重なりを拒む。
+fn check_custom_ids(config: Config) -> Result<Config, Problem> {
+    let custom = &config.custom;
+    let mut types = BTreeSet::new();
+    let ids = custom
+        .additions
+        .iter()
+        .map(|a| a.type_id.as_str())
+        .chain(custom.item_types.iter().filter_map(|t| str_at(t, "id")));
+    for id in ids {
+        if !types.insert(id) {
+            return invalid(format!("custom.item_types defines `{id}` more than once"));
+        }
+    }
+    let mut relations = BTreeSet::new();
+    for id in custom.relations.iter().filter_map(|r| str_at(r, "id")) {
+        if !relations.insert(id) {
+            return invalid(format!("custom.relations defines `{id}` more than once"));
+        }
+    }
+    let mut prefixes: BTreeSet<&str> = builtin::TYPES.iter().map(|t| t.prefix).collect();
+    for item_type in &custom.item_types {
+        if let Some(prefix) = str_at(item_type, "prefix")
+            && !prefixes.insert(prefix)
+        {
+            let id = str_at(item_type, "id").unwrap_or_default();
+            return invalid(format!(
+                "custom.item_types `{id}` reuses the prefix `{prefix}`"
+            ));
+        }
+    }
+    Ok(config)
+}
+
+/// 組み込みの型の定義のうち、設定で書けない属性。
+const BUILTIN_ATTRIBUTES: [&str; 4] = ["display_name", "prefix", "id_format", "parent_types"];
+
+/// 組み込みの型への追加に、組み込みの型の属性を書いた設定を拒む。値が組み込みの定義と同じでも拒む。
+/// 追加は sara-core が型の定義として読まないので、`fields` と `allowed_targets` が列であることもここで確かめる。
+fn check_builtin_attributes(config: Config) -> Result<Config, Problem> {
+    for addition in &config.custom.additions {
+        if let Some(attribute) = BUILTIN_ATTRIBUTES
+            .iter()
+            .find(|a| addition.definition.get(**a).is_some())
+        {
+            return alters(format!(
+                "custom.item_types `{}` sets `{attribute}` of the built-in type",
+                addition.type_id
+            ));
+        }
+        let not_list = ["fields", "allowed_targets"].into_iter().find(|key| {
+            let value = addition.definition.get(key);
+            value.is_some_and(|v| !v.is_null() && !v.is_sequence())
+        });
+        if let Some(key) = not_list {
+            return invalid(format!(
+                "custom.item_types `{}` has `{key}`, which is not a list",
+                addition.type_id
+            ));
+        }
+    }
+    Ok(config)
+}
+
+/// 組み込みの relation を定義し直す設定を拒む。組み込みの型に加えてよい relation は、上流を向く独自の
+/// relation で、張り先が独自の型だけのものに限る。
+fn check_builtin_relations(config: Config) -> Result<Config, Problem> {
+    let custom = &config.custom;
+    if let Some(id) = custom
+        .relations
+        .iter()
+        .filter_map(|r| str_at(r, "id"))
+        .find(|id| builtin::is_relation(id))
+    {
+        return alters(format!(
+            "custom.relations redefines the built-in relation `{id}`"
+        ));
+    }
+    let custom_types: BTreeSet<&str> = custom
+        .item_types
+        .iter()
+        .filter_map(|t| str_at(t, "id"))
+        .collect();
+    for addition in &custom.additions {
+        let type_id = &addition.type_id;
+        for target in &addition.allowed_targets {
+            let relation = str_at(target, "relation").unwrap_or_default();
+            if builtin::is_relation(relation) {
+                return alters(format!(
+                    "custom.item_types `{type_id}` adds targets to the built-in relation `{relation}`"
+                ));
+            }
+            let direction = custom
+                .relations
+                .iter()
+                .find(|r| str_at(r, "id") == Some(relation))
+                .and_then(direction);
+            if direction.is_some_and(|d| d != "upstream") {
+                return alters(format!(
+                    "custom.item_types `{type_id}` adds `{relation}`, which is not an upstream relation"
+                ));
+            }
+            if let Some(t) = seq_at(target, "targets")
+                .iter()
+                .filter_map(Value::as_str)
+                .find(|t| !custom_types.contains(t))
+            {
+                return alters(format!(
+                    "custom.item_types `{type_id}` points `{relation}` at `{t}`, which is not a custom type"
+                ));
+            }
+        }
+    }
+    Ok(config)
+}
+
+/// 独自のフィールドの名前が、使えない名前・組み込みのフィールド・用語の名前のフィールドと重ならず、
+/// 同じ型の中で重ならないことを確かめる。組み込みの型への追加は組み込みの定義の変更として拒む。
+fn check_field_names(config: Config) -> Result<Config, Problem> {
+    for addition in &config.custom.additions {
+        let def = builtin::type_def(&addition.type_id).expect("追加は組み込みの型にだけある");
+        let term_names: Vec<String> = if def.id == builtin::UBIQUITOUS_TERM {
+            config
+                .term_languages
+                .iter()
+                .map(|l| format!("{}{l}", builtin::TERM_NAME_PREFIX))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let mut names = BTreeSet::new();
+        for name in addition.fields.iter().filter_map(|f| str_at(f, "name")) {
+            let taken = builtin::RESERVED_FIELDS.contains(&name)
+                || def.fields.iter().any(|f| f.name == name)
+                || term_names.iter().any(|n| n == name);
+            if taken {
+                return alters(format!(
+                    "custom.item_types `{}` adds `{name}`, a name that mitodoke reserves",
+                    def.id
+                ));
+            }
+            if !names.insert(name) {
+                return invalid(format!(
+                    "custom.item_types `{}` adds `{name}` more than once",
+                    def.id
+                ));
+            }
+        }
+    }
+    for item_type in &config.custom.item_types {
+        let type_id = str_at(item_type, "id").unwrap_or_default();
+        let mut names = BTreeSet::new();
+        for name in seq_at(item_type, "fields")
+            .iter()
+            .filter_map(|f| str_at(f, "name"))
+        {
+            if builtin::RESERVED_FIELDS.contains(&name) {
+                return invalid(format!(
+                    "custom.item_types `{type_id}` defines `{name}`, a name that mitodoke reserves"
+                ));
+            }
+            if !names.insert(name) {
+                return invalid(format!(
+                    "custom.item_types `{type_id}` defines `{name}` more than once"
+                ));
+            }
+        }
+    }
+    Ok(config)
 }
 
 /// 区分の一覧が空でなく、重ならず、どの値もディレクトリの名前 1 つとして使えることを確かめる。
@@ -280,7 +569,7 @@ fn check_location_types(config: Config) -> Result<Config, Problem> {
                 builtin::TEST_ROOT
             ));
         }
-        if !is_model_type(type_id) {
+        if !is_model_type(&config, type_id) {
             return invalid(format!(
                 "locations has `{type_id}`, which is not a type of the model"
             ));
@@ -380,7 +669,7 @@ fn check_sections(mut config: Config) -> Result<Config, Problem> {
         if type_id == builtin::RISK {
             return invalid("sections has `risk`, whose values are the test_categories");
         }
-        if !is_model_type(type_id) {
+        if !is_model_type(&config, type_id) {
             return invalid(format!(
                 "sections has `{type_id}`, which is not a type of the model"
             ));
@@ -411,7 +700,7 @@ fn check_sections(mut config: Config) -> Result<Config, Problem> {
 /// 間隔の型がモデルの型で、日数が 1 以上であることを確かめる。
 fn check_stale_after_days(config: Config) -> Result<Config, Problem> {
     for (type_id, days) in &config.stale_after_days {
-        if !is_model_type(type_id) {
+        if !is_model_type(&config, type_id) {
             return invalid(format!(
                 "stale_after_days has `{type_id}`, which is not a type of the model"
             ));
@@ -420,6 +709,134 @@ fn check_stale_after_days(config: Config) -> Result<Config, Problem> {
             return invalid(format!(
                 "stale_after_days.{type_id} is 0; use 1 or more days"
             ));
+        }
+    }
+    Ok(config)
+}
+
+/// `!enum` のフィールドの値の集合を返す。`!enum` でないか、文字列でない値があれば `None` を返す。
+fn enum_values(field: &Value) -> Option<BTreeSet<&str>> {
+    let Some(Value::Tagged(tagged)) = field.get("field_type") else {
+        return None;
+    };
+    (tagged.tag == "enum").then(|| {
+        seq_at(&tagged.value, "values")
+            .iter()
+            .map(Value::as_str)
+            .collect()
+    })?
+}
+
+/// 導出表の軸と行を確かめる。導出表が無い設定は既定の表を使うので確かめない。
+fn check_risk_matrix(config: Config) -> Result<Config, Problem> {
+    let Some(matrix) = &config.risk_matrix else {
+        return Ok(config);
+    };
+    check_axes(&matrix.axes, &config.custom).and_then(|()| check_rows(matrix))?;
+    Ok(config)
+}
+
+/// 軸が重ならず、`likelihood` と `impact` を含み、ほかの軸が risk に加えた採点のフィールドであることを確かめる。
+fn check_axes(axes: &[String], custom: &Custom) -> Result<(), Problem> {
+    let scores = BTreeSet::from(builtin::SCORE_VALUES);
+    let mut seen = BTreeSet::new();
+    for axis in axes {
+        if !seen.insert(axis.as_str()) {
+            return invalid(format!("risk_matrix.axes names `{axis}` more than once"));
+        }
+        if axis == builtin::LIKELIHOOD || axis == builtin::IMPACT {
+            continue;
+        }
+        let field = custom
+            .additions
+            .iter()
+            .filter(|a| a.type_id == builtin::RISK)
+            .flat_map(|a| &a.fields)
+            .find(|f| str_at(f, "name") == Some(axis));
+        let Some(field) = field else {
+            return invalid(format!(
+                "risk_matrix.axes names `{axis}`, which is not a field that custom adds to risk"
+            ));
+        };
+        if enum_values(field).as_ref() != Some(&scores) {
+            return invalid(format!(
+                "risk_matrix.axes names `{axis}`, whose values are not exactly high, medium and low"
+            ));
+        }
+    }
+    for axis in [builtin::LIKELIHOOD, builtin::IMPACT] {
+        if !seen.contains(axis) {
+            return invalid(format!("risk_matrix.axes lacks `{axis}`"));
+        }
+    }
+    Ok(())
+}
+
+/// 行が、軸の値の組のすべてをちょうど 1 回ずつ level に対応させることを確かめる。
+fn check_rows(matrix: &RiskMatrix) -> Result<(), Problem> {
+    let width = matrix.axes.len();
+    let mut combinations = BTreeSet::new();
+    for (index, row) in matrix.rows.iter().enumerate() {
+        if row.len() != width + 1 {
+            return invalid(format!(
+                "risk_matrix.rows[{index}] has {} values; write {width} axis values and the level",
+                row.len()
+            ));
+        }
+        if let Some(value) = row
+            .iter()
+            .find(|v| !builtin::SCORE_VALUES.contains(&v.as_str()))
+        {
+            return invalid(format!(
+                "risk_matrix.rows[{index}] has `{value}`; use high, medium or low"
+            ));
+        }
+        if !combinations.insert(&row[..width]) {
+            return invalid(format!(
+                "risk_matrix.rows[{index}] repeats the combination {}",
+                row[..width].join(", ")
+            ));
+        }
+    }
+    let expected = u32::try_from(width)
+        .ok()
+        .and_then(|w| builtin::SCORE_VALUES.len().checked_pow(w))
+        .unwrap_or(usize::MAX);
+    if combinations.len() != expected {
+        return invalid(format!(
+            "risk_matrix.rows covers {} of the {expected} combinations of the axes",
+            combinations.len()
+        ));
+    }
+    Ok(())
+}
+
+/// 伝播の宣言が、`custom` に定義した上流を向く独自の relation を 1 回ずつ名指すことを確かめる。
+fn check_propagating_relations(config: Config) -> Result<Config, Problem> {
+    let mut seen = BTreeSet::new();
+    for name in &config.propagating_relations {
+        if builtin::is_relation(name) {
+            return invalid(format!(
+                "propagating_relations has the built-in relation `{name}`"
+            ));
+        }
+        let Some(relation) = config
+            .custom
+            .relations
+            .iter()
+            .find(|r| str_at(r, "id") == Some(name.as_str()))
+        else {
+            return invalid(format!(
+                "propagating_relations has `{name}`, which custom.relations does not define"
+            ));
+        };
+        if direction(relation).as_deref() != Some("upstream") {
+            return invalid(format!(
+                "propagating_relations has `{name}`, whose direction is not upstream"
+            ));
+        }
+        if !seen.insert(name) {
+            return invalid(format!("propagating_relations has `{name}` more than once"));
         }
     }
     Ok(config)
@@ -781,10 +1198,10 @@ test_categories: [general]
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
             (with("term_languages: ja\n"), "invalid type"),
-            (with("custom: {}\n"), "unknown field `custom`"),
         ] {
             match deserialize(&text) {
                 Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
+                Err(other) => panic!("{other:?}"),
                 Ok(_) => panic!("拒まれない: {text}"),
             }
         }
