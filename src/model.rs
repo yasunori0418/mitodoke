@@ -125,6 +125,18 @@ mod tests {
     }
 
     #[test]
+    fn plan_compares_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(MODEL_FILE), "model").unwrap();
+        fs::write(dir.path().join(SARA_TOML_FILE), b"toml\xff\n").unwrap();
+
+        let planned = plan(dir.path(), generated()).unwrap();
+
+        let changes: Vec<Change> = planned.iter().map(|p| p.change).collect();
+        assert_eq!(changes, [Change::Modify, Change::Modify]);
+    }
+
+    #[test]
     fn plan_fails_on_unreadable_existing_file() {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir(dir.path().join(MODEL_FILE)).unwrap();
