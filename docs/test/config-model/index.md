@@ -17,3 +17,5 @@
 * [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](./section-values-follow-test-categories.md) - 生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される
 
 ## テストケース（`test_case`）
+
+* [モデルの生成のモジュールの単体のテスト](./generate-module-unit-tests.md) - 設定を読んでから、組み込みの定義と合わせたモデルを組み立て、sara-core に読ませて確かめ、sara.toml の内容と走査の範囲を作るまでのステップを、ステップごとの単体のテストで確かめる
