@@ -1054,7 +1054,7 @@ mod tests {
         }
     }
 
-    const RENDERED: &str = "item_types:
+    const SOURCE: &str = "item_types:
   - id: note
     display_name: Note
     prefix: NOTE
@@ -1080,7 +1080,7 @@ relations: []
 
     #[test]
     fn render_model_keeps_tags_and_expands_aliases() {
-        let yaml = render_model(RENDERED).unwrap();
+        let yaml = render_model(SOURCE).unwrap();
 
         assert!(yaml.contains("field_type: !enum"), "{yaml}");
         assert!(yaml.contains("field_type: !list text"), "{yaml}");
@@ -1090,7 +1090,7 @@ relations: []
 
     #[test]
     fn render_model_returns_only_the_reason_of_sara_core() {
-        let broken = RENDERED.replace(
+        let broken = SOURCE.replace(
             "relations: []",
             "relations:\n  - {id: r, display_name: R, inverse: missing, direction: upstream, primary: true}",
         );
@@ -1111,5 +1111,8 @@ relations: []
             "{relation}"
         );
         assert!(!relation.message.contains("at line"), "{relation}");
+        let id_format = render_model(&SOURCE.replace("{prefix}-{uuid4}", "{prefix}")).unwrap_err();
+        let expected = "type 'note' has an invalid id_format '{prefix}': ";
+        assert!(id_format.message.starts_with(expected), "{id_format}");
     }
 }

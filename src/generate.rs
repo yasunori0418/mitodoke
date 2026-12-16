@@ -342,6 +342,7 @@ custom:
           display_name: Tier
           field_type: !enum
             values: [gold, silver]
+        - {name: due, display_name: Due, field_type: date}
       allowed_targets:
         - {relation: specified_by, targets: [spec]}
   relations:
@@ -548,6 +549,63 @@ propagating_relations: [specified_by]
                 .count(),
             8
         );
+        assert_eq!(
+            relations
+                .iter()
+                .filter(|r| r["primary"] == false && r["direction"] == "downstream")
+                .count(),
+            8
+        );
+        assert_eq!(
+            relations
+                .iter()
+                .filter(|r| r["primary"] == false && r["direction"] == "peer")
+                .count(),
+            3
+        );
+    }
+
+    #[test]
+    fn assemble_writes_builtin_and_generated_fields_in_model_yaml_form() {
+        let model = assembled(BASE);
+
+        for (type_id, name, expected) in [
+            (
+                "use_case",
+                "status",
+                "{name: status, display_name: Status, field_type: !enum {values: [draft, stable, deprecated]}, required: true, placeholder: stable}",
+            ),
+            (
+                "use_case",
+                "stale_after",
+                "{name: stale_after, display_name: Stale After, field_type: date, required: false}",
+            ),
+            (
+                "ubiquitous_term",
+                "avoid",
+                "{name: avoid, display_name: Avoid, field_type: !list text, required: false}",
+            ),
+            (
+                "risk",
+                "section",
+                "{name: section, display_name: Section, field_type: !enum {values: [foundation, config-model]}, required: true}",
+            ),
+        ] {
+            let expected: Value = serde_yaml::from_str(expected).unwrap();
+            assert_eq!(
+                field_of(&model, type_id, name),
+                Some(&expected),
+                "{type_id}"
+            );
+        }
+        for def in builtin::TYPES {
+            assert_eq!(
+                field_of(&model, def.id, "stale_after").unwrap()["required"],
+                def.id == "solution",
+                "{}",
+                def.id
+            );
+        }
     }
 
     #[test]
@@ -595,6 +653,7 @@ propagating_relations: [specified_by]
                 "owner",
                 "tags",
                 "tier",
+                "due",
                 "section",
                 "status",
                 "stale_after"
@@ -616,14 +675,12 @@ propagating_relations: [specified_by]
             field_of(&model, "spec", "stale_after").unwrap()["required"],
             false
         );
-        assert_eq!(
-            field_of(&model, "solution", "stale_after").unwrap()["required"],
-            true
-        );
         let list = &field_of(&model, "requirement", "tags").unwrap()["field_type"];
         assert!(matches!(list, Value::Tagged(t) if t.tag == "list" && t.value == "text"));
         let tier = field_of(&model, "requirement", "tier").unwrap();
         assert_eq!(enum_values(tier), ["gold", "silver"]);
+        let due = field_of(&model, "requirement", "due").unwrap();
+        assert_eq!(due["field_type"], "date");
         assert_eq!(model["relations"][22]["id"], "specified_by");
     }
 
@@ -708,25 +765,38 @@ propagating_relations: [specified_by]
 
     #[test]
     fn render_names_the_config_file_and_custom_when_sara_core_rejects() {
-        let source = assemble(&config_of(&format!(
-            "{BASE}custom:\n  item_types:\n    - {{id: spec, display_name: S, prefix: S, id_format: '{{prefix}}-{{uuid4}}', parent_types: [nothing]}}\n"
-        )));
+        for (attribute, reason) in [
+            (
+                "parent_types: [nothing]",
+                "type 'spec' references unknown parent type 'nothing'",
+            ),
+            (
+                "fields: 3",
+                "invalid type: integer `3`, expected a sequence",
+            ),
+            (
+                "fields: [{name: f, display_name: F, field_type: number}]",
+                "unknown variant `number`, expected one of `text`, `enum`, `item_ref`, `list`, `date`",
+            ),
+        ] {
+            let source = assemble(&config_of(&format!(
+                "{BASE}custom:\n  item_types:\n    - {{id: spec, display_name: S, prefix: S, id_format: '{{prefix}}-{{uuid4}}', {attribute}}}\n"
+            )));
 
-        let error = render(&source, Path::new("/work/mitodoke.yaml")).unwrap_err();
+            let error = render(&source, Path::new("/work/mitodoke.yaml")).unwrap_err();
 
-        assert_eq!(
-            error.to_string(),
-            "invalid config file /work/mitodoke.yaml: custom: type 'spec' references unknown parent type 'nothing'"
-        );
+            assert_eq!(
+                error.to_string(),
+                format!("invalid config file /work/mitodoke.yaml: custom: {reason}")
+            );
+        }
     }
 
     #[test]
     fn sara_toml_holds_only_model_scan_scope_and_validation() {
         assert_eq!(
             sara_toml(&config_of(BASE)),
-            format!(
-                "{HEADER}model_schema = \"model.yaml\"\n\n[repositories]\npaths = [\"docs\"]\n\n[validation]\nstrict_mode = true\n"
-            )
+            "# Generated by mitodoke model from mitodoke.yaml. Do not edit.\nmodel_schema = \"model.yaml\"\n\n[repositories]\npaths = [\"docs\"]\n\n[validation]\nstrict_mode = true\n"
         );
     }
 
@@ -753,7 +823,7 @@ propagating_relations: [specified_by]
             PathBuf::from("docs")
         );
         assert_eq!(
-            scan_root(&located(|i, _| format!("docs/req{i}"))),
+            scan_root(&located(|_, id| format!("docs/test-{id}"))),
             PathBuf::from("docs")
         );
         assert_eq!(
@@ -768,8 +838,8 @@ propagating_relations: [specified_by]
             })),
             PathBuf::new()
         );
-        let root = sara_toml(&located(|_, id| format!("spec/{id}")));
-        assert!(root.contains("paths = [\".\"]"), "{root}");
+        let toml = sara_toml(&located(|_, id| format!("spec/{id}")));
+        assert!(toml.contains("paths = [\".\"]"), "{toml}");
     }
 
     #[test]
@@ -778,13 +848,23 @@ propagating_relations: [specified_by]
         let generated = generate(&ok.file).unwrap();
         assert!(generated.model_yaml.starts_with(HEADER));
         assert!(generated.model_yaml.contains("id: spec"));
+        assert_eq!(
+            generated.sara_toml,
+            sara_toml(&config::read(&ok.file).unwrap())
+        );
         assert_eq!(generated, generate(&ok.file).unwrap());
 
         let unknown = written(&format!("{BASE}unknown: 1\n"));
+        let error = generate(&unknown.file).unwrap_err();
         assert!(matches!(
-            generate(&unknown.file),
-            Err(GenerateError::Config(ConfigError::Invalid { .. }))
+            error,
+            GenerateError::Config(ConfigError::Invalid { .. })
         ));
+        let prefix = format!(
+            "invalid config file {}: unknown field",
+            unknown.file.path.display()
+        );
+        assert!(error.to_string().starts_with(&prefix), "{error}");
         let custom = written(&format!(
             "{BASE}custom:\n  relations:\n    - {{id: r, display_name: R, inverse: nothing, direction: upstream, primary: true}}\n"
         ));

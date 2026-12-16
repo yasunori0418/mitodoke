@@ -15,7 +15,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T21:11:29+09:00"
+  at: "2026-12-16T21:22:21+09:00"
 ---
 
 # モデルの生成のモジュールの単体のテスト
@@ -33,8 +33,8 @@ generated:
 
 | ステップ | 確かめる入力と結果 |
 |---|---|
-| 組み立て | 12 型を決まった順に持ち、relation の張り元と張り先が要件の表のとおりで、relation は 22 個（primary 11・上流 8）になる。独自の定義を足しても組み込みの型の属性・フィールド・張り先と組み込みの relation は変わらない。追加したフィールド（`!enum` と `!list text` のタグとエイリアスで書いたものを含む）と張り先、独自の型と relation が足され、`section`・`status`・`stale_after` が生成される（`solution` の `stale_after` だけ必須）。タグの付いた独自の型の定義にも `status` と `stale_after` が生成される。`name_<言語>` は言語を選んだときだけ、選んだ順に生成される。`section` は必須のフィールドで、値は型ごとに設定の値だけになり、値を持たない型は `section` を持たず、risk の値は区分の一覧になる |
-| sara-core での確かめ | 先頭のコメントを付け、sara-core の書き方にし、アンカーを残さない。sara-core が拒んだときは `invalid config file <path>: custom: <理由>` の文になる |
+| 組み立て | 12 型を決まった順に持ち、relation の張り元と張り先が要件の表のとおりで、relation は 22 個（primary は上流 8・peer 3、逆は下流 8・peer 3）になる。生成するフィールドの型・表示名・既定の値が model.yaml の書き方になる。独自の定義を足しても組み込みの型の属性・フィールド・張り先と組み込みの relation は変わらない。追加したフィールド（`!enum` と `!list text` のタグとエイリアスで書いたものを含む）と張り先、独自の型と relation が足され、`section`・`status`・`stale_after` が生成される（`solution` の `stale_after` だけ必須）。タグの付いた独自の型の定義にも `status` と `stale_after` が生成される。`name_<言語>` は言語を選んだときだけ、選んだ順に生成される。`section` は必須のフィールドで、値は型ごとに設定の値だけになり、値を持たない型は `section` を持たず、risk の値は区分の一覧になる |
+| sara-core での確かめ | 先頭のコメントを付け、sara-core の書き方にし、アンカーを残さない。sara-core が拒む定義（モデルに無い親の型、列でない `fields`、知らない `field_type`）は `invalid config file <path>: custom: <理由>` の誤りになる |
 | sara.toml | `model_schema`・`repositories.paths`・`validation.strict_mode` の 3 つだけを持つ |
 | 走査の範囲 | 置き場所と `docs/test` の共通の親になり、名前の先頭が同じ兄弟を親にせず、共通の親が設定ファイルのディレクトリなら `.` になる |
 | つなぎ方 | 設定の誤りは設定の誤りのまま返り、独自の定義の誤りは設定ファイルを名指し、同じ設定から同じ内容ができる |
