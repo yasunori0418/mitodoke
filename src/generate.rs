@@ -289,3 +289,516 @@ fn relation(id: &str, display_name: &str, inverse: &str, direction: &str, primar
         ("primary", Value::Bool(primary)),
     ])
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::config::FILE_NAME;
+
+    const BASE: &str = "\
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: ADR}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+test_categories: [foundation, config-model]
+";
+
+    /// 独自の型・relation・フィールドを持つ設定。
+    const RICH: &str = "\
+term_languages: [ja, zh]
+sections:
+  requirement:
+    - {value: scope, heading: Scope}
+    - {value: commands, heading: Commands}
+  adr:
+    - {value: scope, heading: Scope}
+  spec:
+    - {value: api, heading: API}
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      parent_types: [requirement]
+      fields:
+        - &owner
+          name: owner
+          display_name: Owner
+          field_type: text
+      allowed_targets:
+        - {relation: derives_from, targets: [requirement]}
+    - id: requirement
+      fields:
+        - *owner
+        - name: tags
+          display_name: Tags
+          field_type: !list text
+        - name: tier
+          display_name: Tier
+          field_type: !enum
+            values: [gold, silver]
+      allowed_targets:
+        - {relation: specified_by, targets: [spec]}
+  relations:
+    - {id: specified_by, display_name: Specified by, inverse: specifies, direction: upstream, primary: true}
+    - {id: specifies, display_name: Specifies, inverse: specified_by, direction: downstream, primary: false}
+propagating_relations: [specified_by]
+";
+
+    struct Written {
+        _dir: tempfile::TempDir,
+        file: ConfigFile,
+    }
+
+    fn written(text: &str) -> Written {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(FILE_NAME), text).unwrap();
+        let file = config::locate(dir.path(), None).unwrap();
+        Written { _dir: dir, file }
+    }
+
+    fn config_of(text: &str) -> Config {
+        config::read(&written(text).file).unwrap()
+    }
+
+    /// 組み立てのステップだけを通したモデル。
+    fn assembled(text: &str) -> Value {
+        serde_yaml::from_str(&assemble(&config_of(text))).unwrap()
+    }
+
+    fn item_type<'a>(model: &'a Value, id: &str) -> &'a Value {
+        model["item_types"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .find(|t| t["id"] == id)
+            .unwrap_or_else(|| panic!("型 {id} が無い"))
+    }
+
+    fn field_of<'a>(model: &'a Value, type_id: &str, name: &str) -> Option<&'a Value> {
+        item_type(model, type_id)["fields"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .find(|f| f["name"] == name)
+    }
+
+    fn field_names(model: &Value, type_id: &str) -> Vec<String> {
+        item_type(model, type_id)["fields"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .map(|f| f["name"].as_str().unwrap().to_string())
+            .collect()
+    }
+
+    fn enum_values(field: &Value) -> Vec<String> {
+        let Value::Tagged(tagged) = &field["field_type"] else {
+            panic!("enum でない: {field:?}");
+        };
+        assert_eq!(tagged.tag, "enum");
+        tagged.value["values"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect()
+    }
+
+    fn targets(model: &Value, type_id: &str) -> Vec<(String, Vec<String>)> {
+        item_type(model, type_id)["allowed_targets"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .map(|t| {
+                (
+                    t["relation"].as_str().unwrap().to_string(),
+                    t["targets"]
+                        .as_sequence()
+                        .unwrap()
+                        .iter()
+                        .map(|v| v.as_str().unwrap().to_string())
+                        .collect(),
+                )
+            })
+            .collect()
+    }
+
+    /// relation の名前と張り先の型の列。
+    type Targets = &'static [(&'static str, &'static [&'static str])];
+
+    fn pairs(list: Targets) -> Vec<(String, Vec<String>)> {
+        list.iter()
+            .map(|(r, ts)| (r.to_string(), ts.iter().map(|t| t.to_string()).collect()))
+            .collect()
+    }
+
+    #[test]
+    fn assemble_holds_twelve_types_and_requirement_relation_table() {
+        let model = assembled(BASE);
+
+        let ids: Vec<&str> = model["item_types"]
+            .as_sequence()
+            .unwrap()
+            .iter()
+            .map(|t| t["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                "solution",
+                "use_case",
+                "requirement",
+                "design",
+                "quality",
+                "test_plan",
+                "infrastructure",
+                "adr",
+                "ubiquitous_term",
+                "risk",
+                "test_condition",
+                "test_case",
+            ]
+        );
+        let table: [(&str, Targets); 12] = [
+            ("solution", &[]),
+            ("use_case", &[("refines", &["solution"])]),
+            (
+                "requirement",
+                &[
+                    ("derives_from", &["use_case"]),
+                    ("depends_on", &["requirement"]),
+                ],
+            ),
+            (
+                "design",
+                &[
+                    ("satisfies", &["requirement", "test_plan"]),
+                    ("depends_on", &["design"]),
+                ],
+            ),
+            (
+                "quality",
+                &[
+                    ("derives_from", &["solution"]),
+                    ("depends_on", &["quality"]),
+                ],
+            ),
+            (
+                "test_plan",
+                &[
+                    ("derives_from", &["solution"]),
+                    ("depends_on", &["test_plan"]),
+                ],
+            ),
+            (
+                "infrastructure",
+                &[
+                    ("satisfies", &["quality", "design"]),
+                    ("depends_on", &["infrastructure"]),
+                ],
+            ),
+            (
+                "adr",
+                &[
+                    (
+                        "justifies",
+                        &[
+                            "requirement",
+                            "design",
+                            "infrastructure",
+                            "quality",
+                            "test_plan",
+                        ],
+                    ),
+                    ("supersedes", &["adr"]),
+                    ("references", &["adr"]),
+                ],
+            ),
+            ("ubiquitous_term", &[]),
+            ("risk", &[("threatens", &["requirement", "design"])]),
+            ("test_condition", &[("mitigates", &["risk"])]),
+            (
+                "test_case",
+                &[("covers", &["test_condition"]), ("follows", &["test_plan"])],
+            ),
+        ];
+        for (type_id, expected) in table {
+            assert_eq!(targets(&model, type_id), pairs(expected), "{type_id}");
+        }
+        assert_eq!(
+            item_type(&model, "requirement")["parent_types"],
+            Value::from(vec!["use_case"])
+        );
+        let relations = model["relations"].as_sequence().unwrap();
+        assert_eq!(relations.len(), 22);
+        assert_eq!(
+            relations.iter().filter(|r| r["primary"] == true).count(),
+            11
+        );
+        assert_eq!(
+            relations
+                .iter()
+                .filter(|r| r["primary"] == true && r["direction"] == "upstream")
+                .count(),
+            8
+        );
+    }
+
+    #[test]
+    fn assemble_keeps_builtin_definitions_under_any_config() {
+        let plain = assembled(BASE);
+        let rich = assembled(&format!("{BASE}{RICH}"));
+
+        for def in builtin::TYPES {
+            let (a, b) = (item_type(&plain, def.id), item_type(&rich, def.id));
+            for key in ["display_name", "prefix", "id_format", "parent_types"] {
+                assert_eq!(a[key], b[key], "{} {key}", def.id);
+            }
+            for builtin_field in def.fields {
+                assert_eq!(
+                    field_of(&plain, def.id, builtin_field.name),
+                    field_of(&rich, def.id, builtin_field.name),
+                    "{} {}",
+                    def.id,
+                    builtin_field.name
+                );
+            }
+            for target in targets(&plain, def.id) {
+                assert!(
+                    targets(&rich, def.id).contains(&target),
+                    "{} {target:?}",
+                    def.id
+                );
+            }
+        }
+        let builtin_relations = &plain["relations"].as_sequence().unwrap()[..];
+        assert_eq!(
+            &rich["relations"].as_sequence().unwrap()[..22],
+            builtin_relations
+        );
+    }
+
+    #[test]
+    fn assemble_adds_custom_definitions_with_generated_fields() {
+        let model = assembled(&format!("{BASE}{RICH}"));
+
+        assert_eq!(
+            field_names(&model, "requirement"),
+            [
+                "risk_exempt",
+                "owner",
+                "tags",
+                "tier",
+                "section",
+                "status",
+                "stale_after"
+            ]
+        );
+        assert_eq!(
+            targets(&model, "requirement").last().unwrap(),
+            &("specified_by".to_string(), vec!["spec".to_string()])
+        );
+        assert_eq!(
+            field_names(&model, "spec"),
+            ["owner", "section", "status", "stale_after"]
+        );
+        assert_eq!(
+            field_of(&model, "spec", "status").unwrap()["required"],
+            true
+        );
+        assert_eq!(
+            field_of(&model, "spec", "stale_after").unwrap()["required"],
+            false
+        );
+        assert_eq!(
+            field_of(&model, "solution", "stale_after").unwrap()["required"],
+            true
+        );
+        let list = &field_of(&model, "requirement", "tags").unwrap()["field_type"];
+        assert!(matches!(list, Value::Tagged(t) if t.tag == "list" && t.value == "text"));
+        let tier = field_of(&model, "requirement", "tier").unwrap();
+        assert_eq!(enum_values(tier), ["gold", "silver"]);
+        assert_eq!(model["relations"][22]["id"], "specified_by");
+    }
+
+    #[test]
+    fn assemble_generates_fields_for_tagged_custom_definitions() {
+        let attributes = "id: spec, display_name: S, prefix: S, id_format: '{prefix}-{uuid4}'";
+        for definition in [
+            format!("!custom {{{attributes}}}"),
+            format!("{{{attributes}, fields: !custom []}}"),
+        ] {
+            let source = assemble(&config_of(&format!(
+                "{BASE}custom:\n  item_types:\n    - {definition}\n"
+            )));
+
+            let model = sara::render_model(&source).unwrap();
+
+            assert_eq!(
+                field_names(&serde_yaml::from_str(&model).unwrap(), "spec"),
+                ["status", "stale_after"],
+                "{definition}"
+            );
+        }
+    }
+
+    #[test]
+    fn assemble_generates_term_name_fields_per_language() {
+        let none = assembled(BASE);
+        let two = assembled(&format!("{BASE}term_languages: [ja, zh]\n"));
+
+        assert_eq!(
+            field_names(&none, "ubiquitous_term"),
+            ["avoid", "status", "stale_after"]
+        );
+        assert_eq!(
+            field_names(&two, "ubiquitous_term"),
+            ["name_ja", "name_zh", "avoid", "status", "stale_after"]
+        );
+        let ja = field_of(&two, "ubiquitous_term", "name_ja").unwrap();
+        assert_eq!(ja["display_name"], "Name (ja)");
+        assert_eq!(ja["field_type"], "text");
+        assert_eq!(ja["required"], false);
+    }
+
+    #[test]
+    fn assemble_allows_only_configured_section_values_per_type() {
+        let model = assembled(&format!("{BASE}{RICH}"));
+
+        let requirement = field_of(&model, "requirement", "section").unwrap();
+        assert_eq!(enum_values(requirement), ["scope", "commands"]);
+        for type_id in ["requirement", "adr", "spec", "risk"] {
+            let section = field_of(&model, type_id, "section").unwrap();
+            assert_eq!(section["required"], true, "{type_id}");
+        }
+        assert_eq!(
+            enum_values(field_of(&model, "adr", "section").unwrap()),
+            ["scope"]
+        );
+        assert_eq!(
+            enum_values(field_of(&model, "spec", "section").unwrap()),
+            ["api"]
+        );
+        assert_eq!(field_of(&model, "design", "section"), None);
+        assert_eq!(
+            enum_values(field_of(&model, "risk", "section").unwrap()),
+            ["foundation", "config-model"]
+        );
+    }
+
+    #[test]
+    fn render_adds_header_and_writes_in_sara_core_form() {
+        let source = assemble(&config_of(&format!("{BASE}{RICH}")));
+
+        let model = render(&source, Path::new("/work/mitodoke.yaml")).unwrap();
+
+        assert!(model.starts_with(HEADER));
+        assert!(!model.contains('&'));
+        assert_eq!(
+            render(&model[HEADER.len()..], Path::new("x")).unwrap(),
+            model
+        );
+    }
+
+    #[test]
+    fn render_names_the_config_file_and_custom_when_sara_core_rejects() {
+        let source = assemble(&config_of(&format!(
+            "{BASE}custom:\n  item_types:\n    - {{id: spec, display_name: S, prefix: S, id_format: '{{prefix}}-{{uuid4}}', parent_types: [nothing]}}\n"
+        )));
+
+        let error = render(&source, Path::new("/work/mitodoke.yaml")).unwrap_err();
+
+        assert_eq!(
+            error.to_string(),
+            "invalid config file /work/mitodoke.yaml: custom: type 'spec' references unknown parent type 'nothing'"
+        );
+    }
+
+    #[test]
+    fn sara_toml_holds_only_model_scan_scope_and_validation() {
+        assert_eq!(
+            sara_toml(&config_of(BASE)),
+            format!(
+                "{HEADER}model_schema = \"model.yaml\"\n\n[repositories]\npaths = [\"docs\"]\n\n[validation]\nstrict_mode = true\n"
+            )
+        );
+    }
+
+    /// 組み込みの 10 型の置き場所を `path_of` で決めた設定。
+    fn located(path_of: impl Fn(usize, &str) -> String) -> Config {
+        let mut text = String::from("locations:\n");
+        for (i, def) in builtin::TYPES.iter().enumerate() {
+            if !builtin::FIXED_LOCATION_TYPES.contains(&def.id) {
+                text.push_str(&format!(
+                    "  {}: {{path: '{}', title: T}}\n",
+                    def.id,
+                    path_of(i, def.id)
+                ));
+            }
+        }
+        text.push_str("test_categories: [a]\n");
+        config_of(&text)
+    }
+
+    #[test]
+    fn scan_root_is_deepest_common_parent_of_locations_and_test_root() {
+        assert_eq!(
+            scan_root(&located(|_, id| format!("docs/{id}"))),
+            PathBuf::from("docs")
+        );
+        assert_eq!(
+            scan_root(&located(|i, _| format!("docs/req{i}"))),
+            PathBuf::from("docs")
+        );
+        assert_eq!(
+            scan_root(&located(|_, id| format!("spec/{id}"))),
+            PathBuf::new()
+        );
+        assert_eq!(
+            scan_root(&located(|i, id| if i == 0 {
+                "solution".to_string()
+            } else {
+                format!("docs/{id}")
+            })),
+            PathBuf::new()
+        );
+        let root = sara_toml(&located(|_, id| format!("spec/{id}")));
+        assert!(root.contains("paths = [\".\"]"), "{root}");
+    }
+
+    #[test]
+    fn generate_chains_reading_assembling_and_rendering() {
+        let ok = written(&format!("{BASE}{RICH}"));
+        let generated = generate(&ok.file).unwrap();
+        assert!(generated.model_yaml.starts_with(HEADER));
+        assert!(generated.model_yaml.contains("id: spec"));
+        assert_eq!(generated, generate(&ok.file).unwrap());
+
+        let unknown = written(&format!("{BASE}unknown: 1\n"));
+        assert!(matches!(
+            generate(&unknown.file),
+            Err(GenerateError::Config(ConfigError::Invalid { .. }))
+        ));
+        let custom = written(&format!(
+            "{BASE}custom:\n  relations:\n    - {{id: r, display_name: R, inverse: nothing, direction: upstream, primary: true}}\n"
+        ));
+        match generate(&custom.file) {
+            Err(GenerateError::Custom { path, message }) => {
+                assert_eq!(path, custom.file.path);
+                assert_eq!(message, "relation 'r' has unknown inverse 'nothing'");
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+}
