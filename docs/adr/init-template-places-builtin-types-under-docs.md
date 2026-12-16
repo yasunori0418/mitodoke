@@ -16,7 +16,7 @@ references:
   - "ADR-08714a6d-aa8c-40df-8d09-553879930a59"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:19:30+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 ---
 # init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す
 
