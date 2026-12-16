@@ -184,6 +184,15 @@ fn init_writes_to_the_config_option_path() {
     let v = envelope(&run);
     assert_eq!(written(&v)["label"], "product.yaml");
     assert!(v.get("info").is_none(), "{v}");
+    // text の行は item の key と label で始まる。
+    let text_dir = tempfile::tempdir().unwrap();
+    fs::create_dir(text_dir.path().join("conf")).unwrap();
+    let text = mitodoke(text_dir.path(), &["--config", "conf/product.yaml", "init"]);
+    assert_eq!(text.code, Some(0), "{text:?}");
+    assert!(
+        text.stdout.contains("\nproduct.yaml\tproduct.yaml"),
+        "{text:?}"
+    );
     let model = mitodoke(dir.path(), &["--config", "conf/product.yaml", "model"]);
     assert_eq!(model.code, Some(0), "{model:?}");
     assert!(dir.path().join("conf/model.yaml").is_file());
