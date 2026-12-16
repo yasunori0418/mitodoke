@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:24+09:00"
 ---
 # init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す
 
