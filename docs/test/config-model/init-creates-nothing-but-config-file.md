@@ -18,7 +18,8 @@ verified:
 
 ## 検証のテーマ
 
-`init` が作るファイルとディレクトリが、初期の `mitodoke.yaml` だけであることを確かめる。
+`init` が作るファイルとディレクトリが、初期の `mitodoke.yaml` だけであることを確かめる。`--config` を付けたときは、増えるのが
+そのパスのファイルだけで、作業ディレクトリに `mitodoke.yaml` ができないことも確かめる。
 [init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](../../requirements/init-creates-config-file-only.md)
 が、作るものを初期の `mitodoke.yaml` だけにし、型ごとの置き場所のディレクトリを作らず、mitodoke の文書管理の規範を
 適用先の製品へ複製しないと定める。
