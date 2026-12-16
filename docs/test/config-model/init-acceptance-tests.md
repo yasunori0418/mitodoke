@@ -17,7 +17,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T22:30:44+09:00"
+  at: "2026-12-16T22:39:28+09:00"
 ---
 
 # init の受け入れテスト
@@ -41,10 +41,10 @@ generated:
 | 空のディレクトリで `init` の text | `## changes` に `add` の行 |
 | `init` の後の `model` と `model --check` | どちらも exit code 0 で、sara.toml の走査の範囲が `docs` |
 | 書く先（作業ディレクトリの `mitodoke.yaml` と、`--config` で指したパス）にファイル・中身のあるディレクトリ・指す先のあるシンボリックリンク・指す先の無いシンボリックリンクのどれかがある | exit code 2 で、診断が書く先のパスを名指す。書く先の種類と内容、リンクの指す先とその内容は変わらず、ファイルもディレクトリも増えない。`--json` では `results` が空、`errors[0].code` が `E_PRECONDITION`、`dryRun` は偽で、`info` を出さない |
-| `--config conf/product.yaml` | 増えるのは指したパスのファイルだけで、作業ディレクトリに `mitodoke.yaml` はできない。item の `label` は `product.yaml` で、`info` を出さない。同じ `--config` の `model` が読める |
+| `--config conf/product.yaml` | 増えるのは指したパスのファイルだけで、作業ディレクトリに `mitodoke.yaml` はできない。item の `key` と `label` は `product.yaml` で、`info` を出さない。同じ `--config` の `model` が読める |
 | `--config` が無いディレクトリの下を指す | exit code 2、`E_NOTFOUND` で、診断が指したパスを名指す。何も作らず、`info` を出さない |
-| `--help`・`-h`・`--json init --help` | 使い方を出して exit code 0。ファイルを書かない |
-| 余分な引数・`--check` | exit code 2 で、診断が原因の引数を名指す。ファイルを書かない |
+| `--help`・`-h`・`--json init --help`・`--help --nope`・`--json init --help --nope` | エンベロープを出さずに使い方を出して exit code 0。ファイルを書かない |
+| 余分な引数・`--check`・`--nope --help` | exit code 2 で、診断が原因の引数を名指す。`--json` では `errors[0].code` が `E_INPUT`。ファイルを書かない |
 | `LANG`・`LC_ALL`・`LANGUAGE` を `ja_JP.UTF-8` と `de_DE.UTF-8` にした実行 | text 出力・診断・使い方・exit code・書いた設定ファイルが `C` のときと同じで、text 出力と使い方と引数の誤りの診断は ASCII の文字だけになる |
 
 ## 範囲
