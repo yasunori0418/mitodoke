@@ -20,7 +20,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T22:12:17+09:00"
+  at: "2026-12-16T22:21:36+09:00"
 ---
 
 # model の受け入れテスト
@@ -42,7 +42,7 @@ generated:
 
 | 入力 | 結果 |
 |---|---|
-| 生成物の無い設定で `model` を 2 回 | 1 回目は 2 つのファイルを `add` で書いて exit code 0、`dryRun` は偽。2 回目は item が無い |
+| 生成物の無い設定で `model` を 2 回 | 1 回目は 2 つのファイルを `add` で書いて exit code 0、`dryRun` は偽。2 回目は item が無い。どちらも `results` は `subject.name` が `documents` の 1 要素になる |
 | model.yaml と sara.toml の片方だけを書き換えた後の `model` | 書き換えたファイルだけを `modify` で生成した内容に書き直し、もう片方は item にせず、内容も更新時刻も変えない |
 | model.yaml と sara.toml の片方が読めず（同じ名前のディレクトリ）、もう片方が無いか違うときの `model` | 読めないのがどちらでも、もう片方を書かずに exit code 2 で終わり、診断が読めないファイルを名指す。`--json` では `results` が空、`errors[0].code` が `E_IO`、`info.configFile` を記録する |
 | 先に書く model.yaml が無いか違い、あとに書く sara.toml が読み取り専用で違うときの `model` | model.yaml を生成した内容で残し、sara.toml は変えずに exit code 2 で終わり、診断が sara.toml を名指す。`--json` では `results` が空、`errors[0].code` が `E_PERMISSION`、`info.configFile` を記録する |
@@ -55,7 +55,7 @@ generated:
 | 作業ディレクトリに別の設定があり、`--config` で上のディレクトリの設定を指す | 指した設定を読んで設定ファイルのディレクトリに書き、作業ディレクトリには書かない。item の `key` と `label` は `model.yaml`・`sara.toml` |
 | `--help`・`-h`・`--check --help`・`--json model --help`・`--help --nope`、設定の無いディレクトリでの `--help` | 使い方を出して exit code 0。ファイルを書かない |
 | `--nope --help`・余分な引数・サブコマンドの前の `--check` | exit code 2。`--json` では `E_INPUT` |
-| `LANG`・`LC_ALL`・`LANGUAGE` を `ja_JP.UTF-8` と `de_DE.UTF-8` にした実行 | text 出力・診断・使い方・exit code が `C` のときと同じ |
+| `LANG`・`LC_ALL`・`LANGUAGE` を `ja_JP.UTF-8` と `de_DE.UTF-8` にした実行 | text 出力・診断・使い方・exit code が `C` のときと同じで、出力は ASCII の文字だけになる |
 
 ## 範囲
 
