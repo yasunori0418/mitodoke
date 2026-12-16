@@ -256,6 +256,7 @@ fn builtin_type(def: &builtin::TypeDef, config: &Config) -> Value {
 }
 
 /// 独自の型の定義に、`section`・`status`・`stale_after` のフィールドを足す。
+/// 列を持つ 3 つのキーの null は、キーが無いときと同じに扱う。
 fn custom_type(def: &Value, config: &Config) -> Value {
     let mut def = def.clone();
     let type_id = def
@@ -265,6 +266,11 @@ fn custom_type(def: &Value, config: &Config) -> Value {
         .to_string();
     // タグの付いた値もタグを除いて読む。対応や列でない定義は足さずに残し、sara-core に拒ませる。
     if let Some(fields) = def.as_mapping_mut().and_then(|map| {
+        for key in ["fields", "parent_types", "allowed_targets"] {
+            if map.get(key).is_some_and(Value::is_null) {
+                map.remove(key);
+            }
+        }
         map.entry(string("fields"))
             .or_insert_with(|| Value::Sequence(Vec::new()))
             .as_sequence_mut()
@@ -682,6 +688,25 @@ propagating_relations: [specified_by]
         let due = field_of(&model, "requirement", "due").unwrap();
         assert_eq!(due["field_type"], "date");
         assert_eq!(model["relations"][22]["id"], "specified_by");
+    }
+
+    #[test]
+    fn assemble_treats_null_lists_of_custom_types_as_absent() {
+        let rendered = |extra: &str| {
+            let source = assemble(&config_of(&format!(
+                "{BASE}custom:\n  item_types:\n    - id: spec\n      display_name: S\n      prefix: S\n      id_format: '{{prefix}}-{{uuid4}}'\n{extra}"
+            )));
+            render(&source, Path::new("/work/mitodoke.yaml"))
+        };
+        let absent = rendered("").unwrap();
+
+        for key in ["fields", "parent_types", "allowed_targets"] {
+            for null in ["", " null", " ~"] {
+                let written = rendered(&format!("      {key}:{null}\n")).unwrap();
+                assert_eq!(written, absent, "{key}:{null}");
+            }
+            assert!(rendered(&format!("      {key}: 3\n")).is_err(), "{key}");
+        }
     }
 
     #[test]
