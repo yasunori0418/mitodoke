@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:04:52+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:49+09:00"
 ---
 # gap は有効な risk を持たない品質特性を、設定で対象外と宣言したものを除いて enum の順に報告し、不正な宣言を拒む
 
