@@ -1043,6 +1043,13 @@ test_categories: [general]
         }
     }
 
+    fn assert_alters(result: Result<Config, Problem>, needle: &str) {
+        match result {
+            Err(Problem::AltersBuiltin(message)) => assert!(message.contains(needle), "{message}"),
+            other => panic!("組み込みの定義の変更として拒まれない: {other:?}"),
+        }
+    }
+
     #[test]
     fn parse_reads_minimal_config_with_empty_optional_values() {
         let config = parse(BASE).unwrap();
@@ -1052,13 +1059,22 @@ test_categories: [general]
         assert!(config.sections.is_empty());
         assert!(config.term_languages.is_empty());
         assert!(config.stale_after_days.is_empty());
+        assert_eq!(config.risk_matrix, None);
+        assert!(config.propagating_relations.is_empty());
+        assert_eq!(config.custom, Custom::default());
     }
 
     #[test]
     fn parse_reads_config_with_every_optional_key() {
         let text = replacing("docs/solution", "./docs/solution/")
             + "sections:\n  design:\n    - {value: scope, heading: Scope}\n"
-            + "term_languages: [ja]\nstale_after_days: {solution: 90}\n";
+            + "term_languages: [ja]\nstale_after_days: {solution: 90}\n"
+            + "propagating_relations: [specified_by]\n"
+            + SEVERITY
+            + SPEC
+            + SPECIFIED_BY
+            + "risk_matrix:\n  axes: [likelihood, impact, severity]\n  rows:\n"
+            + &full_rows(3).concat();
 
         let config = parse(&text).unwrap();
 
@@ -1078,6 +1094,13 @@ test_categories: [general]
         );
         assert_eq!(config.term_languages, ["ja"]);
         assert_eq!(config.stale_after_days["solution"], 90);
+        assert_eq!(config.propagating_relations, ["specified_by"]);
+        assert_eq!(config.custom.additions[0].type_id, "risk");
+        assert_eq!(config.custom.item_types.len(), 1);
+        let matrix = config.risk_matrix.unwrap();
+        assert_eq!(matrix.axes, ["likelihood", "impact", "severity"]);
+        assert_eq!(matrix.rows.len(), 27);
+        assert_eq!(matrix.rows[1], ["high", "high", "medium", "medium"]);
     }
 
     #[test]
@@ -1086,6 +1109,9 @@ test_categories: [general]
         for extra in [
             "sections:\nterm_languages:\nstale_after_days:\n",
             "sections: {}\nterm_languages: []\nstale_after_days: {}\n",
+            "risk_matrix:\npropagating_relations:\ncustom:\n",
+            "risk_matrix: {}\npropagating_relations: []\ncustom: {}\n",
+            "custom:\n  item_types:\n  relations: []\n",
             "sections:\n  design:\n",
             "sections:\n  design: []\n",
         ] {
@@ -1134,8 +1160,42 @@ test_categories: [general]
                 with("stale_after_days: {solution: 0}\n"),
                 "stale_after_days.solution is 0",
             ),
+            (
+                with(&format!("custom:\n  item_types:\n{SPEC}{SPEC}")),
+                "custom.item_types defines `spec` more than once",
+            ),
+            (
+                with(&format!(
+                    "custom:\n  item_types:\n{SPEC}      fields: [{{name: status}}]\n"
+                )),
+                "custom.item_types `spec` defines `status`",
+            ),
+            (
+                with("risk_matrix: {axes: [likelihood]}\n"),
+                "risk_matrix.axes lacks `impact`",
+            ),
+            (
+                with("propagating_relations: [refines]\n"),
+                "propagating_relations has the built-in relation `refines`",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
+        }
+        for (custom, needle) in [
+            (
+                "item_types: [{id: adr, prefix: ADR}]",
+                "custom.item_types `adr` sets `prefix`",
+            ),
+            (
+                "relations: [{id: refines}]",
+                "custom.relations redefines the built-in relation `refines`",
+            ),
+            (
+                "item_types: [{id: adr, fields: [{name: status}]}]",
+                "custom.item_types `adr` adds `status`",
+            ),
+        ] {
+            assert_alters(parse(&with(&format!("custom: {{{custom}}}\n"))), needle);
         }
     }
 
@@ -1198,6 +1258,12 @@ test_categories: [general]
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
             (with("term_languages: ja\n"), "invalid type"),
+            (
+                with("risk_matrix: {axes: [], rows: [], axis: x}\n"),
+                "unknown field `axis`",
+            ),
+            (with("propagating_relations: refines\n"), "invalid type"),
+            (with("custom: {item_types: {id: spec}}\n"), "invalid type"),
         ] {
             match deserialize(&text) {
                 Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
@@ -1210,7 +1276,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指すキーと、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 6] = [
+    const TEXT_FIELDS: [TextField; 9] = [
         (
             "locations.solution",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -1248,6 +1314,21 @@ test_categories: [general]
             "term_languages",
             |v| with(&format!("term_languages: [{v}]\n")),
             |c| &c.term_languages[0],
+        ),
+        (
+            "risk_matrix.axes",
+            |v| with(&format!("risk_matrix: {{axes: [{v}]}}\n")),
+            |c| &c.risk_matrix.as_ref().unwrap().axes[0],
+        ),
+        (
+            "risk_matrix.rows[0]",
+            |v| with(&format!("risk_matrix: {{rows: [[{v}]]}}\n")),
+            |c| &c.risk_matrix.as_ref().unwrap().rows[0][0],
+        ),
+        (
+            "propagating_relations",
+            |v| with(&format!("propagating_relations: [{v}]\n")),
+            |c| &c.propagating_relations[0],
         ),
     ];
 
@@ -1510,5 +1591,422 @@ test_categories: [general]
         );
         let start = format!("cannot read the config file {}: ", missing.path.display());
         assert!(error.to_string().starts_with(&start), "{error}");
+    }
+
+    /// risk に軸のフィールドを加える `custom`。
+    const SEVERITY: &str = concat!(
+        "custom:\n",
+        "  item_types:\n",
+        "    - id: risk\n",
+        "      fields:\n",
+        "        - name: severity\n",
+        "          display_name: Severity\n",
+        "          field_type: !enum\n",
+        "            values: [low, medium, high]\n",
+    );
+
+    const SPEC: &str = concat!(
+        "    - id: spec\n",
+        "      display_name: Spec\n",
+        "      prefix: SPEC\n",
+        "      id_format: '{prefix}-{uuid4}'\n",
+    );
+
+    const SPECIFIED_BY: &str = concat!(
+        "  relations:\n",
+        "    - {id: specified_by, display_name: Specified by, inverse: specifies, direction: upstream, primary: true}\n",
+        "    - {id: specifies, display_name: Specifies, inverse: specified_by, direction: downstream, primary: false}\n",
+        "    - {id: pairs_with, display_name: Pairs with, inverse: paired_by, direction: peer, primary: true}\n",
+        "    - {id: paired_by, display_name: Paired by, inverse: pairs_with, direction: peer, primary: false}\n",
+    );
+
+    #[test]
+    fn config_of_splits_custom_into_additions_and_custom_types() {
+        let config = draft(&with(&format!(
+            "custom:\n  note: x\n  item_types:\n{SPEC}    - id: requirement\n      note: x\n      fields: []\n{SPECIFIED_BY}"
+        )));
+
+        assert_eq!(config.custom.additions.len(), 1);
+        assert_eq!(config.custom.additions[0].type_id, "requirement");
+        assert_eq!(config.custom.item_types.len(), 1);
+        assert_eq!(config.custom.relations.len(), 4);
+    }
+
+    #[test]
+    fn custom_ids_and_prefixes_are_unique() {
+        assert_invalid(
+            check_custom_ids(draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}{SPEC}"
+            )))),
+            "defines `spec` more than once",
+        );
+        assert_invalid(
+            check_custom_ids(draft(&with(
+                "custom:\n  item_types:\n    - {id: adr, fields: []}\n    - {id: adr, fields: []}\n",
+            ))),
+            "defines `adr` more than once",
+        );
+        assert_invalid(
+            check_custom_ids(draft(&with(&format!(
+                "custom:\n  item_types:\n{}",
+                SPEC.replace("prefix: SPEC", "prefix: REQ")
+            )))),
+            "reuses the prefix `REQ`",
+        );
+        assert_invalid(
+            check_custom_ids(draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}{}",
+                SPEC.replace("id: spec", "id: note")
+            )))),
+            "custom.item_types `note` reuses the prefix `SPEC`",
+        );
+        let twice = format!(
+            "custom:\n{SPECIFIED_BY}{}",
+            &SPECIFIED_BY["  relations:\n".len()..]
+        );
+        assert_invalid(
+            check_custom_ids(draft(&with(&twice))),
+            "custom.relations defines `specified_by` more than once",
+        );
+    }
+
+    #[test]
+    fn builtin_type_attributes_are_builtin_changes() {
+        for attribute in [
+            "display_name: Requirement",
+            "prefix: REQ",
+            "id_format: '{prefix}-{uuid4}'",
+            "parent_types: [use_case]",
+        ] {
+            let config = draft(&with(&format!(
+                "custom:\n  item_types:\n    - id: requirement\n      {attribute}\n"
+            )));
+            assert_alters(check_builtin_attributes(config), "of the built-in type");
+        }
+    }
+
+    #[test]
+    fn builtin_type_additions_are_written_as_lists() {
+        let addition = |line: &str| {
+            check_builtin_attributes(draft(&with(&format!(
+                "custom:\n  item_types:\n    - id: requirement\n      {line}\n"
+            ))))
+        };
+        for key in ["fields", "allowed_targets"] {
+            for value in ["{name: owner}", "owner"] {
+                assert_invalid(
+                    addition(&format!("{key}: {value}")),
+                    &format!("custom.item_types `requirement` has `{key}`, which is not a list"),
+                );
+            }
+            assert!(addition(&format!("{key}:")).is_ok());
+        }
+    }
+
+    #[test]
+    fn builtin_types_gain_only_upstream_custom_relations_to_custom_types() {
+        let addition = |target: &str| {
+            draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}    - id: requirement\n      allowed_targets:\n        - {target}\n{SPECIFIED_BY}"
+            )))
+        };
+        assert!(
+            check_builtin_relations(addition("{relation: specified_by, targets: [spec]}")).is_ok()
+        );
+        for (target, needle) in [
+            (
+                "{relation: depends_on, targets: [spec]}",
+                "built-in relation `depends_on`",
+            ),
+            (
+                "{relation: pairs_with, targets: [spec]}",
+                "not an upstream relation",
+            ),
+            (
+                "{relation: specifies, targets: [spec]}",
+                "not an upstream relation",
+            ),
+            (
+                "{relation: specified_by, targets: [use_case]}",
+                "not a custom type",
+            ),
+            (
+                "{relation: specified_by, targets: [spec, use_case]}",
+                "not a custom type",
+            ),
+        ] {
+            assert_alters(check_builtin_relations(addition(target)), needle);
+        }
+        for (direction, accepted) in [
+            ("!upstream", true),
+            ("!peer", false),
+            ("!downstream", false),
+        ] {
+            let config = draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}    - id: requirement\n      allowed_targets:\n        - {{relation: specified_by, targets: [spec]}}\n{}",
+                SPECIFIED_BY.replace("upstream", direction)
+            )));
+            if accepted {
+                assert!(check_builtin_relations(config).is_ok());
+            } else {
+                assert_alters(check_builtin_relations(config), "not an upstream relation");
+            }
+        }
+        assert_alters(
+            check_builtin_relations(draft(&with(
+                "custom:\n  relations:\n    - {id: refines, display_name: R, inverse: is_refined_by, direction: upstream, primary: true}\n",
+            ))),
+            "redefines the built-in relation `refines`",
+        );
+        let custom_type_to_builtin = draft(&with(&format!(
+            "custom:\n  item_types:\n{SPEC}      allowed_targets:\n        - {{relation: derives_from, targets: [requirement]}}\n"
+        )));
+        assert!(check_builtin_relations(custom_type_to_builtin).is_ok());
+    }
+
+    #[test]
+    fn reserved_field_names_are_rejected_in_additions_and_custom_types() {
+        let field =
+            |name: &str| format!("        - {{name: {name}, display_name: X, field_type: text}}\n");
+        for name in builtin::RESERVED_FIELDS
+            .iter()
+            .copied()
+            .chain(["risk_exempt"])
+        {
+            let addition = draft(&with(&format!(
+                "custom:\n  item_types:\n    - id: requirement\n      fields:\n{}",
+                field(name)
+            )));
+            assert_alters(check_field_names(addition), "reserves");
+        }
+        for name in builtin::RESERVED_FIELDS {
+            let custom = draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}      fields:\n{}",
+                field(name)
+            )));
+            assert_invalid(check_field_names(custom), "reserves");
+        }
+        let term = draft(&with(&format!(
+            "term_languages: [ja]\ncustom:\n  item_types:\n    - id: ubiquitous_term\n      fields:\n{}",
+            field("name_ja")
+        )));
+        assert_alters(check_field_names(term), "reserves");
+        for name in [builtin::LIKELIHOOD, builtin::IMPACT, builtin::LEVEL] {
+            let values = draft(&with(
+                &SEVERITY
+                    .replace("severity", name)
+                    .replace("[low, medium, high]", "[low, high]"),
+            ));
+            assert_alters(check_field_names(values), "reserves");
+        }
+        let twice = field("owner") + &field("owner");
+        for (item_type, needle) in [
+            (SPEC, "`spec` defines `owner` more than once"),
+            (
+                "    - id: requirement\n",
+                "`requirement` adds `owner` more than once",
+            ),
+        ] {
+            let config = draft(&with(&format!(
+                "custom:\n  item_types:\n{item_type}      fields:\n{twice}"
+            )));
+            assert_invalid(check_field_names(config), needle);
+        }
+        let custom_risk_exempt = draft(&with(&format!(
+            "custom:\n  item_types:\n{SPEC}      fields:\n{}",
+            field("risk_exempt")
+        )));
+        assert!(check_field_names(custom_risk_exempt).is_ok());
+    }
+
+    #[test]
+    fn tags_are_kept_and_aliases_are_expanded_in_custom() {
+        let config = draft(&with(&format!(
+            "custom:\n  item_types:\n{SPEC}      fields:\n        - &kind\n          name: kind\n          display_name: Kind\n          field_type: !enum\n            values: [a, b]\n        - name: tags\n          display_name: Tags\n          field_type: !list text\n    - id: note\n      display_name: Note\n      prefix: NOTE\n      id_format: '{{prefix}}-{{uuid4}}'\n      fields:\n        - *kind\n"
+        )));
+
+        let spec = &config.custom.item_types[0]["fields"];
+        assert!(matches!(&spec[0]["field_type"], Value::Tagged(t) if t.tag == "enum"));
+        assert!(matches!(&spec[1]["field_type"], Value::Tagged(t) if t.tag == "list"));
+        assert_eq!(config.custom.item_types[1]["fields"][0], spec[0]);
+    }
+
+    fn full_rows(axes: usize) -> Vec<String> {
+        let mut rows = vec![Vec::new()];
+        for _ in 0..axes {
+            rows = rows
+                .into_iter()
+                .flat_map(|row: Vec<&str>| {
+                    ["high", "medium", "low"].map(|v| {
+                        let mut next = row.clone();
+                        next.push(v);
+                        next
+                    })
+                })
+                .collect();
+        }
+        rows.into_iter()
+            .map(|row| format!("    - [{}, medium]\n", row.join(", ")))
+            .collect()
+    }
+
+    fn matrix(custom: &str, axes: &str, rows: &[String]) -> Config {
+        draft(&with(&format!(
+            "{custom}risk_matrix:\n  axes: [{axes}]\n  rows:\n{}",
+            rows.concat()
+        )))
+    }
+
+    #[test]
+    fn risk_matrix_with_added_axis_covers_every_combination_once() {
+        assert!(check_risk_matrix(draft(BASE)).is_ok());
+        assert!(
+            check_risk_matrix(matrix(
+                SEVERITY,
+                "likelihood, impact, severity",
+                &full_rows(3)
+            ))
+            .is_ok()
+        );
+        assert!(check_risk_matrix(matrix("", "impact, likelihood", &full_rows(2))).is_ok());
+    }
+
+    #[test]
+    fn risk_matrix_rejects_wrong_axes() {
+        let rows = full_rows(2);
+        assert_invalid(
+            check_risk_matrix(matrix(SEVERITY, "likelihood, severity", &rows)),
+            "lacks `impact`",
+        );
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, likelihood", &rows)),
+            "more than once",
+        );
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact, level", &full_rows(3))),
+            "not a field",
+        );
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact, severity", &full_rows(3))),
+            "names `severity`, which is not a field",
+        );
+        for wrong in [
+            SEVERITY.replace("[low, medium, high]", "[low, high]"),
+            SEVERITY.replace("[low, medium, high]", "[low, medium, high, 4]"),
+            SEVERITY.replace("!enum\n            values: [low, medium, high]", "text"),
+        ] {
+            assert_invalid(
+                check_risk_matrix(matrix(
+                    &wrong,
+                    "likelihood, impact, severity",
+                    &full_rows(3),
+                )),
+                "not exactly high, medium and low",
+            );
+        }
+        assert_invalid(
+            check_risk_matrix(draft(&with("risk_matrix: {rows: [[high, high, high]]}\n"))),
+            "lacks `likelihood`",
+        );
+    }
+
+    #[test]
+    fn risk_matrix_rejects_wrong_rows() {
+        let mut rows = full_rows(2);
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact", &rows[..8])),
+            "covers 8 of the 9",
+        );
+        rows.push(rows[0].clone());
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact", &rows)),
+            "repeats",
+        );
+        let mut cells = full_rows(2);
+        cells[0] = "    - [high, high, critical]\n".to_string();
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact", &cells)),
+            "`critical`",
+        );
+        cells[0] = "    - [high, high]\n".to_string();
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact", &cells)),
+            "has 2 values",
+        );
+        cells[0] = "    - [high, high, high, high]\n".to_string();
+        assert_invalid(
+            check_risk_matrix(matrix("", "likelihood, impact", &cells)),
+            "has 4 values",
+        );
+        assert_invalid(
+            check_risk_matrix(draft(&with("risk_matrix: {axes: [likelihood, impact]}\n"))),
+            "covers 0 of the 9",
+        );
+    }
+
+    #[test]
+    fn propagation_is_declared_only_on_upstream_custom_relations() {
+        let declared = |names: &str| {
+            draft(&with(&format!(
+                "custom:\n  item_types:\n{SPEC}{SPECIFIED_BY}propagating_relations: [{names}]\n"
+            )))
+        };
+        assert_eq!(
+            check_propagating_relations(declared("specified_by"))
+                .unwrap()
+                .propagating_relations,
+            ["specified_by"]
+        );
+        let tagged = draft(&with(&format!(
+            "custom:\n{}propagating_relations: [specified_by]\n",
+            SPECIFIED_BY.replace("upstream", "!upstream")
+        )));
+        assert!(check_propagating_relations(tagged).is_ok());
+        for (names, needle) in [
+            ("specifies", "not upstream"),
+            ("pairs_with", "not upstream"),
+            ("refines", "built-in relation"),
+            ("unknown", "does not define"),
+            ("specified_by, specified_by", "more than once"),
+        ] {
+            assert_invalid(check_propagating_relations(declared(names)), needle);
+        }
+    }
+
+    #[test]
+    fn custom_types_take_locations_sections_and_intervals() {
+        let text = with(&format!(
+            "custom:\n  item_types:\n{SPEC}sections:\n  spec:\n    - {{value: api, heading: API}}\nstale_after_days: {{spec: 30}}\n"
+        ))
+        .replace("locations:\n", "locations:\n  spec: {path: docs/spec, title: Spec}\n");
+
+        let config = parse(&text).unwrap();
+
+        assert_eq!(config.locations["spec"].title, "Spec");
+        assert_eq!(config.sections["spec"][0].value, "api");
+        assert_eq!(config.stale_after_days["spec"], 30);
+    }
+
+    #[test]
+    fn builtin_change_names_the_file() {
+        let root = tree(&["mitodoke.yaml"]);
+        fs::write(
+            root.path().join(FILE_NAME),
+            with("custom:\n  item_types:\n    - {id: adr, prefix: DEC}\n"),
+        )
+        .unwrap();
+        let file = locate(root.path(), None).unwrap();
+
+        let error = read(&file).unwrap_err();
+
+        assert!(
+            matches!(error, ConfigError::AltersBuiltin { .. }),
+            "{error:?}"
+        );
+        assert!(
+            error
+                .to_string()
+                .contains("changes the built-in definitions")
+        );
     }
 }
