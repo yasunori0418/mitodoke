@@ -45,7 +45,7 @@ derive、誤りの文面は、実装のときに決める。
 
 共通のモジュールの役割は、時刻と端末の 2 つのファイルが分けて持つ。`src/cli.rs` は、サブコマンドのモジュールの
 役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
-持つ。サブコマンドごとの引数の型は、そのサブコマンドのモジュールに置く。
+持つ。サブコマンドごとの引数の型も、呼び分けの処理と同じく `src/cli.rs` に置く。
 
 ### crate の型を外へ出さない
 
@@ -54,6 +54,7 @@ derive、誤りの文面は、実装のときに決める。
 | chrono | `src/time.rs` の中だけ |
 | outturn | `src/outturn.rs` の中だけ。`serde_json` の `Map` と `Value` は `report` の引数に出してよい |
 | usage-rs | `src/cli.rs` の中だけ |
+| serde_yaml | `serde_yaml` の `Value` は、独自の定義を渡す `src/config.rs` と `src/generate.rs` の間でだけ出してよい |
 
 `src/outturn.rs` は `src/time.rs` を使わず、実行の開始と終了の時刻を文字列で受ける。
 
@@ -274,4 +275,5 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
+- [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](../adr/builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)
 - [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)
