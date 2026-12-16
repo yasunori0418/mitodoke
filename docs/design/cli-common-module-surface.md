@@ -121,7 +121,7 @@ derive、誤りの文面は、実装のときに決める。
 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
-| 定数 `SUBJECT`・`FILE_KIND`・`UNKNOWN_COMMAND` | なし | `documents`・`file`・`mitodoke` |
+| 定数 `SUBJECT`・`FILE_KIND`・`UNKNOWN_COMMAND`・`OUTDATED_FILE` | なし | `documents`・`file`・`mitodoke`・`outdated_file` |
 | `Strength` | なし | `Failure`・`Report` |
 | `kind_of` | 契約名 `&str` | `String`（item の `kind`） |
 | `code_of` | 契約名 `&str`、`Strength` | `String`（`E_MITODOKE_` か `W_MITODOKE_` のコード） |
@@ -134,6 +134,7 @@ derive、誤りの文面は、実装のときに決める。
 | `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
 | `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
 | `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
+| `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self`（`kind` が `outdated_file` の `failed` の item） |
 | `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
@@ -253,10 +254,8 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 ### サブコマンドが加えるもの
 
 - サブコマンドの登録と、サブコマンドごとの引数の型
-- 設定ファイルの中身を YAML として読むことと検証（`src/config.rs` に加える）
 - `check`・`gap`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
   加える）
-- `index` と `model` の `--check` の差分の item の `kind`
 
 ## 出典
 
@@ -276,4 +275,5 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
 - [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](../adr/builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)
+- [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
 - [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)
