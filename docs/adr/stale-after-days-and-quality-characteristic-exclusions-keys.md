@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:49+09:00"
 ---
 # stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く
 
