@@ -3,7 +3,8 @@
 #[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
 mod common;
 
-use std::fs::{self, File};
+use std::fs::{self, File, Permissions};
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime};
@@ -465,6 +466,32 @@ fn missing_config_exits_two_and_parent_config_is_not_read() {
         assert!(v.get("info").is_none(), "{v}");
     }
     assert_eq!(read(&work, MODEL), None);
+}
+
+#[test]
+fn unreadable_config_exits_two_without_recording_it() {
+    let dir = fixture("config-model");
+    let config = dir.path().join("mitodoke.yaml");
+    fs::set_permissions(config, Permissions::from_mode(0o000)).unwrap();
+
+    let run = mitodoke(dir.path(), &["model"]);
+    let json = mitodoke(dir.path(), &["--json", "model"]);
+
+    assert_eq!(run.code, Some(2), "{run:?}");
+    assert!(run.stdout.is_empty(), "{run:?}");
+    assert!(
+        run.stderr
+            .starts_with("error: cannot read the config file "),
+        "{run:?}"
+    );
+    assert!(run.stderr.contains("/mitodoke.yaml: "), "{run:?}");
+    assert_eq!(json.code, Some(2), "{json:?}");
+    let v = envelope(&json);
+    assert_eq!(v["results"], Value::Array(Vec::new()));
+    assert_eq!(v["errors"][0]["code"], "E_PERMISSION");
+    assert!(v.get("info").is_none(), "{v}");
+    assert_eq!(read(dir.path(), MODEL), None);
+    assert_eq!(read(dir.path(), SARA_TOML), None);
 }
 
 #[test]
