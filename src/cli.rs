@@ -128,7 +128,7 @@ impl From<ConfigError> for RunError {
         let code = match &error {
             ConfigError::NotFound { .. } => CommonCode::NotFound,
             ConfigError::Read { source, .. } => code_of_io(source.kind()),
-            ConfigError::Invalid { .. } => CommonCode::Input,
+            ConfigError::Invalid { .. } | ConfigError::AltersBuiltin { .. } => CommonCode::Input,
         };
         RunError {
             code,
@@ -245,6 +245,18 @@ mod tests {
 
         assert_eq!(error.code, CommonCode::Input);
         assert_eq!(error.message, "invalid config file /work/mitodoke.yaml: x");
+        assert!(error.detail.is_empty());
+    }
+
+    #[test]
+    fn builtin_change_maps_to_input() {
+        let error = RunError::from(ConfigError::AltersBuiltin {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+            message: "x".to_string(),
+        });
+
+        assert_eq!(error.code, CommonCode::Input);
+        assert!(error.message.contains("/work/mitodoke.yaml"), "{error:?}");
         assert!(error.detail.is_empty());
     }
 }

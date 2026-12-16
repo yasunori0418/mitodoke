@@ -38,6 +38,9 @@ pub enum ConfigError {
     /// YAML として読めないか、規則を破る設定である。
     #[error("invalid config file {}: {message}", path.display())]
     Invalid { path: PathBuf, message: String },
+    /// 組み込みの定義を削除または変更する設定である。
+    #[error("config file {} changes the built-in definitions: {message}", path.display())]
+    AltersBuiltin { path: PathBuf, message: String },
 }
 
 /// 読む設定ファイルを決める。`config` があればそのパス、無ければ作業ディレクトリの `mitodoke.yaml` を選ぶ。
