@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:31+09:00"
 ---
 # model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く
 
