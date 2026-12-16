@@ -198,6 +198,11 @@ fn config_of(raw: RawConfig) -> Config {
     }
 }
 
+/// モデルが持つ型の名前か。
+fn is_model_type(type_id: &str) -> bool {
+    builtin::type_def(type_id).is_some()
+}
+
 /// 区分の一覧が空でなく、重ならず、どの値もディレクトリの名前 1 つとして使えることを確かめる。
 fn check_test_categories(config: Config) -> Result<Config, Problem> {
     let categories = &config.test_categories;
@@ -251,7 +256,7 @@ fn check_location_types(config: Config) -> Result<Config, Problem> {
                 builtin::TEST_ROOT
             ));
         }
-        if builtin::type_def(type_id).is_none() {
+        if !is_model_type(type_id) {
             return invalid(format!(
                 "locations has `{type_id}`, which is not a type of the model"
             ));
@@ -351,7 +356,7 @@ fn check_sections(mut config: Config) -> Result<Config, Problem> {
         if type_id == builtin::RISK {
             return invalid("sections has `risk`, whose values are the test_categories");
         }
-        if builtin::type_def(type_id).is_none() {
+        if !is_model_type(type_id) {
             return invalid(format!(
                 "sections has `{type_id}`, which is not a type of the model"
             ));
@@ -382,7 +387,7 @@ fn check_sections(mut config: Config) -> Result<Config, Problem> {
 /// 間隔の型がモデルの型で、日数が 1 以上であることを確かめる。
 fn check_stale_after_days(config: Config) -> Result<Config, Problem> {
     for (type_id, days) in &config.stale_after_days {
-        if builtin::type_def(type_id).is_none() {
+        if !is_model_type(type_id) {
             return invalid(format!(
                 "stale_after_days has `{type_id}`, which is not a type of the model"
             ));
