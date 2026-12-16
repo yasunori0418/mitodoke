@@ -22,6 +22,9 @@ depends_on:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-16T23:49:56+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:20+09:00"
 ---
 # 設定ファイルのキーと読み込みの検証
 
