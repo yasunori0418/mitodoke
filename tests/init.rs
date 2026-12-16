@@ -228,6 +228,8 @@ fn init_help_and_argument_errors() {
         &["init", "--help"][..],
         &["init", "-h"],
         &["--json", "init", "--help"],
+        &["init", "--help", "--nope"],
+        &["--json", "init", "--help", "--nope"],
     ] {
         let run = mitodoke(dir.path(), args);
 
@@ -237,14 +239,18 @@ fn init_help_and_argument_errors() {
     for (args, cause) in [
         (&["init", "extra"][..], "'extra'"),
         (&["init", "--check"], "'--check'"),
+        (&["init", "--nope", "--help"], "'--nope'"),
     ] {
         let run = mitodoke(dir.path(), args);
+        let json = mitodoke(dir.path(), &[args, &["--json"]].concat());
 
         assert_eq!(run.code, Some(2), "{args:?}: {run:?}");
         assert!(
             run.stderr.lines().next().unwrap().contains(cause),
             "{run:?}"
         );
+        assert_eq!(json.code, Some(2), "{args:?}: {json:?}");
+        assert_eq!(envelope(&json)["errors"][0]["code"], "E_INPUT", "{args:?}");
     }
     assert!(entries(dir.path()).is_empty());
 }
