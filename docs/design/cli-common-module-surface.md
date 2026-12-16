@@ -19,8 +19,8 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:06+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-16T23:49:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -180,7 +180,8 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 - item は渡された順のまま並べる
 - `CommandKind::ReadOnly` では `changes[]` を出さない
 - exit code 2 のエンベロープの `command` は、サブコマンドが決まっていればその名前、決まる前は `mitodoke` に
-  する。`dryRun` は、サブコマンドが決まっていればその種類の値、決まる前は `true` にする
+  する。`dryRun` は、サブコマンドが決まっていればその種類の値、決まる前は `true` にする。サブコマンドは、引数を
+  最後まで読めたときに決まる。サブコマンドの名前のあとで引数の誤りが出た実行は、決まる前として扱う
 
 ### 汎用の text 出力
 
