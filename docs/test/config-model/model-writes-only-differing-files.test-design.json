@@ -1,0 +1,39 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "model.yaml の状態",
+      "classes": [
+        {
+          "name": "無い",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と違う",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と同じ",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "sara.toml の状態",
+      "classes": [
+        {
+          "name": "無い",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と違う",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と同じ",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}
