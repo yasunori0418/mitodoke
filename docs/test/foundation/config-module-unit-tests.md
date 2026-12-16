@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:31+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:53:30+09:00"
 ---
 
 # 設定のモジュールの単体のテスト
