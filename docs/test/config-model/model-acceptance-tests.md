@@ -21,6 +21,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T22:21:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:54:31+09:00"
 ---
 
 # model の受け入れテスト
