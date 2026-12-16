@@ -16,7 +16,7 @@ references:
   - "ADR-e7f77675-7d60-4905-851b-7764754d3225"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:22:14+09:00"
+  at: "2026-12-16T09:25:35+09:00"
 ---
 # 組み込みの型に加えてよい独自の relation を、direction が upstream のものに限る
 

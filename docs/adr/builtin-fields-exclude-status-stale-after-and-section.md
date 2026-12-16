@@ -16,7 +16,7 @@ references:
   - "ADR-a777cb18-5b0e-4c55-af79-28772e1528cf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:22:14+09:00"
+  at: "2026-12-16T09:25:35+09:00"
 ---
 # 組み込みのフィールドは status・stale_after・section を除いたものを指し、この 3 つは mitodoke が独自の型にも生成する
 
