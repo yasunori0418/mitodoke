@@ -614,16 +614,42 @@ test_categories: [general]
     }
 
     #[test]
-    fn parse_treats_empty_optional_values_as_absent() {
-        let text = with("sections:\nterm_languages: []\nstale_after_days: {}\n");
+    fn parse_reads_config_with_every_optional_key() {
+        let text = replacing("docs/solution", "./docs/solution/")
+            + "sections:\n  design:\n    - {value: scope, heading: Scope}\n"
+            + "term_languages: [ja]\nstale_after_days: {solution: 90}\n";
 
-        assert_eq!(parse(&text).unwrap(), parse(BASE).unwrap());
-        assert!(
-            parse(&with("sections:\n  design: []\n"))
-                .unwrap()
-                .sections
-                .is_empty()
+        let config = parse(&text).unwrap();
+
+        assert_eq!(
+            config.locations["solution"],
+            Location {
+                path: PathBuf::from("docs/solution"),
+                title: "Solution".to_string(),
+            }
         );
+        assert_eq!(
+            config.sections["design"],
+            [Section {
+                value: "scope".to_string(),
+                heading: "Scope".to_string(),
+            }]
+        );
+        assert_eq!(config.term_languages, ["ja"]);
+        assert_eq!(config.stale_after_days["solution"], 90);
+    }
+
+    #[test]
+    fn parse_treats_empty_optional_values_as_absent() {
+        let absent = parse(BASE).unwrap();
+        for extra in [
+            "sections:\nterm_languages:\nstale_after_days:\n",
+            "sections: {}\nterm_languages: []\nstale_after_days: {}\n",
+            "sections:\n  design:\n",
+            "sections:\n  design: []\n",
+        ] {
+            assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
+        }
     }
 
     #[test]
@@ -632,6 +658,44 @@ test_categories: [general]
             + "term_languages: [JA]\n";
 
         assert_invalid(parse(&text), "test_categories is empty");
+    }
+
+    #[test]
+    fn parse_runs_every_rule_step() {
+        for (text, needle) in [
+            (
+                BASE.replace("[general]", "[a, a]"),
+                "test_categories has `a` more",
+            ),
+            (with("term_languages: [JA]\n"), "term_languages has `JA`"),
+            (
+                BASE.replace("locations:\n", "locations:\n  spec: {path: s, title: S}\n"),
+                "locations has `spec`",
+            ),
+            (
+                replacing("docs/solution", "/solution"),
+                "locations.solution.path `/solution` is not",
+            ),
+            (
+                replacing("docs/solution", "docs/test"),
+                "locations.solution.path `docs/test` overlaps",
+            ),
+            (
+                replacing("title: Solution", "title: ''"),
+                "locations.solution.title is empty",
+            ),
+            (
+                replacing(&format!("  {SOLUTION}\n"), ""),
+                "locations has no entry for",
+            ),
+            (with("sections: {risk: []}\n"), "sections has `risk`"),
+            (
+                with("stale_after_days: {solution: 0}\n"),
+                "stale_after_days.solution is 0",
+            ),
+        ] {
+            assert_invalid(parse(&text), needle);
+        }
     }
 
     #[test]
@@ -702,13 +766,22 @@ test_categories: [general]
     fn test_categories_follow_directory_name_rules() {
         let categories = |list: &str| draft(&BASE.replace("test_categories: [general]", list));
         for (list, needle) in [
-            ("test_categories: []", "empty"),
-            ("test_categories: [a, a]", "more than once"),
-            ("test_categories: [a/b]", "single directory name"),
-            ("test_categories: ['a\\b']", "single directory name"),
-            ("test_categories: ['.']", "single directory name"),
-            ("test_categories: ['..']", "single directory name"),
-            ("test_categories: ['']", "single directory name"),
+            ("test_categories: []", "test_categories is empty"),
+            (
+                "test_categories: [a, a]",
+                "test_categories has `a` more than once",
+            ),
+            (
+                "test_categories: [a/b]",
+                "test_categories has `a/b`, which is not a single",
+            ),
+            (
+                "test_categories: ['a\\b']",
+                "test_categories has `a\\b`, which",
+            ),
+            ("test_categories: ['.']", "test_categories has `.`, which"),
+            ("test_categories: ['..']", "test_categories has `..`, which"),
+            ("test_categories: ['']", "test_categories has ``, which"),
         ] {
             assert_invalid(check_test_categories(categories(list)), needle);
         }
@@ -723,18 +796,19 @@ test_categories: [general]
     #[test]
     fn term_languages_are_lowercase_names_without_duplicates() {
         for (list, needle) in [
-            ("[JA]", "lowercase"),
-            ("[ja-jp]", "lowercase"),
-            ("['']", "lowercase"),
-            ("[ja, ja]", "more than once"),
+            ("[JA]", "term_languages has `JA`; use lowercase"),
+            ("[ja-jp]", "term_languages has `ja-jp`; use lowercase"),
+            ("['']", "term_languages has ``; use lowercase"),
+            ("[ja, ja]", "term_languages has `ja` more than once"),
         ] {
             assert_invalid(
                 check_term_languages(draft(&with(&format!("term_languages: {list}\n")))),
                 needle,
             );
         }
-        let config = check_term_languages(draft(&with("term_languages: [ja, zh_hant]\n"))).unwrap();
-        assert_eq!(config.term_languages, ["ja", "zh_hant"]);
+        let config =
+            check_term_languages(draft(&with("term_languages: [ja, zh_hant, es_419]\n"))).unwrap();
+        assert_eq!(config.term_languages, ["ja", "zh_hant", "es_419"]);
     }
 
     #[test]
@@ -744,12 +818,12 @@ test_categories: [general]
         for type_id in ["test_condition", "test_case"] {
             assert_invalid(
                 check_location_types(add(&format!("{type_id}: {{path: docs/x, title: X}}"))),
-                "docs/test/<category>/",
+                &format!("locations has `{type_id}`, whose items live under docs/test/<category>/"),
             );
         }
         assert_invalid(
             check_location_types(add("spec: {path: docs/spec, title: Spec}")),
-            "not a type of the model",
+            "locations has `spec`, which is not",
         );
         assert!(check_location_types(draft(BASE)).is_ok());
     }
@@ -763,7 +837,13 @@ test_categories: [general]
                 SOLUTION,
                 &format!("solution: {{path: {path}, title: S}}"),
             ));
-            assert_invalid(fold_location_paths(config), "not a relative path");
+            assert_invalid(
+                fold_location_paths(config),
+                &format!(
+                    "locations.solution.path `{}` is not",
+                    path.trim_matches('\'')
+                ),
+            );
         }
         let config = draft(&replacing(
             SOLUTION,
@@ -809,7 +889,10 @@ test_categories: [general]
             SOLUTION,
             "solution: {path: docs/solution, title: ' '}",
         ));
-        assert_invalid(check_location_titles(config), "title is empty");
+        assert_invalid(
+            check_location_titles(config),
+            "locations.solution.title is empty",
+        );
         assert!(check_location_titles(draft(BASE)).is_ok());
     }
 
@@ -827,18 +910,24 @@ test_categories: [general]
     fn sections_follow_type_and_value_rules() {
         let sections = |body: &str| check_sections(draft(&with(&format!("sections:\n{body}"))));
         for (body, needle) in [
-            ("  risk:\n    - {value: a, heading: A}\n", "`risk`"),
-            ("  risk: []\n", "`risk`"),
-            ("  spec: []\n", "not a type of the model"),
+            (
+                "  risk:\n    - {value: a, heading: A}\n",
+                "sections has `risk`",
+            ),
+            ("  risk: []\n", "sections has `risk`"),
+            ("  spec: []\n", "sections has `spec`, which is not"),
             (
                 "  design:\n    - {value: a, heading: A}\n    - {value: a, heading: B}\n",
-                "more than once",
+                "sections.design has the value `a` more than once",
             ),
             (
                 "  design:\n    - {value: a, heading: ''}\n",
-                "empty heading",
+                "sections.design has an empty heading for `a`",
             ),
-            ("  design:\n    - {value: '', heading: A}\n", "empty value"),
+            (
+                "  design:\n    - {value: '', heading: A}\n",
+                "sections.design has an empty value",
+            ),
         ] {
             assert_invalid(sections(body), needle);
         }
@@ -857,11 +946,11 @@ test_categories: [general]
     fn stale_after_days_are_positive_for_model_types() {
         assert_invalid(
             check_stale_after_days(draft(&with("stale_after_days: {spec: 30}\n"))),
-            "not a type of the model",
+            "stale_after_days has `spec`, which is not",
         );
         assert_invalid(
             check_stale_after_days(draft(&with("stale_after_days: {solution: 0}\n"))),
-            "1 or more",
+            "stale_after_days.solution is 0; use 1 or more",
         );
         let config =
             check_stale_after_days(draft(&with("stale_after_days: {solution: 90, adr: 1}\n")))
