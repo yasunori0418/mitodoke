@@ -424,6 +424,8 @@ fn text_output_and_diagnostics_stay_english_under_other_locales() {
         (dir.path(), &["model", "--nope"][..]),
     ] {
         let english = mitodoke_in(dir, args, "C");
+        assert!(english.stdout.is_ascii(), "{args:?}: {english:?}");
+        assert!(english.stderr.is_ascii(), "{args:?}: {english:?}");
         for locale in ["ja_JP.UTF-8", "de_DE.UTF-8"] {
             let other = mitodoke_in(dir, args, locale);
 
