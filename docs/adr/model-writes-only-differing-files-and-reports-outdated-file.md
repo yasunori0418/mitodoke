@@ -17,7 +17,7 @@ references:
   - "ADR-2b4bb97f-93d4-4e99-b715-552d32a99c43"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T10:50:02+09:00"
+  at: "2026-12-16T14:19:30+09:00"
 ---
 # model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする
 

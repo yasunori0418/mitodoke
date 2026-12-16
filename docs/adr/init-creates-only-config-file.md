@@ -20,7 +20,7 @@ references:
   - "ADR-a8ba58e1-b92b-481a-b566-49d9b303dcd9"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T10:50:02+09:00"
+  at: "2026-12-16T14:19:30+09:00"
 ---
 # init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない
 
