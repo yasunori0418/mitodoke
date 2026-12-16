@@ -94,17 +94,11 @@ fn render(source: &str, path: &Path) -> Result<String, GenerateError> {
 /// 走査の範囲。型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリで、
 /// 設定ファイルのあるディレクトリからの相対パスである。設定ファイルのあるディレクトリなら空のパスを返す。
 fn scan_root(config: &Config) -> PathBuf {
-    let mut paths = config
-        .locations
-        .values()
-        .map(|l| l.path.as_path())
-        .chain([Path::new(builtin::TEST_ROOT)]);
-    let first = paths.next().unwrap_or(Path::new(""));
-    let mut common: Vec<_> = first.components().collect();
-    for path in paths {
+    let mut common: Vec<_> = Path::new(builtin::TEST_ROOT).components().collect();
+    for location in config.locations.values() {
         let shared = common
             .iter()
-            .zip(path.components())
+            .zip(location.path.components())
             .take_while(|(a, b)| *a == b)
             .count();
         common.truncate(shared);
@@ -153,6 +147,15 @@ fn enum_type<'a>(values: impl IntoIterator<Item = &'a str>) -> Value {
     }))
 }
 
+fn field_value(name: &str, display_name: &str, field_type: Value, required: bool) -> Value {
+    mapping([
+        ("name", string(name)),
+        ("display_name", string(display_name)),
+        ("field_type", field_type),
+        ("required", Value::Bool(required)),
+    ])
+}
+
 fn field(def: &FieldDef) -> Value {
     let field_type = match def.field_type {
         FieldType::Text => string("text"),
@@ -163,12 +166,7 @@ fn field(def: &FieldDef) -> Value {
             value: string("text"),
         })),
     };
-    let mut value = mapping([
-        ("name", string(def.name)),
-        ("display_name", string(def.display_name)),
-        ("field_type", field_type),
-        ("required", Value::Bool(def.required)),
-    ]);
+    let mut value = field_value(def.name, def.display_name, field_type, def.required);
     if let (Some(placeholder), Value::Mapping(map)) = (def.placeholder, &mut value) {
         map.insert(string("placeholder"), string(placeholder));
     }
@@ -201,12 +199,12 @@ fn section_of(type_id: &str, config: &Config) -> Option<Value> {
             .map(|s| s.value.as_str())
             .collect()
     };
-    Some(mapping([
-        ("name", string(builtin::SECTION)),
-        ("display_name", string("Section")),
-        ("field_type", enum_type(values)),
-        ("required", Value::Bool(true)),
-    ]))
+    Some(field_value(
+        builtin::SECTION,
+        "Section",
+        enum_type(values),
+        true,
+    ))
 }
 
 fn builtin_type(def: &builtin::TypeDef, config: &Config) -> Value {
@@ -219,15 +217,12 @@ fn builtin_type(def: &builtin::TypeDef, config: &Config) -> Value {
     let mut fields = Vec::new();
     if def.id == builtin::UBIQUITOUS_TERM {
         fields.extend(config.term_languages.iter().map(|language| {
-            mapping([
-                (
-                    "name",
-                    Value::String(format!("{}{language}", builtin::TERM_NAME_PREFIX)),
-                ),
-                ("display_name", Value::String(format!("Name ({language})"))),
-                ("field_type", string("text")),
-                ("required", Value::Bool(false)),
-            ])
+            field_value(
+                &format!("{}{language}", builtin::TERM_NAME_PREFIX),
+                &format!("Name ({language})"),
+                string("text"),
+                false,
+            )
         }));
     }
     fields.extend(def.fields.iter().map(field));
