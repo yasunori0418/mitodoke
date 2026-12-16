@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:20+09:00"
 ---
 # init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない
 
