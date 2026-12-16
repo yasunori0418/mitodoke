@@ -16,6 +16,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:10+09:00"
 ---
 # 誤りの型の書き方と、入力や環境の誤りへの写し
 
