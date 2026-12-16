@@ -1721,6 +1721,10 @@ test_categories: [general]
                 "built-in relation `depends_on`",
             ),
             (
+                "{relation: derives, targets: [spec]}",
+                "built-in relation `derives`",
+            ),
+            (
                 "{relation: pairs_with, targets: [spec]}",
                 "not an upstream relation",
             ),
@@ -1754,12 +1758,15 @@ test_categories: [general]
                 assert_alters(check_builtin_relations(config), "not an upstream relation");
             }
         }
-        assert_alters(
-            check_builtin_relations(draft(&with(
-                "custom:\n  relations:\n    - {id: refines, display_name: R, inverse: is_refined_by, direction: upstream, primary: true}\n",
-            ))),
-            "redefines the built-in relation `refines`",
-        );
+        for id in ["refines", "is_refined_by"] {
+            let redefined = draft(&with(&format!(
+                "custom:\n  relations:\n    - {{id: {id}, display_name: R, inverse: x, direction: upstream, primary: true}}\n"
+            )));
+            assert_alters(
+                check_builtin_relations(redefined),
+                &format!("redefines the built-in relation `{id}`"),
+            );
+        }
         let custom_type_to_builtin = draft(&with(&format!(
             "custom:\n  item_types:\n{SPEC}      allowed_targets:\n        - {{relation: derives_from, targets: [requirement]}}\n"
         )));
@@ -1934,7 +1941,7 @@ test_categories: [general]
             check_risk_matrix(matrix("", "likelihood, impact", &rows[..8])),
             "covers 8 of the 9",
         );
-        rows.push(rows[0].clone());
+        rows.push("    - [high, high, high]\n".to_string());
         assert_invalid(
             check_risk_matrix(matrix("", "likelihood, impact", &rows)),
             "repeats",
