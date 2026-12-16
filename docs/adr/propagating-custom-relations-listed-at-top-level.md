@@ -17,7 +17,7 @@ references:
   - "ADR-d6590926-803d-4f7b-955e-2d114ca68fb1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T08:03:24+09:00"
+  at: "2026-12-16T09:22:14+09:00"
 ---
 # 再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む
 

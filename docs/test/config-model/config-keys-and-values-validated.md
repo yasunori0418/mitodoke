@@ -9,7 +9,7 @@ mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T08:03:31+09:00"
+  at: "2026-12-16T09:22:21+09:00"
 ---
 
 # 設定は定めたキーとその形だけを受け付け、知らないキーと規則に反する値を exit code 2 で拒む

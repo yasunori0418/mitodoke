@@ -180,7 +180,7 @@
 * [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](./custom-definitions-additive-only-without-origin.md) - 設定では型・relation・フィールドのすべてを独自に追加でき、組み込みの定義は削除も変更もできない。 (stable)
 * [組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む](./custom-fields-on-builtin-types-except-reserved-names.md) - 組み込みの型に独自のフィールドを加えることは組み込みの定義の変更に当たらない。組み込みのフィールドや OKF のキーと同じ名前のフィールドを加える設定は、変更として拒む。 (stable)
 * [再確認待ちは、設定で宣言した独自の relation も辿る](./custom-relations-declare-staleness-propagation.md) - 再確認待ちの判定は、組み込みの 7 relation に加えて、設定で伝播させると宣言した独自の relation も辿る。 (stable)
-* [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](./empty-optional-keys-and-value-rules-for-languages-and-intervals.md) - 省けるキーの空の値は省いたときと同じに扱い、中身が空の設定ファイルを拒み、言語の値を英小文字・数字・アンダースコアの重ならない文字列に、間隔を既知の型の 1 以上の整数に限り、用語の別言語の名前は任意の text のフィールドにする。 (stable)
+* [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](./empty-optional-keys-and-value-rules-for-languages-and-intervals.md) - 省けるキーの空の値は省いたときと同じに扱い、中身が空の設定ファイルを拒み、言語の値を英小文字・数字・アンダースコアの重ならない空でない文字列に、間隔を既知の型の 1 以上の整数に限り、用語の別言語の名前は任意の text のフィールドにする。 (stable)
 * [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](./invalid-config-rejected-before-processing.md) - 不正な設定と組み込みの定義を変える設定は、設定ファイルを読むサブコマンドが読むときに検証し、処理を始める前に exit code 2 で拒む。init は対象にしない。 (stable)
 * [値に無い特性名、理由の無い宣言、同じ特性を重ねた宣言を、不正な設定として拒む](./invalid-quality-characteristic-exclusions-rejected.md) - 対象外の品質特性の宣言のうち、品質特性の 9 つの値に無い特性名、理由が無いか空の宣言、同じ特性を 2 回以上重ねた宣言を、不正な設定として処理を始める前に exit code 2 で拒む。 (stable)
 * [読むべき設定ファイルが無いときは、init を除くサブコマンドが exit 2 で終える](./missing-config-file-exits-as-input-error.md) - 読むべき設定ファイルが無いとき（`--config` を省いて作業ディレクトリに無いときと、`--config` が存在しないファイルを指すとき）は、init を除くサブコマンドが入力や環境の誤りとして exit code 2 で終える。 (stable)

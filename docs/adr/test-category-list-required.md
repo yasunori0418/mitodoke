@@ -16,7 +16,7 @@ references:
   - "ADR-d452ba06-b99d-4ac8-8b8f-cd20a2a51baf"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T08:03:24+09:00"
+  at: "2026-12-16T09:22:14+09:00"
 ---
 # 区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む
 
