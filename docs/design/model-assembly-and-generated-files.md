@@ -66,7 +66,7 @@ generated:
 | `RELATIONS` | 11 の `RelationDef` |
 | `DEFAULT_RISK_MATRIX` | 既定の導出表の 9 行 |
 | `type_def` | 型の名前から `Option<&'static TypeDef>` |
-| `is_relation` | 組み込みの relation の名前か |
+| `is_relation` | 組み込みの relation の名前か。逆の relation の名前も真にする |
 
 ### モデルの組み立て
 
