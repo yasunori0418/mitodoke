@@ -256,7 +256,10 @@ mod tests {
         });
 
         assert_eq!(error.code, CommonCode::Input);
-        assert!(error.message.contains("/work/mitodoke.yaml"), "{error:?}");
+        assert_eq!(
+            error.message,
+            "config file /work/mitodoke.yaml changes the built-in definitions: x"
+        );
         assert!(error.detail.is_empty());
     }
 }

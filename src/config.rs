@@ -437,6 +437,7 @@ fn check_builtin_relations(config: Config) -> Result<Config, Problem> {
                     "custom.item_types `{type_id}` adds targets to the built-in relation `{relation}`"
                 ));
             }
+            // `custom.relations` に無い relation は向きが分からないので通し、sara-core の読み込みに任せる。
             let direction = custom
                 .relations
                 .iter()
@@ -1713,6 +1714,7 @@ test_categories: [general]
         assert!(
             check_builtin_relations(addition("{relation: specified_by, targets: [spec]}")).is_ok()
         );
+        assert!(check_builtin_relations(addition("{relation: unknown, targets: [spec]}")).is_ok());
         for (target, needle) in [
             (
                 "{relation: depends_on, targets: [spec]}",
@@ -1791,6 +1793,13 @@ test_categories: [general]
             field("name_ja")
         )));
         assert_alters(check_field_names(term), "reserves");
+        for (type_id, name) in [("requirement", "name_ja"), ("ubiquitous_term", "name_en")] {
+            let config = draft(&with(&format!(
+                "term_languages: [ja]\ncustom:\n  item_types:\n    - id: {type_id}\n      fields:\n{}",
+                field(name)
+            )));
+            assert!(check_field_names(config).is_ok(), "{type_id}: {name}");
+        }
         for name in [builtin::LIKELIHOOD, builtin::IMPACT, builtin::LEVEL] {
             let values = draft(&with(
                 &SEVERITY
@@ -1888,6 +1897,14 @@ test_categories: [general]
         );
         assert_invalid(
             check_risk_matrix(matrix("", "likelihood, impact, severity", &full_rows(3))),
+            "names `severity`, which is not a field",
+        );
+        assert_invalid(
+            check_risk_matrix(matrix(
+                &SEVERITY.replace("id: risk", "id: requirement"),
+                "likelihood, impact, severity",
+                &full_rows(3),
+            )),
             "names `severity`, which is not a field",
         );
         for wrong in [
@@ -2003,10 +2020,12 @@ test_categories: [general]
             matches!(error, ConfigError::AltersBuiltin { .. }),
             "{error:?}"
         );
-        assert!(
-            error
-                .to_string()
-                .contains("changes the built-in definitions")
+        assert_eq!(
+            error.to_string(),
+            format!(
+                "config file {} changes the built-in definitions: custom.item_types `adr` sets `prefix` of the built-in type",
+                file.path.display()
+            )
         );
     }
 }
