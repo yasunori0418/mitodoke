@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:42+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:27+09:00"
 ---
 # 人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える
 
