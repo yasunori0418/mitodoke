@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:18+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:57:54+09:00"
 ---
 # Nix flake で配り、組み込む sara-core と同じタグの sara の CLI を一緒に配る
 
