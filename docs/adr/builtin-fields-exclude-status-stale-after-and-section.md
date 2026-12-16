@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:06+09:00"
 ---
 # 組み込みのフィールドは status・stale_after・section を除いたものを指し、この 3 つは mitodoke が独自の型にも生成する
 
