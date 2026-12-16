@@ -556,4 +556,343 @@ mod tests {
             "config file not found: /work/mitodoke.yaml"
         );
     }
+
+    /// 組み込みの 10 型の置き場所と区分 1 つだけの設定。
+    const BASE: &str = "\
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: ADR}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+test_categories: [general]
+";
+
+    fn with(extra: &str) -> String {
+        format!("{BASE}{extra}")
+    }
+
+    fn replacing(old: &str, new: &str) -> String {
+        assert!(BASE.contains(old), "{old}");
+        BASE.replace(old, new)
+    }
+
+    /// 読み込みのステップだけを通した、規則を確かめる前の設定。
+    fn draft(text: &str) -> Config {
+        reject_duplicate_keys(text)
+            .and_then(|()| deserialize(text))
+            .map(config_of)
+            .unwrap_or_else(|p| panic!("読めない: {p:?}\n{text}"))
+    }
+
+    fn assert_invalid(result: Result<Config, Problem>, needle: &str) {
+        match result {
+            Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
+            other => panic!("不正な設定として拒まれない: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parse_reads_minimal_config_with_empty_optional_values() {
+        let config = parse(BASE).unwrap();
+
+        assert_eq!(config.locations.len(), 10);
+        assert_eq!(config.test_categories, ["general"]);
+        assert!(config.sections.is_empty());
+        assert!(config.term_languages.is_empty());
+        assert!(config.stale_after_days.is_empty());
+    }
+
+    #[test]
+    fn parse_treats_empty_optional_values_as_absent() {
+        let text = with("sections:\nterm_languages: []\nstale_after_days: {}\n");
+
+        assert_eq!(parse(&text).unwrap(), parse(BASE).unwrap());
+        assert!(
+            parse(&with("sections:\n  design: []\n"))
+                .unwrap()
+                .sections
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn parse_reports_the_first_violation_of_the_chain() {
+        let text = BASE.replace("test_categories: [general]", "test_categories: []")
+            + "term_languages: [JA]\n";
+
+        assert_invalid(parse(&text), "test_categories is empty");
+    }
+
+    #[test]
+    fn parse_rejects_empty_file_and_broken_yaml_with_their_reasons() {
+        for (text, needle) in [
+            ("", "the file is empty; `locations` and `test_categories`"),
+            ("# comment only\n", "the file is empty"),
+            ("locations: [\n", "did not find expected"),
+        ] {
+            assert_invalid(parse(text), needle);
+        }
+    }
+
+    #[test]
+    fn duplicate_keys_are_rejected_anywhere() {
+        assert_eq!(reject_duplicate_keys(BASE), Ok(()));
+        for text in [
+            with("stale_after_days:\n  solution: 90\n  solution: 30\n"),
+            format!("{BASE}test_categories: [other]\n"),
+            with("sections:\n  design:\n    - {value: a, value: b, heading: A}\n"),
+        ] {
+            assert!(
+                matches!(reject_duplicate_keys(&text), Err(Problem::Invalid(m)) if m.contains("duplicate entry")),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn deserialize_rejects_empty_file_missing_keys_unknown_keys_and_wrong_shapes() {
+        for (text, needle) in [
+            (String::new(), "empty"),
+            ("# comment only\n".to_string(), "empty"),
+            (
+                "test_categories: [general]\n".to_string(),
+                "missing field `locations`",
+            ),
+            (
+                BASE.replace("test_categories: [general]\n", ""),
+                "missing field `test_categories`",
+            ),
+            (with("stale_after: {}\n"), "unknown field `stale_after`"),
+            (
+                replacing(
+                    "solution: {path: docs/solution, title: Solution}",
+                    "solution: {path: docs/solution, title: Solution, heading: x}",
+                ),
+                "unknown field `heading`",
+            ),
+            (
+                with("sections:\n  design:\n    - {value: a, heading: A, order: 1}\n"),
+                "unknown field `order`",
+            ),
+            (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
+            (with("stale_after_days: {solution: -1}\n"), "expected u32"),
+            (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
+            (with("term_languages: ja\n"), "invalid type"),
+            (with("custom: {}\n"), "unknown field `custom`"),
+        ] {
+            match deserialize(&text) {
+                Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
+                Ok(_) => panic!("拒まれない: {text}"),
+            }
+        }
+    }
+
+    #[test]
+    fn test_categories_follow_directory_name_rules() {
+        let categories = |list: &str| draft(&BASE.replace("test_categories: [general]", list));
+        for (list, needle) in [
+            ("test_categories: []", "empty"),
+            ("test_categories: [a, a]", "more than once"),
+            ("test_categories: [a/b]", "single directory name"),
+            ("test_categories: ['a\\b']", "single directory name"),
+            ("test_categories: ['.']", "single directory name"),
+            ("test_categories: ['..']", "single directory name"),
+            ("test_categories: ['']", "single directory name"),
+        ] {
+            assert_invalid(check_test_categories(categories(list)), needle);
+        }
+        let config =
+            check_test_categories(categories("test_categories: [foundation, config-model]"));
+        assert_eq!(
+            config.unwrap().test_categories,
+            ["foundation", "config-model"]
+        );
+    }
+
+    #[test]
+    fn term_languages_are_lowercase_names_without_duplicates() {
+        for (list, needle) in [
+            ("[JA]", "lowercase"),
+            ("[ja-jp]", "lowercase"),
+            ("['']", "lowercase"),
+            ("[ja, ja]", "more than once"),
+        ] {
+            assert_invalid(
+                check_term_languages(draft(&with(&format!("term_languages: {list}\n")))),
+                needle,
+            );
+        }
+        let config = check_term_languages(draft(&with("term_languages: [ja, zh_hant]\n"))).unwrap();
+        assert_eq!(config.term_languages, ["ja", "zh_hant"]);
+    }
+
+    #[test]
+    fn location_types_are_model_types_without_fixed_locations() {
+        let add =
+            |line: &str| draft(&BASE.replace("locations:\n", &format!("locations:\n  {line}\n")));
+        for type_id in ["test_condition", "test_case"] {
+            assert_invalid(
+                check_location_types(add(&format!("{type_id}: {{path: docs/x, title: X}}"))),
+                "docs/test/<category>/",
+            );
+        }
+        assert_invalid(
+            check_location_types(add("spec: {path: docs/spec, title: Spec}")),
+            "not a type of the model",
+        );
+        assert!(check_location_types(draft(BASE)).is_ok());
+    }
+
+    const SOLUTION: &str = "solution: {path: docs/solution, title: Solution}";
+
+    #[test]
+    fn location_paths_are_folded_relative_paths() {
+        for path in ["''", "/docs/solution", "docs/../solution"] {
+            let config = draft(&replacing(
+                SOLUTION,
+                &format!("solution: {{path: {path}, title: S}}"),
+            ));
+            assert_invalid(fold_location_paths(config), "not a relative path");
+        }
+        let config = draft(&replacing(
+            SOLUTION,
+            "solution: {path: ./docs/./sol/, title: S}",
+        ));
+        let folded = fold_location_paths(config).unwrap();
+        assert_eq!(folded.locations["solution"].path, PathBuf::from("docs/sol"));
+    }
+
+    #[test]
+    fn location_paths_do_not_overlap_each_other_or_test_root() {
+        let overlap = |path: &str| {
+            let config = draft(&replacing(
+                SOLUTION,
+                &format!("solution: {{path: '{path}', title: S}}"),
+            ));
+            check_location_overlaps(fold_location_paths(config).unwrap())
+        };
+        for (path, needle) in [
+            ("docs/test", "overlaps docs/test"),
+            ("docs/test/x", "overlaps docs/test"),
+            ("docs", "overlaps docs/test"),
+            ("./", "path `.` overlaps docs/test"),
+            ("docs/design", "contains or equals locations.solution.path"),
+            (
+                "./docs/design/",
+                "contains or equals locations.solution.path",
+            ),
+            (
+                "docs/design/sub",
+                "contains or equals locations.solution.path",
+            ),
+        ] {
+            assert_invalid(overlap(path), needle);
+        }
+        assert!(overlap("docs/testing").is_ok());
+        assert!(overlap("solution").is_ok());
+    }
+
+    #[test]
+    fn location_titles_are_not_empty() {
+        let config = draft(&replacing(
+            SOLUTION,
+            "solution: {path: docs/solution, title: ' '}",
+        ));
+        assert_invalid(check_location_titles(config), "title is empty");
+        assert!(check_location_titles(draft(BASE)).is_ok());
+    }
+
+    #[test]
+    fn every_builtin_type_without_fixed_location_has_a_location() {
+        let config = draft(&replacing(&format!("  {SOLUTION}\n"), ""));
+        assert_invalid(
+            check_builtin_locations(config),
+            "no entry for the built-in type `solution`",
+        );
+        assert!(check_builtin_locations(draft(BASE)).is_ok());
+    }
+
+    #[test]
+    fn sections_follow_type_and_value_rules() {
+        let sections = |body: &str| check_sections(draft(&with(&format!("sections:\n{body}"))));
+        for (body, needle) in [
+            ("  risk:\n    - {value: a, heading: A}\n", "`risk`"),
+            ("  risk: []\n", "`risk`"),
+            ("  spec: []\n", "not a type of the model"),
+            (
+                "  design:\n    - {value: a, heading: A}\n    - {value: a, heading: B}\n",
+                "more than once",
+            ),
+            (
+                "  design:\n    - {value: a, heading: ''}\n",
+                "empty heading",
+            ),
+            ("  design:\n    - {value: '', heading: A}\n", "empty value"),
+        ] {
+            assert_invalid(sections(body), needle);
+        }
+        let config = sections(
+            "  design:\n    - {value: a, heading: A}\n  adr:\n    - {value: a, heading: A}\n  test_case:\n    - {value: b, heading: B}\n  test_condition:\n    - {value: c, heading: C}\n  quality: []\n",
+        )
+        .unwrap();
+        assert_eq!(config.sections["design"][0].value, "a");
+        assert_eq!(config.sections["adr"][0].heading, "A");
+        assert_eq!(config.sections["test_case"][0].value, "b");
+        assert_eq!(config.sections["test_condition"][0].value, "c");
+        assert!(!config.sections.contains_key("quality"));
+    }
+
+    #[test]
+    fn stale_after_days_are_positive_for_model_types() {
+        assert_invalid(
+            check_stale_after_days(draft(&with("stale_after_days: {spec: 30}\n"))),
+            "not a type of the model",
+        );
+        assert_invalid(
+            check_stale_after_days(draft(&with("stale_after_days: {solution: 0}\n"))),
+            "1 or more",
+        );
+        let config =
+            check_stale_after_days(draft(&with("stale_after_days: {solution: 90, adr: 1}\n")))
+                .unwrap();
+        assert_eq!(config.stale_after_days["solution"], 90);
+        assert_eq!(config.stale_after_days["adr"], 1);
+    }
+
+    #[test]
+    fn read_names_the_file_in_errors() {
+        let root = tree(&["mitodoke.yaml"]);
+        let file = locate(root.path(), None).unwrap();
+
+        for (text, reason) in [
+            ("unknown: 1\n", "unknown field `unknown`"),
+            ("locations: [\n", "did not find expected"),
+        ] {
+            fs::write(&file.path, text).unwrap();
+            let error = read(&file).unwrap_err();
+
+            assert!(matches!(error, ConfigError::Invalid { .. }), "{error:?}");
+            let message = error.to_string();
+            let start = format!("invalid config file {}: ", file.path.display());
+            assert!(message.starts_with(&start), "{message}");
+            assert!(message.contains(reason), "{message}");
+        }
+        let missing = ConfigFile {
+            path: root.path().join("missing.yaml"),
+            dir: root.path().to_path_buf(),
+        };
+        let error = read(&missing).unwrap_err();
+        assert!(
+            matches!(&error, ConfigError::Read { source, .. } if source.kind() == io::ErrorKind::NotFound),
+            "{error:?}"
+        );
+        let start = format!("cannot read the config file {}: ", missing.path.display());
+        assert!(error.to_string().starts_with(&start), "{error}");
+    }
 }
