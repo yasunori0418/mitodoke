@@ -18,7 +18,7 @@ references:
   - "ADR-7bef3ffc-d2db-4da1-98d0-3678f57c3ea6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:34:37+09:00"
+  at: "2026-12-16T09:35:18+09:00"
 ---
 # サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する
 

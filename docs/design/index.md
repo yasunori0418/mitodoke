@@ -6,6 +6,7 @@
 * [サブコマンドが共通に使うモジュールが外へ公開する関数と型](./cli-common-module-surface.md) - 設定・outturn・時刻・端末のモジュールと呼び分けの処理が外へ公開する関数と型を、引数・戻り値・誤りの区別で決める
 * [設定ファイルのキーと読み込みの検証](./config-file-keys-and-validation.md) - mitodoke.yaml のトップレベルのキー、キーごとの形と拒む規則、読み込みと検証のステップの関数、設定のモジュールが外へ公開する関数と型を決める
 * [誤りの型の書き方と、入力や環境の誤りへの写し](./error-types-and-run-error-mapping.md) - 誤りの型を thiserror の derive で書き、自分の誤りの型を入れ子で持ち、入力や環境の誤りへの写しをサブコマンドに共通の 1 か所に誤りの型ごとに書く規則と、誤りの variant から共通コードへの表を決める
+* [組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く](./model-assembly-and-generated-files.md) - 組み込みの定義の置き場所、モデルの組み立てと生成物の内容、model と init の書き方と結果、生成・model・init のモジュールが外へ公開する関数と型を決める
 * [CLI のモジュールを役割で分け、依存の向きを決める](./module-roles-and-dependency-direction.md) - CLI を 1 つの crate の中の役割ごとのモジュールに分け、モジュールの間の依存の向きと、実行中に呼ぶ外部のプロセスを決める
 * [結果エンベロープを outturn のモジュールで組み立てる](./result-envelope-assembly.md) - outturn のモジュールが outturn の crate を使って結果エンベロープを組み立て、subject・item と警告・kind とコード・changes と dryRun と label・info への記録を決まった形にし、text 出力もその結果から英語で作る
 * [sara-core を使う箇所を 1 つのモジュールに集める](./sara-core-confined-to-one-module.md) - CLI は sara-core を crate として組み込み、sara-core を呼ぶ箇所を CLI の中の 1 つのモジュールに集める

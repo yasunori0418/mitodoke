@@ -18,7 +18,7 @@ references:
   - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:34:59+09:00"
+  at: "2026-12-16T09:35:18+09:00"
 ---
 # init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む
 

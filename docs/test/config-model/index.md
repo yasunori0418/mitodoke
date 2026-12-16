@@ -9,9 +9,10 @@
 * [model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ](./generated-model-holds-builtin-and-language-definitions.md) - model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ
 * [生成した model.yaml は、型ごとの section に設定の値だけを許す](./generated-model-section-values-follow-config.md) - 生成した model.yaml は、型ごとの section に設定の値だけを許す
 * [生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ](./generated-sara-toml-holds-model-scan-scope-and-validation.md) - 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ
-* [init が作るのは初期の mitodoke.yaml と、設定が型ごとに持つ置き場所のディレクトリだけである](./init-creates-only-config-and-locations.md) - init が作るのは初期の mitodoke.yaml と、設定が型ごとに持つ置き場所のディレクトリだけである
-* [init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む](./init-refuses-existing-config.md) - init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む
+* [init が作るのは初期の mitodoke.yaml だけである](./init-creates-nothing-but-config-file.md) - init が作るのは初期の mitodoke.yaml だけである
+* [init は書く先に何かがすでにあるとき、その内容を変えずに拒む](./init-refuses-existing-config.md) - init は書く先に何かがすでにあるとき、その内容を変えずに拒む
 * [model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる](./model-check-detects-drift.md) - model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる
+* [model は --check が無いとき、生成した内容と違うファイルだけを書き、同じ内容のファイルを item にしない](./model-writes-only-differing-files.md) - model は --check が無いとき、生成した内容と違うファイルだけを書き、同じ内容のファイルを item にしない
 * [設定の導出表は、likelihood と impact を含む risk のフィールドの軸を持ち、low・medium・high の値の組のすべてをちょうど 1 回ずつ level に対応させるときだけ受け付けられる](./risk-matrix-config-validated.md) - 設定の導出表は、likelihood と impact を含む risk のフィールドの軸を持ち、low・medium・high の値の組のすべてをちょうど 1 回ずつ level に対応させるときだけ受け付けられる
 * [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](./section-values-follow-test-categories.md) - 生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される
 

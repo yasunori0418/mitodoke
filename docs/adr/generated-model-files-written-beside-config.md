@@ -17,7 +17,7 @@ references:
   - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:34:46+09:00"
+  at: "2026-12-16T09:35:18+09:00"
 ---
 # model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする
 

@@ -19,7 +19,7 @@ references:
   - "ADR-a8ba58e1-b92b-481a-b566-49d9b303dcd9"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:34:49+09:00"
+  at: "2026-12-16T09:35:18+09:00"
 ---
 # グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する
 
