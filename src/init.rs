@@ -151,3 +151,136 @@ fn write_template(path: &Path) -> Result<(), TemplateError> {
             source,
         })
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::{builtin, generate};
+
+    #[test]
+    fn write_template_refuses_any_existing_entry() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(config::FILE_NAME);
+        write_template(&path).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), TEMPLATE);
+
+        fs::write(&path, "kept\n").unwrap();
+        assert!(matches!(
+            write_template(&path),
+            Err(TemplateError::Exists { .. })
+        ));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "kept\n");
+        let link = dir.path().join("link.yaml");
+        std::os::unix::fs::symlink(dir.path().join("missing"), &link).unwrap();
+        assert!(matches!(
+            write_template(&link),
+            Err(TemplateError::Exists { .. })
+        ));
+        let nested = dir.path().join("no/mitodoke.yaml");
+        assert!(matches!(
+            write_template(&nested),
+            Err(TemplateError::Write { source, .. }) if source.kind() == io::ErrorKind::NotFound
+        ));
+    }
+
+    #[test]
+    fn template_is_read_and_generated_without_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(config::FILE_NAME), TEMPLATE).unwrap();
+        let file = config::locate(dir.path(), None).unwrap();
+
+        let generated = generate::generate(&file).unwrap();
+        let config = config::read(&file).unwrap();
+
+        assert!(generated.model_yaml.starts_with(generate::HEADER));
+        assert!(generated.sara_toml.contains("paths = [\"docs\"]"));
+        assert_eq!(config.test_categories, ["general"]);
+        assert_eq!(config.stale_after_days["solution"], 90);
+        assert!(config.sections.is_empty());
+        assert!(config.term_languages.is_empty());
+        assert_eq!(config.risk_matrix, None);
+        assert!(config.propagating_relations.is_empty());
+        assert!(config.custom.item_types.is_empty() && config.custom.additions.is_empty());
+    }
+
+    #[test]
+    fn template_places_every_builtin_type_under_docs_with_english_titles() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(config::FILE_NAME), TEMPLATE).unwrap();
+        let config = config::read(&config::locate(dir.path(), None).unwrap()).unwrap();
+
+        let located: Vec<(&str, &str, &str)> = config
+            .locations
+            .iter()
+            .map(|(t, l)| (t.as_str(), l.path.to_str().unwrap(), l.title.as_str()))
+            .collect();
+        assert_eq!(
+            located,
+            [
+                ("adr", "docs/adr", "Architecture decision records"),
+                ("design", "docs/design", "Design"),
+                ("infrastructure", "docs/infrastructure", "Infrastructure"),
+                ("quality", "docs/quality", "Quality"),
+                ("requirement", "docs/requirements", "Requirements"),
+                ("risk", "docs/risks", "Risks"),
+                ("solution", "docs/solution", "Solution"),
+                ("test_plan", "docs/test-plan", "Test plan"),
+                (
+                    "ubiquitous_term",
+                    "docs/ubiquitous-language",
+                    "Ubiquitous language"
+                ),
+                ("use_case", "docs/use-cases", "Use cases"),
+            ]
+        );
+        assert_eq!(
+            located.len(),
+            builtin::TYPES.len() - builtin::FIXED_LOCATION_TYPES.len()
+        );
+    }
+
+    /// 例の行のコメントの印を外す。例の行は、キーで始まる行と字下げで始まる行である。
+    fn uncomment(text: &str) -> String {
+        text.lines()
+            .map(|line| {
+                let Some(rest) = line.strip_prefix("# ") else {
+                    return line;
+                };
+                let key = rest.split_once(':').is_some_and(|(k, _)| {
+                    !k.is_empty() && k.chars().all(|c| c.is_ascii_lowercase() || c == '_')
+                });
+                if key || rest.starts_with(' ') {
+                    rest
+                } else {
+                    line
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    #[test]
+    fn commented_examples_are_valid_when_uncommented() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(config::FILE_NAME), uncomment(TEMPLATE)).unwrap();
+        let file = config::locate(dir.path(), None).unwrap();
+
+        generate::generate(&file).unwrap();
+        let config = config::read(&file).unwrap();
+
+        assert_eq!(config.sections["requirement"][0].value, "commands");
+        assert_eq!(config.term_languages, ["ja"]);
+        let rows = &config.risk_matrix.as_ref().unwrap().rows;
+        assert_eq!(rows.len(), 9);
+        assert!(
+            builtin::DEFAULT_RISK_MATRIX
+                .iter()
+                .zip(rows)
+                .all(|(d, r)| d[..] == r[..])
+        );
+        assert_eq!(config.custom.additions[0].type_id, "infrastructure");
+        assert_eq!(config.propagating_relations, ["implements"]);
+    }
+}

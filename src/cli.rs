@@ -457,4 +457,37 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn existing_init_target_maps_to_precondition_and_write_failure_by_kind() {
+        let exists = RunError::from(TemplateError::Exists {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        });
+
+        assert_eq!(exists.code, CommonCode::Precondition);
+        assert_eq!(
+            exists.message,
+            "/work/mitodoke.yaml already exists; init does not overwrite it"
+        );
+        assert!(exists.detail.is_empty());
+        for (kind, code) in [
+            (io::ErrorKind::NotFound, CommonCode::NotFound),
+            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
+            (io::ErrorKind::StorageFull, CommonCode::Io),
+        ] {
+            let write = RunError::from(TemplateError::Write {
+                path: PathBuf::from("/work/no/mitodoke.yaml"),
+                source: io::Error::from(kind),
+            });
+
+            assert_eq!(write.code, code, "{kind:?}");
+            assert!(
+                write
+                    .message
+                    .starts_with("cannot write /work/no/mitodoke.yaml: "),
+                "{write:?}"
+            );
+            assert!(write.detail.is_empty());
+        }
+    }
 }
