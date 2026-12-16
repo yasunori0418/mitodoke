@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](solution-requires-stale-after-within-interval.md), [init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しない](init-creates-config-and-directories.md), [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](items-without-stale-after-skip-expiry-checks.md), GitHub Issue #160
+- 関連: [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](solution-requires-stale-after-within-interval.md), [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md), [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](items-without-stale-after-skip-expiry-checks.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景

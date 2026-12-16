@@ -4,7 +4,7 @@ type: adr
 name: "init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しない"
 description: "mitodoke init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、mitodoke.yaml があれば上書きせずに拒み、文書管理の規範は複製せず、model.yaml と sara.toml は model に生成させる。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
@@ -28,7 +28,14 @@ verified:
 ---
 # init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しない
 
-- ステータス: stable
+> **廃止（2026-12-15）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作る → 初期の mitodoke.yaml だけを作り、ディレクトリは new が作る決定に変えて [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md)
+> - mitodoke.yaml がすでにあるときは上書きせずに拒む → [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md)
+> - 文書管理の規範は適用先の製品へ複製しない → [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md)
+> - model.yaml と sara.toml は init では作らず、model が生成する → [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-with-init.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), GitHub Issue #72, GitHub Issue #6
 - 起点: issue #72 の grilling（2026-11-22）で確定

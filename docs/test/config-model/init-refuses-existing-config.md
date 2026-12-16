@@ -1,8 +1,8 @@
 ---
 id: "TC-996f2265-7f54-4a55-9835-d869677d8511"
 type: test_condition
-name: "init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む"
-description: "init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む"
+name: "init は書く先に何かがすでにあるとき、その内容を変えずに拒む"
+description: "init は書く先に何かがすでにあるとき、その内容を変えずに拒む"
 status: stable
 mitigates:
   - "RISK-e25dd3d2-11ce-4468-b7cd-c084d04fdcf1"
@@ -14,14 +14,14 @@ verified:
     at: "2026-12-05T21:41:47+09:00"
 ---
 
-# init は mitodoke.yaml がすでにあるとき、その内容を変えずに拒む
+# init は書く先に何かがすでにあるとき、その内容を変えずに拒む
 
 ## 検証のテーマ
 
-`mitodoke.yaml` がすでにあるときに、`init` が上書きせずに拒み、`mitodoke.yaml` の内容が実行の前と同じで
-あることを確かめる。
-[init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、既存の mitodoke.yaml を上書きしない](../../requirements/init-creates-config-and-directories.md)
-が、すでにある `mitodoke.yaml` を上書きせずに拒むと定める。
+書く先（作業ディレクトリの `mitodoke.yaml` か、`--config` で指したパス）にファイル・ディレクトリ・シンボリックリンクの
+どれかがすでにあるときに、`init` が何も書かずに拒み、書く先の内容が実行の前と同じであることを確かめる。
+[init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](../../requirements/init-creates-config-file-only.md)
+が、書く先にすでにあるものを上書きせずに拒むと定める。
 
 拾う失敗の向きは
 [init が既存の mitodoke.yaml を上書きするか、規範を適用先へ複製する](../../risks/init-overwrites-existing-config.md)
