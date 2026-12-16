@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:10+09:00"
 ---
 # 設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する
 

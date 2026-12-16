@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:17+09:00"
 ---
 # model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする
 

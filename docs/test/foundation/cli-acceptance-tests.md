@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:53:44+09:00"
 ---
 
 # サブコマンドに共通の引数の読み取りの受け入れテスト

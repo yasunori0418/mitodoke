@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:32+09:00"
 ---
 # 再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む
 

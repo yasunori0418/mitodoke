@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:56:44+09:00"
 ---
 
 # model は --check が無いとき、生成した内容と違うファイルだけを書き、同じ内容のファイルを item にしない

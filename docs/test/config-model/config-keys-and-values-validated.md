@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:38+09:00"
 ---
 
 # 設定は定めたキーとその形だけを受け付け、知らないキーと規則に反する値を exit code 2 で拒む

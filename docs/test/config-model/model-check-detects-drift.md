@@ -17,6 +17,8 @@ verified:
     at: "2026-12-06T22:21:58+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:05:00+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:56:50+09:00"
 ---
 
 # model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる

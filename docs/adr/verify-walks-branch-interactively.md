@@ -22,6 +22,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T22:05:44+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:58+09:00"
 ---
 # item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる
 

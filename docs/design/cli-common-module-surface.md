@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:12+09:00"
 ---
 # サブコマンドが共通に使うモジュールが外へ公開する関数と型
 

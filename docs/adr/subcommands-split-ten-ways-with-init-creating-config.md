@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:51+09:00"
 ---
 # サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する
 

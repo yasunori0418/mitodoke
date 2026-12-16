@@ -19,6 +19,8 @@ verified:
     at: "2026-12-06T22:18:47+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:51+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:55:06+09:00"
 ---
 # fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する
 

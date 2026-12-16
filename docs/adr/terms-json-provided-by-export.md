@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:58:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:53+09:00"
 ---
 # 用語の一覧の JSON は export の出力とし、サブコマンドを加えない
 
