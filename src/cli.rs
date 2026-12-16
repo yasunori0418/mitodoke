@@ -10,6 +10,7 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
 use crate::config::{self, ConfigError};
 use crate::generate::GenerateError;
+use crate::init::{self, TemplateError};
 use crate::load::LoadError;
 use crate::model::{self, ModelCommandError};
 use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
@@ -39,8 +40,13 @@ struct Args {
 
 #[derive(Debug, Subcommands)]
 enum Command {
+    Init(InitArgs),
     Model(ModelArgs),
 }
+
+/// Create the initial config file
+#[derive(Debug, SubcommandArgs)]
+struct InitArgs;
 
 /// Generate model.yaml and sara.toml from the config file
 #[derive(Debug, SubcommandArgs)]
@@ -102,6 +108,11 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
 fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::LocalOffset)) -> Output {
     let mut info = RunInfo::default();
     let (command, kind, result) = match args.command {
+        Command::Init(InitArgs) => (
+            "init",
+            CommandKind::Writes,
+            init::run(working_dir, args.config.as_deref()).map_err(RunError::from),
+        ),
         Command::Model(model_args) => {
             let kind = if model_args.check {
                 CommandKind::WritesChecked
@@ -262,6 +273,20 @@ impl From<ModelCommandError> for RunError {
                 message: error.to_string(),
                 detail: Vec::new(),
             },
+        }
+    }
+}
+
+impl From<TemplateError> for RunError {
+    fn from(error: TemplateError) -> Self {
+        let code = match &error {
+            TemplateError::Exists { .. } => CommonCode::Precondition,
+            TemplateError::Write { source, .. } => code_of_io(source.kind()),
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
         }
     }
 }
@@ -430,6 +455,39 @@ mod tests {
                 assert_eq!(error.code, code, "{kind:?}");
                 assert!(error.message.contains("/work/model.yaml"), "{error:?}");
             }
+        }
+    }
+
+    #[test]
+    fn existing_init_target_maps_to_precondition_and_write_failure_by_kind() {
+        let exists = RunError::from(TemplateError::Exists {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        });
+
+        assert_eq!(exists.code, CommonCode::Precondition);
+        assert_eq!(
+            exists.message,
+            "/work/mitodoke.yaml already exists; init does not overwrite it"
+        );
+        assert!(exists.detail.is_empty());
+        for (kind, code) in [
+            (io::ErrorKind::NotFound, CommonCode::NotFound),
+            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
+            (io::ErrorKind::StorageFull, CommonCode::Io),
+        ] {
+            let write = RunError::from(TemplateError::Write {
+                path: PathBuf::from("/work/no/mitodoke.yaml"),
+                source: io::Error::from(kind),
+            });
+
+            assert_eq!(write.code, code, "{kind:?}");
+            assert!(
+                write
+                    .message
+                    .starts_with("cannot write /work/no/mitodoke.yaml: "),
+                "{write:?}"
+            );
+            assert!(write.detail.is_empty());
         }
     }
 }

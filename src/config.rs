@@ -46,14 +46,20 @@ pub enum ConfigError {
 /// 読む設定ファイルを決める。`config` があればそのパス、無ければ作業ディレクトリの `mitodoke.yaml` を選ぶ。
 /// 上のディレクトリは探さず、ファイルの中身は読まない。`working_dir` は絶対パスで渡す。
 pub fn locate(working_dir: &Path, config: Option<&Path>) -> Result<ConfigFile, ConfigError> {
-    debug_assert!(working_dir.is_absolute());
-    let chosen = config.unwrap_or(Path::new(FILE_NAME));
-    let path = fold(&working_dir.join(chosen));
+    let path = path_of(working_dir, config);
     if !path.is_file() {
         return Err(ConfigError::NotFound { path });
     }
     let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
     Ok(ConfigFile { path, dir })
+}
+
+/// 設定ファイルの絶対パスを決める。`config` があればそのパス、無ければ作業ディレクトリの `mitodoke.yaml` にする。
+/// ファイルがあるかは確かめない。`working_dir` は絶対パスで渡す。
+pub fn path_of(working_dir: &Path, config: Option<&Path>) -> PathBuf {
+    debug_assert!(working_dir.is_absolute());
+    let chosen = config.unwrap_or(Path::new(FILE_NAME));
+    fold(&working_dir.join(chosen))
 }
 
 impl ConfigFile {
