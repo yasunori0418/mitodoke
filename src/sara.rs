@@ -71,13 +71,57 @@ pub fn install_model(path: &Path) -> Result<(), ModelError> {
         path: path.to_path_buf(),
         source,
     })?;
-    let model = Schema::from_yaml_str(&yaml, path).map_err(|e| ModelError::Invalid {
+    install_model_str(&yaml, path)
+}
+
+/// 文字列のモデルを解釈して install する。`source` は誤りの文で名指すパスである。
+/// 1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
+pub fn install_model_str(yaml: &str, source: &Path) -> Result<(), ModelError> {
+    let model = Schema::from_yaml_str(yaml, source).map_err(|e| ModelError::Invalid {
         message: e.to_string(),
     })?;
     schema::install(model).map_err(|_| ModelError::InstallFailed {
-        path: path.to_path_buf(),
+        path: source.to_path_buf(),
     })
 }
+
+/// 文字列のモデルを sara-core が読めないか、矛盾を持つ。文は sara-core の理由だけで、パスを持たない。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{message}")]
+pub struct RenderError {
+    pub message: String,
+}
+
+/// 文字列のモデルを解釈して検証し、sara-core が書き出す形の YAML にして返す。install はしない。
+pub fn render_model(yaml: &str) -> Result<String, RenderError> {
+    let reason = |error: SaraError| match error {
+        SaraError::InvalidYaml { reason, .. } | SaraError::InvalidConfig { reason, .. } => reason,
+        other => other.to_string(),
+    };
+    Schema::from_yaml_str(yaml, Path::new(MODEL_SOURCE))
+        .and_then(|model| model.to_yaml())
+        .map_err(|e| RenderError {
+            message: without_position(&reason(e)),
+        })
+}
+
+/// sara-core の理由から、組み立てたモデルの中の位置（先頭の `item_types[n]…: ` と末尾の ` at line … column …`）を除く。
+/// 組み立てたモデルの位置は、設定ファイルの中の位置と対応しない。
+fn without_position(reason: &str) -> String {
+    let reason = match reason.split_once(": ") {
+        Some((path, rest)) if path.starts_with("item_types[") || path.starts_with("relations[") => {
+            rest
+        }
+        _ => reason,
+    };
+    match reason.rfind(" at line ") {
+        Some(at) if reason[at..].contains(" column ") => reason[..at].to_string(),
+        _ => reason.to_string(),
+    }
+}
+
+/// 文字列のモデルを解釈するときに sara-core へ渡すパス。誤りの文には出さない。
+const MODEL_SOURCE: &str = "<model>";
 
 /// 走査の根の列を走査する。存在しない根と読めないファイルは読み飛ばしとして返す。
 pub fn scan(roots: &[PathBuf]) -> Scan {
@@ -1008,5 +1052,64 @@ mod tests {
                 "{content:?}"
             );
         }
+    }
+
+    const RENDERED: &str = "item_types:
+  - id: note
+    display_name: Note
+    prefix: NOTE
+    id_format: '{prefix}-{uuid4}'
+    fields:
+      - &kind
+        name: kind
+        display_name: Kind
+        field_type: !enum
+          values: [a, b]
+        required: true
+      - name: tags
+        display_name: Tags
+        field_type: !list text
+  - id: memo
+    display_name: Memo
+    prefix: MEMO
+    id_format: '{prefix}-{uuid4}'
+    fields:
+      - *kind
+relations: []
+";
+
+    #[test]
+    fn render_model_keeps_tags_and_expands_aliases() {
+        let yaml = render_model(RENDERED).unwrap();
+
+        assert!(yaml.contains("field_type: !enum"), "{yaml}");
+        assert!(yaml.contains("field_type: !list text"), "{yaml}");
+        assert!(!yaml.contains('&'), "{yaml}");
+        assert_eq!(render_model(&yaml).unwrap(), yaml);
+    }
+
+    #[test]
+    fn render_model_returns_only_the_reason_of_sara_core() {
+        let broken = RENDERED.replace(
+            "relations: []",
+            "relations:\n  - {id: r, display_name: R, inverse: missing, direction: upstream, primary: true}",
+        );
+
+        let error = render_model(&broken).unwrap_err();
+
+        assert_eq!(error.message, "relation 'r' has unknown inverse 'missing'");
+        let unreadable = render_model("item_types: [{id: x}]\nrelations: []\n").unwrap_err();
+        assert_eq!(unreadable.message, "missing field `display_name`");
+        let nested = render_model(
+            "item_types:\n  - {id: x, display_name: X, prefix: X, id_format: '{prefix}-{uuid4}', fields: [{name: f}]}\nrelations: []\n",
+        )
+        .unwrap_err();
+        assert_eq!(nested.message, "missing field `display_name`");
+        let relation = render_model("item_types: []\nrelations:\n  - {id: r, display_name: R, inverse: r, direction: up, primary: true}\n").unwrap_err();
+        assert!(
+            relation.message.starts_with("unknown variant `up`"),
+            "{relation}"
+        );
+        assert!(!relation.message.contains("at line"), "{relation}");
     }
 }
