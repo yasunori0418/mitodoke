@@ -93,3 +93,71 @@ fn apply(planned: Vec<Planned>, check: bool) -> Result<Vec<ResultItem>, ModelCom
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+
+    fn generated() -> Generated {
+        Generated {
+            model_yaml: "model\n".to_string(),
+            sara_toml: "toml\n".to_string(),
+        }
+    }
+
+    #[test]
+    fn plan_lists_only_missing_and_differing_files() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(MODEL_FILE), "model\n").unwrap();
+
+        let planned = plan(dir.path(), generated()).unwrap();
+        assert_eq!(planned.len(), 1);
+        assert_eq!(planned[0].name, PathBuf::from(SARA_TOML_FILE));
+        assert_eq!(planned[0].change, Change::Add);
+
+        fs::write(dir.path().join(SARA_TOML_FILE), "old\n").unwrap();
+        let planned = plan(dir.path(), generated()).unwrap();
+        assert_eq!(planned[0].change, Change::Modify);
+        fs::write(dir.path().join(SARA_TOML_FILE), "toml\n").unwrap();
+        assert!(plan(dir.path(), generated()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn plan_fails_on_unreadable_existing_file() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join(MODEL_FILE)).unwrap();
+
+        let error = plan(dir.path(), generated()).err().unwrap();
+
+        assert!(matches!(error, ModelCommandError::Read { .. }), "{error:?}");
+    }
+
+    #[test]
+    fn apply_writes_or_reports_without_writing() {
+        let dir = tempfile::tempdir().unwrap();
+        let planned = || {
+            vec![Planned {
+                name: PathBuf::from(MODEL_FILE),
+                path: dir.path().join(MODEL_FILE),
+                content: "model\n".to_string(),
+                change: Change::Add,
+            }]
+        };
+
+        let checked = apply(planned(), true).unwrap();
+        assert!(!dir.path().join(MODEL_FILE).exists());
+        assert_eq!(checked[0].kind, "outdated_file");
+
+        let written = apply(planned(), false).unwrap();
+        assert_eq!(
+            fs::read_to_string(dir.path().join(MODEL_FILE)).unwrap(),
+            "model\n"
+        );
+        assert_eq!(
+            written[0],
+            ResultItem::file(PathBuf::from(MODEL_FILE), Change::Add)
+        );
+    }
+}
