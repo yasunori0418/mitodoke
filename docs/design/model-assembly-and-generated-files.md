@@ -181,5 +181,6 @@ generated:
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く](../adr/model-yaml-serialized-by-sara-core-with-one-comment.md)
 - [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
+- [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-write-fails.md)
 - [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す](../adr/init-template-places-builtin-types-under-docs.md)
