@@ -1,7 +1,7 @@
 //! サブコマンド `init`。作業ディレクトリか `--config` のパスに、初期の mitodoke.yaml を書く。
 //! すでに何かがあるパスには書かない。
 
-use std::fs::OpenOptions;
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
@@ -127,6 +127,14 @@ pub fn run(working_dir: &Path, config: Option<&Path>) -> Result<Vec<ResultItem>,
 }
 
 fn write_template(path: &Path) -> Result<(), TemplateError> {
+    write_new(path, |file| file.write_all(TEMPLATE.as_bytes()))
+}
+
+/// ファイルを新しく作って `write` で書く。書けなければ作ったファイルを消し、書き込みの誤りを返す。
+fn write_new(
+    path: &Path,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> Result<(), TemplateError> {
     if path.symlink_metadata().is_ok() {
         return Err(TemplateError::Exists {
             path: path.to_path_buf(),
@@ -145,17 +153,18 @@ fn write_template(path: &Path) -> Result<(), TemplateError> {
                 source,
             },
         })?;
-    file.write_all(TEMPLATE.as_bytes())
-        .map_err(|source| TemplateError::Write {
+    write(&mut file).map_err(|source| {
+        // 消せなくても、返すのは書き込みの誤りにする。
+        let _ = fs::remove_file(path);
+        TemplateError::Write {
             path: path.to_path_buf(),
             source,
-        })
+        }
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-
     use super::*;
     use crate::{builtin, generate};
 
@@ -183,6 +192,37 @@ mod tests {
             write_template(&nested),
             Err(TemplateError::Write { source, .. }) if source.kind() == io::ErrorKind::NotFound
         ));
+    }
+
+    #[test]
+    fn failed_write_removes_the_created_file_and_keeps_the_first_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(config::FILE_NAME);
+
+        let partial = write_new(&path, |file| {
+            file.write_all(b"locations:\n")?;
+            Err(io::Error::from(io::ErrorKind::StorageFull))
+        });
+
+        assert!(matches!(
+            partial,
+            Err(TemplateError::Write { path: p, source })
+                if p == path && source.kind() == io::ErrorKind::StorageFull
+        ));
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+
+        // 先に消しておき、失敗のあとの削除も失敗させる。
+        let unremovable = write_new(&path, |_| {
+            fs::remove_file(&path)?;
+            Err(io::Error::from(io::ErrorKind::StorageFull))
+        });
+
+        assert!(matches!(
+            unremovable,
+            Err(TemplateError::Write { source, .. }) if source.kind() == io::ErrorKind::StorageFull
+        ));
+        write_template(&path).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), TEMPLATE);
     }
 
     #[test]
