@@ -10,7 +10,7 @@ satisfies:
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T17:14:28+09:00"
+  at: "2026-12-16T14:25:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
@@ -66,6 +66,8 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
   1 つ割り当て、その item の `kind` とコードをこの契約名から導く
 - モデルを読めないときは、組み込みの型へ戻らない
 - `init` と `model` はドキュメントグラフを読まないので、この扱いの対象にしない
+- install するモデルは、組み込みの定義と設定から組み立てたものにし、コミットした model.yaml は読まない。組み立てた
+  モデルを sara-core が受け付けないときは、設定の誤りとして exit 2 で終える
 - item が 0 件であること自体は、誤りにも該当にもしない。item が 0 件であることだけを理由に、exit code を
   0 以外にしない
 
@@ -88,5 +90,6 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
+- [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)

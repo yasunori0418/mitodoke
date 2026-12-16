@@ -12,7 +12,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:41:27+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -35,7 +35,7 @@ verified:
 
 | サブコマンド | 機能 |
 |---|---|
-| `mitodoke init` | 初期の設定ファイルとディレクトリの生成 |
+| `mitodoke init` | 初期の設定ファイルの生成 |
 | `mitodoke new` | item の起票 |
 | `mitodoke gap` | つながりの欠けの報告と、人が最終的に判断するテスト条件の一覧 |
 | `mitodoke fresh` | 再確認待ち・`generated` の更新漏れ（基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない item）・人の確認が要るのに無い item・`stale_after` の期限切れと間隔の超過の報告 |
@@ -76,9 +76,8 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 
 根拠の決定は次の ADR が持つ。
 
-- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](../adr/subcommands-split-with-init.md)
+- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
-- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 - [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
 - [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)

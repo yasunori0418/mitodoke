@@ -9,7 +9,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:10+09:00"
@@ -23,7 +23,10 @@ verified:
 ## 仕様
 
 mitodoke は、適用先の製品の model.yaml と sara.toml を、設定ファイルから生成する。生成物は
-コミットし、設定ファイルから生成し直した結果と差分が無いことを CI で確かめる。
+コミットし、設定ファイルから生成し直した結果と差分が無いことを CI で確かめる。生成物は、設定ファイルのある
+ディレクトリの直下に `model.yaml` と `sara.toml` の名前で書き、生成物の中のパスはそのディレクトリからの相対パスに
+する。ドキュメントグラフを読むサブコマンドは、コミットした生成物を読まず、組み込みの定義と設定から組み立てた
+モデルを使う。コミットした生成物は、mitodoke の外のツールのためのものである。
 
 設定ファイルは、型ごとに `section` の値と、値ごとの見出しを持つ。生成する model.yaml は、その型の
 `section` に設定の値だけを許す。値を持たない型には、`section` のフィールドを生成しない。同じ型の中で重なる値、
@@ -42,6 +45,8 @@ mitodoke は、適用先の製品の model.yaml と sara.toml を、設定ファ
 
 - [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](../adr/model-generated-from-config.md)
 - [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](../adr/config-file-mitodoke-yaml.md)
+- [model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする](../adr/generated-model-files-written-beside-config.md)
+- [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](../adr/sara-toml-holds-model-scan-scope-and-validation.md)
 - [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](../adr/scan-scope-is-common-parent-of-type-locations.md)
 - [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](../adr/section-field-generated-only-for-types-with-values.md)

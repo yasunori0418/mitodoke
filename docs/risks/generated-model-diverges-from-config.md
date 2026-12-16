@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:15:19+09:00"
+  at: "2026-12-16T14:25:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -48,6 +48,7 @@ verified:
   食い違うか、`validation` の設定で `sara check` の合否が `check` の構造の契約「`sara check`」の合否と食い違うか、
   これら 3 つ以外の設定を持つか、生成した model.yaml が型ごとの `section` に設定と違う値を許す
 - `model --check` が、コミットした生成物と生成し直した結果の差分を見逃す
+- `--check` の無い `model` が、加えていない変更を `changes[]` で報告する
 
 最も重い向きは、`--check` が差分を見逃し、設定と食い違うモデルで検査が続く向きで、この risk はこの向きで
 採点する。食い違うモデルでも sara は読み込めるので、誤りは検査の結果がずれる形でしか表に出ない。設定が

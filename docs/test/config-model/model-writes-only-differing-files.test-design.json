@@ -1,0 +1,68 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "model.yaml の状態",
+      "classes": [
+        {
+          "name": "無い",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と違う",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と同じ",
+          "valid": true
+        },
+        {
+          "name": "読めない",
+          "valid": false
+        },
+        {
+          "name": "読めるが書けない",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "sara.toml の状態",
+      "classes": [
+        {
+          "name": "無い",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と違う",
+          "valid": true
+        },
+        {
+          "name": "生成した内容と同じ",
+          "valid": true
+        },
+        {
+          "name": "読めない",
+          "valid": false
+        },
+        {
+          "name": "読めるが書けない",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "設定ファイルの場所",
+      "classes": [
+        {
+          "name": "作業ディレクトリ",
+          "valid": true
+        },
+        {
+          "name": "--config で指した別のディレクトリ",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}

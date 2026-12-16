@@ -12,13 +12,13 @@ sources:
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
-  - "ADR-34e97b34-98a3-4e2a-a24b-c21bf86d05dd"
+  - "ADR-7f129590-f719-42a9-b50e-8f94392dcfb8"
   - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
   - "ADR-05ab6fb0-899b-46e7-a853-82ed1b6857ff"
   - "ADR-dfff5637-f0a4-4e5d-a57e-f4dd1e7dbb42"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T11:22:37+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T22:05:44+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-22
-- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-with-init.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #72
+- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #72
 - 起点: issue #72 の grilling（2026-11-22）で確定
 
 ## 背景

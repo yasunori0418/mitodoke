@@ -13,7 +13,7 @@ threatens:
   - "REQ-ba6cb998-94a0-4806-bd9a-db9a83484991"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:20:24+09:00"
+  at: "2026-12-16T14:25:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:05+09:00"
@@ -22,7 +22,7 @@ verified:
 
 ## リスク
 
-[init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、既存の mitodoke.yaml を上書きしない](../requirements/init-creates-config-and-directories.md)
+[init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](../requirements/init-creates-config-file-only.md)
 が破れる懸念である。失敗の向きは次の 2 つある。
 
 - すでにある `mitodoke.yaml` を、拒まずに初期の内容で上書きする

@@ -13,7 +13,7 @@ justifies:
   - "REQ-f78bd468-dd61-4564-9287-aec3a8ad6ba4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:08:55+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:58:16+09:00"
@@ -22,7 +22,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), [export は sara 0.12 の items[] の形を写して固定し、OKF のキーを加える](export-shape-fixed-from-sara-items.md), [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-with-init.md), GitHub Issue #160
+- 関連: [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), [export は sara 0.12 の items[] の形を写して固定し、OKF のキーを加える](export-shape-fixed-from-sara-items.md), [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), GitHub Issue #160
 - 起点: 2026-12-04 の grilling（issue #160 の項目 27）で確定
 
 ## 背景

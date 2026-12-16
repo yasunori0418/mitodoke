@@ -4,7 +4,7 @@ type: adr
 name: "サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける"
 description: "mitodoke の CLI のサブコマンドを、初期化の init と、開発に使う script の名前から接頭辞を外した 9 つの、合わせて 10 個にし、すべてに --json を持たせ、index と model の --check は差分があれば exit code 1 で終える。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
@@ -23,14 +23,22 @@ references:
   - "ADR-f3d7ea3d-2959-41ec-8170-9678815196d0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T10:46:02+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:14+09:00"
 ---
 # サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける
 
-- ステータス: stable
+> **廃止（2026-12-15）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - サブコマンドを 10 個とし、init 以外は script の名前から接頭辞を外した名前で機能ごとに分ける → [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md)
+> - init は初期の設定ファイルとディレクトリを生成する → 初期の設定ファイルだけを生成する決定に変えて [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md)
+> - すべてのサブコマンドは --json を持つ → [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md)
+> - index と model の --check は差分があれば exit code 1 で終わる → [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md)
+> - check は検査をまとめて実行し、設定の強さで失敗か報告かを決める → [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](single-cli-with-subcommands.md), [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #72, GitHub Issue #6, GitHub Issue #4
 - 起点: issue #72 の grilling（2026-11-22）で確定。サブコマンドを 9 つに分ける ADR を書き直した

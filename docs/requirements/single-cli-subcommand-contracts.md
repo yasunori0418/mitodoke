@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:18:36+09:00"
+  at: "2026-12-16T14:25:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -61,8 +61,9 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - 未知のオプション、余分な引数、足りない引数、値の無いオプションは、入力の誤りとして 2 で終わる
 - 2 で終わるときの診断の文は、原因になった入力を名指す。名指すのは、オプションの名前、環境変数の名前、
   ファイルのパス、ref である
-- `verify` の対話の途中でビューアが失敗したときは、それまでの記録を残して 2 で終わる。「ファイルを書かずに
-  終わる」の例外はこれだけである
+- `verify` の対話の途中でビューアが失敗したときは、それまでの記録を残して 2 で終わる。`model` の書き込みが
+  途中で失敗したときは、先に書いたファイルを残して 2 で終わる。「ファイルを書かずに終わる」の例外は、
+  この 2 つだけである
 - 130 は、`verify` の対話を人が割り込みで中断したときである。そこまでの記録を残して終わる。ビューアが
   130 で終わったときも中断に数える
 - どのサブコマンドも `--help` を受け付ける。短い形は `-h` である。`--help` は使い方を標準出力に出して 0 で
@@ -85,7 +86,7 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
 - [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
-- [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](../adr/verify-viewer-failure-keeps-records.md)
+- [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-write-fails.md)
 - [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](../adr/interrupt-keeps-records-and-exits-as-interrupted.md)
 - [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)

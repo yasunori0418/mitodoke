@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:38+09:00"
+  at: "2026-12-16T14:25:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
@@ -59,15 +59,16 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。例外は、原因のファイルの
 パスを自分で持たない誤りの型である。
 
-- 今ある写しは、`ConfigError` と `LoadError` の 2 つである。ほかの誤りの型の写しは、その型を使うサブコマンドを
-  作るときに同じ場所へ加える
+- 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError` の 5 つである。
+  ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
-  では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す
+  では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
+  サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
 - `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
-  `ModelError::Invalid`・`PatchError` に写す箇所には、wildcard の腕やまとめた写しを置いてよい。`io::ErrorKind` は列挙を閉じていない
+  `ModelError::Invalid`・`PatchError`・`RenderError` に写す箇所には、wildcard の腕やまとめた写しを置いてよい。`io::ErrorKind` は列挙を閉じていない
 
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
@@ -92,6 +93,10 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
 | `LoadError::Internal`（検証が指摘でない sara-core の誤りを返した） | `E_INTERNAL` |
+| `GenerateError::Custom`（sara-core が独自の定義を拒んだ） | `E_INPUT` |
+| `ModelCommandError::Read`・`Write`（生成物を読めない・書けない） | `io::ErrorKind` から選ぶ |
+| `TemplateError::Exists`（書く先にすでにある） | `E_PRECONDITION` |
+| `TemplateError::Write`（雛形を書けない） | `io::ErrorKind` から選ぶ |
 
 ## 出典
 

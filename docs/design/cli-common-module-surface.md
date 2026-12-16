@@ -20,7 +20,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:38+09:00"
+  at: "2026-12-16T14:25:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -45,7 +45,7 @@ derive、誤りの文面は、実装のときに決める。
 
 共通のモジュールの役割は、時刻と端末の 2 つのファイルが分けて持つ。`src/cli.rs` は、サブコマンドのモジュールの
 役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
-持つ。サブコマンドごとの引数の型は、そのサブコマンドのモジュールに置く。
+持つ。サブコマンドごとの引数の型も、呼び分けの処理と同じく `src/cli.rs` に置く。
 
 ### crate の型を外へ出さない
 
@@ -54,6 +54,7 @@ derive、誤りの文面は、実装のときに決める。
 | chrono | `src/time.rs` の中だけ |
 | outturn | `src/outturn.rs` の中だけ。`serde_json` の `Map` と `Value` は `report` の引数に出してよい |
 | usage-rs | `src/cli.rs` の中だけ |
+| serde_yaml | `serde_yaml` の `Value` は、独自の定義を渡す `src/config.rs` と `src/generate.rs` の間でだけ出してよい |
 
 `src/outturn.rs` は `src/time.rs` を使わず、実行の開始と終了の時刻を文字列で受ける。
 
@@ -62,6 +63,7 @@ derive、誤りの文面は、実装のときに決める。
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | 定数 `FILE_NAME` | なし | `mitodoke.yaml` |
+| `path_of` | `working_dir: &Path`、`config: Option<&Path>` | `PathBuf`（設定ファイルとして選ぶ絶対パス。ファイルがあるかは確かめない） |
 | `locate` | `working_dir: &Path`、`config: Option<&Path>` | `Result<ConfigFile, ConfigError>` |
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
@@ -120,7 +122,7 @@ derive、誤りの文面は、実装のときに決める。
 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
-| 定数 `SUBJECT`・`FILE_KIND`・`UNKNOWN_COMMAND` | なし | `documents`・`file`・`mitodoke` |
+| 定数 `SUBJECT`・`FILE_KIND`・`UNKNOWN_COMMAND`・`OUTDATED_FILE` | なし | `documents`・`file`・`mitodoke`・`outdated_file` |
 | `Strength` | なし | `Failure`・`Report` |
 | `kind_of` | 契約名 `&str` | `String`（item の `kind`） |
 | `code_of` | 契約名 `&str`、`Strength` | `String`（`E_MITODOKE_` か `W_MITODOKE_` のコード） |
@@ -133,6 +135,7 @@ derive、誤りの文面は、実装のときに決める。
 | `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
 | `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
 | `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
+| `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self`（`kind` が `outdated_file` の `failed` の item） |
 | `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
@@ -152,14 +155,14 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 | 原因 | 共通コード |
 |---|---|
 | 引数の誤り、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、読めない item か対の JSON | `E_INPUT` |
-| 読むべき設定ファイルやモデルのファイルが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
+| 読むべき設定ファイルやモデルのファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
-| 拒んだ起票と記録 | `E_PRECONDITION` |
+| 拒んだ起票と記録、拒んだ初期化 | `E_PRECONDITION` |
 | モデルの install の失敗、想定外の誤り | `E_INTERNAL` |
 
-サブコマンドを登録しない基盤が実行で出すのは、引数の誤りの `E_INPUT` だけである。設定ファイルが無いことの
-`E_NOTFOUND` は、設定ファイルを読むサブコマンドが、`src/cli.rs` にある `ConfigError` の写しを使って出す。
+設定ファイルが無いことの `E_NOTFOUND` は、設定ファイルを読むサブコマンドが、`src/cli.rs` にある `ConfigError` の
+写しを使って出す。
 
 ### `info` のキーと item の `file`
 
@@ -200,9 +203,14 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `run` | `args: &[OsString]`、`working_dir: &Path` | `Output` |
 | `From<ConfigError> for RunError` | `ConfigError` | `RunError`（設定ファイルの誤りの写し） |
 | `From<LoadError> for RunError` | `LoadError` | `RunError`（読み込みの誤りの写し） |
+| `From<GenerateError> for RunError` | `GenerateError` | `RunError`（モデルの生成の誤りの写し） |
+| `From<ModelCommandError> for RunError` | `ModelCommandError` | `RunError`（`model` の誤りの写し） |
+| `From<TemplateError> for RunError` | `TemplateError` | `RunError`（`init` の誤りの写し） |
 
-引数の型とサブコマンドの enum は非公開にする。基盤はサブコマンドを 1 つも登録しない。`src/cli.rs` は、各モジュールの
-誤りから `RunError` への写しを持ち、今あるのは `ConfigError` と `LoadError` の写しである。写しの規則と共通コードの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init` と `model` である。`src/cli.rs` は、各モジュールの
+誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
+`TemplateError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`Read` のときだけ `configFile` を出さない。この判定は、誤りの variant をすべて並べる match で書く。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
 
 `src/main.rs` には単体のテストを置かない。`src/cli.rs` の単体のテストは、誤りから `RunError` への写しだけを確かめ、
@@ -252,10 +260,8 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 ### サブコマンドが加えるもの
 
 - サブコマンドの登録と、サブコマンドごとの引数の型
-- 設定ファイルの中身を YAML として読むことと検証（`src/config.rs` に加える）
 - `check`・`gap`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
   加える）
-- `index` と `model` の `--check` の差分の item の `kind`
 
 ## 出典
 
@@ -274,4 +280,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
+- [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](../adr/builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)
+- [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
+- [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)
