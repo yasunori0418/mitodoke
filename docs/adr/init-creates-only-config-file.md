@@ -14,7 +14,7 @@ justifies:
 supersedes:
   - "ADR-80d1238a-f2ba-4c39-8213-22263a92d91a"
 references:
-  - "ADR-34e97b34-98a3-4e2a-a24b-c21bf86d05dd"
+  - "ADR-7f129590-f719-42a9-b50e-8f94392dcfb8"
   - "ADR-bd483045-6d18-48f9-83bc-b4cd795fecd5"
   - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
   - "ADR-a8ba58e1-b92b-481a-b566-49d9b303dcd9"
@@ -26,7 +26,7 @@ generated:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-with-init.md), [new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない](new-creates-missing-location-directory.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), GitHub Issue #30
+- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない](new-creates-missing-location-directory.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定。init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しないの ADR を書き直した
 
 ## 背景
