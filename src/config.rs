@@ -1940,11 +1940,13 @@ test_categories: [general]
             "repeats",
         );
         let mut cells = full_rows(2);
-        cells[0] = "    - [high, high, critical]\n".to_string();
-        assert_invalid(
-            check_risk_matrix(matrix("", "likelihood, impact", &cells)),
-            "`critical`",
-        );
+        for row in ["[high, high, critical]", "[critical, high, high]"] {
+            cells[0] = format!("    - {row}\n");
+            assert_invalid(
+                check_risk_matrix(matrix("", "likelihood, impact", &cells)),
+                "`critical`",
+            );
+        }
         cells[0] = "    - [high, high]\n".to_string();
         assert_invalid(
             check_risk_matrix(matrix("", "likelihood, impact", &cells)),
