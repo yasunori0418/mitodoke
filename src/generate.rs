@@ -542,7 +542,17 @@ propagating_relations: [specified_by]
             item_type(&model, "requirement")["parent_types"],
             Value::from(vec!["use_case"])
         );
+        let use_case = item_type(&model, "use_case");
+        assert_eq!(use_case["display_name"], "Use Case");
+        assert_eq!(use_case["prefix"], "UC");
+        assert_eq!(use_case["id_format"], "{prefix}-{uuid4}");
         let relations = model["relations"].as_sequence().unwrap();
+        let refines: Value = serde_yaml::from_str(
+            "- {id: refines, display_name: Refines, inverse: is_refined_by, direction: upstream, primary: true}
+- {id: is_refined_by, display_name: Is refined by, inverse: refines, direction: downstream, primary: false}",
+        )
+        .unwrap();
+        assert_eq!(&relations[..2], refines.as_sequence().unwrap());
         assert_eq!(relations.len(), 22);
         assert_eq!(
             relations.iter().filter(|r| r["primary"] == true).count(),
@@ -640,6 +650,19 @@ propagating_relations: [specified_by]
                     def.id
                 );
             }
+        }
+        for def in builtin::TYPES.iter().filter(|d| d.id != "requirement") {
+            assert_eq!(targets(&plain, def.id), targets(&rich, def.id));
+            let added: Vec<String> = field_names(&rich, def.id)
+                .into_iter()
+                .filter(|name| !field_names(&plain, def.id).contains(name))
+                .collect();
+            let expected: &[&str] = match def.id {
+                "ubiquitous_term" => &["name_ja", "name_zh"],
+                "adr" => &["section"],
+                _ => &[],
+            };
+            assert_eq!(added, expected, "{}", def.id);
         }
         let builtin_relations = &plain["relations"].as_sequence().unwrap()[..];
         assert_eq!(
