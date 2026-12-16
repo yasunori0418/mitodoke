@@ -20,7 +20,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T21:41:30+09:00"
+  at: "2026-12-16T22:12:17+09:00"
 ---
 
 # model の受け入れテスト
@@ -51,6 +51,7 @@ generated:
 | `model --check` の text | `## outdated_file` の見出しと、ファイルごとの指摘の文と `## changes` |
 | 知らないキー・空の区分の一覧・組み込みの型の属性・sara-core が拒む独自の定義・YAML として読めないファイル | exit code 2 でファイルを書かず、診断が設定ファイルのパスと原因を名指す。`--json` では `results` が空、`errors[0].code` が `E_INPUT`、`info.configFile` を記録する。sara-core が拒んだ誤りの文は `custom: ` を含む |
 | 作業ディレクトリに設定が無い（上のディレクトリにある）、`--config` が無いファイルを指す | exit code 2、`E_NOTFOUND`、`info` を出さない |
+| 設定ファイルを読む権限が無い | exit code 2 でファイルを書かず、診断が設定ファイルを名指す。`--json` では `results` が空、`errors[0].code` が `E_PERMISSION` で、`info` を出さない |
 | 作業ディレクトリに別の設定があり、`--config` で上のディレクトリの設定を指す | 指した設定を読んで設定ファイルのディレクトリに書き、作業ディレクトリには書かない。item の `key` と `label` は `model.yaml`・`sara.toml` |
 | `--help`・`-h`・`--check --help`・`--json model --help`・`--help --nope`、設定の無いディレクトリでの `--help` | 使い方を出して exit code 0。ファイルを書かない |
 | `--nope --help`・余分な引数・サブコマンドの前の `--check` | exit code 2。`--json` では `E_INPUT` |
