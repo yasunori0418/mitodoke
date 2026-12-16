@@ -6,11 +6,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use usage_rs::help::Style;
-use usage_rs::{Cli, Error as ArgError, Subcommands};
+use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
-use crate::config::ConfigError;
+use crate::config::{self, ConfigError};
+use crate::generate::GenerateError;
 use crate::load::LoadError;
-use crate::outturn::{self, CommonCode, Run, RunError, RunInfo};
+use crate::model::{self, ModelCommandError};
+use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
 use crate::sara::ModelError;
 use crate::time;
 
@@ -35,9 +37,18 @@ struct Args {
     command: Command,
 }
 
-/// サブコマンドの一覧。
 #[derive(Debug, Subcommands)]
-enum Command {}
+enum Command {
+    Model(ModelArgs),
+}
+
+/// Generate model.yaml and sara.toml from the config file
+#[derive(Debug, SubcommandArgs)]
+struct ModelArgs {
+    /// Report files that differ from the generated content without writing them
+    #[usage(long)]
+    check: bool,
+}
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,7 +63,7 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
     let (started, offset) = time::read_clock();
     let argv: Vec<&OsStr> = args.iter().map(OsString::as_os_str).collect();
     let error = match Args::parse_from(&argv) {
-        Ok(parsed) => match parsed.command {},
+        Ok(parsed) => return dispatch(parsed, working_dir, (started, offset)),
         Err(error) => error,
     };
     if let ArgError::Help { cmd, long } = &error {
@@ -84,6 +95,96 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
         stdout: report.to_json(),
         stderr: String::new(),
         exit_code: report.exit_code(),
+    }
+}
+
+/// 読んだ引数でサブコマンドを実行し、結果を出力にする。
+fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::LocalOffset)) -> Output {
+    let mut info = RunInfo::default();
+    let (command, kind, result) = match args.command {
+        Command::Model(model_args) => {
+            let kind = if model_args.check {
+                CommandKind::WritesChecked
+            } else {
+                CommandKind::Writes
+            };
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(RunError::from)
+                .and_then(|file| {
+                    let result = model::run(&file, model_args.check);
+                    if config_was_read(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(RunError::from)
+                });
+            ("model", kind, result)
+        }
+    };
+    let (started, offset) = clock;
+    let finished = time::read_clock().0;
+    let run = Run {
+        command: command.to_string(),
+        started_at: time::write(&started, offset),
+        finished_at: time::write(&finished, offset),
+        working_directory: working_dir.to_path_buf(),
+        info,
+    };
+    output_of(&run, kind, result, args.json)
+}
+
+/// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
+fn config_was_read<T>(result: &Result<T, ModelCommandError>) -> bool {
+    match result {
+        Err(ModelCommandError::Generate(GenerateError::Config(
+            ConfigError::NotFound { .. } | ConfigError::Read { .. },
+        ))) => false,
+        Ok(_)
+        | Err(
+            ModelCommandError::Generate(
+                GenerateError::Config(
+                    ConfigError::Invalid { .. } | ConfigError::AltersBuiltin { .. },
+                )
+                | GenerateError::Custom { .. },
+            )
+            | ModelCommandError::Read { .. }
+            | ModelCommandError::Write { .. },
+        ) => true,
+    }
+}
+
+/// 結果を `--json` ならエンベロープ、そうでなければ text にする。exit code 2 の text は標準エラーに出す。
+fn output_of(
+    run: &Run,
+    kind: CommandKind,
+    result: Result<Vec<ResultItem>, RunError>,
+    json: bool,
+) -> Output {
+    match result {
+        Ok(items) => {
+            let report = outturn::report(run, kind, items, None);
+            Output {
+                stdout: if json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        Err(error) if json => {
+            let report = outturn::error_report(run, Some(kind), vec![error]);
+            Output {
+                stdout: report.to_json(),
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        Err(error) => Output {
+            stdout: String::new(),
+            stderr: outturn::diagnostic_text(&[error]),
+            exit_code: 2,
+        },
     }
 }
 
@@ -134,6 +235,33 @@ impl From<ConfigError> for RunError {
             code,
             message: error.to_string(),
             detail: Vec::new(),
+        }
+    }
+}
+
+impl From<GenerateError> for RunError {
+    fn from(error: GenerateError) -> Self {
+        match error {
+            GenerateError::Config(error) => error.into(),
+            custom @ GenerateError::Custom { .. } => RunError {
+                code: CommonCode::Input,
+                message: custom.to_string(),
+                detail: Vec::new(),
+            },
+        }
+    }
+}
+
+impl From<ModelCommandError> for RunError {
+    fn from(error: ModelCommandError) -> Self {
+        match error {
+            ModelCommandError::Generate(error) => error.into(),
+            ModelCommandError::Read { ref source, .. }
+            | ModelCommandError::Write { ref source, .. } => RunError {
+                code: code_of_io(source.kind()),
+                message: error.to_string(),
+                detail: Vec::new(),
+            },
         }
     }
 }
@@ -261,5 +389,47 @@ mod tests {
             "config file /work/mitodoke.yaml changes the built-in definitions: x"
         );
         assert!(error.detail.is_empty());
+    }
+
+    #[test]
+    fn generate_errors_map_like_config_errors_and_custom_to_input() {
+        let nested = RunError::from(GenerateError::Config(ConfigError::NotFound {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        }));
+        let custom = RunError::from(GenerateError::Custom {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+            message: "type 'spec' references unknown parent type 'x'".to_string(),
+        });
+
+        assert_eq!(nested.code, CommonCode::NotFound);
+        assert_eq!(custom.code, CommonCode::Input);
+        assert_eq!(
+            custom.message,
+            "invalid config file /work/mitodoke.yaml: custom: type 'spec' references unknown parent type 'x'"
+        );
+    }
+
+    #[test]
+    fn generated_file_errors_map_by_io_error_kind_and_name_the_file() {
+        for (kind, code) in [
+            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
+            (io::ErrorKind::IsADirectory, CommonCode::Io),
+        ] {
+            for error in [
+                ModelCommandError::Read {
+                    path: PathBuf::from("/work/model.yaml"),
+                    source: io::Error::from(kind),
+                },
+                ModelCommandError::Write {
+                    path: PathBuf::from("/work/model.yaml"),
+                    source: io::Error::from(kind),
+                },
+            ] {
+                let error = RunError::from(error);
+
+                assert_eq!(error.code, code, "{kind:?}");
+                assert!(error.message.contains("/work/model.yaml"), "{error:?}");
+            }
+        }
     }
 }

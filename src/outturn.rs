@@ -14,6 +14,9 @@ pub const SUBJECT: &str = "documents";
 /// 書いたファイルを表す item の `kind`。
 pub const FILE_KIND: &str = "file";
 
+/// `--check` で、生成した内容と違うか無いファイルを表す契約名。
+pub const OUTDATED_FILE: &str = "outdated_file";
+
 /// その実行で指摘に働く強さ。exit code を 0 でなくするなら失敗、しないなら報告である。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Strength {
@@ -119,6 +122,24 @@ impl ResultItem {
             findings,
             change: None,
         })
+    }
+
+    /// `--check` で、生成した内容と違うか無いファイルの `failed` の item を作る。`change` は書くはずだった変更で、
+    /// `Add` なら無いこと、`Modify` なら内容が違うことを指摘にする。
+    pub fn outdated_file(path: PathBuf, change: Change) -> Self {
+        let message = match change {
+            Change::Add => "does not exist",
+            Change::Modify => "differs from the generated content",
+        };
+        Self {
+            kind: kind_of(OUTDATED_FILE),
+            target: Target::File { path },
+            findings: vec![Finding {
+                strength: Strength::Failure,
+                message: message.to_string(),
+            }],
+            change: Some(change),
+        }
     }
 
     /// 書いたファイル、または書くはずだったファイルの item を作る。パスは設定ファイルのあるディレクトリからの相対パス。
@@ -1274,5 +1295,29 @@ mod tests {
             "error: unexpected argument '--nope' found\n\
              error: config file not found: /home/alice/project/mitodoke.yaml\n"
         );
+    }
+
+    #[test]
+    fn outdated_file_is_failed_item_with_planned_change() {
+        let items = vec![
+            ResultItem::outdated_file(PathBuf::from("model.yaml"), Change::Modify),
+            ResultItem::outdated_file(PathBuf::from("sara.toml"), Change::Add),
+        ];
+
+        let report = report(&run("model"), CommandKind::WritesChecked, items, None);
+        let v = json(&report);
+
+        assert_eq!(report.exit_code(), 1);
+        let items = items_of(&v);
+        assert_eq!(items[0]["kind"], "outdated_file");
+        assert_eq!(items[0]["status"], "failed");
+        assert_eq!(items[0]["error"]["code"], "E_MITODOKE_OUTDATED_FILE");
+        assert_eq!(
+            items[0]["error"]["message"],
+            "differs from the generated content"
+        );
+        assert_eq!(items[1]["error"]["message"], "does not exist");
+        assert_eq!(v["dryRun"], true);
+        assert_eq!(v["results"][0]["result"]["changes"][1]["kind"], "add");
     }
 }
