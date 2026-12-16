@@ -880,6 +880,10 @@ test_categories: [general]
             ("test_categories: ['.']", "test_categories has `.`, which"),
             ("test_categories: ['..']", "test_categories has `..`, which"),
             ("test_categories: ['']", "test_categories has ``, which"),
+            (
+                "test_categories: [\"a\\0b\"]",
+                "test_categories has `a\0b`, which",
+            ),
         ] {
             assert_invalid(check_test_categories(categories(list)), needle);
         }
