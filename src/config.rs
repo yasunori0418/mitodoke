@@ -4,7 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
-use serde::Deserialize;
+use serde::de::{Error as _, Unexpected};
+use serde::{Deserialize, Deserializer};
 use serde_yaml::Value;
 
 use crate::builtin;
@@ -82,7 +83,9 @@ fn fold(path: &Path) -> PathBuf {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Location {
+    #[serde(deserialize_with = "text")]
     pub path: PathBuf,
+    #[serde(deserialize_with = "text")]
     pub title: String,
 }
 
@@ -90,7 +93,9 @@ pub struct Location {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Section {
+    #[serde(deserialize_with = "text")]
     pub value: String,
+    #[serde(deserialize_with = "text")]
     pub heading: String,
 }
 
@@ -140,10 +145,21 @@ fn invalid<T>(message: impl Into<String>) -> Result<T, Problem> {
 #[serde(deny_unknown_fields)]
 struct RawConfig {
     locations: BTreeMap<String, Location>,
-    test_categories: Vec<String>,
+    test_categories: Vec<Text>,
     sections: Option<BTreeMap<String, Option<Vec<Section>>>>,
-    term_languages: Option<Vec<String>>,
+    term_languages: Option<Vec<Text>>,
     stale_after_days: Option<BTreeMap<String, u32>>,
+}
+
+/// 列の要素にする文字列の欄。
+#[derive(Deserialize)]
+struct Text(#[serde(deserialize_with = "text")] String);
+
+/// 文字列の欄を読む。引用符の無い null は拒み、数値と真偽値は書かれた文字のまま読む。
+fn text<'de, D: Deserializer<'de>, T: From<String>>(deserializer: D) -> Result<T, D::Error> {
+    Option::<String>::deserialize(deserializer)?
+        .map(T::from)
+        .ok_or_else(|| D::Error::invalid_type(Unexpected::Other("null"), &"a string"))
 }
 
 /// 設定の文字列を、読み込みとキーごとの規則のステップに順に通す。
@@ -186,14 +202,19 @@ fn deserialize(text: &str) -> Result<RawConfig, Problem> {
 fn config_of(raw: RawConfig) -> Config {
     Config {
         locations: raw.locations,
-        test_categories: raw.test_categories,
+        test_categories: raw.test_categories.into_iter().map(|t| t.0).collect(),
         sections: raw
             .sections
             .unwrap_or_default()
             .into_iter()
             .map(|(type_id, values)| (type_id, values.unwrap_or_default()))
             .collect(),
-        term_languages: raw.term_languages.unwrap_or_default(),
+        term_languages: raw
+            .term_languages
+            .unwrap_or_default()
+            .into_iter()
+            .map(|t| t.0)
+            .collect(),
         stale_after_days: raw.stale_after_days.unwrap_or_default(),
     }
 }
@@ -749,6 +770,10 @@ test_categories: [general]
                 with("sections:\n  design:\n    - {value: a, heading: A, order: 1}\n"),
                 "unknown field `order`",
             ),
+            (
+                replacing("title: Solution", "title: "),
+                "locations.solution: invalid type: null",
+            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -758,6 +783,79 @@ test_categories: [general]
             match deserialize(&text) {
                 Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
                 Ok(_) => panic!("拒まれない: {text}"),
+            }
+        }
+    }
+
+    /// 文字列の欄 1 つ。誤りの文が名指すキーと、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
+    type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
+
+    const TEXT_FIELDS: [TextField; 6] = [
+        (
+            "locations.solution",
+            |v| replacing("path: docs/solution", &format!("path: {v}")),
+            |c| c.locations["solution"].path.to_str().unwrap(),
+        ),
+        (
+            "locations.solution",
+            |v| replacing("title: Solution", &format!("title: {v}")),
+            |c| &c.locations["solution"].title,
+        ),
+        (
+            "test_categories",
+            |v| replacing("[general]", &format!("[{v}]")),
+            |c| &c.test_categories[0],
+        ),
+        (
+            "sections.design[0]",
+            |v| {
+                with(&format!(
+                    "sections: {{design: [{{value: {v}, heading: A}}]}}\n"
+                ))
+            },
+            |c| &c.sections["design"][0].value,
+        ),
+        (
+            "sections.design[0]",
+            |v| {
+                with(&format!(
+                    "sections: {{design: [{{value: a, heading: {v}}}]}}\n"
+                ))
+            },
+            |c| &c.sections["design"][0].heading,
+        ),
+        (
+            "term_languages",
+            |v| with(&format!("term_languages: [{v}]\n")),
+            |c| &c.term_languages[0],
+        ),
+    ];
+
+    #[test]
+    fn text_fields_reject_unquoted_null() {
+        for (key, text, _) in TEXT_FIELDS {
+            for written in ["~", "null", "Null", "NULL"] {
+                assert_invalid(
+                    parse(&text(written)),
+                    &format!("{key}: invalid type: null, expected a string"),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn text_fields_keep_other_scalars_as_written() {
+        for (key, text, read) in TEXT_FIELDS {
+            for (written, expected) in [
+                ("2026", "2026"),
+                ("2026.0", "2026.0"),
+                ("1e3", "1e3"),
+                ("true", "true"),
+                ("'null'", "null"),
+                ("'~'", "~"),
+            ] {
+                let config = draft(&text(written));
+                assert_eq!(read(&config), expected, "{key}: {written}");
             }
         }
     }
