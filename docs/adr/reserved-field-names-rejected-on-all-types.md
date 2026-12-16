@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-17T00:52:35+09:00"
 ---
 # 独自のフィールドに使えない名前の一覧を、組み込みの型への追加と独自の型の定義の両方に当てる
 
