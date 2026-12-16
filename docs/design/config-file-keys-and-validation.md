@@ -87,7 +87,7 @@ generated:
 
 ### 読み込みと検証のステップ
 
-`read` は、ファイルを読んでから `parse` を呼ぶ。`parse` は、次のステップの関数を `Result` の `and_then` でつなぐだけにする。
+`read` は、ファイルを読んでから `parse` を呼ぶ。`parse` は、次のステップの関数を `Result` の `and_then` と `map` でつなぐだけにする。
 4 番目からのステップは `fn(Config) -> Result<Config, Problem>` の形で、違反を見つけたら `Err` を返し、無ければ受けた設定を返す。
 設定を書き換えるのは、パスを畳むステップと空の列を除くステップだけにする。誤りは最初に見つけた 1 つだけを返す。
 
@@ -142,7 +142,8 @@ generated:
 | `ConfigError::Invalid { path, message }` | `invalid config file <path>: <message>` | `E_INPUT` |
 | `ConfigError::AltersBuiltin { path, message }` | `config file <path> changes the built-in definitions: <message>` | `E_INPUT` |
 
-`message` は、違反したキーと値を名指す英語の文にする。設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
+`message` は、違反したキーと値を名指す英語の文にする。YAML として読めないファイルには名指せるキーが無いので、読めない理由を
+名指す。設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
 `info` の `configFile` を記録する。`NotFound` と `Read` のときは記録しない。
 
 ## 出典
