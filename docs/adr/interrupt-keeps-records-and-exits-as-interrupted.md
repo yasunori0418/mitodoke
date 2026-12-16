@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](verify-viewer-failure-keeps-records.md), GitHub Issue #183
+- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景
