@@ -22,7 +22,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), [export は sara 0.12 の items[] の形を写して固定し、OKF のキーを加える](export-shape-fixed-from-sara-items.md), [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-with-init.md), GitHub Issue #160
+- 関連: [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](avoid-spelling-check-left-to-adopters.md), [export は sara 0.12 の items[] の形を写して固定し、OKF のキーを加える](export-shape-fixed-from-sara-items.md), [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), GitHub Issue #160
 - 起点: 2026-12-04 の grilling（issue #160 の項目 27）で確定
 
 ## 背景
