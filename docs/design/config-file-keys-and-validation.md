@@ -63,7 +63,7 @@ generated:
 | `locations` | test_condition か test_case を書く、モデルに無い型を書く、パスが空・絶対パス・`..` を含む、2 つの型で同じパス、`docs/test` かその下のパス、ある型のパスが別の型のパスか `docs/test` の親になる、`title` が空、組み込みの 10 型のどれかが無い | 不正な設定 |
 | `test_categories` | 空、同じ値が 2 つ、`docs/test/` の下のディレクトリの名前 1 つとして使えない値 | 不正な設定 |
 | `sections` | `risk` を書く、モデルに無い型を書く、空の `value`、同じ型の中で重なる `value`、空の `heading` | 不正な設定 |
-| `term_languages` | 英小文字・数字・アンダースコアのほかの文字を含む値、重なる値 | 不正な設定 |
+| `term_languages` | 空の値、英小文字・数字・アンダースコアのほかの文字を含む値、重なる値 | 不正な設定 |
 | `stale_after_days` | モデルに無い型を書く、0 以下か整数でない値 | 不正な設定 |
 | `risk_matrix` | 同じ軸を 2 回名指す、`level` を軸に名指す、risk のフィールドでない軸、値の集合が low・medium・high でないフィールドの軸、`likelihood` か `impact` が無い、行の値の数が軸の数より 1 多くない、low・medium・high でない値、同じ組を 2 回並べる、組が欠ける | 不正な設定 |
 | `custom.item_types` | 同じ `id` が 2 つ、組み込みの型か別の独自の型と同じ `prefix`、独自の型に使えない名前のフィールド、同じ型に同じ名前のフィールドが 2 つ | 不正な設定 |
@@ -101,7 +101,7 @@ generated:
 | 6 | `check_builtin_relations` | 組み込みの型へ加える relation の向きと張り先、組み込みの relation の再定義 |
 | 7 | `check_field_names` | 使えない名前のフィールドと、同じ型の中のフィールドの名前の重なり |
 | 8 | `check_test_categories` | 区分の一覧の空・重なり・名前 |
-| 9 | `check_term_languages` | 言語の値の文字と重なり |
+| 9 | `check_term_languages` | 言語の値の空・文字・重なり |
 | 10 | `check_location_types` | 置き場所に書いた型 |
 | 11 | `fold_location_paths` | パスの形を確かめて畳む（設定を書き換える） |
 | 12 | `check_location_overlaps` | 同じパス、入れ子、`docs/test` との重なり |

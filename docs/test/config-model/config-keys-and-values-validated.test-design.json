@@ -132,6 +132,10 @@
           "valid": true
         },
         {
+          "name": "空の文字列の値",
+          "valid": false
+        },
+        {
           "name": "ほかの文字を含む値",
           "valid": false
         },
