@@ -19,7 +19,10 @@ fn envelope(run: &Run) -> Value {
     serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
 }
 
+/// 結果の item の列。`results[]` が documents の 1 つの要素だけであることも確かめる。
 fn items(v: &Value) -> &Vec<Value> {
+    assert_eq!(v["results"].as_array().unwrap().len(), 1, "{v}");
+    assert_eq!(v["results"][0]["subject"]["name"], "documents", "{v}");
     v["results"][0]["result"]["items"].as_array().unwrap()
 }
 
