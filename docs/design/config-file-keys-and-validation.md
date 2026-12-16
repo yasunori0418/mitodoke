@@ -20,8 +20,8 @@ depends_on:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:38+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-16T23:49:56+09:00"
 ---
 # 設定ファイルのキーと読み込みの検証
 
@@ -74,6 +74,10 @@ generated:
 - `locations` のパスは、`.` の要素を畳み、末尾の `/` を無視して比べる。`docs/test` との比べ方は畳んだパスの要素の
   前方一致で、同じパスも入れ子と同じ文で拒む。`docs/testing` は受け付ける
 - `sections` は、型の名前の規則を値の空より先に当てる。test_condition と test_case の `sections` は受け付ける
+- 文字列の欄（`locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、
+  `sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値）に引用符の無い null（`~`・`null` など）を書いた
+  設定は、値の型の誤りとして拒む。引用符の無い数値と真偽値は、書かれた文字のままの文字列として読む。`custom` の中は
+  この規則の対象にせず、sara-core の読み方に従う
 - `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
   ステップの誤りになる
 - `custom.relations` に無い relation を組み込みの型に加える定義は、設定のモジュールでは拒まず、sara-core の読み込みに任せる
