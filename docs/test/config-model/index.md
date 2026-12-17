@@ -6,6 +6,7 @@
 * [設定は定めたキーとその形だけを受け付け、知らないキーと規則に反する値を exit code 2 で拒む](./config-keys-and-values-validated.md) - 設定は定めたキーとその形だけを受け付け、知らないキーと規則に反する値を exit code 2 で拒む
 * [組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く](./contract-scope-for-custom-types.md) - 組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く
 * [mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む](./custom-definitions-in-model-yaml-syntax.md) - mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む
+* [生成した model.yaml は、独自の型に必須の status と任意の stale_after のフィールドを持つ](./custom-types-get-status-and-stale-after-fields.md) - 生成した model.yaml は、独自の型に必須の status と任意の stale_after のフィールドを持つ
 * [model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ](./generated-model-holds-builtin-and-language-definitions.md) - model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ
 * [生成した model.yaml は、型ごとの section に設定の値だけを許す](./generated-model-section-values-follow-config.md) - 生成した model.yaml は、型ごとの section に設定の値だけを許す
 * [生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ](./generated-sara-toml-holds-model-scan-scope-and-validation.md) - 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ
