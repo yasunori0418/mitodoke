@@ -47,6 +47,31 @@
       ]
     },
     {
+      "name": "文字列の欄の値の型",
+      "classes": [
+        {
+          "name": "引用符か !!str を付けた、数値・真偽値・null と同じ文字の値",
+          "valid": true
+        },
+        {
+          "name": "引用符が無くても YAML のライブラリが文字列として読む値（007・1e400 など）",
+          "valid": true
+        },
+        {
+          "name": "引用符の無い数値（1.10・0b1、64 ビットに収まらない整数、独自のタグを付けた !any 1.10 など）",
+          "valid": false
+        },
+        {
+          "name": "引用符の無い真偽値",
+          "valid": false
+        },
+        {
+          "name": "引用符の無い null（~ や、値の無い独自のタグ !foo など）",
+          "valid": false
+        }
+      ]
+    },
+    {
       "name": "locations",
       "classes": [
         {

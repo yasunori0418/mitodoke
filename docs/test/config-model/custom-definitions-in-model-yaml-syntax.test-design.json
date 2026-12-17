@@ -24,7 +24,30 @@
       "name": "定義の YAML の書き方",
       "classes": [
         { "name": "アンカーとエイリアスを使わない", "valid": true },
-        { "name": "アンカーとエイリアスで定義の一部を再利用する", "valid": true }
+        { "name": "アンカーとエイリアスで定義の一部を再利用する", "valid": true },
+        { "name": "direction か field_type を値の無いタグで書く（direction: !upstream など）", "valid": true }
+      ]
+    },
+    {
+      "name": "文字列の欄の値の型",
+      "classes": [
+        { "name": "引用符か !!str を付けた、数値・真偽値・null と同じ文字の値（'1.10'・'True'・'~' など）", "valid": true },
+        { "name": "引用符を付けた、数として等しく文字が違う名前（'1.10' と '1.1'。別の名前として受け付ける）", "valid": true },
+        { "name": "引用符が無くても YAML のライブラリが文字列として読む値（007・1e400 など）", "valid": true },
+        { "name": "引用符の無い数値（1.10・0x10・0b1・+5・1e3、64 ビットに収まらない整数、独自のタグを付けた !any 1.10 など）", "valid": false },
+        { "name": "引用符の無い真偽値（True など）", "valid": false },
+        { "name": "引用符の無い null（~ や、値の無い独自のタグ !foo など）", "valid": false }
+      ]
+    },
+    {
+      "name": "文字列でない値を書ける欄",
+      "classes": [
+        { "name": "required か primary の真偽値", "valid": true },
+        { "name": "placeholder のタグの無い null（~・null・値の省略。値が無いものとして読む）", "valid": true },
+        { "name": "placeholder のタグの付いた null（!foo・!any ~）", "valid": false },
+        { "name": "列を書く欄（item_types・relations・fields・parent_types・allowed_targets）の null（省いたときと同じに扱う）", "valid": true },
+        { "name": "sara-core が読まないキーの、64 ビットに収まる数値", "valid": true },
+        { "name": "sara-core が読まないキーの、64 ビットに収まらず 128 ビットに収まる整数", "valid": false }
       ]
     },
     {
