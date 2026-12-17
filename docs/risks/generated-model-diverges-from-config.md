@@ -3,9 +3,9 @@ id: "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 type: risk
 name: "設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す"
 description: "設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す"
-likelihood: high
+likelihood: medium
 impact: medium
-level: high
+level: medium
 quality_characteristic: functional_suitability
 section: config-model
 status: stable
@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:08+09:00"
+  at: "2026-12-17T23:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -60,10 +60,12 @@ verified:
 
 ## 実現性
 
-likelihood は high とした。変わりやすさは高い。生成物は 12 の型、11 の relation とその張り元と張り先、
-言語ごとのフィールド、区分の一覧から導く値と、sara.toml の 3 つの設定を含み、分岐が多い。見逃しやすさも
-高い。mitodoke 自身の `docs/model.yaml` は手で書いたもので、写した契約テストは設定からの生成も `model --check` も確かめていない。
+likelihood は medium とした。変わりやすさは高い。生成物は 12 の型、11 の relation とその張り元と張り先、
+言語ごとのフィールド、区分の一覧から導く値と、sara.toml の 3 つの設定を含み、分岐が多い。見逃しやすさは
+低い。モデルの生成のモジュールの単体のテストが、型の一覧、relation の張り元と張り先、言語と区分から導く値、sara.toml の
+中身を確かめている。組み込みの型の属性とフィールドの値は、代表だけを確かめている。`--check` が 2 つの生成物の差分と欠けを
+報告することと、`--check` の無い `model` が書いたファイルだけを `changes[]` で報告することは、`model` の受け入れテストが
+確かめている。
+`sara check` と `check` の合否の一致は、`check` がまだ無いので確かめていない。
 
 impact は medium とした。食い違うモデルでの検査は出荷物の誤動作だが、生成を直して生成し直せば回復できる。
-
-この採点は CLI のコードが無い時点での読み替えによるもので、実装が進んだら採点し直す。
