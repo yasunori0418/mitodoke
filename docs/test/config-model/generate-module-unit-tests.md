@@ -11,11 +11,12 @@ covers:
   - "TC-14b0f252-ea40-470e-9713-326b9a13d7d2"
   - "TC-e5c3a717-eea9-4ac9-8841-391f266dad1d"
   - "TC-d8d38df4-c3fa-4ca9-8bde-5f64d989b507"
+  - "TC-ee39d592-f224-4e25-94f8-ee5540ad6076"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T21:32:20+09:00"
+  at: "2026-12-17T23:32:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:53:48+09:00"
@@ -33,11 +34,12 @@ verified:
 - [生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ](generated-sara-toml-holds-model-scan-scope-and-validation.md) の、`model_schema`・`repositories.paths` と、ほかの設定を持たないこと
 - [生成したモデルの組み込みの型・relation・フィールドは設定によらず同じになり、組み込みの定義を変える設定は exit code 2 で拒まれる](builtin-definitions-unchanged-by-config.md) の、設定によらず同じになること
 - [mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む](custom-definitions-in-model-yaml-syntax.md) の、受け付けた定義が生成物に入ることと、sara-core が拒む書き方
+- [生成した model.yaml は、独自の型に必須の status と任意の stale_after のフィールドを持つ](custom-types-get-status-and-stale-after-fields.md)
 
 | ステップ | 確かめる入力と結果 |
 |---|---|
-| 組み立て | 12 型を決まった順に持ち、relation の張り元と張り先が要件の表のとおりで、relation は 22 個（primary は上流 8・peer 3、逆は下流 8・peer 3）になる。生成するフィールドの型・表示名・既定の値が model.yaml の書き方になる。独自の定義を足しても組み込みの型の属性・フィールド・張り先と組み込みの relation は変わらず、追加は `id` の一致する型だけに入る。追加したフィールド（`!enum` と `!list text` のタグとエイリアスで書いたものを含む）と張り先、独自の型と relation が足され、`section`・`status`・`stale_after` が生成される（`solution` の `stale_after` だけ必須）。タグの付いた独自の型の定義にも `status` と `stale_after` が生成される。独自の型の `fields`・`parent_types`・`allowed_targets` の null は、キーが無いときと同じになる。`name_<言語>` は言語を選んだときだけ、選んだ順に生成される。`section` は必須のフィールドで、値は型ごとに設定の値だけになり、値を持たない型は `section` を持たず、risk の値は区分の一覧になる |
-| sara-core での確かめ | 先頭のコメントを付け、sara-core の書き方にし、アンカーを残さない。sara-core が拒む定義（モデルに無い親の型、列でない `fields`、知らない `field_type`）は `invalid config file <path>: custom: <理由>` の誤りになる |
+| 組み立て | 12 型を決まった順に持ち、relation の張り元と張り先が要件の表のとおりで、relation は 22 個（primary は上流 8・peer 3、逆は下流 8・peer 3）になる。生成するフィールドの型・表示名・既定の値が model.yaml の書き方になる。独自の定義を足しても組み込みの型の属性・フィールド・張り先と組み込みの relation は変わらず、追加は `id` の一致する型だけに入る。追加したフィールド（`!enum` と `!list text` のタグとエイリアスで書いたものを含む）と張り先、独自の型と relation が足され、`section`・`status`・`stale_after` が生成される（`solution` の `stale_after` だけ必須）。独自の型の定義がフィールドを持つとき、持たないとき、`fields` が null のとき、定義か `fields` にタグが付いているときのどれでも、必須の `status` と任意の `stale_after` が生成される。独自の型の `fields`・`parent_types`・`allowed_targets` の null と、`placeholder` のタグの無い null は、キーが無いときと同じになる。`name_<言語>` は言語を選んだときだけ、選んだ順に生成される。`section` は必須のフィールドで、値は型ごとに設定の値だけになり、値を持たない型は `section` を持たず、risk の値は区分の一覧になる |
+| sara-core での確かめ | 独自の型の定義に引用符か `!!str` を付けて書いた数値・真偽値・null のような文字と、YAML のライブラリが文字列として読む値（`yes`、`007`、`1e400`、日付など）が、同じ定義を sara-core に直接読ませた結果と同じ値になる。値の無いタグで書いた `direction: !upstream` と `field_type: !date` を受け付ける。先頭のコメントを付け、sara-core の書き方にし、アンカーを残さない。sara-core が拒む定義（モデルに無い親の型、列でない `fields`、知らない `field_type`）は `invalid config file <path>: custom: <理由>` の誤りになる |
 | sara.toml | `model_schema`・`repositories.paths`・`validation.strict_mode` の 3 つだけを持つ |
 | 走査の範囲 | 置き場所と `docs/test` の共通の親になり、名前の先頭が同じ兄弟を親にせず、共通の親が設定ファイルのディレクトリなら `.` になる |
 | つなぎ方 | 設定の誤りは設定の誤りのまま返り、独自の定義の誤りは設定ファイルを名指し、同じ設定から同じ内容ができる |
