@@ -4,8 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
-use serde::de::{Error as _, Unexpected};
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
 use serde_yaml::Value;
 
 use crate::builtin;
@@ -92,9 +91,7 @@ fn fold(path: &Path) -> PathBuf {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Location {
-    #[serde(deserialize_with = "text")]
     pub path: PathBuf,
-    #[serde(deserialize_with = "text")]
     pub title: String,
 }
 
@@ -102,9 +99,7 @@ pub struct Location {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Section {
-    #[serde(deserialize_with = "text")]
     pub value: String,
-    #[serde(deserialize_with = "text")]
     pub heading: String,
 }
 
@@ -193,12 +188,12 @@ fn alters<T>(message: impl Into<String>) -> Result<T, Problem> {
 #[serde(deny_unknown_fields)]
 struct RawConfig {
     locations: BTreeMap<String, Location>,
-    test_categories: Vec<Text>,
+    test_categories: Vec<String>,
     sections: Option<BTreeMap<String, Option<Vec<Section>>>>,
-    term_languages: Option<Vec<Text>>,
+    term_languages: Option<Vec<String>>,
     stale_after_days: Option<BTreeMap<String, u32>>,
     risk_matrix: Option<RawRiskMatrix>,
-    propagating_relations: Option<Vec<Text>>,
+    propagating_relations: Option<Vec<String>>,
     custom: Option<RawCustom>,
 }
 
@@ -206,8 +201,8 @@ struct RawConfig {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawRiskMatrix {
-    axes: Option<Vec<Text>>,
-    rows: Option<Vec<Vec<Text>>>,
+    axes: Option<Vec<String>>,
+    rows: Option<Vec<Vec<String>>>,
 }
 
 /// `custom` の中は sara-core の読み方に従い、知らないキーを拒まない。
@@ -217,20 +212,10 @@ struct RawCustom {
     relations: Option<Vec<Value>>,
 }
 
-/// 列の要素にする文字列の欄。
-#[derive(Deserialize)]
-struct Text(#[serde(deserialize_with = "text")] String);
-
-/// 文字列の欄を読む。引用符の無い null は拒み、数値と真偽値は書かれた文字のまま読む。
-fn text<'de, D: Deserializer<'de>, T: From<String>>(deserializer: D) -> Result<T, D::Error> {
-    Option::<String>::deserialize(deserializer)?
-        .map(T::from)
-        .ok_or_else(|| D::Error::invalid_type(Unexpected::Other("null"), &"a string"))
-}
-
 /// 設定の文字列を、読み込みとキーごとの規則のステップに順に通す。
 fn parse(text: &str) -> Result<Config, Problem> {
     reject_duplicate_keys(text)
+        .and_then(|()| reject_non_strings(text))
         .and_then(|()| deserialize(text))
         .map(config_of)
         .and_then(check_custom_ids)
@@ -250,11 +235,121 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_propagating_relations)
 }
 
+/// 文字列の欄と、キーに書く型の名前を調べ、YAML が数値・真偽値・null として読む値を拒む。
+/// 型つきの読み込みは引用符の無い数値を文字列として通すので、先に `Value` として読んで調べる。
+fn reject_non_strings(text: &str) -> Result<(), Problem> {
+    let root: Value = serde_yaml::from_str(text).map_err(|e| Problem::Invalid(e.to_string()))?;
+    for key in ["locations", "sections", "stale_after_days"] {
+        for (name, _) in entries_at(&root, key) {
+            check_text(Some(name), || format!("a key of {key}"))?;
+        }
+    }
+    for (name, location) in entries_at(&root, "locations") {
+        let at = format!("locations.{}", name.as_str().unwrap_or_default());
+        check_texts(location, &["path", "title"], &at)?;
+    }
+    for (name, sections) in entries_at(&root, "sections") {
+        for (i, section) in sections.as_sequence().into_iter().flatten().enumerate() {
+            let at = format!("sections.{}[{i}]", name.as_str().unwrap_or_default());
+            check_texts(section, &["value", "heading"], &at)?;
+        }
+    }
+    for key in ["test_categories", "term_languages", "propagating_relations"] {
+        check_text_list(root.get(key), key)?;
+    }
+    if let Some(matrix) = root.get("risk_matrix") {
+        check_text_list(matrix.get("axes"), "risk_matrix.axes")?;
+        for (i, row) in seq_at(matrix, "rows").iter().enumerate() {
+            check_text_list(Some(row), &format!("risk_matrix.rows[{i}]"))?;
+        }
+    }
+    root.get("custom").map_or(Ok(()), check_custom_texts)
+}
+
+/// 列や対応を書いた欄と、sara-core が読まないキーは、sara-core の読み込みに任せる。
+fn check_custom_texts(custom: &Value) -> Result<(), Problem> {
+    for (i, item_type) in seq_at(custom, "item_types").iter().enumerate() {
+        check_item_type_texts(item_type, &format!("custom.item_types[{i}]"))?;
+    }
+    for (i, relation) in seq_at(custom, "relations").iter().enumerate() {
+        let at = format!("custom.relations[{i}]");
+        check_texts(relation, &["id", "display_name", "inverse"], &at)?;
+    }
+    Ok(())
+}
+
+fn check_item_type_texts(item_type: &Value, at: &str) -> Result<(), Problem> {
+    check_texts(
+        item_type,
+        &["id", "display_name", "prefix", "id_format"],
+        at,
+    )?;
+    check_text_list(item_type.get("parent_types"), &format!("{at}.parent_types"))?;
+    for (i, target) in seq_at(item_type, "allowed_targets").iter().enumerate() {
+        let at = format!("{at}.allowed_targets[{i}]");
+        check_texts(target, &["relation"], &at)?;
+        check_text_list(target.get("targets"), &format!("{at}.targets"))?;
+    }
+    for (i, field) in seq_at(item_type, "fields").iter().enumerate() {
+        let at = format!("{at}.fields[{i}]");
+        check_texts(field, &["name", "display_name"], &at)?;
+        // タグの無い null の `placeholder` は、sara-core が値の無いものとして読む。
+        if field.get("placeholder") != Some(&Value::Null) {
+            check_texts(field, &["placeholder"], &at)?;
+        }
+        if let Some(field_type) = field.get("field_type") {
+            check_text_list(field_type.get("values"), &format!("{at}.field_type.values"))?;
+        }
+    }
+    Ok(())
+}
+
+fn check_texts(value: &Value, keys: &[&str], at: &str) -> Result<(), Problem> {
+    keys.iter()
+        .try_for_each(|key| check_text(value.get(key), || format!("{at}.{key}")))
+}
+
+fn check_text_list(list: Option<&Value>, at: &str) -> Result<(), Problem> {
+    let values = list.and_then(Value::as_sequence).into_iter().flatten();
+    for (i, value) in values.enumerate() {
+        check_text(Some(value), || format!("{at}[{i}]"))?;
+    }
+    Ok(())
+}
+
+fn check_text(value: Option<&Value>, at: impl Fn() -> String) -> Result<(), Problem> {
+    match value.and_then(not_string) {
+        Some(kind) => invalid(format!(
+            "{}: YAML reads this value as {kind}, not a string; enclose it in quotes",
+            at()
+        )),
+        None => Ok(()),
+    }
+}
+
+/// YAML が数値・真偽値・null として読む値の呼び方。ほかの値なら `None` を返す。タグは除いて調べる。
+fn not_string(value: &Value) -> Option<&'static str> {
+    match value {
+        Value::Null => Some("null"),
+        Value::Bool(_) => Some("a boolean"),
+        Value::Number(_) => Some("a number"),
+        Value::Tagged(tagged) => not_string(&tagged.value),
+        Value::String(_) | Value::Sequence(_) | Value::Mapping(_) => None,
+    }
+}
+
 /// 型つきの読み込みは同じキーの重なりを後勝ちで通すので、先に `Value` として読んで拒む。
 fn reject_duplicate_keys(text: &str) -> Result<(), Problem> {
     serde_yaml::from_str::<Value>(text)
         .map(|_| ())
-        .map_err(|e| Problem::Invalid(e.to_string()))
+        .map_err(|e| {
+            let mut message = e.to_string();
+            // 64 ビットに収まらず 128 ビットに収まる整数は `Value` に読めず、欄によらずここで誤りになる。
+            if message.contains("expected any YAML value") {
+                message.push_str("; if it is meant to be a string, enclose it in quotes");
+            }
+            Problem::Invalid(message)
+        })
 }
 
 /// 知らないキーと形の違う値を拒んで読む。中身の無い設定は必須のキーが無い設定として拒む。
@@ -274,35 +369,26 @@ fn deserialize(text: &str) -> Result<RawConfig, Problem> {
 fn config_of(raw: RawConfig) -> Config {
     Config {
         locations: raw.locations,
-        test_categories: strings(raw.test_categories),
+        test_categories: raw.test_categories,
         sections: raw
             .sections
             .unwrap_or_default()
             .into_iter()
             .map(|(type_id, values)| (type_id, values.unwrap_or_default()))
             .collect(),
-        term_languages: strings(raw.term_languages.unwrap_or_default()),
+        term_languages: raw.term_languages.unwrap_or_default(),
         stale_after_days: raw.stale_after_days.unwrap_or_default(),
         risk_matrix: raw.risk_matrix.and_then(risk_matrix_of),
-        propagating_relations: strings(raw.propagating_relations.unwrap_or_default()),
+        propagating_relations: raw.propagating_relations.unwrap_or_default(),
         custom: custom_of(raw.custom.unwrap_or_default()),
     }
-}
-
-fn strings(texts: Vec<Text>) -> Vec<String> {
-    texts.into_iter().map(|t| t.0).collect()
 }
 
 /// `axes` と `rows` の片方だけを書いた導出表は、もう片方を空にして残し、導出表のステップで拒む。
 fn risk_matrix_of(raw: RawRiskMatrix) -> Option<RiskMatrix> {
     (raw.axes.is_some() || raw.rows.is_some()).then(|| RiskMatrix {
-        axes: strings(raw.axes.unwrap_or_default()),
-        rows: raw
-            .rows
-            .unwrap_or_default()
-            .into_iter()
-            .map(strings)
-            .collect(),
+        axes: raw.axes.unwrap_or_default(),
+        rows: raw.rows.unwrap_or_default(),
     })
 }
 
@@ -341,6 +427,11 @@ fn seq_at<'a>(value: &'a Value, key: &str) -> &'a [Value] {
         .get(key)
         .and_then(Value::as_sequence)
         .map_or(&[], Vec::as_slice)
+}
+
+fn entries_at<'a>(value: &'a Value, key: &str) -> impl Iterator<Item = (&'a Value, &'a Value)> {
+    let map = value.get(key).and_then(Value::as_mapping);
+    map.into_iter().flatten()
 }
 
 /// relation の向き。sara-core は `upstream` のほかに、タグで書いた `!upstream` も受け付ける。
@@ -1038,6 +1129,7 @@ test_categories: [general]
     /// 読み込みのステップだけを通した、規則を確かめる前の設定。
     fn draft(text: &str) -> Config {
         reject_duplicate_keys(text)
+            .and_then(|()| reject_non_strings(text))
             .and_then(|()| deserialize(text))
             .map(config_of)
             .unwrap_or_else(|p| panic!("読めない: {p:?}\n{text}"))
@@ -1119,11 +1211,230 @@ test_categories: [general]
             "risk_matrix:\npropagating_relations:\ncustom:\n",
             "risk_matrix: {}\npropagating_relations: []\ncustom: {}\n",
             "custom:\n  item_types:\n  relations: []\n",
+            "custom:\n  item_types: []\n  relations: ~\n",
             "sections:\n  design:\n",
             "sections:\n  design: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
+    }
+
+    /// YAML が文字列として読まない値と、誤りの文での呼び方。
+    const NOT_STRINGS: [(&str, &str); 14] = [
+        ("1.10", "a number"),
+        ("0x10", "a number"),
+        ("0b1", "a number"),
+        ("+5", "a number"),
+        ("1e3", "a number"),
+        ("2026", "a number"),
+        ("true", "a boolean"),
+        ("True", "a boolean"),
+        ("FALSE", "a boolean"),
+        ("~", "null"),
+        ("null", "null"),
+        ("Null", "null"),
+        ("NULL", "null"),
+        (".inf", "a number"),
+    ];
+
+    /// 独自のタグを付けた、YAML が文字列として読まない値。タグの後ろは空白で区切る。
+    const TAGGED_NOT_STRINGS: [(&str, &str); 4] = [
+        ("!any 1.10 ", "a number"),
+        ("!any True ", "a boolean"),
+        ("!any ~ ", "null"),
+        ("!foo ", "null"),
+    ];
+
+    /// 引用符が無くても YAML のライブラリが文字列として読む値。
+    const PLAIN_STRINGS: [&str; 3] = ["007", "1e400", "yes"];
+
+    /// 独自の定義の文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた `custom` を作る関数。
+    type CustomText = (&'static str, fn(&str) -> String);
+
+    const CUSTOM_TEXTS: [CustomText; 15] = [
+        ("item_types[0].id", |v| format!("item_types: [{{id: {v}}}]")),
+        ("item_types[0].display_name", |v| {
+            format!("item_types: [{{id: a, display_name: {v}}}]")
+        }),
+        ("item_types[0].prefix", |v| {
+            format!("item_types: [{{id: a, prefix: {v}}}]")
+        }),
+        ("item_types[0].id_format", |v| {
+            format!("item_types: [{{id: a, id_format: {v}}}]")
+        }),
+        ("item_types[0].parent_types[1]", |v| {
+            format!("item_types: [{{id: a, parent_types: [b, {v}]}}]")
+        }),
+        ("item_types[0].allowed_targets[0].relation", |v| {
+            format!("item_types: [{{id: a, allowed_targets: [{{relation: {v}}}]}}]")
+        }),
+        ("item_types[0].allowed_targets[0].targets[0]", |v| {
+            format!("item_types: [{{id: a, allowed_targets: [{{targets: [{v}]}}]}}]")
+        }),
+        ("item_types[1].fields[0].name", |v| {
+            format!("item_types: [{{id: a}}, {{id: risk, fields: [{{name: {v}}}]}}]")
+        }),
+        ("item_types[0].fields[0].display_name", |v| {
+            format!("item_types: [{{id: a, fields: [{{display_name: {v}}}]}}]")
+        }),
+        ("item_types[0].fields[0].field_type.values[1]", |v| {
+            format!("item_types: [{{id: a, fields: [{{field_type: !enum {{values: [x, {v}]}}}}]}}]")
+        }),
+        ("relations[0].id", |v| format!("relations: [{{id: {v}}}]")),
+        ("relations[0].display_name", |v| {
+            format!("relations: [{{display_name: {v}}}]")
+        }),
+        ("relations[1].inverse", |v| {
+            format!("relations: [{{id: a}}, {{inverse: {v}}}]")
+        }),
+        ("item_types[0].display_name", |v| {
+            format!("item_types: [!any {{id: a, display_name: !any {v}}}]")
+        }),
+        ("item_types[0].fields[0].name", |v| {
+            format!("item_types: [{{id: a, fields: !any [{{name: {v}}}]}}]")
+        }),
+    ];
+
+    #[test]
+    fn custom_text_fields_reject_values_yaml_does_not_read_as_strings() {
+        for (at, custom) in CUSTOM_TEXTS {
+            for (written, kind) in NOT_STRINGS {
+                assert_invalid(
+                    parse(&with(&format!("custom:\n  {}\n", custom(written)))),
+                    &format!(
+                        "custom.{at}: YAML reads this value as {kind}, not a string; enclose it in quotes"
+                    ),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn custom_text_fields_reject_tagged_values_by_what_the_tag_holds() {
+        for (at, custom) in CUSTOM_TEXTS {
+            // 1 つの値にタグは 2 つ書けないので、もとからタグの付いた欄は除く。
+            if custom("").contains("!any") {
+                continue;
+            }
+            for (written, kind) in TAGGED_NOT_STRINGS {
+                assert_invalid(
+                    parse(&with(&format!("custom:\n  {}\n", custom(written)))),
+                    &format!("custom.{at}: YAML reads this value as {kind}"),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn custom_text_fields_accept_quoted_tagged_and_plain_strings() {
+        for (at, custom) in CUSTOM_TEXTS {
+            for written in PLAIN_STRINGS {
+                let text = with(&format!("custom:\n  {}\n", custom(written)));
+                assert_eq!(reject_non_strings(&text), Ok(()), "{at}: {text}");
+            }
+            for (written, _) in NOT_STRINGS {
+                for value in [format!("'{written}'"), format!("!!str {written} ")] {
+                    // 1 つの値にタグは 2 つ書けないので、`!!str` だけを残す。
+                    let text = custom(&value).replace("!any !!str", "!!str");
+                    let text = with(&format!("custom:\n  {text}\n"));
+                    assert_eq!(reject_non_strings(&text), Ok(()), "{at}: {text}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn custom_placeholder_is_text_or_untagged_null() {
+        let custom = |value: &str| {
+            parse(&with(&format!(
+                "custom:\n  item_types: [{{id: a, fields: [{{name: f, required: True, placeholder: {value}}}]}}]\n"
+            )))
+        };
+
+        for value in ["~", "null", "", "'1.10'", "text", "007"] {
+            assert!(custom(value).is_ok(), "{value}");
+        }
+        for value in ["1.10", "True", "!any 1.10 ", "!any ~ ", "!foo "] {
+            assert_invalid(
+                custom(value),
+                "custom.item_types[0].fields[0].placeholder: YAML reads",
+            );
+        }
+    }
+
+    #[test]
+    fn custom_keeps_values_outside_text_fields() {
+        let config = parse(&with(
+            "custom: !any\n  note: 1.10\n  item_types: [{id: a, note: {id: 1}, fields: ~, parent_types: ~, allowed_targets: ~}, {id: b, fields: [{name: f, field_type: !date }]}]\n  relations: [{id: r, primary: True, direction: !upstream }]\n",
+        ))
+        .unwrap();
+
+        assert_eq!(config.custom.item_types.len(), 2);
+        let field_type = &config.custom.item_types[1]["fields"][0]["field_type"];
+        assert!(matches!(field_type, Value::Tagged(t) if t.tag == "date" && t.value.is_null()));
+        assert_eq!(config.custom.relations[0]["primary"], true);
+        assert_eq!(direction(&config.custom.relations[0]).unwrap(), "upstream");
+        assert_invalid(
+            parse(&with("custom:\n  note: 123456789012345678901234567890\n")),
+            "as u128, expected any YAML value",
+        );
+    }
+
+    #[test]
+    fn integers_of_any_size_need_quotes_inside_and_outside_custom() {
+        let custom = |value: &str| with(&format!("custom:\n  relations: [{{id: {value}}}]\n"));
+        let title = |value: &str| replacing("title: Solution", &format!("title: {value}"));
+        let number = (
+            "YAML reads this value as a number",
+            ", not a string; enclose it in quotes",
+        );
+        let hint = "; if it is meant to be a string, enclose it in quotes";
+        for (digits, (reason, advice)) in [
+            ("18446744073709551615", number),
+            (
+                "123456789012345678901234567890",
+                ("as u128, expected any YAML value", hint),
+            ),
+            (
+                "-123456789012345678901234567890",
+                ("as i128, expected any YAML value", hint),
+            ),
+            ("1234567890123456789012345678901234567890123", number),
+        ] {
+            for text in [custom(digits), title(digits)] {
+                assert_invalid(parse(&text), reason);
+                assert_invalid(parse(&text), advice);
+            }
+            let quoted = format!("'{digits}'");
+            assert!(parse(&custom(&quoted)).is_ok());
+            let config = parse(&title(&quoted)).unwrap();
+            assert_eq!(config.locations["solution"].title, digits);
+        }
+    }
+
+    #[test]
+    fn quoted_number_like_custom_names_are_compared_as_text() {
+        for (custom, message) in [
+            (
+                "item_types: [{id: '10', prefix: A}, {id: '10', prefix: B}]",
+                "defines `10` more than once",
+            ),
+            (
+                "item_types: [{id: a, prefix: '10'}, {id: b, prefix: '10'}]",
+                "reuses the prefix `10`",
+            ),
+            (
+                "item_types: [{id: risk, fields: [{name: '1'}, {name: '1'}]}]",
+                "`1` more than once",
+            ),
+            (
+                "relations: [{id: '1.10'}, {id: '1.10'}]",
+                "defines `1.10` more than once",
+            ),
+        ] {
+            assert_invalid(parse(&with(&format!("custom:\n  {custom}\n"))), message);
+        }
+        assert!(parse(&with("custom:\n  relations: [{id: '1.10'}, {id: '1.1'}]\n")).is_ok());
     }
 
     #[test]
@@ -1226,7 +1537,7 @@ test_categories: [general]
             with("sections:\n  design:\n    - {value: a, value: b, heading: A}\n"),
         ] {
             assert!(
-                matches!(reject_duplicate_keys(&text), Err(Problem::Invalid(m)) if m.contains("duplicate entry")),
+                matches!(reject_duplicate_keys(&text), Err(Problem::Invalid(m)) if m.contains("duplicate entry") && !m.contains("quotes")),
                 "{text}"
             );
         }
@@ -1257,10 +1568,6 @@ test_categories: [general]
                 with("sections:\n  design:\n    - {value: a, heading: A, order: 1}\n"),
                 "unknown field `order`",
             ),
-            (
-                replacing("title: Solution", "title: "),
-                "locations.solution: invalid type: null",
-            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1280,27 +1587,27 @@ test_categories: [general]
         }
     }
 
-    /// 文字列の欄 1 つ。誤りの文が名指すキーと、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
+    /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
     const TEXT_FIELDS: [TextField; 9] = [
         (
-            "locations.solution",
+            "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
             |c| c.locations["solution"].path.to_str().unwrap(),
         ),
         (
-            "locations.solution",
+            "locations.solution.title",
             |v| replacing("title: Solution", &format!("title: {v}")),
             |c| &c.locations["solution"].title,
         ),
         (
-            "test_categories",
+            "test_categories[0]",
             |v| replacing("[general]", &format!("[{v}]")),
             |c| &c.test_categories[0],
         ),
         (
-            "sections.design[0]",
+            "sections.design[0].value",
             |v| {
                 with(&format!(
                     "sections: {{design: [{{value: {v}, heading: A}}]}}\n"
@@ -1309,7 +1616,7 @@ test_categories: [general]
             |c| &c.sections["design"][0].value,
         ),
         (
-            "sections.design[0]",
+            "sections.design[0].heading",
             |v| {
                 with(&format!(
                     "sections: {{design: [{{value: a, heading: {v}}}]}}\n"
@@ -1318,53 +1625,91 @@ test_categories: [general]
             |c| &c.sections["design"][0].heading,
         ),
         (
-            "term_languages",
+            "term_languages[0]",
             |v| with(&format!("term_languages: [{v}]\n")),
             |c| &c.term_languages[0],
         ),
         (
-            "risk_matrix.axes",
+            "risk_matrix.axes[0]",
             |v| with(&format!("risk_matrix: {{axes: [{v}]}}\n")),
             |c| &c.risk_matrix.as_ref().unwrap().axes[0],
         ),
         (
-            "risk_matrix.rows[0]",
+            "risk_matrix.rows[0][0]",
             |v| with(&format!("risk_matrix: {{rows: [[{v}]]}}\n")),
             |c| &c.risk_matrix.as_ref().unwrap().rows[0][0],
         ),
         (
-            "propagating_relations",
+            "propagating_relations[0]",
             |v| with(&format!("propagating_relations: [{v}]\n")),
             |c| &c.propagating_relations[0],
         ),
     ];
 
     #[test]
-    fn text_fields_reject_unquoted_null() {
+    fn text_fields_reject_values_yaml_does_not_read_as_strings() {
         for (key, text, _) in TEXT_FIELDS {
-            for written in ["~", "null", "Null", "NULL"] {
+            for (written, kind) in NOT_STRINGS.into_iter().chain(TAGGED_NOT_STRINGS) {
                 assert_invalid(
                     parse(&text(written)),
-                    &format!("{key}: invalid type: null, expected a string"),
+                    &format!(
+                        "{key}: YAML reads this value as {kind}, not a string; enclose it in quotes"
+                    ),
                 );
             }
         }
     }
 
     #[test]
-    fn text_fields_keep_other_scalars_as_written() {
+    fn text_fields_read_quoted_tagged_and_plain_strings_as_written() {
         for (key, text, read) in TEXT_FIELDS {
-            for (written, expected) in [
-                ("2026", "2026"),
-                ("2026.0", "2026.0"),
-                ("1e3", "1e3"),
-                ("true", "true"),
-                ("'null'", "null"),
-                ("'~'", "~"),
-            ] {
-                let config = draft(&text(written));
-                assert_eq!(read(&config), expected, "{key}: {written}");
+            for written in PLAIN_STRINGS {
+                assert_eq!(read(&draft(&text(written))), written, "{key}: {written}");
             }
+            for (written, _) in NOT_STRINGS {
+                for value in [format!("'{written}'"), format!("!!str {written}")] {
+                    let config = draft(&text(&value));
+                    assert_eq!(read(&config), written, "{key}: {value}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn type_names_written_as_keys_are_strings() {
+        let location = |key: &str| {
+            BASE.replace(
+                "locations:\n",
+                &format!("locations:\n  {key}: {{path: s, title: S}}\n"),
+            )
+        };
+        let section = |key: &str| with(&format!("sections: {{{key}: []}}\n"));
+        let days = |key: &str| with(&format!("stale_after_days: {{{key}: 5}}\n"));
+        for (written, kind) in NOT_STRINGS.into_iter().chain(TAGGED_NOT_STRINGS) {
+            for (at, text) in [
+                ("a key of locations", location(written)),
+                ("a key of sections", section(written)),
+                ("a key of stale_after_days", days(written)),
+            ] {
+                assert_invalid(
+                    parse(&text),
+                    &format!(
+                        "{at}: YAML reads this value as {kind}, not a string; enclose it in quotes"
+                    ),
+                );
+            }
+        }
+        let written = NOT_STRINGS.map(|(v, _)| v).into_iter();
+        let tagged = written.clone().map(|v| (format!("!!str {v} "), v));
+        let quoted = written.map(|v| (format!("'{v}'"), v));
+        let plain = PLAIN_STRINGS.map(|v| (v.to_string(), v));
+        for (key, name) in quoted.chain(tagged).chain(plain) {
+            assert!(draft(&location(&key)).locations.contains_key(name), "{key}");
+            assert!(draft(&section(&key)).sections.contains_key(name), "{key}");
+            assert!(
+                draft(&days(&key)).stale_after_days.contains_key(name),
+                "{key}"
+            );
         }
     }
 
@@ -1922,7 +2267,7 @@ test_categories: [general]
         );
         for wrong in [
             SEVERITY.replace("[low, medium, high]", "[low, high]"),
-            SEVERITY.replace("[low, medium, high]", "[low, medium, high, 4]"),
+            SEVERITY.replace("[low, medium, high]", "[low, medium, high, '4']"),
             SEVERITY.replace("!enum\n            values: [low, medium, high]", "text"),
         ] {
             assert_invalid(
