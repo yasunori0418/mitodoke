@@ -4,7 +4,7 @@ type: adr
 name: "設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする"
 description: "設定の書き方のすべては、組み込む版の sara-core が model.yaml として受け付ける書き方を指し、YAML のアンカーとエイリアスも含む。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -13,14 +13,19 @@ justifies:
   - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:15+09:00"
+  at: "2026-12-17T22:47:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:47:54+09:00"
 ---
 # 設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする
 
-- ステータス: stable
+> **廃止（2026-12-17）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 設定の書き方のすべては、組み込む版の sara-core が model.yaml として受け付ける書き方を指す → mitodoke が不正と定めた書き方を除く決定に変えて [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く](config-notation-from-embedded-sara-core-except-rejected.md)
+> - YAML のアンカーとエイリアスも含む → [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く](config-notation-from-embedded-sara-core-except-rejected.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
