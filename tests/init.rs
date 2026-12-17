@@ -235,6 +235,12 @@ fn init_help_and_argument_errors() {
 
         assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
         assert!(run.stdout.contains("Usage: mitodoke init"), "{run:?}");
+        // 説明は端末の幅で折り返されるので、空白をそろえてから比べる。
+        let help = run.stdout.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            help.contains("Use this config file instead of mitodoke.yaml in the working directory"),
+            "{run:?}"
+        );
     }
     for (args, cause) in [
         (&["init", "extra"][..], "'extra'"),

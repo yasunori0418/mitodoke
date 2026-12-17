@@ -31,7 +31,7 @@ struct Args {
     /// Print the result as a JSON envelope
     #[usage(long, global)]
     json: bool,
-    /// Read this config file instead of mitodoke.yaml in the working directory
+    /// Use this config file instead of mitodoke.yaml in the working directory
     #[usage(long, global, value_name = "path")]
     config: Option<PathBuf>,
     #[usage(subcommand)]
