@@ -178,6 +178,7 @@
 * [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](./config-errors-report-first-one-only.md) - 設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告し、sara-core が独自の定義を拒んだ理由は位置を除いて設定の誤りの文に包み、設定ファイルを開いて読めたら中身が不正でも configFile を記録する。 (stable)
 * [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](./config-file-mitodoke-yaml.md) - 設定ファイルは YAML の mitodoke.yaml とし、独自の型・relation・フィールドは sara の model.yaml と同じ書き方で書く。 (stable)
 * [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く](./config-notation-from-embedded-sara-core-except-rejected.md) - 設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く。 (stable)
+* [設定の文字列の欄は、YAML が文字列として読む値だけを受け付ける](./config-strings-accepted-only-as-yaml-strings.md) - 設定の文字列の欄は、YAML が文字列として読む値だけを受け付ける。 (stable)
 * [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする](./config-top-level-key-per-input-in-snake-case.md) - mitodoke.yaml は設定の入力ごとにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにし、独自の定義は custom の下に sara の model.yaml と同じ書き方で置く。 (stable)
 * [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](./custom-definitions-additive-only-without-origin.md) - 設定では型・relation・フィールドのすべてを独自に追加でき、組み込みの定義は削除も変更もできない。 (stable)
 * [組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む](./custom-fields-on-builtin-types-except-reserved-names.md) - 組み込みの型に独自のフィールドを加えることは組み込みの定義の変更に当たらない。組み込みのフィールドや OKF のキーと同じ名前のフィールドを加える設定は、変更として拒む。 (stable)
