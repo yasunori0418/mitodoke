@@ -17,6 +17,8 @@ verified:
     at: "2026-12-05T21:41:21+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-17T00:57:43+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:30:45+09:00"
 ---
 # 設定ファイルは YAML の mitodoke.yaml とする
 
