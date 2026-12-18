@@ -18,6 +18,8 @@ verified:
     at: "2026-12-12T01:04:01+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:35:59+09:00"
 ---
 
 # 設定の導出表は、likelihood と impact を含む risk のフィールドの軸を持ち、low・medium・high の値の組のすべてをちょうど 1 回ずつ level に対応させるときだけ受け付けられる
