@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-17T22:48:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:24:16+09:00"
 ---
 # 設定の文字列の欄は、YAML が文字列として読む値だけを受け付ける
 
