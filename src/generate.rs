@@ -733,9 +733,29 @@ propagating_relations: [specified_by]
     }
 
     #[test]
-    fn assemble_generates_fields_for_tagged_custom_definitions() {
+    fn untagged_null_placeholder_is_the_same_as_no_placeholder() {
+        let rendered = |placeholder: &str| {
+            let source = assemble(&config_of(&format!(
+                "{BASE}custom:\n  item_types:\n    - {{id: spec, display_name: S, prefix: S, id_format: '{{prefix}}-{{uuid4}}', fields: [{{name: f, display_name: F, field_type: text{placeholder}}}]}}\n"
+            )));
+            render(&source, Path::new("/work/mitodoke.yaml")).unwrap()
+        };
+
+        for null in ["~", "null", ""] {
+            assert_eq!(
+                rendered(&format!(", placeholder: {null}")),
+                rendered(""),
+                "{null}"
+            );
+        }
+    }
+
+    #[test]
+    fn assemble_generates_status_and_stale_after_for_every_form_of_custom_definition() {
         let attributes = "id: spec, display_name: S, prefix: S, id_format: '{prefix}-{uuid4}'";
         for definition in [
+            format!("{{{attributes}}}"),
+            format!("{{{attributes}, fields: ~}}"),
             format!("!custom {{{attributes}}}"),
             format!("{{{attributes}, fields: !custom []}}"),
         ] {
@@ -743,13 +763,17 @@ propagating_relations: [specified_by]
                 "{BASE}custom:\n  item_types:\n    - {definition}\n"
             )));
 
-            let model = sara::render_model(&source).unwrap();
+            let model: Value = serde_yaml::from_str(&sara::render_model(&source).unwrap()).unwrap();
 
             assert_eq!(
-                field_names(&serde_yaml::from_str(&model).unwrap(), "spec"),
+                field_names(&model, "spec"),
                 ["status", "stale_after"],
                 "{definition}"
             );
+            for (name, required) in [("status", true), ("stale_after", false)] {
+                let field = field_of(&model, "spec", name).unwrap();
+                assert_eq!(field["required"], required, "{definition} {name}");
+            }
         }
     }
 
@@ -838,6 +862,69 @@ propagating_relations: [specified_by]
                 format!("invalid config file /work/mitodoke.yaml: custom: {reason}")
             );
         }
+    }
+
+    #[test]
+    fn quoted_custom_values_reach_the_model_as_sara_core_reads_them() {
+        for value in [
+            "'1.10'",
+            "\"0x10\"",
+            "'+5'",
+            "'1e3'",
+            "'True'",
+            "'~'",
+            "'123456789012345678901234567890'",
+            "!!str 1.10",
+            "yes",
+            "007",
+            "1e400",
+            "1.10.0",
+            "2026-12-17",
+        ] {
+            let custom = format!(
+                "item_types:\n  - id: spec\n    display_name: {value}\n    prefix: SPEC\n    id_format: '{{prefix}}-{{uuid4}}'\n    fields:\n      - {{name: tier, display_name: {value}, required: True, placeholder: {value}, field_type: !enum {{values: [{value}, gold]}}}}\n"
+            );
+            let direct: Value = serde_yaml::from_str(
+                &sara::render_model(&format!("{custom}relations: []\n")).unwrap(),
+            )
+            .unwrap();
+
+            let source = assemble(&config_of(&format!(
+                "{BASE}custom:\n  {}",
+                custom.replace('\n', "\n  ")
+            )));
+            let model: Value =
+                serde_yaml::from_str(&render(&source, Path::new("/work/mitodoke.yaml")).unwrap())
+                    .unwrap();
+
+            assert_eq!(
+                item_type(&model, "spec")["display_name"],
+                direct["item_types"][0]["display_name"],
+                "{value}"
+            );
+            assert_eq!(
+                field_of(&model, "spec", "tier").unwrap(),
+                &direct["item_types"][0]["fields"][0],
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn custom_values_written_as_tags_without_value_are_accepted() {
+        let source = assemble(&config_of(&format!(
+            "{BASE}custom:\n  item_types:\n    - id: spec\n      display_name: S\n      prefix: S\n      id_format: '{{prefix}}-{{uuid4}}'\n      fields:\n        - name: due\n          display_name: Due\n          field_type: !date\n  relations:\n    - {{id: specified_by, display_name: S, inverse: specifies, direction: !upstream , primary: true}}\n    - {{id: specifies, display_name: S, inverse: specified_by, direction: !downstream , primary: false}}\n"
+        )));
+
+        let model: Value =
+            serde_yaml::from_str(&render(&source, Path::new("/work/mitodoke.yaml")).unwrap())
+                .unwrap();
+
+        assert_eq!(
+            field_of(&model, "spec", "due").unwrap()["field_type"],
+            "date"
+        );
+        assert_eq!(model["relations"][22]["direction"], "upstream");
     }
 
     #[test]
