@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-17T20:58:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:16+09:00"
@@ -33,6 +33,9 @@ risk の `level` は、導出表がその risk の採点の軸の値の組に対
 - 導出表は採点の軸の名前を持ち、すべての採点の軸の値の組のそれぞれを、ちょうど 1 回ずつ `level` に
   対応させる
 - 導出表が名指す採点の軸は、互いに異なる。同じ軸を 2 回以上名指す導出表は不正な設定である
+- `level` は軸として名指せない
+- 導出表の 1 行は、軸の値を軸の順に並べ、最後に `level` の値を置く。値の数が軸の数より 1 多くない行を持つ導出表は不正な
+  設定である
 - 設定ファイルに導出表が無ければ、既定の表を使う。既定の表は、
   [risk の level は likelihood と impact から導き、手で決めない](../quality/risk-level-derived-from-likelihood-and-impact.md)
   の表で、`likelihood` と `impact` がそれぞれ low・medium・high の 9 通りの組に `level` を対応させる
@@ -51,3 +54,4 @@ risk の `level` は、導出表がその risk の採点の軸の値の組に対
 - [level をすべての採点の軸の値の組を並べた 1 つの表で導く](../adr/risk-level-from-all-axis-combinations.md)
 - [導出表が名指す採点の軸は互いに異なるものに限り、重複する導出表を拒む](../adr/risk-matrix-axes-named-once.md)
 - [導出表は軸の名前の列と値の組の行で書き、表が risk の独自のフィールドを名指すことを軸の追加の宣言にする](../adr/risk-matrix-axes-declared-by-naming-in-table.md)
+- [どの入力にも共通する拒む規則を設定ファイルの要件にまとめ、1 つの入力に固有の規則はその入力の要件に書く](../adr/input-independent-rejections-held-by-config-file-requirement.md)
