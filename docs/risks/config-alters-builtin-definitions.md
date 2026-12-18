@@ -3,9 +3,9 @@ id: "RISK-bae814d8-9483-4d58-adad-30b0c076fbcf"
 type: risk
 name: "設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる"
 description: "設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる"
-likelihood: medium
+likelihood: low
 impact: medium
-level: medium
+level: low
 quality_characteristic: functional_suitability
 section: config-model
 status: stable
@@ -15,7 +15,7 @@ threatens:
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:40+09:00"
+  at: "2026-12-17T21:51:11+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:41+09:00"
@@ -52,10 +52,10 @@ verified:
 
 ## 実現性
 
-likelihood は medium とした。変わりやすさは低い。規則は組み込みの定義を変えさせないという 1 つの禁止と、
-許す追加（独自のフィールドと、張り先が独自の型だけで `direction` が `upstream` の独自の relation）の範囲からなる。見逃しやすさは高い。設定ファイルを読む処理がまだ無く、
-写した契約テストはどれも設定による組み込みの定義の変更を確かめていない。
+likelihood は low とした。変わりやすさは低い。規則は組み込みの定義を変えさせないという 1 つの禁止と、
+許す追加（独自のフィールドと、張り先が独自の型だけで `direction` が `upstream` の独自の relation）の範囲からなる。
+見逃しやすさも低い。設定のモジュールの単体のテストが、組み込みの定義を変える設定と、組み込みの採点の軸を外した導出表を拒むことを規則ごとに
+確かめ、モデルの生成のモジュールの単体のテストが、独自の定義を加えても 12 の型と組み込みの定義が変わらないことを
+確かめている。`model` の受け入れテストは、拒むときに exit code 2 で終わり、ファイルを書かないことを確かめている。
 
 impact は medium とした。変更された定義での検査は出荷物の誤動作だが、設定を直して再実行すれば回復できる。
-
-この採点は CLI のコードが無い時点での読み替えによるもので、実装が進んだら採点し直す。

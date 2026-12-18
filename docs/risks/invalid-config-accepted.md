@@ -15,9 +15,14 @@ threatens:
   - "REQ-26df91d3-8166-4192-9b78-7b4b82c306c8"
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
   - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
+  - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
+  - "REQ-ade865fa-90ea-43c3-b504-4566bb9582ae"
+  - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
+  - "REQ-76368939-a62b-47cb-b334-8bd7d7ee8389"
+  - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:40+09:00"
+  at: "2026-12-17T21:51:11+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -44,7 +49,18 @@ verified:
   空の一覧、同じ値を 2 回持つ一覧、ディレクトリの名前 1 つとして使えない値を持つ一覧のような、区分の一覧の
   誤り
 - [設定ファイルは YAML の mitodoke.yaml とする](../requirements/config-file-format.md): 組み込む版の sara-core が
-  model.yaml として受け付けない独自の定義
+  model.yaml として受け付けない独自の定義と、YAML のキーの重なり、値の型の違い、名前の重なり、モデルに無い型のような、
+  どの入力にも共通する規則に反する設定
+- [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md):
+  組み込みの型の置き場所の欠け、空か絶対か `..` を含むパス、同じか入れ子になるパス、空の題
+- [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../requirements/term-name-languages.md):
+  使えない文字を含むか、空か、重なる言語の値
+- [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md):
+  1 未満か整数でない間隔
+- [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):
+  設定に書いた risk の `section` の値と、同じ型の中で重なる `section` の値、空の値、空の見出し
+- [組み込みの定義は設定で削除も変更もできない](../requirements/builtin-definitions-immutable.md):
+  使えない名前のフィールドを持つ独自の型
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
   `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
 - [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md):
@@ -62,9 +78,9 @@ verified:
 ## 実現性
 
 likelihood は medium とした。変わりやすさは高い。導出表、区分の一覧、独自の定義と、確かめる設定の部分が
-多く、それぞれに不正の形がある。見逃しやすさは低い。写した契約テストのうち `dev/tests/risk-matrix.sh` は
-導出表の 9 つのセルが揃うことを確かめている。
+多く、それぞれに不正の形がある。見逃しやすさは低い。設定のモジュールの単体のテストが、規則ごとに不正な設定を
+拒むことを確かめ、モデルの生成のモジュールの単体のテストが、sara-core の受け付けない独自の定義を拒むことを確かめている。
+`model` の受け入れテストは、拒むときの終わり方を確かめている。対象外の品質特性の宣言の誤りは、宣言を読む処理が
+まだ無いので確かめていない。
 
 impact は medium とした。誤った前提での検査は出荷物の誤動作だが、設定を直して再実行すれば回復できる。
-
-この採点は CLI のコードが無い時点での読み替えによるもので、実装が進んだら採点し直す。
