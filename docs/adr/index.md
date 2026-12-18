@@ -306,7 +306,7 @@
 * [マージ前の検証は開発に使うプラットフォームで求め、配布の対象のすべてでの成功はリリース前に求める](./merge-gated-on-development-platform-release-on-all-platforms.md) - mitodoke 自身の開発で、マージを止める検証を開発に使うプラットフォームに絞り、配布の対象のすべてのプラットフォームでの成功はリリースの前に求めると決める。 (stable)
 * [自身の CI と README の例の同じ形は、mitodoke を入れる段とサブコマンドを呼ぶ段のコマンド行の一致とする](./own-ci-same-form-is-matching-install-and-run-steps.md) - mitodoke 自身の CI と README の workflow の例が同じ形であるとは、mitodoke を入れる段とサブコマンドを呼ぶ段のコマンド行が一致することとし、製品ごとに違う段は比べない。 (stable)
 * [rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする](./rustfmt-and-clippy-gate-merges.md) - mitodoke 自身の開発で、rustfmt と clippy をマージ前の検証に入れ、手元でも同じ判定を得られるようにする規範を quality に起こすと決める。 (stable)
-* [sara は必要なときに上げ、Cargo.lock と flake の input を同じタグに揃える](./sara-upgraded-when-needed.md) - sara のタグは要る機能や修正が入ったときに上げ、Cargo.lock と flake の input を同じタグへ揃えると決める。 (stable)
+* [sara は配る CLI の版が上がるときに組み込む版も上げ、Cargo.lock と flake の input を同じタグに揃える](./sara-core-upgraded-when-shipped-cli-is-upgraded.md) - flake の input の更新で配る sara の CLI の版が上がるときに、同じ pull request で組み込む sara-core も同じタグへ上げると決める。 (stable)
 * [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](./single-version-source-and-automated-release.md) - mitodoke 自身の開発で、バージョンを一次情報 1 か所から導き、タグとリリースノートを自動で作る規範を quality に起こすと決める。 (stable)
 * [利用者向けのスキルを公開用として英語で書く](./user-skills-written-in-english.md) - 利用者向けのスキルを公開用として英語で書き、配り方は候補を挙げて Issue #46 で決めると決める。 (stable)
 
@@ -371,6 +371,7 @@
 * [root は solution と ADR 系の型だけにする](./roots-solution-and-adr-types-only.md) - sara の接続漏れの判定は、item が `direction: upstream` の relation を実際に 1 本でも張っているかだけで決まる。型単位・item 単位で接続漏れの warning を抑止する設定は無い。 (deprecated)
 * [sara 品質管理機構の決定は sara_adr 型に分ける](./sara-adr-type-for-doc-process-decisions.md) - `docs/adr/` には、layat 本体の設計判断と、sara による品質管理機構（`docs/model.yaml`・グラフの検証・起票ラッパー・item の運用規約）の設計判断が混在していた。後者は layat に固有ではなく、#500 で別のリポジトリへ切り出す予定がある。 (deprecated)
 * [sara-id を廃止し sara init を包む起票ラッパーを使う](./sara-new-wrapper-replaces-sara-id.md) - `sara-id` は devShell 同梱の採番コマンドで、UUIDv4 の採番・8 文字の重複の確認・省略形の出力・型名からprefix への写像・ファイル名素材の組み立てを担っていた。item ファイルの作成は `sara init` が担当した。 (deprecated)
+* [sara は必要なときに上げ、Cargo.lock と flake の input を同じタグに揃える](./sara-upgraded-when-needed.md) - sara のタグは要る機能や修正が入ったときに上げ、Cargo.lock と flake の input を同じタグへ揃えると決める。 (deprecated)
 * [省略形の禁止は起票の機械化と全面移行で担保する](./short-form-ban-enforced-by-tooling.md) - 8 文字の省略形を使わないという規則は [ID はフル UUID に統一し 8 文字省略形を使わない](full-uuid-ids-no-short-form.md) が決めた。本 ADR は、その禁止をどう担保するかだけを決める。担保の方法は、禁止の規則を変えずに単独で覆せる。後から CI の検出を入れるなら、本 ADR だけを廃止すればよい。そのため規則とは別の ADR にする。 (deprecated)
 * [沈黙性を risk のスコア軸にせず本文に書く](./silence-not-a-score-axis.md) - [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md) と決め、`impact` から沈黙の不整合を外した。気づけるかどうかは脅威の性質として重要な情報で、捨てるには惜しい。これをどこに残すかを決める必要があった。 (deprecated)
 * [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](./single-crate-split-into-role-modules.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、ライブラリとして公開しない。 (deprecated)
