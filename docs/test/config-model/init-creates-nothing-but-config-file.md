@@ -14,6 +14,8 @@ verified:
     at: "2026-12-05T21:41:51+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-17T00:58:13+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:38:07+09:00"
 ---
 
 # init が作るのは初期の mitodoke.yaml だけである

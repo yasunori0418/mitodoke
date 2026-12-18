@@ -27,6 +27,8 @@ verified:
     at: "2026-12-06T22:21:44+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-17T00:56:14+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:33:41+09:00"
 ---
 # 設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる
 

@@ -25,6 +25,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:20+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:32:00+09:00"
 ---
 # 設定ファイルのキーと読み込みの検証
 

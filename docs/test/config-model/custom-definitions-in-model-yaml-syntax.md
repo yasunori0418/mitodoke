@@ -18,6 +18,8 @@ verified:
     at: "2026-12-12T01:04:49+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:47+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:37:41+09:00"
 ---
 
 # mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む

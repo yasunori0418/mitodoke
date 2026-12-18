@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-17T22:47:44+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:23:59+09:00"
 ---
 # 設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く
 

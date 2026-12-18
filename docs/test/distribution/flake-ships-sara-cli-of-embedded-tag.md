@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:05+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:35:42+09:00"
 ---
 
 # flake は sara の CLI を配り、その CLI は mitodoke が組み込む sara-core と同じタグから作られる

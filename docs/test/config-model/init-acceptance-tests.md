@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:53:40+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:28:33+09:00"
 ---
 
 # init の受け入れテスト

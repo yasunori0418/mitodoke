@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-17T20:58:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:24:46+09:00"
 ---
 # どの入力にも共通する拒む規則を設定ファイルの要件にまとめ、1 つの入力に固有の規則はその入力の要件に書く
 
