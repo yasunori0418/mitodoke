@@ -8,8 +8,8 @@ mitigates:
   - "RISK-9aa5aa6a-bb4e-4249-af5b-4df0c1ce18a7"
   - "RISK-afb7a2bc-0438-478a-b957-e1adda830c90"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:22:16+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-18T20:54:51+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:05+09:00"
@@ -24,7 +24,7 @@ mitodoke の flake が sara の CLI を出力に持ち、その CLI が、mitodo
 [Nix flake で配り、組み込む sara-core と同じタグの sara の CLI を一緒に配る](../../requirements/distribution-by-nix-flake.md)
 に当たる。確かめるのは、flake の出力に sara の CLI があることと、`Cargo.lock` の sara-core のタグと flake の
 input の sara のタグの一致である。この一致は
-[sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](../../quality/sara-version-upgrade-policy.md)
+[sara は配る CLI の版が上がるときに組み込む版も上げ、同じタグに揃える](../../quality/sara-version-upgrade-policy.md)
 が版を上げる pull request に求める状態でもある。
 
 次の 2 つの risk の失敗の向きを拾う。
