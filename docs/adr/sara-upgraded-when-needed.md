@@ -4,7 +4,7 @@ type: adr
 name: "sara は必要なときに上げ、Cargo.lock と flake の input を同じタグに揃える"
 description: "sara のタグは要る機能や修正が入ったときに上げ、Cargo.lock と flake の input を同じタグへ揃えると決める。"
 section: distribution
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -12,15 +12,21 @@ sources:
 justifies:
   - "QA-927c1c38-06b7-4980-baf1-d354a9470203"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:30:51+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-18T20:54:51+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:41:46+09:00"
 ---
 # sara は必要なときに上げ、Cargo.lock と flake の input を同じタグに揃える
 
-- ステータス: stable
+> **廃止（2026-12-18）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - sara は必要なときに上げる → 配る CLI の版が上がるときに上げる決定に変えて [sara は配る CLI の版が上がるときに組み込む版も上げ、Cargo.lock と flake の input を同じタグに揃える](sara-core-upgraded-when-shipped-cli-is-upgraded.md)
+> - 上げるときは Cargo.lock と flake の input を同じタグへ揃え、その pull request で受け入れテストと `mitodoke check` を成功させる → [sara は配る CLI の版が上がるときに組み込む版も上げ、Cargo.lock と flake の input を同じタグに揃える](sara-core-upgraded-when-shipped-cli-is-upgraded.md)
+> - upstream に無い修正は、fork から upstream へ pull request を出し、取り込まれたタグで上げる → [sara は配る CLI の版が上がるときに組み込む版も上げ、Cargo.lock と flake の input を同じタグに揃える](sara-core-upgraded-when-shipped-cli-is-upgraded.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q35）で確定

@@ -23,7 +23,7 @@
 * [risk はまず requirement に張り、設計を差し替えると消える懸念だけを design に張る](./risk-attaches-to-requirement-by-default.md) - risk はまず requirement に張り、設計を差し替えると消える懸念だけを design に張る
 * [risk は ISO/IEC 25010:2023 の品質特性を 1 つ持ち、リスクを持たない特性は対象外の宣言を除いて列挙する](./risk-carries-one-quality-characteristic.md) - risk は ISO/IEC 25010:2023 の 9 つの品質特性から 1 つを quality_characteristic に持ち、有効な risk を持たない特性は、理由付きの対象外の宣言を除いて機械的に列挙する。
 * [risk の level は likelihood と impact から導き、手で決めない](./risk-level-derived-from-likelihood-and-impact.md) - risk の likelihood と impact を決まった尺度で採点し、level は採点の軸から導く
-* [sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](./sara-version-upgrade-policy.md) - sara のタグを上げる時機と、上げるときに組み込む版と配る版を同じタグに揃えて確かめる手順を定める。
+* [sara は配る CLI の版が上がるときに組み込む版も上げ、同じタグに揃える](./sara-version-upgrade-policy.md) - sara のタグを上げる時機と、上げるときに組み込む版と配る版を同じタグに揃えて確かめる手順を定める。
 * [上流より古い item と generated の更新漏れは機械的に列挙する](./stale-items-enumerated-mechanically.md) - 上流より基準時刻が古い下流の item、本文を変えたのに generated を更新していない item、stale_after の期限切れと間隔の超過を機械的に列挙し、結果は報告に留める
 * [テスト設計の技法は test_condition の technique で宣言し、因子は対の JSON に書く](./technique-declared-on-test-condition.md) - test_condition は展開に使うテスト設計の技法を任意の technique に 1 つだけ書き、因子は同じ slug の対の JSON に書く。technique の無い test_condition は欠けとして報告しない。
 * [テスト系 item は、テスト資産・検証テーマ・脅威の 3 段の粒度で起こす](./test-items-three-tier-granularity.md) - テスト系 item は CASE をテスト資産・TC を検証テーマ・RISK を脅威の単位で起こし、人が行うテストも CASE にする

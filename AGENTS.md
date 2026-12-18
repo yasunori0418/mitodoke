@@ -11,6 +11,17 @@ mitodoke は、ソフトウェア開発における品質に関する判断の�
 - 利用者向け文字列（ヘルプ・エラーメッセージなど）に ADR 番号を出さない
 - コメントにコードブロックを残してよいのは、判定表・利用者向けのサンプル・実行例だけとする
 
+## sara の版
+
+`flake.lock` の更新で devShell の sara の CLI の版が上がったら、同じ pull request で sara-core を同じ版に上げる。
+
+- 更新の前後で `nix develop '.?dir=dev#sara' -c sara --version` を比べ、上がったかを確かめる
+- `Cargo.toml` の `sara-core = "=<版>"` を直し、`cargo update -p sara-core --precise <版>` で `Cargo.lock` を揃える
+- infrastructure `build-verification-and-release` の表にある版の行を直す
+- 揃えられないときは、sara の CLI が上がる input の更新を見送る
+
+規範は [docs/quality/sara-version-upgrade-policy.md](docs/quality/sara-version-upgrade-policy.md)。
+
 ## Agent skills
 
 ### Issue tracker

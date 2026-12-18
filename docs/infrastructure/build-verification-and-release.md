@@ -13,8 +13,8 @@ satisfies:
   - "QA-8f4da12f-6ce7-4d78-9b59-fb67891e8f71"
   - "DSG-e6af0d04-58c4-4c32-83d9-7b0d02fb0dab"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T21:32:04+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-18T20:53:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:47+09:00"
@@ -38,7 +38,7 @@ mitodoke の CLI をビルドし、マージ前に検証し、リリースする
 | [カバレッジは報告にとどめ、閾値でマージを止めない](../quality/coverage-reported-without-threshold.md) | CI の `coverage` job が、`dev/` の `ci` シェルの `cargo llvm-cov` の結果を Job Summary に出す。閾値は持たず、required にしていない |
 | [プラットフォームの差が出る層は、マージ前に開発に使うプラットフォームで、リリース前に配布の対象のすべてのプラットフォームで検証を成功させる](../quality/platform-dependent-layers-verified-on-all-platforms.md) | CI の `flake-check` job が、x86_64-linux・aarch64-linux・aarch64-darwin の 3 つで `nix flake check` を毎回流す。main の ruleset は、開発に使う x86_64-linux の check だけを required にしている。リリースの前にすべてのプラットフォームでの成功を確かめる仕組みは無い |
 | [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](../quality/version-from-single-source-with-automated-tags.md) | 今は無い。バージョンもタグも無い |
-| [sara は必要なときに上げ、組み込む版と配る版を同じタグに揃える](../quality/sara-version-upgrade-policy.md) | `Cargo.lock` が sara-core を 0.12.7 に固定し、`dev/flake.lock` が入れる sara の CLI も 0.12.7 である。2 つの版が揃っていることを確かめる仕組みは無い |
+| [sara は配る CLI の版が上がるときに組み込む版も上げ、同じタグに揃える](../quality/sara-version-upgrade-policy.md) | `Cargo.lock` が sara-core を 0.12.8 に固定し、`dev/flake.lock` が入れる sara の CLI も 0.12.8 である。2 つの版が揃っていることを確かめる仕組みは無い |
 | [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](../quality/workflows-least-privilege-and-pinned-actions.md) | `.github/workflows/check.yml` は先頭で `permissions: contents: read` を宣言し、checkout は `persist-credentials: false` で資格情報を残さない。外部の action はコミット SHA で固定している |
 | [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](../design/acceptance-test-execution.md) | 受け入れテストを Rust の統合テストとして `tests/` に置き、ルートの flake の `checks.build` がパッケージのビルドの `cargo test` で流す。CI の `flake-check` job が 3 つのプラットフォームでこの check を流す。`--json` の出力を schema に照らす check は無い |
 
