@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-18T20:53:23+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:25:48+09:00"
 ---
 # sara は配る CLI の版が上がるときに組み込む版も上げ、Cargo.lock と flake の input を同じタグに揃える
 
