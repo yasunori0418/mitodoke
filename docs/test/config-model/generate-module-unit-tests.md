@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:53:48+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-18T21:29:26+09:00"
 ---
 
 # モデルの生成のモジュールの単体のテスト
