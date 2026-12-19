@@ -4,7 +4,7 @@ type: adr
 name: "new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け付ける"
 description: "new は区切りの後で frontmatter の値だけを受け取り、オプションの名前をモデルがその型に持つフィールドの名前から決め、name と description のオプションを加える。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -20,7 +20,15 @@ verified:
 ---
 # new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け付ける
 
-- ステータス: stable
+> **廃止（2026-12-19）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `new` は `--` の後に、モデルがその型に持つフィールドごとのオプションと、`name`・`description` のオプションを受け付ける → [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](new-takes-field-relation-and-id-options-and-rejects-others.md)
+> - フィールドのオプションの名前は、フィールド名の `_` を `-` にした綴りにする → [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](new-takes-field-relation-and-id-options-and-rejects-others.md)
+> - 値は、オプションに続く引数か、オプションの直後の `=` に続けて渡す → [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](new-takes-field-relation-and-id-options-and-rejects-others.md)
+> - `--` の後は frontmatter の値だけにし、`--by`・`--json`・`--help` は `--` の前に置く → [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](new-takes-field-relation-and-id-options-and-rejects-others.md)
+> - リストを値に持つフィールドと relation の渡し方は定めない → 値を 1 つ以上並べて受け付け、同じオプションの繰り返しで後ろに足す決定に変えて [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](new-takes-field-relation-and-id-options-and-rejects-others.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](../requirements/new-field-options.md), GitHub Issue #183
 - 起点: issue #183 の仕分けの第 4 ラウンド（2026-12-09）で、写した契約テストの期待にだけある new の挙動を要件に起こすと決め、確定
