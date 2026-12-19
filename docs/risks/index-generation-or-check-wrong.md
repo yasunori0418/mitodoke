@@ -33,7 +33,7 @@ verified:
 
 ## リスク
 
-`index` が生成する `index.md` が、設定の表から導くはずの形と食い違う懸念である。失敗の向きは次の 4 つある。
+`index` が生成する `index.md` が、設定の表から導くはずの形と食い違う懸念である。失敗の向きは次の 5 つある。
 
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md)
   が型ごとの index の見出しを同じ置き場所の表から決めることに反し、見出しが表と食い違う
@@ -44,11 +44,12 @@ verified:
   が定める形に反する。生成する `index.md` が欠けるか、生成の対象に無い `index.md` を生成する。1 行の形
   （リンク文字列・説明・説明の代用・`adr` の `status`・角括弧のエスケープ・用語の別言語の名前）が要件と
   食い違う。テストの置き場所の `index.md` の区分の順や、`section` の節の見出しと順が設定と食い違うか、item の
-  無い節が出る。節の中の並びがファイル名の順でない。deprecated の item が主題の並びに出るか、有効な item が
+  無い節が出る。節の中の並びがファイル名の順でない。置き場所の直下に無い item を載せる。deprecated の item が主題の並びに出るか、有効な item が
   末尾の節に出る。見出しを持たない `section` の値の item を、見出しの無い節に出すか読み落として生成を続ける
 - [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
   の `index --check` が、生成した結果とコミットされた `index.md` の差分を見逃し、exit code 0 で終わる。生成の対象に
   無いのに残っている `index.md` を見逃す向きもここに入る
+- `--check` の無い `index` が、生成した内容と同じ `index.md` も書き、加えていない変更を `changes[]` で報告する
 
 最も重い向きは、`--check` が差分を見逃す向きで、この risk はこの向きで採点する。見逃すと、置き場所や
 区分を変えたあとの古い `index.md` が CI を通って残り、利用者は古い一覧から item を探すことになる。
