@@ -2,7 +2,7 @@
 id: "ADR-9cd22b1b-3445-4146-81ca-cc1985f4150c"
 type: adr
 name: "走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする"
-description: "グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず item の無い読み込みにし、new は最初の item を書き、index は置き場所のディレクトリを作って題だけの index.md を書く。"
+description: "グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず item の無い読み込みにし、new は最初の item を書き、index は置き場所のディレクトリを作って item の無い index.md を書く。"
 section: inspection
 status: stable
 sources:
@@ -41,7 +41,7 @@ sara-core の読み込みは、存在しない走査の根を読み飛ばしと�
 グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず、item の無い読み込みにする。
 
 - `new` は、最初の item を書ける
-- `index` は、置き場所のディレクトリを作って題だけの `index.md` を書き、exit code 0 で終わる
+- `index` は、置き場所のディレクトリを作って item の無い `index.md` を書き、exit code 0 で終わる
 
 ## 根拠
 
