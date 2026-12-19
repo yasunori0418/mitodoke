@@ -101,6 +101,12 @@ stale_after_days:
 # Custom relations along which staleness propagates. Each must be an upstream relation in custom.
 # propagating_relations:
 #   - implements
+
+# The command that prints your identifier for human:<id>. It runs without a shell, in the working
+# directory. List more stages to pipe the output of each stage into the next one.
+# human_id_command:
+#   - command: gh
+#     args: [api, user, --jq, .login]
 "#;
 
 /// 初期の設定ファイルを書けない。パスは絶対パスである。
@@ -322,5 +328,10 @@ mod tests {
         );
         assert_eq!(config.custom.additions[0].type_id, "infrastructure");
         assert_eq!(config.propagating_relations, ["implements"]);
+        assert_eq!(config.human_id_command[0].command, "gh");
+        assert_eq!(
+            config.human_id_command[0].args,
+            ["api", "user", "--jq", ".login"]
+        );
     }
 }
