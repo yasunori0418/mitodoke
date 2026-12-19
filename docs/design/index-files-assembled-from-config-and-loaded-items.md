@@ -19,7 +19,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:24:23+09:00"
+  at: "2026-12-19T16:40:07+09:00"
 ---
 # index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する
 

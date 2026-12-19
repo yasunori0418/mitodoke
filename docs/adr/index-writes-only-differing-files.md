@@ -16,7 +16,7 @@ references:
   - "ADR-2b4bb97f-93d4-4e99-b715-552d32a99c43"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:24:21+09:00"
+  at: "2026-12-19T16:40:05+09:00"
 ---
 # index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる
 
