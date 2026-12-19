@@ -4,18 +4,39 @@
     {
       "name": "frontmatter の値を渡すオプション",
       "classes": [
+        { "name": "--id", "valid": true },
         { "name": "--name", "valid": true },
         { "name": "--description", "valid": true },
         { "name": "-d", "valid": true },
         { "name": "モデルの組み込みのフィールドのオプション", "valid": true },
-        { "name": "設定で加えた独自のフィールドのオプション", "valid": true }
+        { "name": "設定で加えた独自のフィールドのオプション", "valid": true },
+        { "name": "リストを値に持つフィールドのオプション", "valid": true },
+        { "name": "relation のオプション", "valid": true }
       ]
     },
     {
       "name": "値の綴り",
       "classes": [
         { "name": "オプションに続く引数", "valid": true },
-        { "name": "オプションの直後の = に続く値", "valid": true }
+        { "name": "オプションの直後の = に続く値", "valid": true },
+        { "name": "リストと relation のオプションに続く複数の引数", "valid": true },
+        { "name": "リストと relation のオプションの繰り返し", "valid": true }
+      ]
+    },
+    {
+      "name": "値の中身",
+      "classes": [
+        { "name": "エスケープの要らない値", "valid": true },
+        { "name": "二重引用符かバックスラッシュを含む値", "valid": true },
+        { "name": "雛形の構文に当たる文字の列（{{ や {% など）を含む値", "valid": true }
+      ]
+    },
+    {
+      "name": "型の名前の引数の綴り",
+      "classes": [
+        { "name": "モデルの型の名前", "valid": true },
+        { "name": "_ を - にした綴り（test-case）", "valid": true },
+        { "name": "接頭辞の小文字（tc・req）", "valid": true }
       ]
     },
     {
@@ -23,6 +44,13 @@
       "classes": [
         { "name": "--name がある", "valid": true },
         { "name": "--name が無い", "valid": true }
+      ]
+    },
+    {
+      "name": "必須のフィールドの指定",
+      "classes": [
+        { "name": "オプションで値を指定した", "valid": true },
+        { "name": "モデルが仮の値を持つ必須のフィールドを省いた", "valid": true }
       ]
     }
   ]

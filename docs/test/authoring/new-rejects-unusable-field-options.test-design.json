@@ -1,0 +1,59 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "区切りの後のオプション",
+      "classes": [
+        { "name": "型の値 1 つのフィールドのオプション", "valid": true },
+        { "name": "型のリストのフィールドと relation のオプション", "valid": true },
+        { "name": "--id", "valid": true },
+        { "name": "型に無いフィールドと relation のオプション", "valid": false },
+        { "name": "--type・--generated・--verified", "valid": false },
+        { "name": "区切りの後の --json・--help・--by・--config", "valid": false },
+        { "name": "下流の向きの relation のオプション", "valid": false },
+        { "name": "値 1 つのオプションの 2 回の指定（-d と --description、--id を含む）", "valid": false },
+        { "name": "値の無いオプション（リストと relation の後に値が無いものを含む）", "valid": false },
+        { "name": "- で始まらない引数（= の形の後ろに続く引数を含む）", "valid": false }
+      ]
+    },
+    {
+      "name": "オプションの値",
+      "classes": [
+        { "name": "空白だけの値", "valid": true },
+        { "name": "選択肢にある値", "valid": true },
+        { "name": "時刻として読める日時の値", "valid": true },
+        { "name": "ID の形の参照の値", "valid": true },
+        { "name": "長さ 0 の値（リストの要素を含む）", "valid": false },
+        { "name": "LF か CR を含む値", "valid": false },
+        { "name": "タブなどほかの制御文字を含む値", "valid": false },
+        { "name": "行と段落の区切りか BOM・U+FFFE・U+FFFF を含む値", "valid": false },
+        { "name": "選択肢に無い値", "valid": false },
+        { "name": "時刻として読めない日時の値", "valid": false },
+        { "name": "relation と item を指すフィールドで ID の形でない値", "valid": false }
+      ]
+    },
+    {
+      "name": "型の名前の引数",
+      "classes": [
+        { "name": "モデルの型の名前", "valid": true },
+        { "name": "_ を - にした綴り（test-case）", "valid": true },
+        { "name": "接頭辞の小文字（tc・req）", "valid": true },
+        { "name": "大文字の接頭辞か _ を除いた綴り（REQ・testcase）", "valid": false }
+      ]
+    },
+    {
+      "name": "区切りの前の --by の指定",
+      "classes": [
+        { "name": "1 回", "valid": true },
+        { "name": "2 回", "valid": false }
+      ]
+    },
+    {
+      "name": "引数の誤りの起票での --json の位置",
+      "classes": [
+        { "name": "区切りの前にある", "valid": true },
+        { "name": "区切りの後にだけある", "valid": true }
+      ]
+    }
+  ]
+}

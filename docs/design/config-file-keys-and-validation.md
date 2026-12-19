@@ -21,7 +21,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T23:17:12+09:00"
+  at: "2026-12-19T13:03:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:20+09:00"
@@ -51,8 +51,9 @@ verified:
 | `risk_matrix` | 省ける | `axes`（軸の名前の列）と `rows`（軸の値を `axes` の順に並べ、最後に `level` を置いた列の列） |
 | `custom` | 省ける | `item_types` と `relations`。sara の model.yaml と同じ書き方 |
 | `propagating_relations` | 省ける | 独自の relation の `id` の列 |
+| `human_id_command` | 省ける | 人の識別子を取るコマンドの段の列。段は `command`（文字列）と `args`（文字列の列。省ける）を持つ |
 
-- この 8 つのほかのキーは、定めていないキーとして拒む。対象外の品質特性の宣言のキー `quality_characteristic_exclusions` は
+- この 9 つのほかのキーは、定めていないキーとして拒む。対象外の品質特性の宣言のキー `quality_characteristic_exclusions` は
   名前だけを決め、読む処理を加えるまでは同じく拒む
 - 省けるキーは、空の値を省いたときと同じに扱う。`sections` の中で値の列が空の型も、書いていない型と同じに扱う
 - 中身が空の設定ファイルは、必須のキーが無い設定として拒む
@@ -75,6 +76,7 @@ verified:
 | `custom.item_types`（組み込みの型と同じ `id`） | `fields` と `allowed_targets` のほかの属性を書く（値が同じでも）、使えない名前のフィールドを加える、組み込みの relation の張り先を加える、`direction` が `upstream` でない relation を加える、張り先に組み込みの型を含む relation を加える | 組み込みの定義の変更 |
 | `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
 | `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
+| `human_id_command` | 段の列でない値、`command` と `args` のほかのキー（`type` を含む）を持つ段、`command` の無い段、空の `command`、列でない `args` | 不正な設定 |
 
 - `locations` のパスは、`.` の要素を畳み、末尾の `/` を無視して比べる。`docs/test` との比べ方は畳んだパスの要素の
   前方一致で、同じパスも入れ子と同じ文で拒む。`docs/testing` は受け付ける
@@ -90,7 +92,7 @@ verified:
 
 | 場所 | 文字列の欄 |
 |---|---|
-| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
+| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
 | `custom.item_types` の項目 | `id`・`display_name`・`prefix`・`id_format`、`parent_types` の値、`allowed_targets` の `relation` と `targets` の値、`fields` の `name`・`display_name`・`placeholder` と、`field_type` の `values` の値 |
 | `custom.relations` の項目 | `id`・`display_name`・`inverse` |
 
@@ -136,7 +138,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 順 | ステップ | 確かめること |
 |---|---|---|
 | 1 | `reject_duplicate_keys` | YAML として読めること、YAML のキーの重なり、YAML のライブラリが値として読めない整数 |
-| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄と、キーに書く型の名前の値の型 |
+| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素を含む）と、キーに書く型の名前の値の型 |
 | 3 | `deserialize` | 定めていないキー、そのほかの値の型、必須のキー、中身が空のファイル |
 | 4 | `config_of`（`map`） | 読んだ値から `Config` を作る。組み込みの型と同じ `id` の項目を取り出す |
 | 5 | `check_custom_ids` | `custom` の `id` と `prefix` の重なり |
@@ -154,6 +156,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 17 | `check_stale_after_days` | 間隔の型と値 |
 | 18 | `check_risk_matrix` | 導出表の軸と行 |
 | 19 | `check_propagating_relations` | 伝播の宣言 |
+| 20 | `check_human_id_command` | 段の空の `command` |
 
 各ステップには単体のテストを書き、読み込みのステップだけを通した設定をそのステップに直接渡して確かめる。
 
@@ -169,12 +172,14 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
-| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom` |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列） |
 | `Location` | なし | `path: PathBuf`、`title: String` |
 | `Section` | なし | `value: String`、`heading: String` |
 | `RiskMatrix` | なし | `axes: Vec<String>`、`rows: Vec<Vec<String>>` |
 | `Custom` | なし | `additions: Vec<Addition>`（組み込みの型への追加）、`item_types`・`relations`（`serde_yaml` の `Value` の列） |
 | `Addition` | なし | `type_id: String`、`fields`・`allowed_targets`（`serde_yaml` の `Value` の列） |
+| `CommandStage` | なし | `command: String`、`args: Vec<String>`（省いた `args` と null は空の列） |
+| `relative_location` | `&Path` | `Option<PathBuf>`（相対パスの `.` と重なった区切りと末尾の区切りを畳んだパス。空のパス、絶対パス、`..` を含むパスなら `None`） |
 | `ConfigError` | なし | 下の表の 4 つの variant |
 
 ### 誤りの型と文と共通コード
@@ -199,6 +204,8 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 - [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にし、mitodoke が不正と定めた書き方だけを除く](../adr/config-notation-from-embedded-sara-core-except-rejected.md)
 - [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
 - [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする](../adr/config-top-level-key-per-input-in-snake-case.md)
+- [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](../adr/config-top-level-nine-keys-per-input-in-snake-case.md)
+- [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](../adr/human-id-command-key-holds-stages-run-without-shell.md)
 - [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
 - [stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く](../adr/stale-after-days-and-quality-characteristic-exclusions-keys.md)
 - [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](../adr/type-locations-required-without-defaults-and-not-nested.md)

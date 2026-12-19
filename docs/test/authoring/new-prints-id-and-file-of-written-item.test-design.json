@@ -5,7 +5,24 @@
       "name": "起票する型",
       "classes": [
         { "name": "adr", "valid": true },
-        { "name": "adr のほかの型", "valid": true }
+        { "name": "adr のほかの、連番を持たない書式の型", "valid": true },
+        { "name": "連番の書式の独自の型", "valid": true }
+      ]
+    },
+    {
+      "name": "置き場所の引数の綴り",
+      "classes": [
+        { "name": "型ごとの置き場所と同じ綴り", "valid": true },
+        { "name": "末尾の / か ./ を付けた綴り", "valid": true }
+      ]
+    },
+    {
+      "name": "ID の出どころ",
+      "classes": [
+        { "name": "型の ID の書式に従う採番", "valid": true },
+        { "name": "--id の指定", "valid": true },
+        { "name": "採番か指定の ID をほかのファイルが既に持つ", "valid": false },
+        { "name": "--id の値が ID の形でない", "valid": false }
       ]
     }
   ]

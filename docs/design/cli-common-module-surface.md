@@ -19,8 +19,8 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-16T23:49:45+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-19T13:03:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -42,10 +42,12 @@ derive、誤りの文面は、実装のときに決める。
 | outturn のエンベロープを組み立て、コードを持つモジュール | `src/outturn.rs` |
 | 共通のモジュール（時刻の読み書きと比較） | `src/time.rs` |
 | 共通のモジュール（端末からの実行の判定） | `src/terminal.rs` |
+| 共通のモジュール（識別子のコマンドの実行） | `src/human_id.rs` |
 | サブコマンドのモジュールのうち、どのサブコマンドにも共通の部分 | `src/cli.rs` |
 | 受け入れテストの補助 | `tests/common/mod.rs` |
 
-共通のモジュールの役割は、時刻と端末の 2 つのファイルが分けて持つ。`src/cli.rs` は、サブコマンドのモジュールの
+共通のモジュールの役割は、時刻・端末・識別子のコマンドの 3 つのファイルが分けて持つ。識別子のコマンドの関数と型は
+[人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) が持つ。`src/cli.rs` は、サブコマンドのモジュールの
 役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
 持つ。サブコマンドごとの引数の型も、呼び分けの処理と同じく `src/cli.rs` に置く。
 
@@ -70,8 +72,9 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom` を持つ |
-| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command` を持つ |
+| `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
+| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
 | `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
 
 `locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
@@ -146,6 +149,7 @@ derive、誤りの文面は、実装のときに決める。
 | `Report::to_json` | なし | `String`（エンベロープ） |
 | `Report::to_text` | なし | `String`（汎用の text 出力） |
 | `report` | `&Run`、`CommandKind`、`Vec<ResultItem>`、`Option<serde_json::Map<String, serde_json::Value>>`（`result.info`） | `Report` |
+| `created_report` | `&Run`、ID、書いたファイルのパス | `Report`（`new` の成功の結果。書いたファイルの item と `result.info` の `id` を持ち、text は `id:` と `file:` の 2 行） |
 | `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
 | `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
 
@@ -209,10 +213,12 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<GenerateError> for RunError` | `GenerateError` | `RunError`（モデルの生成の誤りの写し） |
 | `From<ModelCommandError> for RunError` | `ModelCommandError` | `RunError`（`model` の誤りの写し） |
 | `From<TemplateError> for RunError` | `TemplateError` | `RunError`（`init` の誤りの写し） |
+| `From<HumanIdError> for RunError` | `HumanIdError` | `RunError`（識別子のコマンドの誤りの写し） |
+| `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init` と `model` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`new` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、誤りの variant をすべて並べる match で書く。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
 
@@ -226,8 +232,8 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
   持たない。`-h` は `--help` の短い形として残す
 - 引数を左から読み、`--help` と引数の誤りは先に現れたほうで決める。`--help` が決めた実行は、`--json` があっても
   使い方の text を標準出力に出して exit code 0 で終わり、エンベロープを出さない。引数の誤りは exit code 2 で終わる
-- 引数の読み取りが誤りで終わったときは、引数の列に `--json` という語があればエンベロープを標準出力に出し、
-  標準エラーには何も出さない。`--json` が誤りより後ろにあっても同じにする
+- 引数の読み取りが誤りで終わったときは、引数の列の最初の `--` より前に `--json` という語があればエンベロープを標準出力に出し、
+  標準エラーには何も出さない。`--json` が誤りより後ろにあっても同じにする。`--` より後ろの `--json` は数えない
 - usage-rs は `--json=false` のような値を見ずに `--json` として扱う。この挙動は直さない
 - 使い方と引数の誤りの文には、端末でも色を付けない。引数の誤りは `render_failure_plain` で、使い方は色を
   付けない `render_help_styled` で作る
@@ -287,3 +293,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
 - [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)
+- [new は区切りの前と後でオプションを分けて読み、区切りの前の --json だけで引数の誤りの出し方を決める](../adr/new-separator-splits-subcommand-options-from-field-values.md)

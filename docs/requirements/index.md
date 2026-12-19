@@ -42,11 +42,11 @@
 * [index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](./index-md-shape.md) - index が生成する index.md の集合、1 行の形、節の分け方と並び、末尾の節、止まる条件を、設定の表と item の frontmatter から決まる形で定める。
 * [init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](./init-creates-config-file-only.md) - mitodoke init は、初期の mitodoke.yaml だけを作り、型ごとの置き場所のディレクトリを作らず、書く先にすでにあるものは上書きせずに拒み、文書管理の規範を適用先の製品へ複製しない。
 * [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](./interactive-verification-walk.md) - item を指定しない mitodoke verify は、対話で枝を選ばせ、上流から順に item を表示して人の確認を記録し、表示のビューアとコメントのエディタを mitodoke.yaml で設定できるようにする。
-* [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](./new-field-options.md) - new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け取り、name が無ければ slug を name にして、検査に違反しない frontmatter を書く。
+* [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](./new-field-options.md) - new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け取り、型に無いオプションと使えない値を拒み、name が無ければ slug を name にして、検査に違反しない frontmatter と name の見出しだけの本文を書く。
 * [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](./new-location-check.md) - mitodoke new は置き場所を引数で受け取り、設定の型ごとの置き場所と合わない起票を拒む。
-* [new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す](./new-prints-id-and-file.md) - new は ID を型の接頭辞と UUIDv4 で採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行で出す。
+* [new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す](./new-prints-id-and-file.md) - new は ID を型の ID の書式に従って採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行でこの順に出す。
 * [new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒む](./new-requires-section-stale-after-quality-characteristic.md) - new は section を持つ型で section の無い起票、solution で stale_after の無い起票、risk で quality_characteristic の無い起票を拒む。
-* [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](./new-slug-filename.md) - new は item を置き場所と slug から決まるファイルに書き、英小文字・数字・ハイフンでない slug と index の slug と既にある出力先を拒み、成功した起票では書いたファイルと作ったディレクトリのほかに何も残さない。
+* [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](./new-slug-filename.md) - new は item を置き場所と slug から決まるファイルに書き、英小文字・数字・ハイフンでない slug とハイフンで始まる slug と index の slug と既にある出力先を拒み、成功した起票では書いたファイルと作ったディレクトリのほかに何も残さない。
 * [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](./subcommand-set.md) - mitodoke の CLI は、初期化・起票・報告・生成・確認の記録・出力・検査を、機能ごとに分けた 10 個のサブコマンドで提供する。
 * [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](./test-asset-inventory-sources.md) - mitodoke はテスト資産の列挙を内蔵せず、設定に書いた列挙のコマンドの出力とコミットした一覧のファイルを合わせて 1 つの一覧にし、同じ資産識別子が 2 か所から出たら失敗にする。
 * [verify は、solution と use_case の確認を記録する前に確認の問いを表示する](./verify-shows-review-questions.md) - mitodoke verify は solution と use_case に人の確認を記録する前に、その型に当てる確認の問いを表示し、答えは記録しない。

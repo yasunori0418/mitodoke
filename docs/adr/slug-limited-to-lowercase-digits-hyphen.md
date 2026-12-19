@@ -4,7 +4,7 @@ type: adr
 name: "slug は英小文字・数字・ハイフンだけからなる空でない文字列に限る"
 description: "slug は英小文字・数字・ハイフンだけからなる空でない文字列に限り、ほかの slug の起票を拒む。先頭と末尾のハイフンは拒まない。"
 section: ids-and-filenames
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -13,14 +13,19 @@ justifies:
   - "REQ-61d75487-4b5d-4b45-aadc-05c9a0ee6390"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:55:38+09:00"
+  at: "2026-12-19T13:03:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:17+09:00"
 ---
 # slug は英小文字・数字・ハイフンだけからなる空でない文字列に限る
 
-- ステータス: stable
+> **廃止（2026-12-19）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - slug は英小文字・数字・ハイフンだけからなる空でない文字列に限り、ほかの slug の起票を拒む → [slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る](slug-limited-to-lowercase-digits-hyphen-without-leading-hyphen.md)
+> - 先頭や末尾のハイフンは拒まない → 先頭のハイフンを拒み、末尾のハイフンを受け付ける決定に変えて [slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る](slug-limited-to-lowercase-digits-hyphen-without-leading-hyphen.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](../requirements/new-slug-filename.md), GitHub Issue #183
 - 起点: issue #183 の仕分けの第 4 ラウンド（2026-12-09）で、写した契約テストの期待にだけある new の挙動を要件に起こすと決め、確定
