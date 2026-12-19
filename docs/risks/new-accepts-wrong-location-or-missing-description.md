@@ -14,6 +14,7 @@ threatens:
   - "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
   - "REQ-61d75487-4b5d-4b45-aadc-05c9a0ee6390"
   - "REQ-69e3ce56-c0ac-4f84-8c08-072bbaf494e8"
+  - "REQ-9e6d6c12-4c70-42fe-a843-98f47bdb2b61"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T18:01:46+09:00"
@@ -29,24 +30,31 @@ verified:
 
 ## リスク
 
-`new` が拒むべき起票を受け付けるか、拒んだ起票でディレクトリを残す懸念である。失敗の向きは次の 10 個ある。
+`new` が拒むべき起票を受け付けるか、拒んだ起票でディレクトリを残す懸念である。失敗の向きは次の 14 個ある。
 
 - [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../requirements/new-location-check.md)
   が破れ、型ごとの置き場所と合わない置き場所に起票する
 - 同じ要件が破れ、test_condition と test_case を `docs/test/<区分>/` の形でない置き場所か、設定に無い区分に
   起票する
+- 同じ要件が破れ、設定に置き場所を持たない独自の型の item を、走査の範囲の外か、ほかの型の置き場所か `docs/test` の下に起票する
 - 同じ要件が破れ、拒んだ起票で置き場所のディレクトリを作る
 - [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
   が `new` に課す制約が破れ、`description` の無い起票を受け付ける
 - [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](../requirements/new-slug-filename.md)
   が破れ、置き場所に既にある item のファイルを上書きする
-- 同じ要件が破れ、英小文字・数字・ハイフンのほかの文字を含む slug か空の slug で起票し、置き場所の外か意図しない
+- 同じ要件が破れ、英小文字・数字・ハイフンのほかの文字を含む slug、空の slug かハイフンで始まる slug で起票し、置き場所の外か意図しない
   名前のファイルを書く
 - 同じ要件が破れ、slug `index` で起票し、生成物の `index.md` と同じ名前のファイルを書く
 - [new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒む](../requirements/new-requires-section-stale-after-quality-characteristic.md)
   が破れ、`section` を持つ型で `section` の無い起票を受け付ける
 - 同じ要件が破れ、`solution` で `stale_after` の無い起票を受け付ける
 - 同じ要件が破れ、`risk` で `quality_characteristic` の無い起票を受け付ける
+- 同じ要件が破れ、必須で仮の値を持たないほかのフィールドの無い起票を受け付ける
+- [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](../requirements/new-field-options.md)
+  が破れ、型に無いフィールドか relation のオプション、下流の向きの relation のオプション、値が 1 つのオプションの 2 回の指定、
+  使えない値（ID の形でない参照の値を含む）を持つ起票を受け付ける
+- [new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す](../requirements/new-prints-id-and-file.md)
+  が破れ、ほかのファイルが既に持つ ID で起票する
 
 最も重い向きは、`description` の無い起票を受け付ける向きで、この risk はこの向きで採点する。既にある出力先を
 上書きする向きは、未コミットの item の中身を失いうるが、この採点はその向きを含めて見直していない。`check` は
