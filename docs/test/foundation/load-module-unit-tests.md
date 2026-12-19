@@ -11,7 +11,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:29:20+09:00"
+  at: "2026-12-19T17:45:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:42:55+09:00"
@@ -29,6 +29,7 @@ verified:
 
 | 入力 | 読み込みの結果 |
 |---|---|
+| 読める文書がある | 文書の列がその文書を frontmatter と、frontmatter の後ろの本文とともに持つ |
 | sara-core が読み飛ばしたファイルがある | 読み込みの結果が読み飛ばしを持ち、読み飛ばしの契約名は `unreadable_file` になる |
 | sara-core が item として返したが、frontmatter の層が読めない文書がある | 文書の列にその文書を frontmatter 無しで残し、読み飛ばしにも加える |
 | 設定から組み立てたモデルの文字列を、モデルとして解釈できない | 内容をモデルとして解釈できないことを表す誤りを返す |
