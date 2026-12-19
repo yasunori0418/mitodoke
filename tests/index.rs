@@ -4,7 +4,7 @@
 mod common;
 
 use std::fs::{self, Permissions};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime};
@@ -76,6 +76,24 @@ fn index_files(dir: &Path) -> Vec<String> {
     walk(dir, dir, &mut found);
     found.sort_by(|a, b| Path::new(a).cmp(Path::new(b)));
     found
+}
+
+/// 実行した mitodoke が名指す絶対パス。作業ディレクトリのシンボリックリンクは解決された形になる。
+fn absolute(dir: &Path, name: &str) -> String {
+    dir.canonicalize().unwrap().join(name).display().to_string()
+}
+
+/// exit code 2 の `--json` の結果が、結果を持たず、読んだ設定ファイルを記録することを確かめ、`errors[]` を返す。
+fn errors(dir: &Path, run: &Run) -> Vec<Value> {
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(run);
+    assert_eq!(v["results"], Value::Array(Vec::new()), "{v}");
+    assert_eq!(
+        v["info"]["configFile"],
+        absolute(dir, "mitodoke.yaml"),
+        "{v}"
+    );
+    v["errors"].as_array().unwrap().clone()
 }
 
 /// index を 1 度実行して生成した fixture の写しを作る。
@@ -300,6 +318,41 @@ fn check_reports_differing_missing_and_leftover_files_without_writing() {
 }
 
 #[test]
+fn check_before_first_index_reports_every_file_as_missing() {
+    let dir = fixture("index");
+
+    let run = mitodoke(dir.path(), &["--json", "index", "--check"]);
+
+    assert_eq!(run.code, Some(1), "{run:?}");
+    let expected = GENERATED.map(|label| {
+        (
+            "outdated_file".to_string(),
+            label.to_string(),
+            "failed".to_string(),
+            Some("add".to_string()),
+        )
+    });
+    assert_eq!(summary(&envelope(&run)), expected);
+    assert_eq!(index_files(dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn check_does_not_follow_linked_directory() {
+    let dir = indexed();
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("index.md"), "# outside\n").unwrap();
+    symlink(outside.path(), dir.path().join("docs/design/linked")).unwrap();
+
+    let run = mitodoke(dir.path(), &["index", "--check"]);
+
+    assert_eq!(
+        (run.code, run.stdout.as_str()),
+        (Some(0), "No findings.\n"),
+        "{run:?}"
+    );
+}
+
+#[test]
 fn section_value_without_heading_stops_before_writing_any_file() {
     for status in ["stable", "deprecated"] {
         let dir = fixture("index");
@@ -318,12 +371,13 @@ fn section_value_without_heading_stops_before_writing_any_file() {
         assert_eq!(check.stderr, text.stderr);
         assert_eq!(text.code, Some(2), "{text:?}");
         assert!(text.stdout.is_empty(), "{text:?}");
-        assert!(text.stderr.contains(&bad.display().to_string()), "{text:?}");
+        let bad = absolute(dir.path(), "docs/requirements/bad.md");
+        assert!(text.stderr.contains(&bad), "{text:?}");
         assert!(text.stderr.contains("bogus"), "{text:?}");
-        assert_eq!(json.code, Some(2), "{json:?}");
-        let v = envelope(&json);
-        assert_eq!(v["errors"][0]["code"], "E_INPUT");
-        assert_eq!(v["errors"][0]["detail"]["path"], bad.display().to_string());
+        let errors = errors(dir.path(), &json);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0]["code"], "E_INPUT");
+        assert_eq!(errors[0]["detail"]["path"], bad);
         assert_eq!(index_files(dir.path()), Vec::<String>::new());
     }
 }
@@ -332,16 +386,15 @@ fn section_value_without_heading_stops_before_writing_any_file() {
 fn every_unreadable_file_is_reported_and_check_also_stops() {
     let dir = indexed();
     fs::write(dir.path().join("docs/adr/index.md"), "# old\n").unwrap();
-    fs::write(
-        dir.path().join("docs/design/broken.md"),
-        "---\nid: [\n---\n",
-    )
-    .unwrap();
-    fs::write(
-        dir.path().join("docs/specs/unknown.md"),
-        "---\nid: \"X-1\"\ntype: nosuch\nname: \"x\"\n---\n",
-    )
-    .unwrap();
+    for (name, content) in [
+        ("docs/design/broken.md", "---\nid: [\n---\n"),
+        (
+            "docs/specs/unknown.md",
+            "---\nid: \"X-1\"\ntype: nosuch\nname: \"x\"\n---\n",
+        ),
+    ] {
+        fs::write(dir.path().join(name), content).unwrap();
+    }
 
     for args in [
         &["--json", "index"][..],
@@ -349,32 +402,24 @@ fn every_unreadable_file_is_reported_and_check_also_stops() {
     ] {
         let run = mitodoke(dir.path(), args);
 
-        assert_eq!(run.code, Some(2), "{run:?}");
-        let v = envelope(&run);
-        let paths: Vec<_> = v["errors"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|e| {
-                (
-                    e["code"].as_str().unwrap().to_string(),
-                    e["detail"]["path"].as_str().unwrap().to_string(),
-                )
-            })
-            .collect();
-        let mut expected: Vec<_> = ["docs/design/broken.md", "docs/specs/unknown.md"]
-            .iter()
-            .map(|p| {
-                (
-                    "E_INPUT".to_string(),
-                    dir.path().join(p).display().to_string(),
-                )
-            })
-            .collect();
-        let mut sorted = paths.clone();
-        sorted.sort();
-        expected.sort();
-        assert_eq!(sorted, expected);
+        let errors = errors(dir.path(), &run);
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        for (name, cause) in [
+            ("docs/design/broken.md", "YAML"),
+            ("docs/specs/unknown.md", "nosuch"),
+        ] {
+            let path = absolute(dir.path(), name);
+            let error = errors
+                .iter()
+                .find(|e| e["detail"]["path"] == path)
+                .unwrap_or_else(|| panic!("{path}: {errors:?}"));
+            assert_eq!(error["code"], "E_INPUT");
+            let message = error["message"].as_str().unwrap();
+            let reason = message
+                .strip_prefix(&format!("cannot read {path}: "))
+                .unwrap_or_else(|| panic!("{message}"));
+            assert!(reason.contains(cause), "{message}");
+        }
     }
     assert_eq!(read(dir.path(), "docs/adr/index.md"), "# old\n");
 }
@@ -382,24 +427,25 @@ fn every_unreadable_file_is_reported_and_check_also_stops() {
 #[test]
 fn config_option_resolves_locations_from_config_directory_and_records_it() {
     let dir = fixture("index");
-    let other = tempfile::tempdir().unwrap();
-    let config = dir.path().join("mitodoke.yaml");
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    // 作業ディレクトリの設定を読めば誤りになる。
+    fs::write(work.join("mitodoke.yaml"), "unknown: 1\n").unwrap();
 
-    let run = mitodoke(
-        other.path(),
-        &["--json", "--config", config.to_str().unwrap(), "index"],
-    );
+    let run = mitodoke(&work, &["--json", "--config", "../mitodoke.yaml", "index"]);
 
     assert_eq!(run.code, Some(0), "{run:?}");
     let v = envelope(&run);
-    assert_eq!(v["info"]["configFile"], config.display().to_string());
+    assert_eq!(
+        v["info"]["configFile"],
+        absolute(dir.path(), "mitodoke.yaml")
+    );
     let labels: Vec<_> = summary(&v)
         .into_iter()
         .map(|(_, label, _, _)| label)
         .collect();
     assert_eq!(labels, GENERATED);
     assert_eq!(index_files(dir.path()), GENERATED);
-    assert_eq!(index_files(other.path()), Vec::<String>::new());
 }
 
 #[test]
@@ -408,6 +454,7 @@ fn missing_config_and_missing_scan_root() {
     let missing = mitodoke(empty.path(), &["--json", "index"]);
     assert_eq!(missing.code, Some(2), "{missing:?}");
     let v = envelope(&missing);
+    assert_eq!(v["results"], Value::Array(Vec::new()), "{v}");
     assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
     assert!(v["info"].get("configFile").is_none(), "{v}");
 
@@ -430,15 +477,41 @@ fn missing_config_and_missing_scan_root() {
 
 #[test]
 fn help_and_unknown_option() {
+    let empty = tempfile::tempdir().unwrap();
+    for args in [
+        &["index", "--help"][..],
+        &["index", "-h"],
+        &["index", "--check", "--help"],
+        &["--json", "index", "--help"],
+        &["index", "--help", "--nope"],
+        &["--json", "index", "--help", "--nope"],
+    ] {
+        let run = mitodoke(empty.path(), args);
+
+        assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
+        assert!(
+            run.stdout.contains("Usage: mitodoke index [--check]"),
+            "{args:?}: {run:?}"
+        );
+    }
+
     let dir = fixture("index");
+    for (args, cause) in [
+        (&["index", "--nope"][..], "'--nope'"),
+        (&["index", "--nope", "--help"], "'--nope'"),
+        (&["index", "extra"], "'extra'"),
+    ] {
+        let run = mitodoke(dir.path(), args);
+        let json = mitodoke(dir.path(), &[args, &["--json"]].concat());
 
-    let help = mitodoke(dir.path(), &["index", "--help"]);
-    let unknown = mitodoke(dir.path(), &["index", "--nope"]);
-
-    assert_eq!(help.code, Some(0), "{help:?}");
-    assert!(help.stdout.contains("--check"), "{help:?}");
-    assert_eq!(unknown.code, Some(2), "{unknown:?}");
-    assert!(unknown.stderr.contains("--nope"), "{unknown:?}");
+        assert_eq!(run.code, Some(2), "{args:?}: {run:?}");
+        assert!(
+            run.stderr.lines().next().unwrap().contains(cause),
+            "{args:?}: {run:?}"
+        );
+        assert_eq!(json.code, Some(2), "{args:?}: {json:?}");
+        assert_eq!(envelope(&json)["errors"][0]["code"], "E_INPUT", "{args:?}");
+    }
     assert_eq!(index_files(dir.path()), Vec::<String>::new());
 }
 
@@ -491,23 +564,26 @@ fn text_output_and_diagnostics_stay_english_under_other_locales() {
     )
     .unwrap();
 
-    for args in [&["index", "--check"][..], &["index", "--help"][..]] {
-        let c = mitodoke_in(dir.path(), args, "C");
+    for (dir, args) in [
+        (dir.path(), &["index", "--check"][..]),
+        (dir.path(), &["index", "--help"]),
+        (broken.path(), &["index"]),
+    ] {
+        let c = mitodoke_in(dir, args, "C");
+        assert!(c.stdout.is_ascii(), "{args:?}: {c:?}");
+        assert!(c.stderr.is_ascii(), "{args:?}: {c:?}");
         for locale in ["ja_JP.UTF-8", "de_DE.UTF-8"] {
-            let other = mitodoke_in(dir.path(), args, locale);
+            let other = mitodoke_in(dir, args, locale);
             assert_eq!(
                 (other.code, &other.stdout, &other.stderr),
                 (c.code, &c.stdout, &c.stderr),
-                "{locale}"
+                "{args:?} {locale}"
             );
         }
-        assert!(c.stdout.is_ascii(), "{c:?}");
     }
-    let c = mitodoke_in(broken.path(), &["index"], "C");
-    let ja = mitodoke_in(broken.path(), &["index"], "ja_JP.UTF-8");
-    assert_eq!(c.code, Some(2));
-    assert_eq!((ja.code, &ja.stderr), (c.code, &c.stderr));
-    assert!(c.stderr.starts_with("error: cannot read "), "{c:?}");
+    let error = mitodoke_in(broken.path(), &["index"], "ja_JP.UTF-8");
+    assert_eq!(error.code, Some(2), "{error:?}");
+    assert!(error.stderr.starts_with("error: cannot read "), "{error:?}");
 }
 
 #[test]
@@ -534,7 +610,12 @@ fn duplicate_identifier_does_not_stop_index() {
 
     assert_eq!(run.code, Some(0), "{run:?}");
     let written = read(dir.path(), "docs/requirements/index.md");
-    assert!(written.contains("* [要件 a](./a-copy.md)"), "{written}");
+    for file in ["a.md", "a-copy.md"] {
+        assert!(
+            written.contains(&format!("* [要件 a](./{file})")),
+            "{written}"
+        );
+    }
 }
 
 #[test]
@@ -558,13 +639,12 @@ fn item_of_another_type_under_location_is_not_listed() {
 }
 
 /// `--json` の結果が、共通コードと文の始まりの合う誤り 1 つだけを持つことを確かめる。
-fn assert_first_error(run: &Run, code: &str, message: &str) {
-    assert_eq!(run.code, Some(2), "{run:?}");
-    let v = envelope(run);
-    assert_eq!(v["errors"].as_array().unwrap().len(), 1, "{v}");
-    assert_eq!(v["errors"][0]["code"], code, "{v}");
-    let actual = v["errors"][0]["message"].as_str().unwrap();
-    assert!(actual.starts_with(message), "{v}");
+fn assert_only_error(dir: &Path, run: &Run, code: &str, message: &str) {
+    let errors = errors(dir, run);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0]["code"], code, "{errors:?}");
+    let actual = errors[0]["message"].as_str().unwrap();
+    assert!(actual.starts_with(message), "{actual}");
 }
 
 #[test]
@@ -579,10 +659,14 @@ fn unreadable_index_file_stops_before_writing_any_file() {
     ] {
         let run = mitodoke(dir.path(), args);
 
-        assert_first_error(
+        assert_only_error(
+            dir.path(),
             &run,
             "E_IO",
-            &format!("cannot read {}: ", blocked.display()),
+            &format!(
+                "cannot read {}: ",
+                absolute(dir.path(), "docs/risks/index.md")
+            ),
         );
         assert_eq!(index_files(dir.path()), Vec::<String>::new());
     }
@@ -599,10 +683,14 @@ fn unreadable_directory_under_location_stops_check() {
     let write = mitodoke(dir.path(), &["index"]);
 
     fs::set_permissions(&locked, Permissions::from_mode(0o755)).unwrap();
-    assert_first_error(
+    assert_only_error(
+        dir.path(),
         &check,
         "E_PERMISSION",
-        &format!("cannot read {}: ", locked.display()),
+        &format!(
+            "cannot read {}: ",
+            absolute(dir.path(), "docs/design/.locked")
+        ),
     );
     assert_eq!(write.code, Some(0), "{write:?}");
 }
@@ -617,10 +705,11 @@ fn unwritable_file_exits_two_and_keeps_the_files_written_before_it() {
     let run = mitodoke(dir.path(), &["--json", "index"]);
 
     fs::set_permissions(&locked, Permissions::from_mode(0o755)).unwrap();
-    assert_first_error(
+    assert_only_error(
+        dir.path(),
         &run,
         "E_PERMISSION",
-        &format!("cannot write {}: ", dir.path().join(blocked).display()),
+        &format!("cannot write {}: ", absolute(dir.path(), blocked)),
     );
     let before = GENERATED.iter().take_while(|name| **name != blocked);
     assert_eq!(index_files(dir.path()), before.copied().collect::<Vec<_>>());

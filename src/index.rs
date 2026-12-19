@@ -541,6 +541,7 @@ mod tests {
     fn paragraph_ends_at_block_but_not_at_html_or_indented_line() {
         assert_eq!(first_paragraph("# T\nfirst\n- list\nafter"), "first");
         assert_eq!(first_paragraph("# T\nfirst\n## h\n"), "first");
+        assert_eq!(first_paragraph("# T\nfirst\n  \nnext"), "first");
         assert_eq!(first_paragraph("# T\nfirst\n| t |\n"), "first");
         assert_eq!(first_paragraph("# T\nfirst\n> q\n"), "first");
         assert_eq!(
