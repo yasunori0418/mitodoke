@@ -29,7 +29,7 @@ item の frontmatter の `id` と同じで、`file:` の値が書いたファイ
 
 拾う失敗の向きは、[new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る](../../risks/new-writes-wrong-item-or-output-lines.md) のうち、ID の形か連番の番号を誤る向き、`id:` と `file:` の行を出さないかこの順で出さないか、2 行のほかの行を出す向き、
 `id:` と `file:` の値が書いた item と食い違う向き、`--id` で指定した ID と違う ID を書く向きと、[new が置き場所の不一致、設定に無い区分、description の無い起票を受け付ける](../../risks/new-accepts-wrong-location-or-missing-description.md)
-のうち、ほかのファイルが既に持つ ID で起票する向きである。
+のうち、ほかのファイルが既に持つ ID で起票する向きと、使えない値（ID の形でない `--id` の値）を持つ起票を受け付ける向きである。
 
 ## テスト設計
 
