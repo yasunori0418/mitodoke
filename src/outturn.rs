@@ -142,6 +142,19 @@ impl ResultItem {
         }
     }
 
+    /// `--check` で、生成の対象に無いのに残っているファイルの `failed` の item を作る。`changes[]` には並べない。
+    pub fn leftover_file(path: PathBuf) -> Self {
+        Self {
+            kind: kind_of(OUTDATED_FILE),
+            target: Target::File { path },
+            findings: vec![Finding {
+                strength: Strength::Failure,
+                message: "is not a generated file".to_string(),
+            }],
+            change: None,
+        }
+    }
+
     /// 書いたファイル、または書くはずだったファイルの item を作る。パスは設定ファイルのあるディレクトリからの相対パス。
     pub fn file(path: PathBuf, change: Change) -> Self {
         Self {
@@ -1295,6 +1308,28 @@ mod tests {
             "error: unexpected argument '--nope' found\n\
              error: config file not found: /home/alice/project/mitodoke.yaml\n"
         );
+    }
+
+    #[test]
+    fn leftover_file_is_failed_item_without_change() {
+        let items = vec![
+            ResultItem::outdated_file(PathBuf::from("docs/a/index.md"), Change::Modify),
+            ResultItem::leftover_file(PathBuf::from("docs/b/index.md")),
+        ];
+
+        let report = report(&run("index"), CommandKind::WritesChecked, items, None);
+        let v = json(&report);
+
+        assert_eq!(report.exit_code(), 1);
+        let items = items_of(&v);
+        assert_eq!(items[1]["kind"], "outdated_file");
+        assert_eq!(items[1]["label"], "docs/b/index.md");
+        assert_eq!(items[1]["status"], "failed");
+        assert_eq!(items[1]["error"]["code"], "E_MITODOKE_OUTDATED_FILE");
+        assert_eq!(items[1]["error"]["message"], "is not a generated file");
+        let changes = v["results"][0]["result"]["changes"].as_array().unwrap();
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0]["itemId"], items[0]["id"]);
     }
 
     #[test]
