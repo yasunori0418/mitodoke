@@ -215,13 +215,13 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<ModelCommandError> for RunError` | `ModelCommandError` | `RunError`（`model` の誤りの写し） |
 | `From<TemplateError> for RunError` | `TemplateError` | `RunError`（`init` の誤りの写し） |
 | `From<HumanIdError> for RunError` | `HumanIdError` | `RunError`（識別子のコマンドの誤りの写し） |
-| `From<Unreadable> for Vec<RunError>` | `Unreadable` | `Vec<RunError>`（読み飛ばしの写し。読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<UnreadableError> for Vec<RunError>` | `UnreadableError` | `Vec<RunError>`（読み飛ばしの写し。読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 | `From<IndexError> for Vec<RunError>` | `IndexError` | `Vec<RunError>`（`index` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 
 引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`Unreadable`・`IndexError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。

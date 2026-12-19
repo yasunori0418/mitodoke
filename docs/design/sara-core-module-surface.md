@@ -177,7 +177,7 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 | 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
 |---|---|---|---|
 | `load` | 組み立てたモデルの文字列、誤りに示すパス、走査の根の列 | `Result<Loaded, LoadError>` | なし（`src/sara.rs` の `install_model_str`・`scan`・`check`・`body` と、`src/frontmatter.rs` の `read` を呼ぶ） |
-| `readable` | `Loaded` | `Result<Loaded, Unreadable>`（読み飛ばしが無ければそのまま返し、あれば読み飛ばしのすべてを誤りにする） | なし |
+| `readable` | `Loaded` | `Result<Loaded, UnreadableError>`（読み飛ばしが無ければそのまま返し、あれば読み飛ばしのすべてを誤りにする） | なし |
 | `LoadedDoc::is_active` | なし | `bool` | なし |
 | `Loaded::unchecked_graph` | なし | `Result<DocGraph, GraphError>` | なし（`src/sara.rs` の `build_graph` を呼ぶ） |
 
@@ -185,7 +185,7 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 |---|---|
 | `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
 | `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` と本文の組 |
-| `Unreadable` | 読み飛ばしを誤りにしたもの。`Skipped` の列を持ち、文は `cannot read <数> files under the scan root` |
+| `UnreadableError` | 読み飛ばしを誤りにしたもの。`Skipped` の列を持ち、文は `cannot read <数> files under the scan root` |
 | `LoadError` | モデルの誤り（`Model`。`ModelError` を入れ子で持つ）と、`check` が指摘でない sara-core の誤りを返したこと（`Internal`。`GraphError` を入れ子で持つ）を区別する |
 
 公開の `load` は、組み立てたモデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は

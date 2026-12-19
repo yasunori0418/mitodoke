@@ -62,12 +62,12 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `Unreadable`・`IndexError`・`NewError` の `Vec<RunError>` への写しである。
+  `UnreadableError`・`IndexError`・`NewError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
   サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
-- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は `Unreadable` の写しで、読み飛ばし 1 つを
+- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は `UnreadableError` の写しで、読み飛ばし 1 つを
   `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、`detail` の `path` を絶対パスにする
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
@@ -102,7 +102,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `TemplateError::Write`（雛形を書けない） | `io::ErrorKind` から選ぶ |
 | `HumanIdError::NotConfigured`（設定に識別子のコマンドが無い）・`Output`（出力を拒んだ） | `E_PRECONDITION` |
 | `HumanIdError::Run`（段を起動できない）・`Failed`（段が失敗に数える終わり方をした） | `E_IO` |
-| `Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
+| `UnreadableError`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
 | `IndexError::Generate`・`Load`・`Unreadable` | 入れ子の誤りの写しのとおり |
 | `IndexError::Read`・`Write`（既にある `index.md` か置き場所の下を読めない・`index.md` を書けない） | `io::ErrorKind` から選ぶ |
 | `NewError::Rejected`（`new` が自分の規則で拒んだ起票と、sara-core の起票が拒んだ ID・既にある出力先） | `E_PRECONDITION` |
