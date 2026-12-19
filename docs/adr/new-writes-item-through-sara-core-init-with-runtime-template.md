@@ -2,7 +2,7 @@
 id: "ADR-7487ca4d-c1de-4240-b17c-a48cbb04323a"
 type: adr
 name: "new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く"
-description: "mitodoke new は入力の検査を済ませてから、値をすべて二重引用符で囲む frontmatter と generated と name の見出しだけの本文を出す型ごとの雛形を実行時に差し替え、採番・ID の重複の拒否・リストと relation の書き出し・読めることの確かめ・ファイルの作成を sara-core の起票に任せる。"
+description: "mitodoke new は入力の検査を済ませてから、type を除く値をすべて二重引用符で囲む frontmatter と generated と name の見出しだけの本文を出す型ごとの雛形を実行時に差し替え、採番・ID の重複の拒否・リストと relation の書き出し・読めることの確かめ・ファイルの作成を sara-core の起票に任せる。"
 section: commands
 status: stable
 sources:
@@ -42,7 +42,7 @@ sara-core は、item を起票してファイルに書く処理（起票）を�
 
 `mitodoke new` は、sara-core の起票と、実行時に差し替えた型ごとの雛形で item のファイルを書く。
 
-- 雛形は、値をすべて二重引用符で囲む frontmatter、`generated` の 2 行、`# <name>` だけの本文を出す
+- 雛形は、`type` を除く値をすべて二重引用符で囲む frontmatter、`generated` の 2 行、`# <name>` だけの本文を出す
 - 入力の検査（型に無いオプション、選択肢に無い値、時刻、制御文字、必須で仮の値の無いフィールドの欠け、`description` の欠け、
   既にある出力先）は、`new` が済ませてから起票を呼ぶ
 - 採番、ID の重複の拒否、リストのフィールドと relation の書き出し、書く内容を読めることの確かめは、sara-core の起票が行う
