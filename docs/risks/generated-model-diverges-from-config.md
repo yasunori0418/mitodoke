@@ -17,7 +17,7 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T23:45:47+09:00"
+  at: "2026-12-19T17:22:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"
@@ -53,12 +53,14 @@ verified:
   これら 3 つ以外の設定を持つか、生成した model.yaml が型ごとの `section` に設定と違う値を許す
 - `model --check` が、コミットした生成物と生成し直した結果の差分を見逃す
 - `--check` の無い `model` が、加えていない変更を `changes[]` で報告する
+- ドキュメントグラフを読むサブコマンドが、設定から組み立てたモデルでなくコミットした model.yaml を読み、設定と食い違う
+  モデルで item を読む
 
 最も重い向きは、`--check` が差分を見逃し、設定と食い違うモデルで検査が続く向きで、この risk はこの向きで
 採点する。食い違うモデルでも sara は読み込めるので、誤りは検査の結果がずれる形でしか表に出ない。設定が
 組み込みの定義を変えられてしまう懸念は
 [設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる](config-alters-builtin-definitions.md)
-が持ち、この risk は生成の誤りだけを持つ。
+が持ち、この risk は生成の誤りと、設定と食い違うモデルで item を読む誤りだけを持つ。
 
 ## 実現性
 

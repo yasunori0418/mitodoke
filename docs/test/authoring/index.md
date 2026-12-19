@@ -8,6 +8,7 @@
 * [index.md の行は name と説明（無ければ本文の最初の段落）と adr の status を出し、角括弧をエスケープし、用語には設定で選んだ言語の名前を添える](./index-line-shows-name-description-and-adr-status.md) - index.md の行は name と説明（無ければ本文の最初の段落）と adr の status を出し、角括弧をエスケープし、用語には設定で選んだ言語の名前を添える
 * [index の見出しと節は型ごとの置き場所の表とテストの区分の一覧から導かれ、節は表の順に、節の中はファイル名順に並ぶ](./index-sections-follow-location-and-category-tables.md) - index の見出しと節は型ごとの置き場所の表とテストの区分の一覧から導かれ、節は表の順に、節の中はファイル名順に並ぶ
 * [index は見出しを持たない section の値の item があると、index.md を書かずに exit code 2 で終わる](./index-stops-on-section-value-without-heading.md) - index は見出しを持たない section の値の item があると、index.md を書かずに exit code 2 で終わる
+* [index は --check が無いとき、生成した内容と違う index.md だけを書き、同じ内容のファイルを item にしない](./index-writes-only-differing-files.md) - index は --check が無いとき、生成した内容と違う index.md だけを書き、同じ内容のファイルを item にしない
 * [new は区切りの後のオプションで frontmatter の値と relation を受け取り、型の名前の別の綴りを受け、name を省けば slug を name にして、検査に違反しない frontmatter を書く](./new-accepts-arguments-and-field-options.md) - new は区切りの後のオプションで frontmatter の値と relation を受け取り、型の名前の別の綴りを受け、name を省けば slug を name にして、検査に違反しない frontmatter を書く
 * [new は型ごとの置き場所と合い、置き場所の無い独自の型では走査の範囲の下でほかの置き場所の外にあり、テスト系の item では設定にある区分のディレクトリにあり、description を持つ起票だけを受け付ける](./new-accepts-only-matching-location-and-description.md) - new は型ごとの置き場所と合い、置き場所の無い独自の型では走査の範囲の下でほかの置き場所の外にあり、テスト系の item では設定にある区分のディレクトリにあり、description を持つ起票だけを受け付ける
 * [new は generated.by の出どころを引数、環境変数、端末からの実行に限る人の識別子の順に指定があるかで選び、選んだ出どころから値を得られなければ起票を拒む](./new-generated-by-source-precedence.md) - new は generated.by の出どころを引数、環境変数、端末からの実行に限る人の識別子の順に指定があるかで選び、選んだ出どころから値を得られなければ起票を拒む

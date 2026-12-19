@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:26:23+09:00"
+  at: "2026-12-19T17:22:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:06+09:00"
@@ -28,6 +28,9 @@ verified:
     持てば含む
   - 区分のディレクトリ `docs/test/<区分>/` に 1 本ずつ
   - テストの置き場所 `docs/test/` に 1 本
+- 置き場所のディレクトリが無ければ、作ってから `index.md` を書く。走査の根がまだ無いときも、item の無い `index.md` を書く
+- 型の `index.md` には、その型の置き場所の直下にある item だけを並べる。区分の `index.md` には、区分のディレクトリの
+  直下にある test_condition と test_case だけを並べる。直下に無い item は、どの `index.md` にも載せない
 - 型の `index.md` の題は、置き場所の表がその型に持つ見出しにする。区分の `index.md` の題は、区分の名前に
   する。テストの置き場所の `index.md` の題は `Test conditions and test cases` にする
 - テストの置き場所の `index.md` は、区分ごとの `index.md` へのリンクを、区分の一覧に書いた順に 1 行ずつ
@@ -37,10 +40,12 @@ verified:
 
 ### 1 行の形
 
-- `index.md` の 1 行は 1 つの item を表す。リンク文字列は item の `name` にし、リンク先はその item の
-  ファイルにする
+- `index.md` の 1 行は 1 つの item を表し、`* [<リンク文字列>](./<ファイル名>)` の形にする。リンク文字列は item の
+  `name` にし、リンク先はその item のファイルにする
 - `description` を持つ item は、リンクの後ろに ` - ` で `description` を続ける。`description` を持たない
-  item は、本文の最初の段落で代用する
+  item は、本文の最初の段落で代用する。`description` が空の文字列か空白だけの item も、`description` を持たないものと
+  して扱う
+- `description` の中の改行は、前後の空白と合わせて空白 1 つに畳む
 - `adr` の item の行は、行末に ` (<status>)` の形で `status` を添える。ほかの型の行には `status` を
   添えない
 - `description` も本文の段落も持たない item の行は、` - ` と説明を省き、リンクだけにする。`adr` の行は
@@ -49,7 +54,7 @@ verified:
   角括弧も同じにする
 - ubiquitous_term の行のリンク文字列は、設定で選んだ言語の名前を持つ語では `name（<別言語の名前>）` にし、
   括弧は全角にする。2 つ以上の言語の名前を持つ語は、設定に書いた言語の順に「、」で区切って括弧の中に並べる。
-  値を持たない言語は飛ばし、別言語の名前を 1 つも持たない語は `name` だけにする。ほかの型のリンク文字列は
+  値を持たない言語と、値が空の文字列の言語は飛ばし、別言語の名前を 1 つも持たない語は `name` だけにする。ほかの型のリンク文字列は
   変えない
 
 ### 説明に使う段落
@@ -70,6 +75,8 @@ verified:
 - 設定が `section` の値を持たない型の `index.md` は、節に分けない
 - `section` の節に分けた `index.md` は、item の無い節を出さない。どの節にも item が無い `index.md` は、
   題だけにする
+- `index.md` は題の行 `# <題>` で始め、題の後、節の見出しの後、節と節のあいだに空行を 1 つ置き、改行 1 つで終える。
+  題だけの `index.md` は、題の行と改行だけにする
 - 節の中の行は、item のファイル名の順（バイト順）に並べる。節に分けない型の `index.md` の並びと、末尾の節の
   並びも同じにする
 
@@ -87,7 +94,9 @@ verified:
 ### 止まる条件
 
 - 節に分ける型の item の `section` の値に、設定が見出しを持たないとき、`index` は、その item のパスと値を
-  診断に出し、`index.md` を 1 本も書かずに exit code 2 で終わる
+  診断に出し、`index.md` を 1 本も書かずに exit code 2 で終わる。`status` が `deprecated` の item でも止まる。この条件は、
+  見出しの無い値の item を読み込みの読み飛ばしとして扱うことで満たし、ほかに読み飛ばしたファイルがあれば、それらも
+  すべて診断に出す
 - 区分の一覧に無い `section` を持つ risk は、
   [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](test-categories-from-config.md)
   のとおり読み飛ばしとして扱う
@@ -106,6 +115,10 @@ verified:
 - [index.md の節の中の行は、ファイル名のバイト順に並べる](../adr/index-lines-ordered-by-file-name.md)
 - [説明に使う本文の段落の取り出し方と、改行のつなぎ方を定める](../adr/index-description-paragraph-extraction-and-line-joining.md)
 - [用語のリンク文字列には、設定で選んだ言語ごとの名前を設定の順に添える](../adr/term-index-link-shows-configured-language-names.md)
+- [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
+- [index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる](../adr/index-line-marks-blank-lines-and-empty-values-follow-generation-script.md)
+- [index.md には型の置き場所の直下にある item だけを並べ、直下に無い item はどの index.md にも載せない](../adr/index-lists-only-items-directly-under-location.md)
+- [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 
 開発用のスクリプトの決定として書かれた次の ADR も、この要件の規範の元になった。
 
