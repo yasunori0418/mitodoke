@@ -214,9 +214,10 @@ pub fn run(
         return Err(RejectionError::Exists { path }.into());
     }
     let by = match explicit {
-        Some(Explicit::Flag(by)) => by,
-        Some(Explicit::Env(by)) => {
-            used.generated_by_env = Some(by.clone());
+        Some(by) => {
+            if request.by.is_none() {
+                used.generated_by_env = Some(by.clone());
+            }
             by
         }
         None if !env.terminal => return Err(RejectionError::NotTerminal.into()),
@@ -576,18 +577,12 @@ fn values_of(schema: &TypeSchema, options: &Options<'_>) -> Result<Values, Rejec
     Ok(values)
 }
 
-/// 指定のあった `generated.by` の出どころと値。
-enum Explicit {
-    Flag(String),
-    Env(String),
-}
-
-/// `--by`、環境変数の順に、指定があるかで出どころを選ぶ。選んだ値が空か、二重引用符・
+/// `--by`、環境変数の順に、指定があるかで出どころを選んで値を返す。選んだ値が空か、二重引用符・
 /// バックスラッシュ・改行を含めば拒む。ほかの制御文字は書くときに escape する。
 fn explicit_by(
     flag: Option<&str>,
     env: Option<OsString>,
-) -> Result<Option<Explicit>, RejectionError> {
+) -> Result<Option<String>, RejectionError> {
     let (value, source_name) = match (flag, env) {
         (Some(flag), _) => (flag.to_string(), BY_OPTION),
         (None, Some(env)) => (
@@ -602,11 +597,7 @@ fn explicit_by(
     if value.chars().any(|c| matches!(c, '"' | '\\' | '\n' | '\r')) {
         return Err(RejectionError::InvalidBy { source_name });
     }
-    Ok(Some(if source_name == BY_OPTION {
-        Explicit::Flag(value)
-    } else {
-        Explicit::Env(value)
-    }))
+    Ok(Some(value))
 }
 
 /// 型の文書の雛形の frontmatter。値は sara-core が渡す値を二重引用符で囲む。sara-core は選択肢と時刻の値を
@@ -977,9 +968,10 @@ mod tests {
     #[test]
     fn by_source_is_chosen_by_presence_and_its_value_is_checked() {
         let env = |v: &str| Some(OsString::from(v));
-        assert!(matches!(explicit_by(Some("x"), env("")), Ok(Some(Explicit::Flag(v))) if v == "x"));
-        assert!(matches!(explicit_by(None, env("y")), Ok(Some(Explicit::Env(v))) if v == "y"));
-        assert!(matches!(explicit_by(None, None), Ok(None)));
+        let value = |v: &str| Ok(Some(v.to_string()));
+        assert_eq!(explicit_by(Some("x"), env("")), value("x"));
+        assert_eq!(explicit_by(None, env("y")), value("y"));
+        assert_eq!(explicit_by(None, None), Ok(None));
         assert_eq!(
             explicit_by(Some(""), env("y")).err(),
             Some(RejectionError::EmptyBy {
@@ -1019,9 +1011,7 @@ mod tests {
             explicit_by(None, not_utf8()).err(),
             Some(RejectionError::ByNotUtf8)
         );
-        assert!(
-            matches!(explicit_by(Some("x"), not_utf8()), Ok(Some(Explicit::Flag(v))) if v == "x")
-        );
+        assert_eq!(explicit_by(Some("x"), not_utf8()), value("x"));
     }
 
     #[test]
