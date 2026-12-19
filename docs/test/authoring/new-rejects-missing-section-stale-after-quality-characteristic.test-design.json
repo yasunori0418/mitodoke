@@ -6,7 +6,9 @@
     "型が risk である",
     "--section がある",
     "--stale-after がある",
-    "--quality-characteristic がある"
+    "--quality-characteristic がある",
+    "型が仮の値を持たないほかの必須のフィールドを持つ",
+    "そのフィールドのオプションがある"
   ],
   "actions": [
     "起票する",
@@ -20,7 +22,9 @@
         "型が risk である": "N",
         "--section がある": "N",
         "--stale-after がある": "-",
-        "--quality-characteristic がある": "-"
+        "--quality-characteristic がある": "-",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票を拒む"]
     },
@@ -31,7 +35,9 @@
         "型が risk である": "Y",
         "--section がある": "N",
         "--stale-after がある": "-",
-        "--quality-characteristic がある": "Y"
+        "--quality-characteristic がある": "Y",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票を拒む"]
     },
@@ -42,7 +48,9 @@
         "型が risk である": "N",
         "--section がある": "-",
         "--stale-after がある": "N",
-        "--quality-characteristic がある": "-"
+        "--quality-characteristic がある": "-",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票を拒む"]
     },
@@ -53,7 +61,22 @@
         "型が risk である": "Y",
         "--section がある": "Y",
         "--stale-after がある": "-",
-        "--quality-characteristic がある": "N"
+        "--quality-characteristic がある": "N",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
+      },
+      "then": ["起票を拒む"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "N",
+        "型が solution である": "N",
+        "型が risk である": "N",
+        "--section がある": "-",
+        "--stale-after がある": "-",
+        "--quality-characteristic がある": "-",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "Y",
+        "そのフィールドのオプションがある": "N"
       },
       "then": ["起票を拒む"]
     },
@@ -64,7 +87,9 @@
         "型が risk である": "N",
         "--section がある": "Y",
         "--stale-after がある": "N",
-        "--quality-characteristic がある": "N"
+        "--quality-characteristic がある": "N",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票する"]
     },
@@ -75,7 +100,9 @@
         "型が risk である": "N",
         "--section がある": "N",
         "--stale-after がある": "Y",
-        "--quality-characteristic がある": "N"
+        "--quality-characteristic がある": "N",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票する"]
     },
@@ -86,7 +113,9 @@
         "型が risk である": "Y",
         "--section がある": "Y",
         "--stale-after がある": "N",
-        "--quality-characteristic がある": "Y"
+        "--quality-characteristic がある": "Y",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
       },
       "then": ["起票する"]
     },
@@ -97,7 +126,22 @@
         "型が risk である": "N",
         "--section がある": "N",
         "--stale-after がある": "N",
-        "--quality-characteristic がある": "N"
+        "--quality-characteristic がある": "N",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "N",
+        "そのフィールドのオプションがある": "-"
+      },
+      "then": ["起票する"]
+    },
+    {
+      "when": {
+        "型が section を持つ": "N",
+        "型が solution である": "N",
+        "型が risk である": "N",
+        "--section がある": "N",
+        "--stale-after がある": "N",
+        "--quality-characteristic がある": "N",
+        "型が仮の値を持たないほかの必須のフィールドを持つ": "Y",
+        "そのフィールドのオプションがある": "Y"
       },
       "then": ["起票する"]
     }

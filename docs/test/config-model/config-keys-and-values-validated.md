@@ -30,8 +30,9 @@ verified:
 [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../../requirements/term-name-languages.md)、
 [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)、
-[組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md) が、置き場所・区分の一覧の
-有無・言語の値・間隔・section・独自の型のフィールドの名前の規則を定める。
+[組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md)、
+[人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md) が、置き場所・区分の一覧の
+有無・言語の値・間隔・section・独自の型のフィールドの名前・識別子のコマンドの段の規則を定める。
 
 拾う失敗の向きは [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md) の、キーの綴りの誤りや規則に反する値を受け付け、
 誤った前提で検査や生成をする向きである。区分の一覧の形は
@@ -52,7 +53,7 @@ verified:
 「0 以下の値」は 0 を必ず含める。
 
 文字列の欄（置き場所のパスと題、区分、言語、section の値と見出し、導出表の軸と行の値、伝播を宣言する relation、キーに書く型の
-名前）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
+名前、識別子のコマンドの段の `command` と `args`）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
 診断の文が YAML の読んだ種類（数値・真偽値・null）を名指し、引用符で囲むよう案内することも確かめる。引用符の無い数値は、64 ビットに
 収まる値、64 ビットに収まらず 128 ビットに収まる整数、128 ビットにも収まらない整数を 1 つずつ選ぶ。2 つ目の整数の診断の文は、
 種類の代わりに、YAML のライブラリが読めない理由を名指す。導出表の行の値のように、文字列として読めてもほかの規則で拒まれる欄が

@@ -232,6 +232,43 @@
           "valid": false
         }
       ]
+    },
+    {
+      "name": "human_id_command",
+      "classes": [
+        {
+          "name": "段 1 つ",
+          "valid": true
+        },
+        {
+          "name": "段を 2 つ以上並べる",
+          "valid": true
+        },
+        {
+          "name": "args を省くか null にした段",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "空の command",
+          "valid": false
+        },
+        {
+          "name": "段の列でない値",
+          "valid": false
+        },
+        {
+          "name": "列でない args",
+          "valid": false
+        },
+        {
+          "name": "段に定めていないキー（type を含む）",
+          "valid": false
+        }
+      ]
     }
   ]
 }
