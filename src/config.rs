@@ -1216,7 +1216,7 @@ test_categories: [general]
             + "sections:\n  design:\n    - {value: scope, heading: Scope}\n"
             + "term_languages: [ja]\nstale_after_days: {solution: 90}\n"
             + "propagating_relations: [specified_by]\n"
-            + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n"
+            + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n  - {command: sort, args: ~}\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1251,6 +1251,10 @@ test_categories: [general]
                 },
                 CommandStage {
                     command: "cat".to_string(),
+                    args: Vec::new(),
+                },
+                CommandStage {
+                    command: "sort".to_string(),
                     args: Vec::new(),
                 },
             ]
@@ -1560,8 +1564,8 @@ test_categories: [general]
                 "propagating_relations has the built-in relation `refines`",
             ),
             (
-                with("human_id_command: [{command: ''}]\n"),
-                "human_id_command[0].command is empty",
+                with("human_id_command: [{command: gh}, {command: ''}]\n"),
+                "human_id_command[1].command is empty",
             ),
         ] {
             assert_invalid(parse(&text), needle);
