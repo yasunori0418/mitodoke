@@ -6,6 +6,13 @@ use std::path::{Path, PathBuf};
 use crate::frontmatter::{self, Frontmatter};
 use crate::sara::{self, Doc, DocGraph, Finding, GraphError, ModelError, Skipped};
 
+/// 読み飛ばしたファイルがあるので、グラフを読むサブコマンドを始めない。`skipped` は読み飛ばしのすべてである。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("cannot read {} files under the scan root", skipped.len())]
+pub struct UnreadableError {
+    pub skipped: Vec<Skipped>,
+}
+
 /// 1 つの読み込みの結果。
 #[derive(Debug)]
 pub struct Loaded {
@@ -41,7 +48,7 @@ impl Skipped {
 /// 読み込みの誤り。
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
-    /// モデルを読めない、または install に失敗した。
+    /// モデルを解釈できない、または install に失敗した。
     #[error(transparent)]
     Model(#[from] ModelError),
     /// 検証が、指摘でない sara-core の誤りを返した。
@@ -49,10 +56,22 @@ pub enum LoadError {
     Internal(#[from] GraphError),
 }
 
-/// モデルを install してから、走査の根の列を読み込む。
-pub fn load(model: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
-    sara::install_model(model)?;
+/// 文字列のモデルを install してから、走査の根の列を読み込む。`source` は誤りの文で名指すパスである。
+pub fn load(model_yaml: &str, source: &Path, roots: &[PathBuf]) -> Result<Loaded, LoadError> {
+    sara::install_model_str(model_yaml, source)?;
     load_installed(roots)
+}
+
+/// 読み飛ばしが 1 つも無ければ読み込みの結果をそのまま返し、あれば読み飛ばしのすべてを誤りにする。
+/// `check` のほかのグラフを読むサブコマンドは、読み込みの直後にこれを通す。
+pub fn readable(loaded: Loaded) -> Result<Loaded, UnreadableError> {
+    if loaded.skipped.is_empty() {
+        Ok(loaded)
+    } else {
+        Err(UnreadableError {
+            skipped: loaded.skipped,
+        })
+    }
 }
 
 /// install 済みのモデルで、走査・frontmatter の読み取り・検証を順に行う。
@@ -313,24 +332,44 @@ mod tests {
     }
 
     #[test]
-    fn load_reports_unreadable_model() {
-        let dir = tempfile::tempdir().unwrap();
+    fn readable_passes_load_without_skips() {
+        let dir = write_files(&[("req.md", REQ_001)]);
 
-        let result = load(&dir.path().join("missing.yaml"), &[]);
+        let result = readable(load_dir(&dir));
 
-        assert!(
-            matches!(result, Err(LoadError::Model(ModelError::Read { .. }))),
-            "{result:?}"
-        );
+        let ids: Vec<_> = result
+            .unwrap()
+            .docs
+            .iter()
+            .map(|d| d.doc.id.clone())
+            .collect();
+        assert_eq!(ids, ["REQ-001"]);
+    }
+
+    #[test]
+    fn readable_reports_every_skipped_file() {
+        let unknown = "---\nid: \"REQ-002\"\ntype: nosuch\nname: \"型が不明\"\n---\n";
+        let unclosed = "---\nid: \"REQ-003\"\ntype: requirement\nname: \"閉じが無い\"\n";
+        let dir = write_files(&[
+            ("req.md", REQ_001),
+            ("unknown-type.md", unknown),
+            ("unclosed.md", unclosed),
+        ]);
+        let loaded = load_dir(&dir);
+        let skipped = loaded.skipped.clone();
+
+        let error = readable(loaded).unwrap_err();
+
+        assert_eq!(error.skipped, skipped);
+        assert_eq!(error.skipped.len(), 2, "{:?}", error.skipped);
+        assert_eq!(error.to_string(), "cannot read 2 files under the scan root");
     }
 
     #[test]
     fn load_reports_invalid_model() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("model.yaml");
-        fs::write(&path, "item_types: [\n").unwrap();
+        let path = Path::new("/work/mitodoke.yaml");
 
-        let result = load(&path, &[]);
+        let result = load("item_types: [\n", path, &[]);
 
         assert!(
             matches!(result, Err(LoadError::Model(ModelError::Invalid { .. }))),
@@ -342,7 +381,7 @@ mod tests {
     fn load_reports_second_install_as_install_failure() {
         let path = install_test_model();
 
-        let result = load(path, &[]);
+        let result = load("item_types: []\nrelations: []\n", path, &[]);
 
         assert!(
             matches!(

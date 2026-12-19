@@ -19,14 +19,7 @@ use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items
 /// モデルの install の誤り。
 #[derive(Debug, thiserror::Error)]
 pub enum ModelError {
-    /// モデルのファイルを読めない。
-    #[error("cannot read the model file {}: {source}", path.display())]
-    Read {
-        path: PathBuf,
-        #[source]
-        source: io::Error,
-    },
-    /// 読んだ内容をモデルとして解釈できない。
+    /// 文字列をモデルとして解釈できない。
     #[error("{message}")]
     Invalid { message: String },
     /// install に失敗した。同じプロセスでの 2 度目の install を含む。
@@ -65,15 +58,6 @@ pub struct Scan {
     pub docs: Vec<Doc>,
     pub skipped: Vec<Skipped>,
     items: Vec<Item>,
-}
-
-/// モデルを読んで install する。1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
-pub fn install_model(path: &Path) -> Result<(), ModelError> {
-    let yaml = std::fs::read_to_string(path).map_err(|source| ModelError::Read {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    install_model_str(&yaml, path)
 }
 
 /// 文字列のモデルを解釈して install する。`source` は誤りの文で名指すパスである。
@@ -585,34 +569,20 @@ mod tests {
     fn second_install_model_returns_error() {
         let path = install_test_model();
 
-        let result = install_model(path);
+        let result = install_model_str("item_types: []\nrelations: []\n", path);
 
         assert!(
-            matches!(result, Err(ModelError::InstallFailed { .. })),
+            matches!(&result, Err(ModelError::InstallFailed { path: p }) if p == path),
             "{result:?}"
         );
     }
 
     #[test]
-    fn install_model_reports_unreadable_model() {
-        let dir = tempfile::tempdir().unwrap();
-
-        let result = install_model(&dir.path().join("missing.yaml"));
+    fn install_model_str_reports_invalid_model() {
+        let result = install_model_str("item_types: [\n", Path::new("/work/mitodoke.yaml"));
 
         assert!(
-            matches!(&result, Err(ModelError::Read { source, .. }) if source.kind() == io::ErrorKind::NotFound),
-            "{result:?}"
-        );
-    }
-
-    #[test]
-    fn install_model_reports_invalid_model() {
-        let dir = write_files(&[("model.yaml", "item_types: [\n")]);
-
-        let result = install_model(&dir.path().join("model.yaml"));
-
-        assert!(
-            matches!(result, Err(ModelError::Invalid { .. })),
+            matches!(&result, Err(ModelError::Invalid { message }) if message.contains("/work/mitodoke.yaml")),
             "{result:?}"
         );
     }
