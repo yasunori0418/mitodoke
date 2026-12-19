@@ -10,6 +10,7 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
 use crate::config::{self, ConfigError};
 use crate::generate::GenerateError;
+use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
 use crate::load::{LoadError, UnreadableError};
 use crate::model::{self, ModelCommandError};
@@ -42,6 +43,7 @@ struct Args {
 enum Command {
     Init(InitArgs),
     Model(ModelArgs),
+    Index(IndexArgs),
 }
 
 /// Create the initial config file
@@ -52,6 +54,14 @@ struct InitArgs;
 #[derive(Debug, SubcommandArgs)]
 struct ModelArgs {
     /// Report files that differ from the generated content without writing them
+    #[usage(long)]
+    check: bool,
+}
+
+/// Generate the index.md files from the config file and the items
+#[derive(Debug, SubcommandArgs)]
+struct IndexArgs {
+    /// Report index.md files that differ from the generated content without writing them
     #[usage(long)]
     check: bool,
 }
@@ -111,7 +121,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         Command::Init(InitArgs) => (
             "init",
             CommandKind::Writes,
-            init::run(working_dir, args.config.as_deref()).map_err(RunError::from),
+            init::run(working_dir, args.config.as_deref()).map_err(|e| vec![e.into()]),
         ),
         Command::Model(model_args) => {
             let kind = if model_args.check {
@@ -120,15 +130,32 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 CommandKind::Writes
             };
             let result = config::locate(working_dir, args.config.as_deref())
-                .map_err(RunError::from)
+                .map_err(|e| vec![e.into()])
                 .and_then(|file| {
                     let result = model::run(&file, model_args.check);
-                    if config_was_read(&result) {
+                    if model_read_config(&result) {
                         info.config_file = Some(file.path.clone());
                     }
-                    result.map_err(RunError::from)
+                    result.map_err(|e| vec![e.into()])
                 });
             ("model", kind, result)
+        }
+        Command::Index(index_args) => {
+            let kind = if index_args.check {
+                CommandKind::WritesChecked
+            } else {
+                CommandKind::Writes
+            };
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(|e| vec![e.into()])
+                .and_then(|file| {
+                    let result = index::run(&file, index_args.check);
+                    if index_read_config(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(Vec::from)
+                });
+            ("index", kind, result)
         }
     };
     let (started, offset) = clock;
@@ -144,21 +171,30 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
 }
 
 /// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
-fn config_was_read<T>(result: &Result<T, ModelCommandError>) -> bool {
+fn generate_read_config(error: &GenerateError) -> bool {
+    match error {
+        GenerateError::Config(ConfigError::NotFound { .. } | ConfigError::Read { .. }) => false,
+        GenerateError::Config(ConfigError::Invalid { .. } | ConfigError::AltersBuiltin { .. })
+        | GenerateError::Custom { .. } => true,
+    }
+}
+
+fn model_read_config<T>(result: &Result<T, ModelCommandError>) -> bool {
     match result {
-        Err(ModelCommandError::Generate(GenerateError::Config(
-            ConfigError::NotFound { .. } | ConfigError::Read { .. },
-        ))) => false,
+        Err(ModelCommandError::Generate(error)) => generate_read_config(error),
+        Ok(_) | Err(ModelCommandError::Read { .. } | ModelCommandError::Write { .. }) => true,
+    }
+}
+
+fn index_read_config<T>(result: &Result<T, IndexError>) -> bool {
+    match result {
+        Err(IndexError::Generate(error)) => generate_read_config(error),
         Ok(_)
         | Err(
-            ModelCommandError::Generate(
-                GenerateError::Config(
-                    ConfigError::Invalid { .. } | ConfigError::AltersBuiltin { .. },
-                )
-                | GenerateError::Custom { .. },
-            )
-            | ModelCommandError::Read { .. }
-            | ModelCommandError::Write { .. },
+            IndexError::Load(_)
+            | IndexError::Unreadable(_)
+            | IndexError::Read { .. }
+            | IndexError::Write { .. },
         ) => true,
     }
 }
@@ -167,7 +203,7 @@ fn config_was_read<T>(result: &Result<T, ModelCommandError>) -> bool {
 fn output_of(
     run: &Run,
     kind: CommandKind,
-    result: Result<Vec<ResultItem>, RunError>,
+    result: Result<Vec<ResultItem>, Vec<RunError>>,
     json: bool,
 ) -> Output {
     match result {
@@ -183,17 +219,17 @@ fn output_of(
                 exit_code: report.exit_code(),
             }
         }
-        Err(error) if json => {
-            let report = outturn::error_report(run, Some(kind), vec![error]);
+        Err(errors) if json => {
+            let report = outturn::error_report(run, Some(kind), errors);
             Output {
                 stdout: report.to_json(),
                 stderr: String::new(),
                 exit_code: report.exit_code(),
             }
         }
-        Err(error) => Output {
+        Err(errors) => Output {
             stdout: String::new(),
-            stderr: outturn::diagnostic_text(&[error]),
+            stderr: outturn::diagnostic_text(&errors),
             exit_code: 2,
         },
     }
@@ -307,6 +343,24 @@ impl From<LoadError> for RunError {
     }
 }
 
+/// index の誤り。読み飛ばしはファイルごとの誤りにし、ほかは 1 つの誤りにする。
+impl From<IndexError> for Vec<RunError> {
+    fn from(error: IndexError) -> Self {
+        match error {
+            IndexError::Generate(error) => vec![error.into()],
+            IndexError::Load(error) => vec![error.into()],
+            IndexError::Unreadable(error) => error.into(),
+            IndexError::Read { ref source, .. } | IndexError::Write { ref source, .. } => {
+                vec![RunError {
+                    code: code_of_io(source.kind()),
+                    message: error.to_string(),
+                    detail: Vec::new(),
+                }]
+            }
+        }
+    }
+}
+
 /// 読み飛ばしを、ファイルごとの `E_INPUT` の誤りにする。文はファイルの絶対パスと読み飛ばしの理由を持つ。
 impl From<UnreadableError> for Vec<RunError> {
     fn from(error: UnreadableError) -> Self {
@@ -338,6 +392,37 @@ mod tests {
         assert_eq!(error.code, CommonCode::NotFound);
         assert!(error.message.contains("/work/mitodoke.yaml"), "{error:?}");
         assert!(error.detail.is_empty());
+    }
+
+    #[test]
+    fn index_errors_map_skips_per_file_and_io_by_kind() {
+        let skipped = Vec::<RunError>::from(IndexError::Unreadable(UnreadableError {
+            skipped: vec![Skipped {
+                path: PathBuf::from("/work/docs/a.md"),
+                reason: "x".to_string(),
+            }],
+        }));
+        let write = Vec::<RunError>::from(IndexError::Write {
+            path: PathBuf::from("/work/docs/index.md"),
+            source: io::Error::from(io::ErrorKind::PermissionDenied),
+        });
+        let config = Vec::<RunError>::from(IndexError::Generate(GenerateError::Config(
+            ConfigError::NotFound {
+                path: PathBuf::from("/work/mitodoke.yaml"),
+            },
+        )));
+
+        assert_eq!(skipped.len(), 1);
+        assert_eq!(skipped[0].code, CommonCode::Input);
+        assert_eq!(write.len(), 1);
+        assert_eq!(write[0].code, CommonCode::Permission);
+        assert!(
+            write[0]
+                .message
+                .starts_with("cannot write /work/docs/index.md: "),
+            "{write:?}"
+        );
+        assert_eq!(config[0].code, CommonCode::NotFound);
     }
 
     #[test]
