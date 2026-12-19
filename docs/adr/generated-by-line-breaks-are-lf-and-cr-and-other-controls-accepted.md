@@ -16,7 +16,7 @@ references:
   - "ADR-2ef9fd58-2f13-4af7-9175-f17697f8cb2f"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:42:12+09:00"
+  at: "2026-12-19T13:03:27+09:00"
 ---
 # generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く
 
