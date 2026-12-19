@@ -1006,6 +1006,9 @@ mod tests {
             assert_eq!(resolve_type(name).as_deref(), Some("requirement"), "{name}");
         }
         assert_eq!(resolve_type("dsg").as_deref(), Some("design"));
+        for name in ["use_case", "use-case", "uc"] {
+            assert_eq!(resolve_type(name).as_deref(), Some("use_case"), "{name}");
+        }
         for name in ["REQ", "Requirement", "requirements", "nosuch", ""] {
             assert_eq!(resolve_type(name), None, "{name}");
         }

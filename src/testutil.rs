@@ -20,7 +20,9 @@ const TEST_MODEL: &str = r#"item_types:
         display_name: Specification
         field_type: text
         required: false
-    allowed_targets: []
+    allowed_targets:
+      - relation: is_satisfied_by
+        targets: [design]
   - id: design
     display_name: Design
     prefix: DSG
@@ -44,6 +46,13 @@ const TEST_MODEL: &str = r#"item_types:
         display_name: Aliases
         field_type: !list text
         required: false
+    allowed_targets: []
+  - id: use_case
+    display_name: Use case
+    prefix: UC
+    id_format: '{prefix}-{seq:03}'
+    parent_types: []
+    fields: []
     allowed_targets: []
 relations:
   - id: satisfies
