@@ -4,7 +4,7 @@ type: adr
 name: "設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする"
 description: "mitodoke.yaml は設定の入力ごとにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにし、独自の定義は custom の下に sara の model.yaml と同じ書き方で置く。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-30"
     resource: "https://github.com/yasunori0418/mitodoke/issues/30"
@@ -15,14 +15,21 @@ references:
   - "ADR-4588def6-00c5-49cc-a923-bdd2098c8aa4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-19T13:03:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:12+09:00"
 ---
 # 設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする
 
-- ステータス: stable
+> **廃止（2026-12-19）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 設定の入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](config-top-level-nine-keys-per-input-in-snake-case.md)
+> - 置くキーは 8 つ → 人の識別子を取るコマンドの `human_id_command` を加えた 9 つに変えて [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](config-top-level-nine-keys-per-input-in-snake-case.md)
+> - `custom` の中は sara の model.yaml と同じ書き方で、`item_types` と `relations` を持つ → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](config-top-level-nine-keys-per-input-in-snake-case.md)
+> - あとから加える入力も、同じ規則でトップレベルのキーにする → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](config-top-level-nine-keys-per-input-in-snake-case.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-15
 - 関連: [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](config-notation-follows-embedded-sara-core.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
