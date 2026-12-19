@@ -6,6 +6,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use sara_core::error::SaraError;
+use sara_core::generator::{self, TemplateOverride};
 use sara_core::graph::{
     KnowledgeGraph, KnowledgeGraphBuilder, TraversalOptions, TraversalResult, traverse_downstream,
     traverse_upstream,
@@ -13,7 +14,7 @@ use sara_core::graph::{
 use sara_core::model::{Item, ItemId, ItemType};
 use sara_core::parser::{self, FrontmatterEdit};
 use sara_core::repository::parse_repositories;
-use sara_core::schema::{self, Schema};
+use sara_core::schema::{self, RelationDirection, Schema};
 use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items};
 
 /// モデルの install の誤り。
@@ -74,6 +75,96 @@ pub fn install_model_str(yaml: &str, source: &Path) -> Result<(), ModelError> {
 /// 文書の frontmatter の後ろの本文を返す。frontmatter が無いか閉じていなければ、文書のすべてを返す。
 pub fn body(content: &str) -> String {
     parser::extract_body(content)
+}
+
+/// install したモデルの型 1 つの定義のうち、起票が要る値。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeSchema {
+    pub id: String,
+    /// モデルが宣言した順のフィールド。
+    pub fields: Vec<FieldSchema>,
+    /// 型が起票で張れる relation の id。下流の向きの relation は含まない。
+    pub relations: Vec<String>,
+}
+
+/// フィールド 1 つの定義。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldSchema {
+    pub name: String,
+    pub required: bool,
+    pub kind: FieldKind,
+    /// 値を渡さなかったときの仮の値。
+    pub placeholder: Option<String>,
+}
+
+/// フィールドの値の種類。列は要素の種類を持つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FieldKind {
+    Text,
+    Date,
+    ItemRef,
+    Enum(Vec<String>),
+    List(Box<FieldKind>),
+}
+
+/// install したモデルから型の定義を返す。モデルに無い型なら `None` を返す。
+/// install より前に呼ぶと sara-core の組み込みのモデルが固定され、以後の install が失敗するので、読み込みの後にだけ呼ぶ。
+pub fn type_schema(type_id: &str) -> Option<TypeSchema> {
+    let def = schema::active().item_type(type_id)?;
+    Some(TypeSchema {
+        id: def.id.clone(),
+        fields: def
+            .fields
+            .iter()
+            .map(|f| FieldSchema {
+                name: f.name.clone(),
+                required: f.required,
+                kind: field_kind(&f.field_type),
+                placeholder: f.placeholder.clone(),
+            })
+            .collect(),
+        relations: def
+            .allowed_targets
+            .iter()
+            .filter(|t| {
+                schema::active()
+                    .relation(&t.relation)
+                    .is_some_and(|r| r.direction != RelationDirection::Downstream)
+            })
+            .map(|t| t.relation.clone())
+            .collect(),
+    })
+}
+
+fn field_kind(field_type: &schema::FieldType) -> FieldKind {
+    match field_type {
+        schema::FieldType::Text => FieldKind::Text,
+        schema::FieldType::Date => FieldKind::Date,
+        schema::FieldType::ItemRef => FieldKind::ItemRef,
+        schema::FieldType::Enum { values } => FieldKind::Enum(values.clone()),
+        schema::FieldType::List(inner) => FieldKind::List(Box::new(field_kind(inner))),
+    }
+}
+
+/// 型の名前を、install したモデルの型の id に解く。id、id の `_` を `-` にした綴り、接頭辞の小文字の順に探す。
+/// 解けなければ `None` を返す。読み込みの後にだけ呼ぶ。
+pub fn resolve_type(name: &str) -> Option<String> {
+    let types = ItemType::all();
+    let by_id = types
+        .iter()
+        .find(|t| t.as_str() == name || t.as_str().replace('_', "-") == name);
+    by_id
+        .or_else(|| {
+            types
+                .iter()
+                .find(|t| !t.prefix().is_empty() && t.prefix().to_lowercase() == name)
+        })
+        .map(|t| t.as_str().to_string())
+}
+
+/// 値が sara-core の item の ID の形（英数字・`-`・`_`）か。
+pub fn is_item_id(value: &str) -> bool {
+    ItemId::new(value).is_ok()
 }
 
 /// 文字列のモデルを sara-core が読めないか、矛盾を持つ。文は sara-core の理由だけで、パスを持たない。
@@ -474,6 +565,24 @@ pub fn init_item(item: &NewItem, graph: Option<&DocGraph>) -> Result<Created, In
     })
 }
 
+/// 型の文書の雛形が既に install されている。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("the document template of {type_id} is already installed")]
+pub struct TemplateInstalledError {
+    pub type_id: String,
+}
+
+/// 型の文書の雛形（Tera の文字列）を install する。1 つのプロセスで 1 度だけ、最初の起票より前に呼ぶ。
+pub fn install_template(type_id: &str, source: String) -> Result<(), TemplateInstalledError> {
+    generator::install_overrides(vec![TemplateOverride {
+        type_id: type_id.to_string(),
+        source,
+    }])
+    .map_err(|_| TemplateInstalledError {
+        type_id: type_id.to_string(),
+    })
+}
+
 /// frontmatter の変更 1 つ。`entry` は `key:` の行と値の行を改行で区切った文字列。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Edit {
@@ -854,6 +963,56 @@ mod tests {
             Vec::<String>::new()
         );
         assert!(graph.upstream("REQ-999", None).is_none());
+    }
+
+    #[test]
+    fn type_schema_returns_fields_in_model_order_and_relations() {
+        install_test_model();
+
+        let requirement = type_schema("requirement").unwrap();
+        let design = type_schema("design").unwrap();
+
+        assert_eq!(
+            requirement.fields,
+            [
+                FieldSchema {
+                    name: "status".to_string(),
+                    required: false,
+                    kind: FieldKind::Enum(vec![
+                        "draft".to_string(),
+                        "stable".to_string(),
+                        "deprecated".to_string()
+                    ]),
+                    placeholder: None,
+                },
+                FieldSchema {
+                    name: "specification".to_string(),
+                    required: false,
+                    kind: FieldKind::Text,
+                    placeholder: None,
+                },
+            ]
+        );
+        assert!(requirement.relations.is_empty());
+        assert_eq!(design.relations, ["satisfies"]);
+        assert_eq!(type_schema("nosuch"), None);
+    }
+
+    #[test]
+    fn resolve_type_takes_the_id_the_hyphenated_id_and_the_lowercase_prefix() {
+        install_test_model();
+
+        for name in ["requirement", "req"] {
+            assert_eq!(resolve_type(name).as_deref(), Some("requirement"), "{name}");
+        }
+        assert_eq!(resolve_type("dsg").as_deref(), Some("design"));
+        for name in ["REQ", "Requirement", "requirements", "nosuch", ""] {
+            assert_eq!(resolve_type(name), None, "{name}");
+        }
+        assert!(is_item_id("REQ-1_a"));
+        for value in ["", "a b", "a\"b", "{% x"] {
+            assert!(!is_item_id(value), "{value}");
+        }
     }
 
     #[test]
