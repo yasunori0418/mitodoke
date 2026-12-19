@@ -84,6 +84,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 | `index` と `model` の `--check` | 差分のあるファイルを `failed` の item にし、差分があれば exit 1 で終える | `true` | 書くはずだった変更を並べる |
 | 読むだけの `check`・`gap`・`fresh`・`matrix`・`export` | `check`・`gap`・`fresh` は「item と警告の表し方」のとおりにする | `true` | 出さない |
 
+`new` の成功の結果は、採番した ID を `result.info` のキー `id` に置く。`--json` の無い成功は、汎用の text 出力でなく、
+`id: <ID>` と `file: <パス>` の 2 行をこの順に出す。
+
 `label` はすべての item に付ける。文書を表す item の `label` は、文書の `name` にする。文書の ID を持たない item（読み飛ばされたファイル、書いたファイル）の `key` と `label` は、
 設定ファイルのあるディレクトリからの相対パスにする。
 

@@ -61,7 +61,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。例外は、原因のファイルの
 パスを自分で持たない誤りの型である。
 
-- 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError` の 5 つである。
+- 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
+  `NewError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
@@ -99,6 +100,14 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `ModelCommandError::Read`・`Write`（生成物を読めない・書けない） | `io::ErrorKind` から選ぶ |
 | `TemplateError::Exists`（書く先にすでにある） | `E_PRECONDITION` |
 | `TemplateError::Write`（雛形を書けない） | `io::ErrorKind` から選ぶ |
+| `HumanIdError::NotConfigured`（設定に識別子のコマンドが無い）・`Output`（出力を拒んだ） | `E_PRECONDITION` |
+| `HumanIdError::Run`（段を起動できない）・`Failed`（段が 0 でない exit code かシグナルで終わった） | `E_IO` |
+| `NewError::Rejected`（`new` が自分の規則で拒んだ起票と、sara-core の起票が拒んだ ID・既にある出力先） | `E_PRECONDITION` |
+| `NewError::Write`（item のファイルかディレクトリを書けない） | `io::ErrorKind` から選ぶ |
+| `NewError::Template`（雛形の 2 度目の差し替え。1 回の実行では起きない） | `E_INTERNAL` |
+| `NewError::Generate`・`Load`・`HumanId` | 入れ子の誤りの写しのとおり |
+| `NewError::Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
+| `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典
 
@@ -112,3 +121,4 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [誤りの型の名前を Error で終える](../adr/error-type-names-end-with-error.md)
 - [誤りの型は、返す関数と同じモジュールに置く](../adr/error-types-placed-with-returning-function.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
+- [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](../adr/new-own-rejections-coded-as-precondition.md)
