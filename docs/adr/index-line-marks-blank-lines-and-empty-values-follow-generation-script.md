@@ -18,7 +18,7 @@ references:
   - "ADR-affbedf9-d769-4554-ae5f-86cbf732bb39"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:03:34+09:00"
+  at: "2026-12-19T16:24:21+09:00"
 ---
 # index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる
 

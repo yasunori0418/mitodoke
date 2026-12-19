@@ -21,7 +21,7 @@ references:
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:03:34+09:00"
+  at: "2026-12-19T16:24:21+09:00"
 ---
 # 走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする
 

@@ -10,7 +10,7 @@ mitigates:
   - "RISK-ee97fa9f-4bf7-453f-8167-a97062282a62"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:10+09:00"
+  at: "2026-12-19T16:24:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:25+09:00"
