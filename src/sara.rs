@@ -1,6 +1,6 @@
 //! sara-core を呼ぶ唯一のモジュール。sara-core の型をこのモジュールの外へ出さず、mitodoke の型へ写して渡す。
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -46,6 +46,8 @@ pub struct Doc {
     /// 走査の根からの相対パス。
     pub path: PathBuf,
     pub status: Option<String>,
+    /// モデルが型に宣言したフィールドのうち、値が 1 つの文字列のもの（text・enum・date）。キーはフィールドの名前。
+    pub fields: BTreeMap<String, String>,
     /// relation の id と先の ID の組。
     pub relations: Vec<(String, String)>,
 }
@@ -154,6 +156,17 @@ fn doc_of(item: &Item) -> Doc {
         root: item.source.repository.clone(),
         path: item.source.file_path.clone(),
         status,
+        fields: item
+            .attributes
+            .iter()
+            .filter_map(|(name, value)| {
+                let text = value
+                    .as_text()
+                    .or_else(|| value.as_enum())
+                    .or_else(|| value.as_date())?;
+                Some((name.clone(), text.clone()))
+            })
+            .collect(),
         relations: item
             .relationships
             .iter()
@@ -601,6 +614,27 @@ mod tests {
         assert!(
             matches!(result, Err(ModelError::Invalid { .. })),
             "{result:?}"
+        );
+    }
+
+    #[test]
+    fn scan_maps_single_valued_fields() {
+        let req = REQ_001.replace("status: stable", "status: stable\nspecification: \"仕様\"");
+        let dir = write_files(&[("req.md", &req), ("dsg.md", DSG_001)]);
+
+        let mut docs = scan_dir(&dir).docs;
+        docs.sort_by(|a, b| a.id.cmp(&b.id));
+
+        let fields: Vec<_> = docs.iter().map(|d| d.fields.clone()).collect();
+        assert_eq!(
+            fields,
+            [
+                BTreeMap::new(),
+                BTreeMap::from([
+                    ("specification".to_string(), "仕様".to_string()),
+                    ("status".to_string(), "stable".to_string()),
+                ]),
+            ]
         );
     }
 
