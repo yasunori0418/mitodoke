@@ -691,7 +691,7 @@ mod tests {
         let config = config();
         let docs = [
             doc("test_case", "b.md", &[("status", "deprecated")]),
-            doc("test_condition", "c.md", &[("status", "deprecated")]),
+            doc("test_condition", "B.md", &[("status", "deprecated")]),
             doc("test_condition", "a.md", &[]),
         ];
         let placed: Vec<_> = placed(&docs, Path::new("/p/docs"), &builtin::FIXED_LOCATION_TYPES);
@@ -700,7 +700,7 @@ mod tests {
 
         assert_eq!(
             body,
-            "## Test conditions (`test_condition`)\n\n* [name a.md](./a.md)\n\n## Test cases (`test_case`)\n\n## Inactive items (`deprecated`)\n\n* [name b.md](./b.md)\n* [name c.md](./c.md)"
+            "## Test conditions (`test_condition`)\n\n* [name a.md](./a.md)\n\n## Test cases (`test_case`)\n\n## Inactive items (`deprecated`)\n\n* [name B.md](./B.md)\n* [name b.md](./b.md)"
         );
     }
 

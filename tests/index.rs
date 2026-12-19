@@ -587,16 +587,47 @@ fn text_output_and_diagnostics_stay_english_under_other_locales() {
 }
 
 #[test]
-fn config_in_parent_directory_is_not_read() {
+fn missing_config_exits_two_and_parent_config_is_not_read() {
     let dir = fixture("index");
     let sub = dir.path().join("docs");
 
-    let run = mitodoke(&sub, &["--json", "index"]);
+    for args in [
+        &["--json", "index"][..],
+        &["--json", "index", "--check"],
+        &["--json", "--config", "other.yaml", "index"],
+    ] {
+        let run = mitodoke(&sub, args);
 
-    assert_eq!(run.code, Some(2), "{run:?}");
-    let v = envelope(&run);
-    assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
-    assert!(v["info"].get("configFile").is_none(), "{v}");
+        assert_eq!(run.code, Some(2), "{args:?}: {run:?}");
+        let v = envelope(&run);
+        assert_eq!(v["errors"][0]["code"], "E_NOTFOUND", "{args:?}");
+        assert!(v.get("info").is_none(), "{args:?}: {v}");
+        assert_eq!(index_files(dir.path()), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn unreadable_config_is_not_recorded_but_invalid_config_is() {
+    let dir = fixture("index");
+    let config = dir.path().join("mitodoke.yaml");
+
+    fs::set_permissions(&config, Permissions::from_mode(0o000)).unwrap();
+    let unreadable = mitodoke(dir.path(), &["--json", "index"]);
+    fs::set_permissions(&config, Permissions::from_mode(0o644)).unwrap();
+    fs::write(&config, "unknown: 1\n").unwrap();
+    let invalid = mitodoke(dir.path(), &["--json", "index"]);
+
+    assert_eq!(unreadable.code, Some(2), "{unreadable:?}");
+    let v = envelope(&unreadable);
+    assert_eq!(v["errors"][0]["code"], "E_PERMISSION");
+    assert!(v.get("info").is_none(), "{v}");
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_only_error(
+        dir.path(),
+        &invalid,
+        "E_INPUT",
+        &format!("invalid config file {config}: "),
+    );
     assert_eq!(index_files(dir.path()), Vec::<String>::new());
 }
 
