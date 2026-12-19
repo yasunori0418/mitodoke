@@ -31,6 +31,7 @@ verified:
 - どちらも無いときは、端末からの実行に限り、設定に定義した `<id>` を取るコマンドの出力から `human:<id>` を作り、`generated.by` に書く
 - 人の識別子を作るときは、コマンドの出力に `mitodoke verify` と同じ規則を当てる。末尾の改行（末尾の CRLF は 1 つの改行とする）を 1 つ取り除いたあとの出力が空のとき、複数行のとき、`"`・`\`・改行を含むとき、取り除いたあとに CR が残るとき、またはコマンドが失敗したときは、出力を拒む
 - 出力を拒んだときは、起票せず、`info` に識別子を記録せず、exit code 2 で終わる
+- 設定に `<id>` を取るコマンドが無いときは、端末からの実行でも起票を拒む
 - どちらも無く、端末からの実行でないときは、起票を拒む
 - 端末からの実行は、標準入力と標準出力の両方が端末である実行を指す。`mitodoke verify` と同じ判定を使う。判定を外す環境変数は持たない
 - `generated.at` は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke verify` が書く形と同じにする
@@ -49,3 +50,4 @@ verified:
 - [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](../adr/generated-by-source-chosen-by-presence.md)
 - [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](../adr/id-command-output-rules-applied-to-new.md)
 - [new は generated の by と at の値を二重引用符で囲んで書く](../adr/generated-values-written-double-quoted.md)
+- [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](../adr/human-id-command-key-holds-stages-run-without-shell.md)

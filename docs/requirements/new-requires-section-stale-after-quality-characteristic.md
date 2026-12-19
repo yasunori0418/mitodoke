@@ -23,6 +23,7 @@ verified:
 - `risk` の起票で `--quality-characteristic` が無ければ、起票を拒む
 - `section` を持たない型では `--section` を、`solution` のほかの型では `--stale-after` を、`risk` のほかの型では
   `--quality-characteristic` を省いても、起票を拒まない
+- 上の 3 つのほかにも、モデルが必須にし、仮の値を持たないフィールド（設定で加えた独自のフィールドを含む）のオプションが無ければ、起票を拒む
 
 ## 出典
 
@@ -31,3 +32,4 @@ verified:
 - [index.md の節は 6 つの型で item の section から生成する](../adr/index-sections-in-six-types.md)
 - [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](../adr/solution-requires-stale-after-within-interval.md)
 - [risk に ISO/IEC 25010:2023 の品質特性を 1 つ必須で持たせる](../adr/risk-quality-characteristic.md)
+- [new は必須で仮の値を持たないフィールドを省いた起票を、1 つの規則で拒む](../adr/new-rejects-omitted-required-fields-without-placeholder.md)

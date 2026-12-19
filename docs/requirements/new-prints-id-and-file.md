@@ -2,7 +2,7 @@
 id: "REQ-dde5eee8-1d60-4c78-a6de-e7aaf000e6c6"
 type: requirement
 name: "new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す"
-description: "new は ID を型の接頭辞と UUIDv4 で採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行で出す。"
+description: "new は ID を型の ID の書式に従って採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行でこの順に出す。"
 section: commands
 status: stable
 derives_from:
@@ -18,14 +18,20 @@ verified:
 
 ## 仕様
 
-- `new` は、新しい item の ID を `<型の prefix>-<UUIDv4>` の形で採番する。`adr` も同じ形で採番し、連番を使わない
-- `--json` の無い実行では、起票に成功したときに、標準出力に `id: <ID>` と `file: <パス>` の 2 行を出す
-- `id:` の値は、書いた item の frontmatter の `id` と同じ値にする。`file:` の値は、書いたファイルの `<置き場所>/<slug>.md` にする
+- `new` は、新しい item の ID を型の ID の書式に従って採番する。組み込みの型は `<型の prefix>-<UUIDv4>` の形になる。`adr` も同じ形で採番し、連番を使わない
+- 連番の書式の型では、既存の item のうち、その型の書式に合う ID の最大の番号の次を採番する
+- `--` の後の `--id` で ID を指定したときは、採番せずにその ID を書く
+- 採番した ID と指定した ID のどちらでも、ほかのファイルが既に持つ ID なら、ほかの型の item のものでも起票を拒む
+- `--json` の無い実行では、起票に成功したときに、標準出力に `id: <ID>` と `file: <パス>` の 2 行をこの順に出す
+- `id:` の値は、書いた item の frontmatter の `id` と同じ値にする。`file:` の値は、書いたファイルの `<置き場所>/<slug>.md` にする。置き場所は、引数を畳んだ形の、設定ファイルのあるディレクトリからの相対パスにし、`--json` の結果に出すパスと同じ値にする
 
 ## 出典
 
 根拠の決定は次の ADR が持つ。
 
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)
+- [new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる](../adr/new-numbers-ids-by-type-id-format-with-existing-items-graph.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](../adr/copied-contract-tests-as-acceptance-with-listed-reinterpretations.md)
+- [new は引数の置き場所を畳んでから型の置き場所と要素ごとに比べ、畳んだ形を file: に出す](../adr/new-location-folded-and-matched-by-element.md)
+- [new は起票に成功したときの 2 行を id: → file: の順に固定する](../adr/new-prints-id-line-then-file-line.md)
