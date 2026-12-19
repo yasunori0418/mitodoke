@@ -20,7 +20,9 @@ verified:
 節に分ける型の item の `section` の値に設定が見出しを持たないとき、`index` が `index.md` を 1 本も書かずに
 exit code 2 で終わることを確かめる。[index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](../../requirements/index-md-shape.md) の「止まる条件」の節が定める。fixture には、見出しを持たない値の
 item のほかに、正しい値の item だけを持つ型も置き、その型の `index.md` も書かれないことを見る。診断にその
-item のパスと値が出ることも確かめ、診断の文言は確かめない。
+item のパスと値が出ることも確かめ、診断の文言は確かめない。`status` が `deprecated` の item でも同じく止まることを
+確かめる。見出しの無い値の item は読み込みの読み飛ばしになるので、診断には読み飛ばしたファイルがすべて、`E_INPUT` の
+誤りとして 1 つずつ出ることを確かめる。
 
 区分の一覧に無い `section` を持つ risk は読み飛ばしとして扱い、この test_condition の対象にしない。
 [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](../config-model/section-values-follow-test-categories.md)
