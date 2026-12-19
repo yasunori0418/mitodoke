@@ -30,6 +30,21 @@ const TEST_MODEL: &str = r#"item_types:
     allowed_targets:
       - relation: satisfies
         targets: [requirement, design]
+  - id: note
+    display_name: Note
+    prefix: NOTE
+    id_format: '{prefix}-{seq:03}'
+    parent_types: []
+    fields:
+      - name: due
+        display_name: Due
+        field_type: date
+        required: false
+      - name: aliases
+        display_name: Aliases
+        field_type: !list text
+        required: false
+    allowed_targets: []
 relations:
   - id: satisfies
     display_name: Satisfies
@@ -45,7 +60,7 @@ relations:
 
 static MODEL_PATH: OnceLock<PathBuf> = OnceLock::new();
 
-/// テスト用のモデルを一時ディレクトリに書き出して install し、そのパスを返す。
+/// テスト用のモデルを install し、誤りの文で名指すパスを返す。モデルは一時ディレクトリにも書き出す。
 /// 走査・検証・起票を呼ぶテストは、それより先にこれを呼ぶ。
 pub fn install_test_model() -> &'static Path {
     MODEL_PATH.get_or_init(|| {
@@ -54,7 +69,7 @@ pub fn install_test_model() -> &'static Path {
             .keep();
         let path = dir.join("model.yaml");
         std::fs::write(&path, TEST_MODEL).expect("モデルを書き出せる");
-        crate::sara::install_model(&path).expect("最初の install は成功する");
+        crate::sara::install_model_str(TEST_MODEL, &path).expect("最初の install は成功する");
         path
     })
 }

@@ -1,6 +1,6 @@
 //! sara-core を呼ぶ唯一のモジュール。sara-core の型をこのモジュールの外へ出さず、mitodoke の型へ写して渡す。
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -19,14 +19,7 @@ use sara_core::service::{self, InitOptions, InitService, TypeConfig, check_items
 /// モデルの install の誤り。
 #[derive(Debug, thiserror::Error)]
 pub enum ModelError {
-    /// モデルのファイルを読めない。
-    #[error("cannot read the model file {}: {source}", path.display())]
-    Read {
-        path: PathBuf,
-        #[source]
-        source: io::Error,
-    },
-    /// 読んだ内容をモデルとして解釈できない。
+    /// 文字列をモデルとして解釈できない。
     #[error("{message}")]
     Invalid { message: String },
     /// install に失敗した。同じプロセスでの 2 度目の install を含む。
@@ -46,6 +39,8 @@ pub struct Doc {
     /// 走査の根からの相対パス。
     pub path: PathBuf,
     pub status: Option<String>,
+    /// モデルが型に宣言したフィールドのうち、値が 1 つの文字列のもの（text・enum・date）。キーはフィールドの名前。
+    pub fields: BTreeMap<String, String>,
     /// relation の id と先の ID の組。
     pub relations: Vec<(String, String)>,
 }
@@ -63,15 +58,6 @@ pub struct Scan {
     pub docs: Vec<Doc>,
     pub skipped: Vec<Skipped>,
     items: Vec<Item>,
-}
-
-/// モデルを読んで install する。1 つのプロセスで 1 度だけ、走査より前に呼ぶ。
-pub fn install_model(path: &Path) -> Result<(), ModelError> {
-    let yaml = std::fs::read_to_string(path).map_err(|source| ModelError::Read {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    install_model_str(&yaml, path)
 }
 
 /// 文字列のモデルを解釈して install する。`source` は誤りの文で名指すパスである。
@@ -154,6 +140,17 @@ fn doc_of(item: &Item) -> Doc {
         root: item.source.repository.clone(),
         path: item.source.file_path.clone(),
         status,
+        fields: item
+            .attributes
+            .iter()
+            .filter_map(|(name, value)| {
+                let text = value
+                    .as_text()
+                    .or_else(|| value.as_enum())
+                    .or_else(|| value.as_date())?;
+                Some((name.clone(), text.clone()))
+            })
+            .collect(),
         relations: item
             .relationships
             .iter()
@@ -572,35 +569,44 @@ mod tests {
     fn second_install_model_returns_error() {
         let path = install_test_model();
 
-        let result = install_model(path);
+        let result = install_model_str("item_types: []\nrelations: []\n", path);
 
         assert!(
-            matches!(result, Err(ModelError::InstallFailed { .. })),
+            matches!(&result, Err(ModelError::InstallFailed { path: p }) if p == path),
             "{result:?}"
         );
     }
 
     #[test]
-    fn install_model_reports_unreadable_model() {
-        let dir = tempfile::tempdir().unwrap();
-
-        let result = install_model(&dir.path().join("missing.yaml"));
+    fn install_model_str_reports_invalid_model() {
+        let result = install_model_str("item_types: [\n", Path::new("/work/mitodoke.yaml"));
 
         assert!(
-            matches!(&result, Err(ModelError::Read { source, .. }) if source.kind() == io::ErrorKind::NotFound),
+            matches!(&result, Err(ModelError::Invalid { message }) if message.contains("/work/mitodoke.yaml")),
             "{result:?}"
         );
     }
 
     #[test]
-    fn install_model_reports_invalid_model() {
-        let dir = write_files(&[("model.yaml", "item_types: [\n")]);
+    fn scan_maps_single_valued_fields() {
+        let req = REQ_001.replace("status: stable", "status: stable\nspecification: \"仕様\"");
+        let note = "---\nid: \"NOTE-001\"\ntype: note\nname: \"メモ\"\ndue: \"2026-12-19\"\naliases: [\"別名\"]\n---\n";
+        let dir = write_files(&[("req.md", &req), ("dsg.md", DSG_001), ("note.md", note)]);
 
-        let result = install_model(&dir.path().join("model.yaml"));
+        let mut docs = scan_dir(&dir).docs;
+        docs.sort_by(|a, b| a.id.cmp(&b.id));
 
-        assert!(
-            matches!(result, Err(ModelError::Invalid { .. })),
-            "{result:?}"
+        let fields: Vec<_> = docs.iter().map(|d| d.fields.clone()).collect();
+        assert_eq!(
+            fields,
+            [
+                BTreeMap::new(),
+                BTreeMap::from([("due".to_string(), "2026-12-19".to_string())]),
+                BTreeMap::from([
+                    ("specification".to_string(), "仕様".to_string()),
+                    ("status".to_string(), "stable".to_string()),
+                ]),
+            ]
         );
     }
 
