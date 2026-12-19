@@ -231,7 +231,7 @@
 * [ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める](./id-placement-check-covers-all-type-prefixes-and-short-form.md) - ID の置き場所の検査は、モデルが持つすべての型の接頭辞の ID を拾い、フル ID は frontmatter の id と relation のリストの外で、8 文字の省略形は前後の文字と小文字の 16 進 8 桁で決まる形で違反にする。 (stable)
 * [散文のリンクの先の実在は check で検査せず、既存のリンクチェッカに任せる](./link-targets-not-inspected.md) - 散文の Markdown リンクの先が実在するかを mitodoke check で検査せず、relation の先の実在は sara の検査に、Markdown のリンク切れは既存のリンクチェッカに任せる。 (stable)
 * [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](./missing-generated-by-counted-as-okf-constraint.md) - check は generated.by が null の item とキーが欠けた item を、generated は by と at を持つという OKF に重ねる制約の違反として 1 件だけ数え、generated.by の空の値としては数えない。 (stable)
-* [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](./missing-scan-root-loaded-as-no-items.md) - グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず item の無い読み込みにし、new は最初の item を書き、index は置き場所のディレクトリを作って題だけの index.md を書く。 (stable)
+* [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](./missing-scan-root-loaded-as-no-items.md) - グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず item の無い読み込みにし、new は最初の item を書き、index は置き場所のディレクトリを作って item の無い index.md を書く。 (stable)
 * [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](./non-human-verified-accepted-not-counted-as-human.md) - verified に human: 以外の要素も受け付け、再確認待ちの基準時刻には数えるが、人の確認には数えない。 (stable)
 * [OKF のキーは型を問わず受け付け、OKF v0.2 の定義に従うかを検査する](./okf-keys-accepted-on-all-types.md) - OKF のキーをどの型の item でも受け付け、OKF v0.2 の定義に従っているかを構造の契約として検査する。 (stable)
 * [有効な risk を持たない品質特性は、モデルの enum の順に並べる](./quality-characteristics-without-risk-in-enum-order.md) - gap が報告する、有効な risk を持たない品質特性は、モデルの quality_characteristic の enum の順（ISO/IEC 25010:2023 の 9 つの品質特性の並び）に並べる。 (stable)
