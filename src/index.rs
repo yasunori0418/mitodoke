@@ -690,8 +690,8 @@ mod tests {
     fn category_shows_both_headings_and_merges_inactive_items() {
         let config = config();
         let docs = [
-            doc("test_case", "b.md", &[("status", "deprecated")]),
-            doc("test_condition", "B.md", &[("status", "deprecated")]),
+            doc("test_case", "B.md", &[("status", "deprecated")]),
+            doc("test_condition", "b.md", &[("status", "deprecated")]),
             doc("test_condition", "a.md", &[]),
         ];
         let placed: Vec<_> = placed(&docs, Path::new("/p/docs"), &builtin::FIXED_LOCATION_TYPES);
