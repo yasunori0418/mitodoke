@@ -313,6 +313,8 @@ fn json_result_lists_the_written_file_and_records_the_id_and_config() {
     assert_eq!(run.code, Some(0), "{run:?}");
     let v = envelope(&run);
     let result = &v["results"][0]["result"];
+    assert_eq!(v["results"].as_array().unwrap().len(), 1, "{v}");
+    assert_eq!(v["results"][0]["subject"]["name"], "documents");
     assert_eq!(v["command"], "new");
     assert_eq!(v["dryRun"], false);
     assert_eq!(
@@ -897,6 +899,7 @@ fn template_syntax_in_values_is_written_as_typed_and_reads_back() {
 #[test]
 fn slug_classes_and_existing_output_decide_the_file_name() {
     let dir = fixture(FIXTURE);
+    let mut expected = tree(dir.path());
     for slug in ["plain-1", "edge-", "index-of"] {
         let run = mitodoke(
             dir.path(),
@@ -904,10 +907,17 @@ fn slug_classes_and_existing_output_decide_the_file_name() {
         );
         assert_eq!(printed(&run).1, format!("docs/design/{slug}.md"));
     }
-    assert_eq!(
-        tree(&dir.path().join("docs/design")),
-        ["edge-.md", "index-of.md", "plain-1.md"].map(PathBuf::from)
+    expected.extend(
+        [
+            "docs/design",
+            "docs/design/edge-.md",
+            "docs/design/index-of.md",
+            "docs/design/plain-1.md",
+        ]
+        .map(PathBuf::from),
     );
+    expected.sort();
+    assert_eq!(tree(dir.path()), expected);
     for slug in ["", "a b", "a/b", "Upper", "under_score", "dot.md"] {
         assert_refused(
             dir.path(),
@@ -1138,43 +1148,65 @@ fn options_after_the_separator_are_refused_by_class() {
 #[test]
 fn argument_errors_before_the_separator_are_input_errors() {
     let dir = fixture(FIXTURE);
-    for args in [
-        &["new", "requirement", "a", "--", "-d", "x"][..],
-        &[
-            "new",
-            "requirement",
-            "a",
-            "docs/requirements",
-            "extra",
-            "--",
-            "-d",
-            "x",
-        ],
-        &[
-            "new",
-            "requirement",
-            "a",
-            "docs/requirements",
-            "--nope",
-            "--",
-            "-d",
-            "x",
-        ],
-        &["new", "requirement", "a", "docs/requirements", "-d", "x"],
-        &["new", "design", "-edge", "docs/design", "--", "-d", "x"],
-        &[
-            "new",
-            "requirement",
-            "a",
-            "docs/requirements",
-            "--by",
-            "a",
-            "--by",
-            "b",
-            "--",
-            "-d",
-            "x",
-        ],
+    for (args, cause) in [
+        (
+            &["new", "requirement", "a", "--", "-d", "x"][..],
+            "<location>",
+        ),
+        (
+            &[
+                "new",
+                "requirement",
+                "a",
+                "docs/requirements",
+                "extra",
+                "--",
+                "-d",
+                "x",
+            ],
+            "[-- options]",
+        ),
+        (
+            &[
+                "new",
+                "requirement",
+                "a",
+                "docs/requirements",
+                "--nope",
+                "--",
+                "-d",
+                "x",
+            ],
+            "'--nope'",
+        ),
+        (
+            &["new", "requirement", "a", "docs/requirements", "-d", "x"],
+            "'-d'",
+        ),
+        (
+            &["new", "design", "-edge", "docs/design", "--", "-d", "x"],
+            "'-edge'",
+        ),
+        (
+            &["new", "design", "a", "docs/design", "--by"],
+            "'--by <by>'",
+        ),
+        (
+            &[
+                "new",
+                "requirement",
+                "a",
+                "docs/requirements",
+                "--by",
+                "a",
+                "--by",
+                "b",
+                "--",
+                "-d",
+                "x",
+            ],
+            "--by is given more than once",
+        ),
     ] {
         let before = tree(dir.path());
         let text = mitodoke(dir.path(), args);
@@ -1187,7 +1219,11 @@ fn argument_errors_before_the_separator_are_input_errors() {
             text.stdout.is_empty() && text.stderr.starts_with("error: "),
             "{text:?}"
         );
-        assert_eq!(envelope(&json)["errors"][0]["code"], "E_INPUT", "{args:?}");
+        assert!(text.stderr.contains(cause), "{args:?}: {text:?}");
+        let v = envelope(&json);
+        assert_eq!(json.code, Some(2), "{args:?}");
+        assert_eq!(v["errors"][0]["code"], "E_INPUT", "{args:?}");
+        assert!(v["results"].as_array().unwrap().is_empty(), "{args:?}: {v}");
         assert_eq!(tree(dir.path()), before);
     }
     // `--` の後の --json はエンベロープを選ばない。
@@ -1700,27 +1736,30 @@ fn config_option_reads_the_location_from_the_config_directory() {
     assert_eq!(run.code, Some(0), "{run:?}");
     let v = envelope(&run);
     assert_eq!(v["info"]["configFile"], absolute(root.path(), CONFIG));
+    assert_eq!(
+        v["results"][0]["result"]["items"][0]["label"],
+        "docs/design/a.md"
+    );
     assert!(root.path().join("docs/design/a.md").is_file());
     assert!(tree(work.path()).is_empty());
-    let missing = mitodoke(
-        work.path(),
-        &[
+    for config in [&[][..], &["--config", "nosuch.yaml"]] {
+        let args = by(&[
             "--json",
             "new",
             "design",
             "a",
             "docs/design",
-            "--by",
-            "me",
             "--",
             "-d",
             "x",
-        ],
-    );
-    let v = envelope(&missing);
-    assert_eq!(missing.code, Some(2));
-    assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
-    assert!(v.get("info").is_none(), "{v}");
+        ]);
+        let missing = mitodoke(work.path(), &[config, &args].concat());
+        let v = envelope(&missing);
+        assert_eq!(missing.code, Some(2), "{config:?}");
+        assert_eq!(v["errors"][0]["code"], "E_NOTFOUND", "{config:?}");
+        assert!(v.get("info").is_none(), "{config:?}: {v}");
+        assert!(tree(work.path()).is_empty(), "{config:?}");
+    }
 }
 
 #[test]
@@ -1745,9 +1784,67 @@ fn config_in_parent_directory_is_not_read() {
 }
 
 #[test]
+fn config_is_chosen_when_working_and_parent_directories_both_have_one() {
+    let dir = fixture(FIXTURE);
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    fs::copy(dir.path().join(CONFIG), work.join(CONFIG)).unwrap();
+
+    for (slug, config, chosen) in [
+        ("omitted", &[][..], work.as_path()),
+        ("given", &["--config", "../mitodoke.yaml"], dir.path()),
+    ] {
+        let mut expected = tree(dir.path());
+        let args = by(&[
+            "--json",
+            "new",
+            "design",
+            slug,
+            "docs/design",
+            "--",
+            "-d",
+            "x",
+        ]);
+        let run = mitodoke(&work, &[config, &args].concat());
+
+        assert_eq!(run.code, Some(0), "{slug}: {run:?}");
+        assert_eq!(
+            envelope(&run)["info"]["configFile"],
+            absolute(chosen, CONFIG)
+        );
+        let base = chosen.strip_prefix(dir.path()).unwrap();
+        for path in ["docs", "docs/design", &format!("docs/design/{slug}.md")] {
+            expected.push(base.join(path));
+        }
+        expected.sort();
+        expected.dedup();
+        assert_eq!(tree(dir.path()), expected, "{slug}");
+    }
+}
+
+#[test]
+fn first_item_is_written_before_the_scan_root_exists() {
+    let source = fixture(FIXTURE);
+    let dir = tempfile::tempdir().unwrap();
+    fs::copy(source.path().join(CONFIG), dir.path().join(CONFIG)).unwrap();
+
+    let run = mitodoke(
+        dir.path(),
+        &by(&["new", "design", "first", "docs/design", "--", "-d", "x"]),
+    );
+
+    assert_eq!(printed(&run).1, "docs/design/first.md");
+    assert_eq!(
+        tree(dir.path()),
+        ["docs", "docs/design", "docs/design/first.md", CONFIG].map(PathBuf::from)
+    );
+}
+
+#[test]
 fn committed_model_yaml_is_not_read_and_unreadable_items_stop_new() {
     let dir = fixture(FIXTURE);
-    let committed = fs::read_to_string(dir.path().join("model.yaml")).unwrap();
+    let read = |name: &str| fs::read_to_string(dir.path().join(name)).unwrap();
+    let committed = ["model.yaml", "sara.toml"].map(read);
 
     let spec = mitodoke(
         dir.path(),
@@ -1765,10 +1862,7 @@ fn committed_model_yaml_is_not_read_and_unreadable_items_stop_new() {
     );
 
     printed(&spec);
-    assert_eq!(
-        fs::read_to_string(dir.path().join("model.yaml")).unwrap(),
-        committed
-    );
+    assert_eq!(["model.yaml", "sara.toml"].map(read), committed);
     fs::write(
         dir.path().join("docs/requirements/broken.md"),
         "---\nid: \"REQ-1\"\ntype: requirement\nname: \"b\"\nsection: nosuch\n---\n",
@@ -1879,11 +1973,56 @@ fn help_and_diagnostics_are_english_under_other_locales() {
             help.stdout.contains("<location>") && help.stdout.contains("--by"),
             "{help:?}"
         );
+        // 使い方の表示は、続く引数の省略の記号に「…」を使う。
+        assert!(help.stdout.replace('…', "").is_ascii(), "{help:?}");
         assert_eq!(help.stdout, mitodoke(dir.path(), &["new", "--help"]).stdout);
         assert_eq!(refused.code, Some(2));
         assert_eq!(
             refused.stderr,
             "error: slug `A` is not made of lowercase letters, digits and hyphens, or starts with a hyphen\n"
         );
+    }
+}
+
+#[test]
+fn help_is_decided_by_its_order_against_argument_errors() {
+    let empty = tempfile::tempdir().unwrap();
+    for args in [
+        &["new", "--help"][..],
+        &["new", "-h"],
+        &["new", "design", "--help"],
+        &["new", "--help", "--nope"],
+        &["new", "design", "a", "docs/design", "--help", "extra"],
+        &["new", "--help", "--by"],
+    ] {
+        for json in [&[][..], &["--json"]] {
+            let args = [json, args].concat();
+            let run = mitodoke(empty.path(), &args);
+
+            assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
+            assert!(
+                run.stdout.contains("Usage: mitodoke new"),
+                "{args:?}: {run:?}"
+            );
+            assert!(!run.stdout.contains("specVersion"), "{args:?}: {run:?}");
+            assert_eq!(run.stderr, "", "{args:?}");
+        }
+    }
+    for (args, cause) in [
+        (&["new", "--nope", "--help"][..], "'--nope'"),
+        (
+            &["new", "design", "a", "docs/design", "extra", "--help"],
+            "[-- options]",
+        ),
+        (&["new", "--by", "--help"], "'--by <by>'"),
+    ] {
+        let text = mitodoke(empty.path(), args);
+        let json = mitodoke(empty.path(), &[&["--json"][..], args].concat());
+
+        assert_eq!(text.code, Some(2), "{args:?}: {text:?}");
+        assert_eq!(text.stdout, "", "{args:?}");
+        assert!(text.stderr.contains(cause), "{args:?}: {text:?}");
+        assert_eq!(json.code, Some(2), "{args:?}: {json:?}");
+        assert_eq!(envelope(&json)["errors"][0]["code"], "E_INPUT", "{args:?}");
     }
 }
