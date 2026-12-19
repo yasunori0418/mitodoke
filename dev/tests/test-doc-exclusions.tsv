@@ -14,5 +14,4 @@
 #   - dev/tests/*.sh 自体（契約テストの実装）
 src/frontmatter.rs	区分 foundation の test_condition を持たない、モジュールの単体のテスト
 src/sara.rs	区分 foundation の test_condition を持たない、モジュールの単体のテスト
-src/cli.rs	区分 foundation の test_condition を持たない、モジュールの単体のテスト
 src/init.rs	区分 config-model の test_condition を持たない、雛形が読めることと、書けなかったときに作ったファイルを消すことを確かめる単体のテスト
