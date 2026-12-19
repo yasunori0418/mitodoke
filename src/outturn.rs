@@ -321,6 +321,23 @@ pub fn report(
     }
 }
 
+/// 起票の結果を組み立てる。item は書いたファイル 1 つで、ID を `results[].result.info.id` に置く。
+/// text は `id:` と `file:` の 2 行にする。`file` は設定ファイルのあるディレクトリからの相対パス。
+pub fn created_report(run: &Run, id: &str, file: PathBuf) -> Report {
+    let text = format!("id: {id}\nfile: {}\n", path_string(&file));
+    let info = Map::from_iter([("id".to_string(), Value::String(id.to_string()))]);
+    let mut built = report(
+        run,
+        CommandKind::Writes,
+        vec![ResultItem::file(file, Change::Add)],
+        Some(info),
+    );
+    if built.exit_code == 0 {
+        built.text = text;
+    }
+    built
+}
+
 /// 入力や環境の誤りで終わる実行のエンベロープを組み立てる。`results[]` は空で、exit code は 2 になる。
 /// `dryRun` は、サブコマンドの種類が決まっていればその値、決まる前は真にする。
 pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>) -> Report {
@@ -568,6 +585,28 @@ mod tests {
 
     fn item_json(item: &ResultItem) -> Value {
         serde_json::to_value(item_of("id".to_string(), item)).unwrap()
+    }
+
+    #[test]
+    fn created_report_puts_id_in_result_info_and_text_in_two_lines() {
+        let report = created_report(
+            &run("new"),
+            "REQ-1",
+            PathBuf::from("docs/requirements/a.md"),
+        );
+
+        let json: Value = serde_json::from_str(&report.to_json()).unwrap();
+        let result = &json["results"][0]["result"];
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(
+            report.to_text(),
+            "id: REQ-1\nfile: docs/requirements/a.md\n"
+        );
+        assert_eq!(result["info"]["id"], "REQ-1");
+        assert_eq!(result["items"][0]["kind"], "file");
+        assert_eq!(result["items"][0]["label"], "docs/requirements/a.md");
+        assert_eq!(result["changes"][0]["kind"], "add");
+        assert_eq!(json["dryRun"], false);
     }
 
     #[test]

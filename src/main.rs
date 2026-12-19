@@ -19,10 +19,6 @@ mod config;
 )]
 mod frontmatter;
 mod generate;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
 mod human_id;
 mod index;
 mod init;
@@ -36,6 +32,7 @@ mod init;
 )]
 mod load;
 mod model;
+mod new;
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
@@ -54,14 +51,6 @@ mod outturn;
     allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
 )]
 mod sara;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
-)]
 mod terminal;
 #[cfg(test)]
 mod testutil;
