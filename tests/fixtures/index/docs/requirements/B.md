@@ -2,8 +2,8 @@
 id: "REQ-00000000-0000-4000-8000-000000000002"
 type: requirement
 name: "要件 [B]"
-section: commands
-status: draft
+section: scope
+status: stable
 ---
 # 要件 [B]
 

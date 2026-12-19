@@ -3,10 +3,13 @@
 #[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
 mod common;
 
-use std::fs;
+use std::fs::{self, Permissions};
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::{Duration, SystemTime};
 
-use common::{Run, fixture, mitodoke};
+use common::{BIN, Run, fixture, mitodoke};
 use serde_json::Value;
 
 /// fixture が生成する index.md のすべて。設定ファイルのあるディレクトリからの相対パスの順に並べる。
@@ -112,13 +115,19 @@ fn index_writes_each_location_category_and_test_root_from_config() {
 #[test]
 fn index_reads_model_built_from_config_not_committed_model_yaml() {
     let dir = fixture("index");
-    let committed = read(dir.path(), "model.yaml");
+    let committed = ["model.yaml", "sara.toml"].map(|name| read(dir.path(), name));
 
     let run = mitodoke(dir.path(), &["index"]);
 
     assert_eq!(run.code, Some(0), "{run:?}");
-    assert_eq!(read(dir.path(), "model.yaml"), committed);
-    assert!(read(dir.path(), "docs/specs/index.md").contains("* [仕様 s](./s.md)"));
+    assert_eq!(
+        ["model.yaml", "sara.toml"].map(|name| read(dir.path(), name)),
+        committed
+    );
+    assert_eq!(
+        read(dir.path(), "docs/specs/index.md"),
+        "# Specs\n\n## Inactive items (`deprecated`)\n\n* [仕様 s](./s.md)\n"
+    );
 }
 
 #[test]
@@ -127,7 +136,7 @@ fn sectioned_type_lists_sections_in_config_order_then_inactive_items() {
 
     assert_eq!(
         read(dir.path(), "docs/requirements/index.md"),
-        "# Requirements\n\n## Scope\n\n* [要件 a](./a.md) - 説明 a 続き\n* [要件 b](./b.md) - 散文 b。\n\n## Commands\n\n* [要件 \\[B\\]](./B.md) - 段落の1 行目とnext line.\n\n## Inactive items (`deprecated`)\n\n* [要件 c](./c.md)\n"
+        "# Requirements\n\n## Scope\n\n* [要件 \\[B\\]](./B.md) - 段落の1 行目とnext line.\n* [要件 a](./a.md) - 説明 a 続き\n\n## Commands\n\n* [要件 d](./d.md) - First line second line日本語\n\n## Inactive items (`deprecated`)\n\n* [要件 c](./c.md)\n"
     );
     assert_eq!(
         read(dir.path(), "docs/design/index.md"),
@@ -146,7 +155,7 @@ fn lines_show_adr_status_and_term_names_in_configured_languages() {
 
     assert_eq!(
         read(dir.path(), "docs/adr/index.md"),
-        "# Architecture decision records\n\n* [決定 a](./a.md) (stable)\n* [決定 b](./b.md) - 説明 b (draft)\n"
+        "# Architecture decision records\n\n* [決定 a](./a.md) (stable)\n* [決定 b](./b.md) - 説明 b (draft)\n\n## Inactive items (`deprecated`)\n\n* [決定 z](./z.md) (deprecated)\n"
     );
     assert_eq!(
         read(dir.path(), "docs/ubiquitous-language/index.md"),
@@ -160,7 +169,7 @@ fn categories_always_show_both_headings_and_test_root_follows_category_order() {
 
     assert_eq!(
         read(dir.path(), "docs/test/general/index.md"),
-        "# general\n\n## Test conditions (`test_condition`)\n\n* [条件](./tc.md)\n\n## Test cases (`test_case`)\n\n## Inactive items (`deprecated`)\n\n* [ケース](./case.md)\n"
+        "# general\n\n## Test conditions (`test_condition`)\n\n* [条件](./tc.md)\n\n## Test cases (`test_case`)\n\n## Inactive items (`deprecated`)\n\n* [ケース](./case.md)\n* [古い条件](./tc-old.md)\n"
     );
     assert_eq!(
         read(dir.path(), "docs/test/cli/index.md"),
@@ -175,6 +184,24 @@ fn categories_always_show_both_headings_and_test_root_follows_category_order() {
 #[test]
 fn index_writes_only_files_that_differ() {
     let dir = indexed();
+    // 書き直しを時刻の刻みに依らずに見分けるため、すべての更新時刻を過去にしておく。
+    let past = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+    for name in GENERATED {
+        let file = fs::File::options()
+            .write(true)
+            .open(dir.path().join(name))
+            .unwrap();
+        file.set_modified(past).unwrap();
+    }
+    let rewritten = || -> Vec<&str> {
+        GENERATED
+            .into_iter()
+            .filter(|name| {
+                let metadata = fs::metadata(dir.path().join(name)).unwrap();
+                metadata.modified().unwrap() != past
+            })
+            .collect()
+    };
 
     let same = mitodoke(dir.path(), &["index"]);
     assert_eq!(
@@ -182,6 +209,7 @@ fn index_writes_only_files_that_differ() {
         (Some(0), "No findings.\n"),
         "{same:?}"
     );
+    assert_eq!(rewritten(), Vec::<&str>::new());
 
     fs::write(dir.path().join("docs/adr/index.md"), "# old\n").unwrap();
     fs::remove_file(dir.path().join("docs/test/index.md")).unwrap();
@@ -203,6 +231,7 @@ fn index_writes_only_files_that_differ() {
             file("docs/test/index.md", "add")
         ]
     );
+    assert_eq!(rewritten(), ["docs/adr/index.md", "docs/test/index.md"]);
 }
 
 #[test]
@@ -218,7 +247,9 @@ fn check_reports_differing_missing_and_leftover_files_without_writing() {
     fs::remove_file(dir.path().join("docs/test/index.md")).unwrap();
     for leftover in [
         "docs/requirements/nested/index.md",
+        "docs/requirements/nested/deep/index.md",
         "docs/test/removed/index.md",
+        "docs/test/general/nested/deep/index.md",
         "docs/index.md",
     ] {
         fs::create_dir_all(dir.path().join(leftover).parent().unwrap()).unwrap();
@@ -243,7 +274,9 @@ fn check_reports_differing_missing_and_leftover_files_without_writing() {
         [
             outdated("docs/adr/index.md", Some("modify")),
             outdated("docs/test/index.md", Some("add")),
+            outdated("docs/requirements/nested/deep/index.md", None),
             outdated("docs/requirements/nested/index.md", None),
+            outdated("docs/test/general/nested/deep/index.md", None),
             outdated("docs/test/removed/index.md", None),
         ]
     );
@@ -251,7 +284,17 @@ fn check_reports_differing_missing_and_leftover_files_without_writing() {
         .iter()
         .map(|i| i["error"]["message"].clone())
         .collect();
-    assert_eq!(messages[2], "is not a generated file");
+    assert_eq!(
+        messages,
+        [
+            "differs from the generated content",
+            "does not exist",
+            "is not a generated file",
+            "is not a generated file",
+            "is not a generated file",
+            "is not a generated file",
+        ]
+    );
     assert_eq!(read(dir.path(), "docs/adr/index.md"), "# old\n");
     assert!(!dir.path().join("docs/test/index.md").exists());
 }
@@ -269,7 +312,10 @@ fn section_value_without_heading_stops_before_writing_any_file() {
 
         let text = mitodoke(dir.path(), &["index"]);
         let json = mitodoke(dir.path(), &["--json", "index"]);
+        let check = mitodoke(dir.path(), &["index", "--check"]);
 
+        assert_eq!(check.code, Some(2), "{check:?}");
+        assert_eq!(check.stderr, text.stderr);
         assert_eq!(text.code, Some(2), "{text:?}");
         assert!(text.stdout.is_empty(), "{text:?}");
         assert!(text.stderr.contains(&bad.display().to_string()), "{text:?}");
@@ -285,7 +331,6 @@ fn section_value_without_heading_stops_before_writing_any_file() {
 #[test]
 fn every_unreadable_file_is_reported_and_check_also_stops() {
     let dir = indexed();
-    let before = read(dir.path(), "docs/adr/index.md");
     fs::write(dir.path().join("docs/adr/index.md"), "# old\n").unwrap();
     fs::write(
         dir.path().join("docs/design/broken.md"),
@@ -332,7 +377,6 @@ fn every_unreadable_file_is_reported_and_check_also_stops() {
         assert_eq!(sorted, expected);
     }
     assert_eq!(read(dir.path(), "docs/adr/index.md"), "# old\n");
-    assert_ne!(before, "# old\n");
 }
 
 #[test]
@@ -349,6 +393,11 @@ fn config_option_resolves_locations_from_config_directory_and_records_it() {
     assert_eq!(run.code, Some(0), "{run:?}");
     let v = envelope(&run);
     assert_eq!(v["info"]["configFile"], config.display().to_string());
+    let labels: Vec<_> = summary(&v)
+        .into_iter()
+        .map(|(_, label, _, _)| label)
+        .collect();
+    assert_eq!(labels, GENERATED);
     assert_eq!(index_files(dir.path()), GENERATED);
     assert_eq!(index_files(other.path()), Vec::<String>::new());
 }
@@ -369,6 +418,14 @@ fn missing_config_and_missing_scan_root() {
         read(dir.path(), "docs/requirements/index.md"),
         "# Requirements\n"
     );
+    assert_eq!(
+        read(dir.path(), "docs/test/general/index.md"),
+        "# general\n\n## Test conditions (`test_condition`)\n\n## Test cases (`test_case`)\n"
+    );
+    assert_eq!(
+        read(dir.path(), "docs/test/index.md"),
+        "# Test conditions and test cases\n\n* [general](./general/index.md)\n* [cli](./cli/index.md)\n"
+    );
 }
 
 #[test]
@@ -383,4 +440,188 @@ fn help_and_unknown_option() {
     assert_eq!(unknown.code, Some(2), "{unknown:?}");
     assert!(unknown.stderr.contains("--nope"), "{unknown:?}");
     assert_eq!(index_files(dir.path()), Vec::<String>::new());
+}
+
+/// ロケールを変えて mitodoke を実行する。
+fn mitodoke_in(dir: &Path, args: &[&str], locale: &str) -> Run {
+    let output = Command::new(BIN)
+        .args(args)
+        .current_dir(dir)
+        .env("LANG", locale)
+        .env("LC_ALL", locale)
+        .env("LANGUAGE", locale)
+        .stdin(Stdio::null())
+        .output()
+        .expect("mitodoke を起動できる");
+    Run {
+        code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
+}
+
+#[test]
+fn check_text_names_each_file_and_the_difference() {
+    let dir = indexed();
+    fs::write(dir.path().join("docs/adr/index.md"), "# old\n").unwrap();
+    fs::create_dir_all(dir.path().join("docs/test/removed")).unwrap();
+    fs::write(dir.path().join("docs/test/removed/index.md"), "# left\n").unwrap();
+
+    let run = mitodoke(dir.path(), &["index", "--check"]);
+
+    assert_eq!(run.code, Some(1), "{run:?}");
+    assert_eq!(
+        run.stdout,
+        "## outdated_file\n\
+         docs/adr/index.md\tdocs/adr/index.md\t\tE_MITODOKE_OUTDATED_FILE\tdiffers from the generated content\n\
+         docs/test/removed/index.md\tdocs/test/removed/index.md\t\tE_MITODOKE_OUTDATED_FILE\tis not a generated file\n\
+         ## changes\n\
+         modify\tdocs/adr/index.md\n"
+    );
+}
+
+#[test]
+fn text_output_and_diagnostics_stay_english_under_other_locales() {
+    let dir = indexed();
+    fs::write(dir.path().join("docs/adr/index.md"), "# old\n").unwrap();
+    let broken = fixture("index");
+    fs::write(
+        broken.path().join("docs/design/broken.md"),
+        "---\nid: [\n---\n",
+    )
+    .unwrap();
+
+    for args in [&["index", "--check"][..], &["index", "--help"][..]] {
+        let c = mitodoke_in(dir.path(), args, "C");
+        for locale in ["ja_JP.UTF-8", "de_DE.UTF-8"] {
+            let other = mitodoke_in(dir.path(), args, locale);
+            assert_eq!(
+                (other.code, &other.stdout, &other.stderr),
+                (c.code, &c.stdout, &c.stderr),
+                "{locale}"
+            );
+        }
+        assert!(c.stdout.is_ascii(), "{c:?}");
+    }
+    let c = mitodoke_in(broken.path(), &["index"], "C");
+    let ja = mitodoke_in(broken.path(), &["index"], "ja_JP.UTF-8");
+    assert_eq!(c.code, Some(2));
+    assert_eq!((ja.code, &ja.stderr), (c.code, &c.stderr));
+    assert!(c.stderr.starts_with("error: cannot read "), "{c:?}");
+}
+
+#[test]
+fn config_in_parent_directory_is_not_read() {
+    let dir = fixture("index");
+    let sub = dir.path().join("docs");
+
+    let run = mitodoke(&sub, &["--json", "index"]);
+
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(&run);
+    assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
+    assert!(v["info"].get("configFile").is_none(), "{v}");
+    assert_eq!(index_files(dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn duplicate_identifier_does_not_stop_index() {
+    let dir = fixture("index");
+    let copy = read(dir.path(), "docs/requirements/a.md");
+    fs::write(dir.path().join("docs/requirements/a-copy.md"), copy).unwrap();
+
+    let run = mitodoke(dir.path(), &["index"]);
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    let written = read(dir.path(), "docs/requirements/index.md");
+    assert!(written.contains("* [要件 a](./a-copy.md)"), "{written}");
+}
+
+#[test]
+fn item_of_another_type_under_location_is_not_listed() {
+    let dir = fixture("index");
+    let requirement = read(dir.path(), "docs/requirements/a.md").replace("要件 a", "置き違い");
+    for (name, id) in [
+        ("docs/design/misplaced.md", "90"),
+        ("docs/test/general/misplaced.md", "91"),
+    ] {
+        let item = requirement.replace("000000000001", &format!("0000000000{id}"));
+        fs::write(dir.path().join(name), item).unwrap();
+    }
+
+    let run = mitodoke(dir.path(), &["index"]);
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    for name in GENERATED {
+        assert!(!read(dir.path(), name).contains("misplaced.md"), "{name}");
+    }
+}
+
+/// `--json` の結果が、共通コードと文の始まりの合う誤り 1 つだけを持つことを確かめる。
+fn assert_first_error(run: &Run, code: &str, message: &str) {
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(run);
+    assert_eq!(v["errors"].as_array().unwrap().len(), 1, "{v}");
+    assert_eq!(v["errors"][0]["code"], code, "{v}");
+    let actual = v["errors"][0]["message"].as_str().unwrap();
+    assert!(actual.starts_with(message), "{v}");
+}
+
+#[test]
+fn unreadable_index_file_stops_before_writing_any_file() {
+    let dir = fixture("index");
+    let blocked = dir.path().join("docs/risks/index.md");
+    fs::create_dir(&blocked).unwrap();
+
+    for args in [
+        &["--json", "index"][..],
+        &["--json", "index", "--check"][..],
+    ] {
+        let run = mitodoke(dir.path(), args);
+
+        assert_first_error(
+            &run,
+            "E_IO",
+            &format!("cannot read {}: ", blocked.display()),
+        );
+        assert_eq!(index_files(dir.path()), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn unreadable_directory_under_location_stops_check() {
+    let dir = indexed();
+    let locked = dir.path().join("docs/design/.locked");
+    fs::create_dir(&locked).unwrap();
+    fs::set_permissions(&locked, Permissions::from_mode(0o000)).unwrap();
+
+    let check = mitodoke(dir.path(), &["--json", "index", "--check"]);
+    let write = mitodoke(dir.path(), &["index"]);
+
+    fs::set_permissions(&locked, Permissions::from_mode(0o755)).unwrap();
+    assert_first_error(
+        &check,
+        "E_PERMISSION",
+        &format!("cannot read {}: ", locked.display()),
+    );
+    assert_eq!(write.code, Some(0), "{write:?}");
+}
+
+#[test]
+fn unwritable_file_exits_two_and_keeps_the_files_written_before_it() {
+    let dir = fixture("index");
+    let blocked = "docs/risks/index.md";
+    let locked = dir.path().join("docs/risks");
+    fs::set_permissions(&locked, Permissions::from_mode(0o555)).unwrap();
+
+    let run = mitodoke(dir.path(), &["--json", "index"]);
+
+    fs::set_permissions(&locked, Permissions::from_mode(0o755)).unwrap();
+    assert_first_error(
+        &run,
+        "E_PERMISSION",
+        &format!("cannot write {}: ", dir.path().join(blocked).display()),
+    );
+    let before = GENERATED.iter().take_while(|name| **name != blocked);
+    assert_eq!(index_files(dir.path()), before.copied().collect::<Vec<_>>());
 }
