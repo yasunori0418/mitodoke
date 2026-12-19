@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:29+09:00"
+  at: "2026-12-19T17:22:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -81,7 +81,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 | サブコマンド | item | `dryRun` | `changes[]` |
 |---|---|---|---|
 | ファイルを書く `new`・`init`・`index`・`model`・`verify` | 書いたファイル 1 つを item 1 つにする | `false` | `add` か `modify` を並べる |
-| `index` と `model` の `--check` | 差分のあるファイルを `failed` の item にし、差分があれば exit 1 で終える | `true` | 書くはずだった変更を並べる |
+| `index` と `model` の `--check` | 差分のあるファイルを `failed` の item にし、差分があれば exit 1 で終える。`index` は生成の対象に無いのに残っている `index.md` も `failed` の item にする | `true` | 書くはずだった変更を並べる。残った `index.md` は並べない |
 | 読むだけの `check`・`gap`・`fresh`・`matrix`・`export` | `check`・`gap`・`fresh` は「item と警告の表し方」のとおりにする | `true` | 出さない |
 
 `new` の成功の結果は、採番した ID を `result.info` のキー `id` に置く。`--json` の無い成功は、汎用の text 出力でなく、
@@ -116,6 +116,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](../adr/report-findings-as-success-items-with-warnings.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
+- [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](../adr/json-output-conforms-to-outturn.md)

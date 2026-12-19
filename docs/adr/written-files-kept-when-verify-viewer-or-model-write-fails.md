@@ -4,7 +4,7 @@ type: adr
 name: "verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える"
 description: "verify の対話の途中でビューアが失敗したときはそれまでの記録を、model の書き込みが途中で失敗したときは先に書いたファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 2 つだけにする。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-30"
     resource: "https://github.com/yasunori0418/mitodoke/issues/30"
@@ -21,14 +21,20 @@ references:
   - "ADR-c1464f38-4961-49e2-bb86-d14a47c8b1df"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-19T17:22:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:59+09:00"
 ---
 # verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える
 
-- ステータス: stable
+> **廃止（2026-12-19）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - verify の対話の途中でビューアが失敗したときは、それまでの記録を残して 2 で終わる → [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)
+> - model の書き込みが途中で失敗したときは、先に書いたファイルを残して 2 で終わる → [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)
+> - 「ファイルを書かずに終わる」の例外は、この 2 つだけである → index と new の書き込みの途中の失敗を加えた 4 つだけにする決定に変えて [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-16
 - 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](interrupt-keeps-records-and-exits-as-interrupted.md), [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](model-writes-only-differing-files-and-reports-outdated-file.md), GitHub Issue #30, GitHub Issue #183
 - 起点: issue #30 の設計の文書のレビュー（2026-12-16）で確定。verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える ADR を書き直した

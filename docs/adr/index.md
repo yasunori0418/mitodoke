@@ -97,7 +97,9 @@
 * [説明に使う本文の段落の取り出し方と、改行のつなぎ方を定める](./index-description-paragraph-extraction-and-line-joining.md) - description を持たない item の説明に使う本文の段落の取り出し方と、段落の行のつなぎ方を定める。 (stable)
 * [製品の index は最上位の目次の index.md を生成しない](./index-generates-no-top-level-index.md) - index は型ごとの置き場所・区分・テストの置き場所の index.md だけを生成し、型ごとの index への最上位の目次の index.md を生成しない。 (stable)
 * [index.md の行はリンク文字列の角括弧をエスケープし、説明が無ければ説明の部分を省く](./index-line-escapes-brackets-and-omits-missing-description.md) - index.md の行のリンク文字列の角括弧はバックスラッシュでエスケープし、description も本文の段落も持たない item の行は説明の部分を省いてリンクだけにする。 (stable)
+* [index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる](./index-line-marks-blank-lines-and-empty-values-follow-generation-script.md) - index.md の 1 行の記号と題・見出し・行のあいだの空行、空白だけの description と description の改行、空の別言語の名前の扱いを、index.md の生成のスクリプトの出力と同じにする。 (stable)
 * [index.md の節の中の行は、ファイル名のバイト順に並べる](./index-lines-ordered-by-file-name.md) - index.md の節の中の行は、item のファイル名のバイト順に並べる。節に分けない並びと末尾の節も同じにする。 (stable)
+* [index.md には型の置き場所の直下にある item だけを並べ、直下に無い item はどの index.md にも載せない](./index-lists-only-items-directly-under-location.md) - index.md には、その型の置き場所の直下にある item と、区分のディレクトリの直下にあるテストの item だけを並べ、直下に無い item は止めずにどの index.md にも載せない。 (stable)
 * [index.md の section の節は、item が無ければ出さない](./index-omits-sections-without-items.md) - section の節に分けた index.md は item の無い節を出さず、どの節にも item が無ければ題だけにする。 (stable)
 * [index.md を section の節に分けるのは、設定が section の値と見出しを持つ型にする](./index-sectioned-for-types-with-configured-section-values.md) - index.md を section の節に分けるのは、設定が section の値と見出しを持つ型にし、risk は区分の一覧から節を作る。 (stable)
 * [index.md の節は 6 つの型で item の section から生成する](./index-sections-in-six-types.md) - requirement・design・ubiquitous_term・adr・sara_adr・risk の index.md は、item が持つ必須の enum フィールド section ごとに節を分けて生成し、値は item に手で書く (stable)
@@ -168,7 +170,7 @@
 * [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](./role-modules-with-writes-through-sara-core-module.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、frontmatter の書き込みを sara-core を呼ぶモジュールに置き、ライブラリとして公開しない。 (stable)
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
 * [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](./single-cli-with-subcommands.md) - 契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る (stable)
-* [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model の書き込みが途中で失敗したときは先に書いたファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 2 つだけにする。 (stable)
+* [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model と index の書き込みが途中で失敗したときは先に書いたファイルを、new の書き込みが途中で失敗したときは書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。 (stable)
 
 ## モデルと設定
 
@@ -229,6 +231,7 @@
 * [ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める](./id-placement-check-covers-all-type-prefixes-and-short-form.md) - ID の置き場所の検査は、モデルが持つすべての型の接頭辞の ID を拾い、フル ID は frontmatter の id と relation のリストの外で、8 文字の省略形は前後の文字と小文字の 16 進 8 桁で決まる形で違反にする。 (stable)
 * [散文のリンクの先の実在は check で検査せず、既存のリンクチェッカに任せる](./link-targets-not-inspected.md) - 散文の Markdown リンクの先が実在するかを mitodoke check で検査せず、relation の先の実在は sara の検査に、Markdown のリンク切れは既存のリンクチェッカに任せる。 (stable)
 * [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](./missing-generated-by-counted-as-okf-constraint.md) - check は generated.by が null の item とキーが欠けた item を、generated は by と at を持つという OKF に重ねる制約の違反として 1 件だけ数え、generated.by の空の値としては数えない。 (stable)
+* [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](./missing-scan-root-loaded-as-no-items.md) - グラフを読むサブコマンドは、走査の根がまだ無いときを読み飛ばしにせず item の無い読み込みにし、new は最初の item を書き、index は置き場所のディレクトリを作って item の無い index.md を書く。 (stable)
 * [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](./non-human-verified-accepted-not-counted-as-human.md) - verified に human: 以外の要素も受け付け、再確認待ちの基準時刻には数えるが、人の確認には数えない。 (stable)
 * [OKF のキーは型を問わず受け付け、OKF v0.2 の定義に従うかを検査する](./okf-keys-accepted-on-all-types.md) - OKF のキーをどの型の item でも受け付け、OKF v0.2 の定義に従っているかを構造の契約として検査する。 (stable)
 * [有効な risk を持たない品質特性は、モデルの enum の順に並べる](./quality-characteristics-without-risk-in-enum-order.md) - gap が報告する、有効な risk を持たない品質特性は、モデルの quality_characteristic の enum の順（ISO/IEC 25010:2023 の 9 つの品質特性の並び）に並べる。 (stable)
@@ -253,7 +256,10 @@
 * [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](./human-id-from-command-output-after-one-trailing-newline.md) - human:<id> の <id> は設定に定義したコマンドを利用者の環境で実行した出力から末尾の改行を 1 つ除いて取り、改行が残るときや不正な出力では何も書かない。 (stable)
 * [人の識別子は、端末からの実行であることを確かめたあと、item を表示する前に取る](./human-id-taken-before-showing-items.md) - verify は、端末からの実行であることを確かめたあと、item を表示する前に人の識別子を取り、不正なら item を表示せずに終わる。 (stable)
 * [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](./id-command-output-rules-applied-to-new.md) - new が設定のコマンドの出力から human:<id> を作るときも、verify と同じ規則で不正な出力とコマンドの失敗を拒み、起票せずに終わる。 (stable)
+* [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](./index-check-reports-leftover-file-as-outdated-file.md) - index --check は、生成の対象に無いのに残っている index.md を、差分と同じ kind の outdated_file の failed の item にして指摘の文を is not a generated file にし、型ごとの置き場所とテストの置き場所のどちらもすべての深さで探す。 (stable)
 * [index の検査の実行は、生成の対象に無いのに残っている index.md も差分にする](./index-check-reports-leftover-index-files.md) - index の検査の実行は、型ごとの置き場所のディレクトリとテストの置き場所の下に、生成の対象に無いのに残っている index.md も差分にして failed の item にし、changes[] には並べず、書き出しでは消さない。 (stable)
+* [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](./index-stops-on-section-value-without-heading-through-scan-skip.md) - index は section の値を自分で調べず、設定に無い section の値と section の無い item が読み込みで読み飛ばしになることで止まり、読み飛ばしたファイルをすべてパスと理由で E_INPUT の診断に出す。 (stable)
+* [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](./index-writes-only-differing-files.md) - index は --check が無いとき、生成した内容とファイルの内容が違う index.md だけを書いて結果に並べ、どれも同じなら書かずに No findings. を出す。 (stable)
 * [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](./init-creates-only-config-file.md) - mitodoke init は初期の mitodoke.yaml だけを作り、型ごとの置き場所のディレクトリは new に作らせ、書く先にすでにあるものは上書きせず、文書管理の規範は複製せず、model.yaml と sara.toml は model に生成させる。 (stable)
 * [init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す](./init-template-places-builtin-types-under-docs.md) - init が書く mitodoke.yaml は組み込みの 10 型の置き場所を docs の下に英語の題で置き、テストの区分を general の 1 つ、solution の間隔を 90 日にし、省けるキーは英語のコメントの例で示し、書き換えずに model が読める。 (stable)
 * [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](./init-writes-config-path-and-refuses-existing-entry.md) - init は引数を持たず、作業ディレクトリの mitodoke.yaml か --config で指したパスに書き、書く先にファイル・ディレクトリ・シンボリックリンクがあれば何も書かずに exit code 2 の E_PRECONDITION で拒み、拒んだ初期化をこの共通コードの原因に加える。 (stable)
@@ -411,3 +417,4 @@
 * [用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ](./ubiquitous-terms-listed-by-generated-index.md) - 用語は 1 語 1 ファイルの ubiquitous_term の item で管理し、語の一覧は `docs/ubiquitous-language/index.md` に生成して、`docs/glossary.md` と glossary-index の契約テストは廃止する (deprecated)
 * [宣言の無い frontmatter のキーを構造の契約の違反にする](./undeclared-frontmatter-keys-rejected.md) - sara の組み込みのキーでも、model で宣言されたフィールドや relation でもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、OKF のキーは違反にしない。 (deprecated)
 * [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](./verify-viewer-failure-keeps-records.md) - verify の対話の途中でビューアが失敗したときは、それまでの記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の、ただ 1 つの例外にする。 (deprecated)
+* [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model の書き込みが途中で失敗したときは先に書いたファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 2 つだけにする。 (deprecated)

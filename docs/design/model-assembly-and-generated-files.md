@@ -21,7 +21,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:06+09:00"
+  at: "2026-12-19T17:22:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:19+09:00"
@@ -101,6 +101,8 @@ verified:
 - 走査の範囲は、型ごとの置き場所と `docs/test` のすべてを含む最も深いディレクトリにする
 
 グラフを読むサブコマンドは、コミットした model.yaml を読まず、組み立てたモデルを `install_model_str` で install する。
+生成のモジュールの `prepare` が、検証した設定、組み立てたモデルの文字列（model.yaml と同じ内容）、走査の根の絶対パスを
+返す。走査の根がまだ無ければ、読み込みに渡す走査の根の列を空にする。
 
 ### `model`
 
@@ -129,7 +131,7 @@ verified:
 
 | モジュール | ステップ（順） |
 |---|---|
-| `generate` | `config::read` → `assemble` → `render`。sara.toml は `sara_toml`（走査の範囲は `scan_root`） |
+| `generate` | `prepare`（`config::read` → `assemble` → `render`）。sara.toml は `sara_toml`（走査の範囲は `scan_root`） |
 | `model` | `generate::generate` → `plan` → `apply` |
 | `init` | `config::path_of` → `write_template` |
 
@@ -145,6 +147,9 @@ verified:
 | `src/sara.rs` | `RenderError` | なし | sara-core の理由から、組み立てたモデルの中の位置を除いた文を持つ |
 | `src/generate.rs` | 定数 `MODEL_FILE`・`SARA_TOML_FILE`・`HEADER` | なし | `model.yaml`・`sara.toml`・生成のコメントの行 |
 | `src/generate.rs` | `Generated` | なし | `model_yaml: String`、`sara_toml: String` |
+| `src/generate.rs` | `Prepared` | なし | `config: Config`、`model_yaml: String`、`scan_root: PathBuf`（走査の根の絶対パス） |
+| `src/generate.rs` | `Prepared::roots` | なし | `Vec<PathBuf>`（走査の根があれば `scan_root` の 1 つ、無ければ空） |
+| `src/generate.rs` | `prepare` | `file: &ConfigFile` | `Result<Prepared, GenerateError>` |
 | `src/generate.rs` | `generate` | `file: &ConfigFile` | `Result<Generated, GenerateError>` |
 | `src/generate.rs` | `GenerateError` | なし | `Config(ConfigError)`・`Custom { path, message }` |
 | `src/outturn.rs` | 定数 `OUTDATED_FILE`、`ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self` |
@@ -184,6 +189,7 @@ verified:
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く](../adr/model-yaml-serialized-by-sara-core-with-one-comment.md)
 - [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
-- [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-write-fails.md)
+- [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
+- [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)
 - [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す](../adr/init-template-places-builtin-types-under-docs.md)

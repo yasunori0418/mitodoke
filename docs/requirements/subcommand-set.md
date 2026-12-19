@@ -12,7 +12,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-19T17:22:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -50,7 +50,7 @@ verified:
 
 - すべてのサブコマンドは `--json` を持つ。出力の形は [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](json-outturn-envelope.md) が定める
 - `index` と `model` は、生成した結果とコミットされたファイルに差分が無いことを確かめる `--check` を持つ。差分があれば exit code 1 で終わる。比べる相手のコミットしたファイルが無いときも差分とし、そのファイルを `failed` の item にして `changes[]` に `add` の変更を並べ、exit code 1 で終わる
-- `index --check` は、生成の対象に無いのに残っている index.md も差分とし、そのファイルを `failed` の item にして exit code 1 で終わる。見る範囲は、型ごとの置き場所のディレクトリと、テストの置き場所の下（すべての深さ）に限る。残った index.md は `changes[]` に並べず、`--check` の無い実行でも消さない
+- `index --check` は、生成の対象に無いのに残っている index.md も差分とし、そのファイルを `failed` の item にして exit code 1 で終わる。見る範囲は、型ごとの置き場所のディレクトリとテストの置き場所の、どちらも下のすべての深さとする。残った index.md は `changes[]` に並べず、`--check` の無い実行でも消さない
 - `check` は、構造の契約・つながりの欠け・見直しの義務の検査をまとめて実行し、指摘ごとに失敗にするか報告にするかを設定の強さで決める
 - 既定の text 出力の見出しと、診断の文は、英語にする。item の `name` と `description` は、書かれた言語のまま出す。言語を切り替える仕組みは持たない
 
@@ -87,3 +87,4 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)
 - [index の検査の実行は、生成の対象に無いのに残っている index.md も差分にする](../adr/index-check-reports-leftover-index-files.md)
+- [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)

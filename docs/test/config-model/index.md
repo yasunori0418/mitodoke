@@ -10,6 +10,7 @@
 * [model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ](./generated-model-holds-builtin-and-language-definitions.md) - model が生成する model.yaml は、組み込みの 12 型と 11 の relation を要件の表のとおりの張り元と張り先で持ち、design を連鎖の必須の中継点にせず、設定で選んだ言語ごとの用語の名前のフィールドを持つ
 * [生成した model.yaml は、型ごとの section に設定の値だけを許す](./generated-model-section-values-follow-config.md) - 生成した model.yaml は、型ごとの section に設定の値だけを許す
 * [生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ](./generated-sara-toml-holds-model-scan-scope-and-validation.md) - 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ
+* [グラフを読むサブコマンドは、コミットした model.yaml を読まず、設定から組み立てたモデルを読む](./graph-commands-read-model-built-from-config-not-committed-model-yaml.md) - グラフを読むサブコマンドは、コミットした model.yaml を読まず、設定から組み立てたモデルを読む
 * [init が作るのは初期の mitodoke.yaml だけである](./init-creates-nothing-but-config-file.md) - init が作るのは初期の mitodoke.yaml だけである
 * [init は書く先に何かがすでにあるとき、その内容を変えずに拒む](./init-refuses-existing-config.md) - init は書く先に何かがすでにあるとき、その内容を変えずに拒む
 * [model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる](./model-check-detects-drift.md) - model の --check は、コミットした model.yaml か sara.toml が設定から生成し直した結果と違えば、そのファイルを failed の item にして exit code 1 で終わり、どちらも同じなら exit code 0 で終わる
