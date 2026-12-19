@@ -25,7 +25,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:55:49+09:00"
+  at: "2026-12-19T17:59:16+09:00"
 ---
 
 # index の受け入れテスト
@@ -66,7 +66,8 @@ generated:
 | 見出しの無い `section` の値の item（stable と deprecated） | exit code 2 で index.md を 1 本も書かず、診断がファイルのパスと値を名指す。`--json` では `errors[0].code` が `E_INPUT`、`detail.path` がそのファイル。`--check` でも exit code 2 で同じ診断を出す |
 | 読み飛ばしになるファイルが 2 つ | `index` も `index --check` も exit code 2 で書かず、2 つの `E_INPUT` の誤りがそれぞれのパスと理由を名指す。`results[]` は空で、`info.configFile` に読んだ設定ファイルを記録する |
 | 別の設定を置いた作業ディレクトリから、相対パスの `--config` で上のディレクトリの設定を指す | 置き場所を設定ファイルのディレクトリから読み、`info.configFile` に設定ファイルの絶対パスを記録する |
-| 設定が無い、設定の無いサブディレクトリ（上のディレクトリにある） | exit code 2、`E_NOTFOUND`、`info` に `configFile` を出さず、書かない |
+| 設定が無い、設定の無いサブディレクトリ（上のディレクトリにある）、`--config` が無いファイルを指す | exit code 2、`E_NOTFOUND`、`info` に `configFile` を出さず、書かない |
+| 設定ファイルを開けない、設定が不正 | exit code 2 で書かない。開けなければ `E_PERMISSION` で `configFile` を出さず、不正なら `E_INPUT` で `configFile` に設定ファイルを記録する |
 | 走査の根がまだ無いプロジェクト | exit code 0 で、型の index.md は題だけ、区分の index.md は 2 つの見出しだけになり、`docs/test` の index.md は区分へのリンクを並べる |
 | 設定の無いディレクトリで `--help` か `-h`（`--json` との組、引数の誤りが後ろにある組を含む） | 使い方を標準出力に出して exit code 0 で終わり、エンベロープを出さない |
 | 知らないオプション（後ろに `--help` がある組を含む）、余分な引数 | exit code 2 で書かず、診断が原因の引数を名指す。`--json` では `errors[0].code` が `E_INPUT` |
