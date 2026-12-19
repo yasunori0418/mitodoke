@@ -18,7 +18,7 @@ references:
   - "ADR-b43b260e-c3cb-4509-9da3-dbf6d2b39e51"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:24:01+09:00"
+  at: "2026-12-19T12:42:12+09:00"
 ---
 # new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く
 

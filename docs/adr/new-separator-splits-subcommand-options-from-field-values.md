@@ -15,7 +15,7 @@ justifies:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:24:01+09:00"
+  at: "2026-12-19T12:42:12+09:00"
 ---
 # new は区切りの前と後でオプションを分けて読み、区切りの前の --json だけで引数の誤りの出し方を決める
 

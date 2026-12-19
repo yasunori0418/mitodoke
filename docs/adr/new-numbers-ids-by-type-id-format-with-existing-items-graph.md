@@ -18,7 +18,7 @@ references:
   - "ADR-27fcf759-b6a9-4990-b9af-11e48a40f31d"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:24:01+09:00"
+  at: "2026-12-19T12:42:12+09:00"
 ---
 # new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる
 

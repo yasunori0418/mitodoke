@@ -16,7 +16,7 @@ supersedes:
   - "ADR-20ad91f1-6ad1-405a-9487-9555d44211dc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:24:01+09:00"
+  at: "2026-12-19T12:42:12+09:00"
 ---
 # new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む
 

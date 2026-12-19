@@ -19,7 +19,7 @@ references:
   - "ADR-7950f7a8-ecc6-4045-bf82-19317aef497e"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:24:01+09:00"
+  at: "2026-12-19T12:42:12+09:00"
 ---
 # 人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する
 
