@@ -26,7 +26,7 @@ depends_on:
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:29+09:00"
+  at: "2026-12-19T13:10:16+09:00"
 ---
 # new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く
 

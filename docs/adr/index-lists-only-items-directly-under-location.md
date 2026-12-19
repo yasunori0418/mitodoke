@@ -17,7 +17,7 @@ references:
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:09:09+09:00"
+  at: "2026-12-19T13:10:14+09:00"
 ---
 # index.md には型の置き場所の直下にある item だけを並べ、直下に無い item はどの index.md にも載せない
 

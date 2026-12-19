@@ -7,6 +7,7 @@
 * [設定ファイルのキーと読み込みの検証](./config-file-keys-and-validation.md) - mitodoke.yaml のトップレベルのキー、キーごとの形と拒む規則、読み込みと検証のステップの関数、設定のモジュールが外へ公開する関数と型を決める
 * [誤りの型の書き方と、入力や環境の誤りへの写し](./error-types-and-run-error-mapping.md) - 誤りの型を thiserror の derive で書き、自分の誤りの型を入れ子で持ち、入力や環境の誤りへの写しをサブコマンドに共通の 1 か所に誤りの型ごとに書く規則と、誤りの variant から共通コードへの表を決める
 * [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](./human-id-command-run-as-stages-without-shell.md) - 設定の human_id_command の段を前から順に直接起動して前の段の標準出力を次の段の標準入力につなぎ、最後の段の出力から人の識別子を作る共通のモジュールの関数・型・誤りを決める
+* [index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する](./index-files-assembled-from-config-and-loaded-items.md) - index の処理の順、生成する index.md の集合と載せる item、本文と 1 行の組み立て、ファイルとの比べ方と書き込み、--check の報告、誤りの型と文と共通コードを決める
 * [組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く](./model-assembly-and-generated-files.md) - 組み込みの定義の置き場所、モデルの組み立てと生成物の内容、model と init の書き方と結果、生成・model・init のモジュールが外へ公開する関数と型を決める
 * [CLI のモジュールを役割で分け、依存の向きを決める](./module-roles-and-dependency-direction.md) - CLI を 1 つの crate の中の役割ごとのモジュールに分け、モジュールの間の依存の向きと、実行中に呼ぶ外部のプロセスを決める
 * [new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く](./new-item-written-through-sara-core-init-with-runtime-template.md) - new の引数と区切りの後のオプションの読み方、検査の順と拒む規則、置き場所の照合、generated.by の出どころ、書く内容と差し替える雛形、sara-core の起票による書き込み、誤りの型と文と共通コードを決める
