@@ -988,8 +988,17 @@ mod tests {
             assert!(
                 matches!(
                     explicit_by(Some(value), None),
-                    Err(RejectionError::InvalidBy { .. })
+                    Err(RejectionError::InvalidBy {
+                        source_name: "--by"
+                    })
                 ),
+                "{value:?}"
+            );
+            assert_eq!(
+                explicit_by(None, env(value)).err(),
+                Some(RejectionError::InvalidBy {
+                    source_name: GENERATED_BY_ENV
+                }),
                 "{value:?}"
             );
         }
@@ -1158,6 +1167,13 @@ mod tests {
                 ),
             ]
         );
+        assert_eq!(
+            read_options(&schema, &tokens(&["--refs", "a b"])).err(),
+            Some(RejectionError::NotAnId {
+                option: "--refs".to_string(),
+                value: "a b".to_string(),
+            })
+        );
     }
 
     #[test]
@@ -1206,6 +1222,12 @@ mod tests {
         );
 
         assert!(matches!(result, Err(NewError::Write { .. })), "{result:?}");
+        assert!(!dir.path().join("x").exists());
+        let deep = dir.path().join("x").join(&long).join("r.md");
+        assert!(matches!(
+            init(&item(deep), None),
+            Err(NewError::Write { .. })
+        ));
         assert!(!dir.path().join("x").exists());
         let invalid = sara::NewItem {
             id: Some("a b".to_string()),
