@@ -24,6 +24,34 @@ pub struct Generated {
     pub sara_toml: String,
 }
 
+/// グラフを読むサブコマンドが要る、検証した設定と組み立てたモデルと走査の根。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Prepared {
+    pub config: Config,
+    /// install する model.yaml の内容。`Generated::model_yaml` と同じ文字列である。
+    pub model_yaml: String,
+    /// 走査の根の絶対パス。設定ファイルのあるディレクトリに、型ごとの置き場所とテストの置き場所の共通の親をつなぐ。
+    pub scan_root: PathBuf,
+}
+
+impl Prepared {
+    /// `load` に渡す走査の根の列。走査の根がまだ無ければ空の列にし、item の無い読み込みにする。
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "グラフを読むサブコマンドが使い始めるまで呼び出し元が無い"
+        )
+    )]
+    pub fn roots(&self) -> Vec<PathBuf> {
+        if self.scan_root.exists() {
+            vec![self.scan_root.clone()]
+        } else {
+            Vec::new()
+        }
+    }
+}
+
 /// 設定を読めないか、検証で拒んだ理由。
 #[derive(Debug, thiserror::Error)]
 pub enum GenerateError {
@@ -36,12 +64,21 @@ pub enum GenerateError {
 
 /// 設定を読み、検証し、モデルを組み立て、sara-core に読ませて確かめた生成物を返す。
 pub fn generate(file: &ConfigFile) -> Result<Generated, GenerateError> {
+    prepare(file).map(|prepared| Generated {
+        sara_toml: sara_toml(&prepared.config),
+        model_yaml: prepared.model_yaml,
+    })
+}
+
+/// 設定を読み、検証し、モデルを組み立てて sara-core に読ませて確かめ、グラフを読むサブコマンドが要るものを返す。
+pub fn prepare(file: &ConfigFile) -> Result<Prepared, GenerateError> {
     config::read(file)
         .map_err(GenerateError::from)
         .and_then(|config| {
-            render(&assemble(&config), &file.path).map(|model_yaml| Generated {
+            render(&assemble(&config), &file.path).map(|model_yaml| Prepared {
+                scan_root: file.dir.join(scan_root(&config)),
                 model_yaml,
-                sara_toml: sara_toml(&config),
+                config,
             })
         })
 }
@@ -1010,5 +1047,19 @@ propagating_relations: [specified_by]
             }
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn prepare_returns_config_model_and_absolute_scan_root() {
+        let ok = written(&format!("{BASE}{RICH}"));
+
+        let prepared = prepare(&ok.file).unwrap();
+
+        assert_eq!(prepared.config, config::read(&ok.file).unwrap());
+        assert_eq!(prepared.model_yaml, generate(&ok.file).unwrap().model_yaml);
+        assert_eq!(prepared.scan_root, ok.file.dir.join("docs"));
+        assert!(prepared.roots().is_empty());
+        fs::create_dir(&prepared.scan_root).unwrap();
+        assert_eq!(prepared.roots(), [ok.file.dir.join("docs")]);
     }
 }
