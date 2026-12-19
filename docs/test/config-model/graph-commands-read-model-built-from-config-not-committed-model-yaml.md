@@ -23,7 +23,7 @@ generated:
 
 fixture の設定には、独自の型とその置き場所を持たせ、その型の item を置く。コミットした model.yaml はどの型も持たない形に
 し、sara.toml は走査の範囲を別のディレクトリにする。コミットした生成物を読めば、item はどれも読み飛ばしになるか
-読まれない。サブコマンドが exit code 0 で終わって独自の型の item を読んだ結果を出すことと、コミットした model.yaml と
+読まれない。サブコマンドが exit code 2 で止まらずに独自の型の item を読んだ結果を出すことと、コミットした model.yaml と
 sara.toml を書き換えないことを確かめる。ドキュメントグラフを読むサブコマンドのそれぞれで、同じ形の fixture を使う。
 
 拾う失敗の向きは、[設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す](../../risks/generated-model-diverges-from-config.md) のうち、
