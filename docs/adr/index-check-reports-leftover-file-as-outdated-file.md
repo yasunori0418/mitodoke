@@ -19,7 +19,7 @@ references:
   - "ADR-c1464f38-4961-49e2-bb86-d14a47c8b1df"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:40:05+09:00"
+  at: "2026-12-19T17:22:25+09:00"
 ---
 # index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする
 

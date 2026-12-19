@@ -8,7 +8,7 @@ mitigates:
   - "RISK-30c42d07-666a-4ed2-904f-4be233bf35c6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:40:10+09:00"
+  at: "2026-12-19T17:22:31+09:00"
 ---
 
 # index は --check が無いとき、生成した内容と違う index.md だけを書き、同じ内容のファイルを item にしない

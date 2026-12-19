@@ -8,7 +8,7 @@ mitigates:
   - "RISK-689ed16a-0747-45cd-b949-0410efcc0a83"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:40:10+09:00"
+  at: "2026-12-19T17:22:31+09:00"
 ---
 
 # グラフを読むサブコマンドは、コミットした model.yaml を読まず、設定から組み立てたモデルを読む

@@ -18,7 +18,7 @@ references:
   - "ADR-b5c8fdef-2cf3-41c0-9085-77088f467023"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:40:05+09:00"
+  at: "2026-12-19T17:22:25+09:00"
 ---
 # index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない
 

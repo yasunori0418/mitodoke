@@ -16,7 +16,7 @@ threatens:
   - "REQ-22777b11-c3be-4c74-b4f6-49885253b6e1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T16:40:09+09:00"
+  at: "2026-12-19T17:22:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:49:39+09:00"
