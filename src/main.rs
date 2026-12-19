@@ -8,14 +8,6 @@
 )]
 mod builtin;
 mod cli;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
-)]
 mod config;
 #[cfg_attr(
     not(test),
@@ -27,6 +19,7 @@ mod config;
 )]
 mod frontmatter;
 mod generate;
+mod index;
 mod init;
 #[cfg_attr(
     not(test),

@@ -36,13 +36,6 @@ pub struct Prepared {
 
 impl Prepared {
     /// `load` に渡す走査の根の列。走査の根がまだ無ければ空の列にし、item の無い読み込みにする。
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "グラフを読むサブコマンドが使い始めるまで呼び出し元が無い"
-        )
-    )]
     pub fn roots(&self) -> Vec<PathBuf> {
         if self.scan_root.exists() {
             vec![self.scan_root.clone()]

@@ -29,6 +29,8 @@ pub struct LoadedDoc {
     pub doc: Doc,
     /// frontmatter を読めなかったときは `None` で、そのファイルは読み飛ばしにも入る。
     pub frontmatter: Option<Frontmatter>,
+    /// frontmatter の後ろの本文。ファイルを読めなかったときは `None`。
+    pub body: Option<String>,
 }
 
 impl LoadedDoc {
@@ -82,11 +84,13 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
         .iter()
         .map(|doc| {
             let path = doc.root.join(&doc.path);
-            let result = read_frontmatter(&path);
-            (doc, path, result)
+            let content = std::fs::read_to_string(&path).map_err(|e| e.to_string());
+            let body = content.as_deref().ok().map(sara::body);
+            let result = content.and_then(|c| frontmatter::read(&c).map_err(|e| e.to_string()));
+            (doc, path, result, body)
         })
         .collect();
-    let unreadable_docs = read_results.iter().filter_map(|(_, path, result)| {
+    let unreadable_docs = read_results.iter().filter_map(|(_, path, result, _)| {
         let reason = result.as_ref().err()?;
         Some(Skipped {
             path: path.clone(),
@@ -101,9 +105,10 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
         .collect();
     let docs = read_results
         .into_iter()
-        .map(|(doc, _, result)| LoadedDoc {
+        .map(|(doc, _, result, body)| LoadedDoc {
             doc: doc.clone(),
             frontmatter: result.ok(),
+            body,
         })
         .collect();
     let report = sara::check(&scan)?;
@@ -113,11 +118,6 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
         findings: report.findings,
         graph: report.graph,
     })
-}
-
-fn read_frontmatter(path: &Path) -> Result<Frontmatter, String> {
-    let content = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-    frontmatter::read(&content).map_err(|e| e.to_string())
 }
 
 /// 読み飛ばしたファイルの frontmatter を読み、読めなかった理由を読み飛ばしの理由に添える。
@@ -179,6 +179,7 @@ mod tests {
         let frontmatter = req.frontmatter.as_ref().unwrap();
         assert!(frontmatter.generated.is_some());
         assert!(frontmatter.keys.contains(&"status".to_string()));
+        assert_eq!(req.body.as_deref(), Some("# 要件"));
         assert!(loaded.skipped.is_empty());
         assert!(loaded.findings.is_empty(), "{:?}", loaded.findings);
         assert!(loaded.graph.is_some());

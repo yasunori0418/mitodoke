@@ -71,6 +71,11 @@ pub fn install_model_str(yaml: &str, source: &Path) -> Result<(), ModelError> {
     })
 }
 
+/// 文書の frontmatter の後ろの本文を返す。frontmatter が無いか閉じていなければ、文書のすべてを返す。
+pub fn body(content: &str) -> String {
+    parser::extract_body(content)
+}
+
 /// 文字列のモデルを sara-core が読めないか、矛盾を持つ。文は sara-core の理由だけで、パスを持たない。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("{message}")]

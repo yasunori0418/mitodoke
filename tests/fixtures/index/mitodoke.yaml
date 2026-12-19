@@ -1,0 +1,31 @@
+# 区分 authoring の index の受け入れテストの fixture。独自の型、2 つの言語、型ごとの節を持つ。
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: Architecture decision records}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+  spec: {path: docs/specs, title: Specs}
+test_categories: [general, cli, empty]
+sections:
+  requirement:
+    - {value: scope, heading: Scope}
+    - {value: commands, heading: Commands}
+    - {value: unused, heading: Unused}
+  design:
+    - {value: scope, heading: Design scope}
+term_languages: [ja, fr]
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      parent_types: [requirement]
+      fields: []
+      allowed_targets: []
