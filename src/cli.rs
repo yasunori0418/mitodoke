@@ -554,6 +554,39 @@ mod tests {
     }
 
     #[test]
+    fn new_errors_map_rejections_to_precondition_and_io_by_kind() {
+        use crate::new::RejectionError;
+        use crate::sara::TemplateInstalledError;
+
+        let codes = |error: NewError| -> Vec<CommonCode> {
+            Vec::<RunError>::from(error)
+                .iter()
+                .map(|e| e.code)
+                .collect()
+        };
+        let write = |kind: io::ErrorKind| NewError::Write {
+            path: PathBuf::from("/work/docs/a.md"),
+            source: io::Error::from(kind),
+        };
+
+        assert_eq!(
+            codes(NewError::Rejected(RejectionError::IndexSlug)),
+            [CommonCode::Precondition]
+        );
+        assert_eq!(
+            codes(NewError::Template(TemplateInstalledError {
+                type_id: "design".to_string()
+            })),
+            [CommonCode::Internal]
+        );
+        assert_eq!(
+            codes(write(io::ErrorKind::PermissionDenied)),
+            [CommonCode::Permission]
+        );
+        assert_eq!(codes(write(io::ErrorKind::StorageFull)), [CommonCode::Io]);
+    }
+
+    #[test]
     fn each_skipped_file_maps_to_input_naming_path_and_reason() {
         let skip = |name: &str, reason: &str| Skipped {
             path: PathBuf::from(format!("/work/docs/{name}")),
