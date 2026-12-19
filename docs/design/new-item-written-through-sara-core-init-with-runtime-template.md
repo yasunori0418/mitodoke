@@ -227,7 +227,7 @@ generated:
 | `src/new.rs` | `Used` | なし | 記録する暗黙の入力。`generated_by_env: Option<String>`・`human_id: Option<String>` |
 | `src/new.rs` | `Created` | なし | `id: String`・`file: PathBuf`（設定ファイルのディレクトリからの相対パス） |
 | `src/new.rs` | `run` | `&ConfigFile`、`Request`、`Environment`、`&mut Used` | `Result<Created, NewError>` |
-| `src/new.rs` | `NewError`・`Rejection` | なし | 下の表 |
+| `src/new.rs` | `NewError`・`RejectionError` | なし | 下の表 |
 | `src/outturn.rs` | `created_report` | `&Run`、ID、書いたファイルのパス | `Report`（item と `result.info` の `id` を持ち、text を 2 行にした結果） |
 | `src/cli.rs` | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（読み飛ばしはファイルごとに 1 つ） |
 
@@ -237,11 +237,11 @@ generated:
 
 ### 誤りの型と文と共通コード
 
-`NewError` は、`Generate`・`Load`・`Unreadable`・`HumanId`・`Template`（下の層の誤りを transparent で持つ）、`Rejected(Rejection)`、
+`NewError` は、`Generate`・`Load`・`Unreadable`・`HumanId`・`Template`（下の層の誤りを transparent で持つ）、`Rejected(RejectionError)`、
 `Write { path, source }` の variant を持つ。`new` が自分の規則で拒む起票と、sara-core の起票が拒んだ ID と既にある出力先は
-`Rejection` にし、共通コードはすべて `E_PRECONDITION` にする。
+`RejectionError` にし、共通コードはすべて `E_PRECONDITION` にする。
 
-| `Rejection` の variant | 文 |
+| `RejectionError` の variant | 文 |
 |---|---|
 | `UnknownType` | `` `<書いた型の名前>` is not a type of the model `` |
 | `Slug` | `` slug `<slug>` is not made of lowercase letters, digits and hyphens, or starts with a hyphen `` |

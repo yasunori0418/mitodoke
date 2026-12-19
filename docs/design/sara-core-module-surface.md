@@ -58,7 +58,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `init_item` | `NewItem`、作れたときは `&DocGraph` | `Result<Created, InitError>` | `service::InitService::init` |
 | `resolve_type` | 利用者が書いた型の名前 | `Option<String>`（型の id。id、id の `_` を `-` にした綴り、接頭辞の小文字の順に探す。無ければ `None`） | `ItemType::all` |
 | `is_item_id` | 値の文字列 | `bool`（sara-core が item の ID として受ける形か） | `ItemId::new` |
-| `install_template` | 型の id、雛形の文字列 | `Result<(), TemplateInstalled>`（その型の文書の雛形を差し替える） | `generator::install_overrides` |
+| `install_template` | 型の id、雛形の文字列 | `Result<(), TemplateInstalledError>`（その型の文書の雛形を差し替える） | `generator::install_overrides` |
 | `patch` | 文書の文字列、`&[Edit]`、誤りに示すファイルのパス | `Result<String, PatchError>` | `parser::patch_frontmatter` |
 | `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
 | `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
@@ -81,7 +81,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `TypeSchema` | 型の定義。型の id、`FieldSchema` の列、張れる relation の id の列（下流の向きの relation を除く）を持つ |
 | `FieldSchema` | フィールドの定義。名前、必須かどうか、`FieldKind`、モデルの仮の値（無ければ無し）を持つ |
 | `FieldKind` | フィールドの値の種類。`Text`・`Date`・`ItemRef`・`Enum`（選択肢の列を持つ）・`List`（要素の種類を持つ） |
-| `TemplateInstalled` | 雛形の 2 度目の差し替え。型の id を持つ |
+| `TemplateInstalledError` | 雛形の 2 度目の差し替え。型の id を持つ |
 | `NewItem` | 起票の入力。型の id、ファイル、ID、`name`、`description`、フィールド、relation を持つ |
 | `Created` | 起票の結果。ID、型の id、ファイルを持つ |
 | `ModelError` | モデルのファイルを読めないこと（`Read`。パスと `io::Error` を持つ）、読んだ内容をモデルとして解釈できないこと（`Invalid`。メッセージを持つ）、install の失敗（`InstallFailed`。パスを持つ。2 度目の install を含む）を区別する |
@@ -99,7 +99,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 `install_model_str` を呼び、ファイルを読めないことと内容をモデルとして解釈できないことを区別する。`type_schema`・`resolve_type`・
 `init_item` は install した型の定義を引くので、読み込みの後にだけ呼ぶ。install の前に呼ぶと、sara-core が組み込みの
 モデルで固定され、そのあとの install が失敗する。`install_template` は 1 つのプロセスで 1 度だけ、最初の起票より前に呼ぶ。
-sara-core は最初の描画で雛形を固め、2 度目の差し替えは `TemplateInstalled` で返す。設定から組み立てた
+sara-core は最初の描画で雛形を固め、2 度目の差し替えは `TemplateInstalledError` で返す。設定から組み立てた
 モデルは `install_model_str` で install する。`render_model` は、組み立てたモデルを sara-core に読ませて検証し、
 `Schema::to_yaml` で書き出す。
 
@@ -153,7 +153,6 @@ frontmatter の層は sara-core を直接使わず、`frontmatter_block` が返�
 | `read` | 文書の文字列 | `Result<Frontmatter, FrontmatterError>` | なし（`src/sara.rs` の `frontmatter_block` を呼ぶ） |
 | `generated_entry` | `by` と `at` の文字列 | `String`（`generated` の entry） | なし |
 | `verified_entry` | `verified` の要素（`by` と `at` の組）の列 | `String`（`verified` の entry） | なし |
-| `quote` | 値の文字列 | `String`（`"`・`\`・制御文字をエスケープして二重引用符で囲んだ値） | なし |
 
 | 型 | 表すもの |
 |---|---|

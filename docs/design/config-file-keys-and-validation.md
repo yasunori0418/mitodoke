@@ -92,7 +92,7 @@ verified:
 
 | 場所 | 文字列の欄 |
 |---|---|
-| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
+| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
 | `custom.item_types` の項目 | `id`・`display_name`・`prefix`・`id_format`、`parent_types` の値、`allowed_targets` の `relation` と `targets` の値、`fields` の `name`・`display_name`・`placeholder` と、`field_type` の `values` の値 |
 | `custom.relations` の項目 | `id`・`display_name`・`inverse` |
 
