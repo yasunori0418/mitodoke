@@ -724,7 +724,8 @@ fn fold_location_paths(mut config: Config) -> Result<Config, Problem> {
     Ok(config)
 }
 
-fn relative_location(path: &Path) -> Option<PathBuf> {
+/// 相対パスの `.` と重なった区切りと末尾の区切りを畳む。空のパス、絶対パス、`..` を含むパスなら `None` を返す。
+pub fn relative_location(path: &Path) -> Option<PathBuf> {
     let mut folded = PathBuf::new();
     for component in path.components() {
         match component {

@@ -15,8 +15,10 @@ use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
 use crate::load::{LoadError, UnreadableError};
 use crate::model::{self, ModelCommandError};
+use crate::new::{self, NewError};
 use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
 use crate::sara::ModelError;
+use crate::terminal;
 use crate::time;
 
 /// Check that quality documents keep their traceability.
@@ -45,6 +47,7 @@ enum Command {
     Init(InitArgs),
     Model(ModelArgs),
     Index(IndexArgs),
+    New(NewArgs),
 }
 
 /// Create the initial config file
@@ -65,6 +68,26 @@ struct IndexArgs {
     /// Report index.md files that differ from the generated content without writing them
     #[usage(long)]
     check: bool,
+}
+
+/// Create an item file with the frontmatter of its type
+#[derive(Debug, SubcommandArgs)]
+struct NewArgs {
+    /// The type of the item: its id, the id with hyphens, or its lowercase prefix
+    #[usage(arg, value_name = "type")]
+    type_id: String,
+    /// The file name of the item without .md
+    #[usage(arg, value_name = "slug")]
+    slug: String,
+    /// The directory of the item, relative to the directory of the config file
+    #[usage(arg, value_name = "location")]
+    location: String,
+    /// The value of generated.by, instead of MITODOKE_GENERATED_BY
+    #[usage(long, var, value_name = "by")]
+    by: Vec<String>,
+    /// Frontmatter values: --id, --name, --description (-d) and a --<field> or --<relation> option per field and relation of the type, which takes one or more values for a list field or a relation
+    #[usage(arg, double_dash = "required", value_name = "options")]
+    options: Vec<String>,
 }
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
@@ -91,8 +114,9 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
         };
     }
     let diagnostic = usage_rs::render_failure_plain(Args::spec(), &argv, &error);
-    // --json が誤りより後ろにあっても、引数の列にその語があればエンベロープを出す。
-    if !argv.contains(&OsStr::new("--json")) {
+    // --json が誤りより後ろにあっても、`--` より前にその語があればエンベロープを出す。
+    let mut before_separator = argv.iter().take_while(|a| **a != OsStr::new("--"));
+    if !before_separator.any(|a| *a == OsStr::new("--json")) {
         return Output {
             stdout: String::new(),
             stderr: diagnostic,
@@ -118,6 +142,7 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
 /// 読んだ引数でサブコマンドを実行し、結果を出力にする。
 fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::LocalOffset)) -> Output {
     let mut info = RunInfo::default();
+    let mut created = None;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -158,6 +183,44 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("index", kind, result)
         }
+        Command::New(new_args) => {
+            let result = match new_args.by.as_slice() {
+                [_, _, ..] => Err(vec![RunError {
+                    code: CommonCode::Input,
+                    message: "--by is given more than once".to_string(),
+                    detail: vec![("argument".to_string(), "--by".to_string())],
+                }]),
+                by => config::locate(working_dir, args.config.as_deref())
+                    .map_err(|e| vec![e.into()])
+                    .and_then(|file| {
+                        let request = new::Request {
+                            type_id: &new_args.type_id,
+                            slug: &new_args.slug,
+                            location: &new_args.location,
+                            by: by.first().map(String::as_str),
+                            options: &new_args.options,
+                        };
+                        let env = new::Environment {
+                            generated_by: std::env::var_os(new::GENERATED_BY_ENV),
+                            terminal: terminal::current_run_is_terminal(),
+                            working_dir,
+                            at: time::write(&clock.0, clock.1),
+                        };
+                        let mut used = new::Used::default();
+                        let result = new::run(&file, request, env, &mut used);
+                        if new_read_config(&result) {
+                            info.config_file = Some(file.path.clone());
+                        }
+                        info.generated_by_env = used.generated_by_env;
+                        info.human_id = used.human_id;
+                        result.map_err(Vec::from).map(|item| {
+                            created = Some(item);
+                            Vec::new()
+                        })
+                    }),
+            };
+            ("new", CommandKind::Writes, result)
+        }
     };
     let (started, offset) = clock;
     let finished = time::read_clock().0;
@@ -168,7 +231,21 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
-    output_of(&run, kind, result, args.json)
+    match (created, result) {
+        (Some(item), Ok(_)) => {
+            let report = outturn::created_report(&run, &item.id, item.file);
+            Output {
+                stdout: if args.json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        (_, result) => output_of(&run, kind, result, args.json),
+    }
 }
 
 /// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
@@ -196,6 +273,21 @@ fn index_read_config<T>(result: &Result<T, IndexError>) -> bool {
             | IndexError::Unreadable(_)
             | IndexError::Read { .. }
             | IndexError::Write { .. },
+        ) => true,
+    }
+}
+
+fn new_read_config<T>(result: &Result<T, NewError>) -> bool {
+    match result {
+        Err(NewError::Generate(error)) => generate_read_config(error),
+        Ok(_)
+        | Err(
+            NewError::Load(_)
+            | NewError::Unreadable(_)
+            | NewError::Rejected(_)
+            | NewError::HumanId(_)
+            | NewError::Template(_)
+            | NewError::Write { .. },
         ) => true,
     }
 }
@@ -359,6 +451,26 @@ impl From<HumanIdError> for RunError {
     }
 }
 
+/// new の誤り。拒んだ起票は `E_PRECONDITION`、読み飛ばしはファイルごとの誤りにする。
+impl From<NewError> for Vec<RunError> {
+    fn from(error: NewError) -> Self {
+        let code = match error {
+            NewError::Generate(error) => return vec![error.into()],
+            NewError::Load(error) => return vec![error.into()],
+            NewError::Unreadable(error) => return error.into(),
+            NewError::HumanId(error) => return vec![error.into()],
+            NewError::Rejected(_) => CommonCode::Precondition,
+            NewError::Template(_) => CommonCode::Internal,
+            NewError::Write { ref source, .. } => code_of_io(source.kind()),
+        };
+        vec![RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }]
+    }
+}
+
 /// index の誤り。読み飛ばしはファイルごとの誤りにし、ほかは 1 つの誤りにする。
 impl From<IndexError> for Vec<RunError> {
     fn from(error: IndexError) -> Self {
@@ -439,6 +551,39 @@ mod tests {
             "{write:?}"
         );
         assert_eq!(config[0].code, CommonCode::NotFound);
+    }
+
+    #[test]
+    fn new_errors_map_rejections_to_precondition_and_io_by_kind() {
+        use crate::new::RejectionError;
+        use crate::sara::TemplateInstalledError;
+
+        let codes = |error: NewError| -> Vec<CommonCode> {
+            Vec::<RunError>::from(error)
+                .iter()
+                .map(|e| e.code)
+                .collect()
+        };
+        let write = |kind: io::ErrorKind| NewError::Write {
+            path: PathBuf::from("/work/docs/a.md"),
+            source: io::Error::from(kind),
+        };
+
+        assert_eq!(
+            codes(NewError::Rejected(RejectionError::IndexSlug)),
+            [CommonCode::Precondition]
+        );
+        assert_eq!(
+            codes(NewError::Template(TemplateInstalledError {
+                type_id: "design".to_string()
+            })),
+            [CommonCode::Internal]
+        );
+        assert_eq!(
+            codes(write(io::ErrorKind::PermissionDenied)),
+            [CommonCode::Permission]
+        );
+        assert_eq!(codes(write(io::ErrorKind::StorageFull)), [CommonCode::Io]);
     }
 
     #[test]

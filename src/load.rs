@@ -21,6 +21,14 @@ pub struct Loaded {
     pub findings: Vec<Finding>,
     /// 検証の前段で止まったときは `None`。
     pub graph: Option<DocGraph>,
+    scan: sara::Scan,
+}
+
+impl Loaded {
+    /// 読めた item のすべてから、検証せずにグラフを組み立てる。検証の前段で止まる入力でも組み立てる。
+    pub fn unchecked_graph(&self) -> Result<DocGraph, GraphError> {
+        sara::build_graph(&self.scan)
+    }
 }
 
 /// sara-core が item として返したファイルと、その frontmatter の組。
@@ -117,6 +125,7 @@ fn load_installed(roots: &[PathBuf]) -> Result<Loaded, LoadError> {
         skipped,
         findings: report.findings,
         graph: report.graph,
+        scan,
     })
 }
 
@@ -183,6 +192,24 @@ mod tests {
         assert!(loaded.skipped.is_empty());
         assert!(loaded.findings.is_empty(), "{:?}", loaded.findings);
         assert!(loaded.graph.is_some());
+    }
+
+    #[test]
+    fn unchecked_graph_is_built_even_when_validation_stops_early() {
+        let req_007 = REQ_001.replace("REQ-001", "REQ-007");
+        let dir = write_files(&[("a.md", &req_007), ("b.md", &req_007)]);
+
+        let loaded = load_dir(&dir);
+
+        assert!(loaded.graph.is_none());
+        let graph = loaded.unchecked_graph().unwrap();
+        let new = sara::NewItem {
+            type_id: "requirement".to_string(),
+            file: dir.path().join("c.md"),
+            ..sara::NewItem::default()
+        };
+        let created = sara::init_item(&new, Some(&graph)).unwrap();
+        assert_eq!(created.id, "REQ-008");
     }
 
     #[test]
