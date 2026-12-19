@@ -196,6 +196,7 @@ mod tests {
             ("alice\r\n", "alice"),
             (" a b ", " a b "),
             ("日本語", "日本語"),
+            ("a\tb", "a\tb"),
         ] {
             assert_eq!(id_of(output.as_bytes()).as_deref(), Ok(id), "{output:?}");
         }
@@ -212,6 +213,7 @@ mod tests {
             (b"alice\r", OutputError::MultipleLines),
             (b"alice\r\r\n", OutputError::MultipleLines),
             (b"a\rb\n", OutputError::MultipleLines),
+            (b"a\"b\nc", OutputError::MultipleLines),
             (b"a\"b", OutputError::QuoteOrBackslash),
             (b"a\\b\n", OutputError::QuoteOrBackslash),
             (b"\xff\n", OutputError::NotUtf8),
@@ -233,15 +235,28 @@ mod tests {
     }
 
     #[test]
+    fn output_larger_than_a_pipe_buffer_is_read_to_the_end() {
+        let output = run_in_temp(&[stage("yes", &[]), stage("head", &["-n", "100000"])]).unwrap();
+
+        assert_eq!(output.len(), 200_000);
+    }
+
+    #[test]
     fn first_stage_reads_closed_stdin_in_the_given_directory() {
         let dir = tempfile::tempdir().unwrap();
 
         assert_eq!(run(&[stage("cat", &[])], dir.path()).unwrap(), b"");
-        let pwd = run(&[stage("pwd", &[])], dir.path()).unwrap();
-        assert_eq!(
-            String::from_utf8(pwd).unwrap().trim_end(),
-            dir.path().canonicalize().unwrap().to_str().unwrap()
-        );
+        for stages in [
+            vec![stage("pwd", &[])],
+            vec![stage("printf", &["a"]), stage("pwd", &[])],
+        ] {
+            let pwd = run(&stages, dir.path()).unwrap();
+            assert_eq!(
+                String::from_utf8(pwd).unwrap().trim_end(),
+                dir.path().canonicalize().unwrap().to_str().unwrap(),
+                "{stages:?}"
+            );
+        }
     }
 
     fn failed(stages: &[CommandStage]) -> (String, Ended) {
@@ -343,6 +358,11 @@ mod tests {
                 other => panic!("起動の失敗として返らない: {other:?}"),
             }
         }
+
+        let dir = tempfile::tempdir().unwrap();
+        let slow = sh("yes | head -n 2000000 >/dev/null; printf a >ended");
+        run(&[slow, stage("mitodoke-no-such-command", &[])], dir.path()).unwrap_err();
+        assert!(dir.path().join("ended").exists());
     }
 
     #[test]
@@ -386,9 +406,31 @@ mod tests {
             killed.to_string(),
             "the human ID command `gh` was terminated by signal 15"
         );
+        let not_started = HumanIdError::Run {
+            command: "gh".to_string(),
+            source: io::Error::other("no such file"),
+        };
         assert_eq!(
-            HumanIdError::from(OutputError::Empty).to_string(),
-            "the human ID command printed an empty ID"
+            not_started.to_string(),
+            "cannot run the human ID command `gh`: no such file"
         );
+        assert_eq!(
+            HumanIdError::NotConfigured.to_string(),
+            "the config file does not set human_id_command"
+        );
+        for (error, reason) in [
+            (OutputError::NotUtf8, "output that is not UTF-8"),
+            (OutputError::Empty, "an empty ID"),
+            (OutputError::MultipleLines, "more than one line"),
+            (
+                OutputError::QuoteOrBackslash,
+                "an ID with a double quote or a backslash",
+            ),
+        ] {
+            assert_eq!(
+                HumanIdError::from(error).to_string(),
+                format!("the human ID command printed {reason}")
+            );
+        }
     }
 }
