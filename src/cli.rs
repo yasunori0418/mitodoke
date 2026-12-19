@@ -328,7 +328,8 @@ fn output_of(
     }
 }
 
-/// 引数の誤りを `E_INPUT` の誤りにする。文は診断の 1 行目から `error: ` を除いたもので、原因のトークンを添える。
+/// 引数の誤りを `E_INPUT` の誤りにする。文は診断の 1 行目から `error: ` を除いたものにする。
+/// 原因のトークンか、誤りの値が名指す引数の名前を添え、どちらも無い種類には何も添えない。
 fn run_error_of(error: &ArgError<'static, '_>, diagnostic: &str) -> RunError {
     if matches!(error, ArgError::MissingSubcommand) {
         return RunError {
@@ -344,6 +345,14 @@ fn run_error_of(error: &ArgError<'static, '_>, diagnostic: &str) -> RunError {
             Some(String::from_utf8_lossy(token).into_owned())
         }
         ArgError::MissingFlagValue { flag } => flag.longs.first().map(|long| format!("--{long}")),
+        ArgError::ArgRequiresDoubleDash { arg } => Some(arg.name.to_string()),
+        ArgError::MissingRequired { name }
+        | ArgError::DuplicateFlag { name }
+        | ArgError::InvalidChoice { name, .. }
+        | ArgError::VarTooFew { name, .. }
+        | ArgError::VarTooMany { name, .. }
+        | ArgError::ConflictingFlags { name, .. } => Some((*name).to_string()),
+        ArgError::InvalidValue(invalid) => Some(invalid.name.to_string()),
         _ => None,
     };
     RunError {
@@ -508,8 +517,81 @@ impl From<UnreadableError> for Vec<RunError> {
 mod tests {
     use std::path::PathBuf;
 
+    use usage_rs::{Arg, InvalidValue};
+
     use super::*;
     use crate::sara::{GraphError, Skipped};
+
+    #[test]
+    fn argument_errors_name_the_argument_the_library_names() {
+        static OPTIONS: Arg<'static> = Arg {
+            name: "options",
+            ..Arg::VAR
+        };
+        let named = [
+            (ArgError::ArgRequiresDoubleDash { arg: &OPTIONS }, "options"),
+            (ArgError::MissingRequired { name: "location" }, "location"),
+            (ArgError::DuplicateFlag { name: "check" }, "check"),
+            (
+                ArgError::InvalidChoice {
+                    name: "color",
+                    choices: &["auto", "never"],
+                },
+                "color",
+            ),
+            (
+                ArgError::VarTooFew {
+                    name: "paths",
+                    min: 2,
+                    got: 1,
+                },
+                "paths",
+            ),
+            (
+                ArgError::VarTooMany {
+                    name: "by",
+                    max: 1,
+                    got: 2,
+                },
+                "by",
+            ),
+            (
+                ArgError::ConflictingFlags {
+                    name: "check",
+                    other: "force",
+                },
+                "check",
+            ),
+            (
+                ArgError::InvalidValue(Box::new(InvalidValue {
+                    name: "by",
+                    value: "x".to_string(),
+                    reason: "y".to_string(),
+                })),
+                "by",
+            ),
+        ];
+
+        for (error, argument) in &named {
+            let got = run_error_of(error, "error: first line\n  second line\n");
+
+            assert_eq!(got.code, CommonCode::Input, "{error:?}");
+            assert_eq!(got.message, "first line", "{error:?}");
+            assert_eq!(
+                got.detail,
+                vec![("argument".to_string(), argument.to_string())],
+                "{error:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn argument_error_that_names_no_argument_has_no_detail() {
+        let got = run_error_of(&ArgError::TooDeep, "error: first line\n");
+
+        assert_eq!(got.message, "first line");
+        assert!(got.detail.is_empty());
+    }
 
     #[test]
     fn config_not_found_maps_to_notfound_and_names_the_path() {

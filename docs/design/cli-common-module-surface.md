@@ -19,8 +19,8 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  by: "claude-code/claude-fable-5-2"
+  at: "2026-12-19T23:10:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -242,8 +242,9 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - 使い方と引数の誤りの文には、端末でも色を付けない。引数の誤りは `render_failure_plain` で、使い方は色を
   付けない `render_help_styled` で作る
 - text の引数の誤りは、usage-rs が作る診断をそのまま標準エラーに出す。エンベロープの `errors[].message` は
-  同じ診断の 1 行目から `error: ` を除いた文にし、原因のトークンを `errors[].detail.argument` に置く。コードは
-  `E_INPUT` にする
+  同じ診断の 1 行目から `error: ` を除いた文にする。`errors[].detail.argument` には、原因のトークンか、usage-rs の
+  誤りの値が名指す引数の名前を置く。原因のトークンも引数の名前も持たない種類の誤りでは `detail` を出さない。
+  コードは `E_INPUT` にする
 - 引数を付けない実行とサブコマンドの無い実行は exit code 2 で終わる。text では使い方を標準エラーに出す。`--json`
   があればエンベロープに `E_INPUT` の誤りを載せ、`errors[].message` を `a subcommand is required` にして
   `detail` を出さない。名指す入力が無いので、この誤りは原因を名指す規則の対象にしない

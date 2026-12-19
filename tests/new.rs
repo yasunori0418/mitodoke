@@ -1236,6 +1236,37 @@ fn argument_errors_before_the_separator_are_input_errors() {
 }
 
 #[test]
+fn json_argument_errors_name_the_argument_in_detail() {
+    let dir = fixture(FIXTURE);
+    for (args, argument) in [
+        (
+            &[
+                "--json",
+                "new",
+                "design",
+                "a",
+                "docs/design",
+                "extra",
+                "--",
+                "-d",
+                "x",
+            ][..],
+            "options",
+        ),
+        (
+            &["--json", "new", "design", "a", "--", "-d", "x"],
+            "location",
+        ),
+    ] {
+        let v = envelope(&mitodoke(dir.path(), args));
+        assert_eq!(
+            v["errors"][0]["detail"]["argument"], argument,
+            "{args:?}: {v}"
+        );
+    }
+}
+
+#[test]
 fn generated_by_source_is_chosen_by_presence_in_order() {
     let dir = fixture(FIXTURE);
     let args = |slug: &'static str, flag: Option<&'static str>| {
@@ -1401,6 +1432,7 @@ fn by_that_is_not_utf8_is_an_input_error() {
         let message = if json {
             let v = envelope(&run);
             assert_eq!(v["errors"][0]["code"], "E_INPUT", "{v}");
+            assert_eq!(v["errors"][0]["detail"]["argument"], "by", "{v}");
             v["errors"][0]["message"].as_str().unwrap().to_string()
         } else {
             assert_eq!(run.stdout, "", "{run:?}");
