@@ -9,7 +9,7 @@ mitigates:
   - "RISK-b7954f84-33d6-419f-ab16-ae6313590e36"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:24:16+09:00"
+  at: "2026-12-19T20:25:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:15+09:00"
@@ -40,4 +40,5 @@ verified:
 `LC_ALL=ja_JP.UTF-8` の 2 つのクラスにした。英語のほかの言語に切り替わる誤りは、日本語の設定で表に出る。
 
 どちらのクラスでも、日本語の `name` と `description` を持つ fixture を流す。「英語である」は、2 つのクラスで出力が
-一致することと、出力から item の `name` と `description` を除いた部分が ASCII の文字だけであることで判定する。
+一致することと、出力から item の `name` と `description` と、使い方の表示の省略の記号「…」（U+2026）を除いた部分が
+ASCII の文字だけであることで判定する。

@@ -1,0 +1,68 @@
+# 区分 authoring の new の受け入れテストの fixture。独自の型・連番の書式の独自の型・置き場所の無い独自の型・
+# 必須の列のフィールドを持つ独自の型・識別子のコマンドを持つ。
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: Architecture decision records}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+  spec: {path: docs/specs, title: Specs}
+  memo: {path: docs/memos, title: Memos}
+  checklist: {path: docs/checklists, title: Checklists}
+test_categories: [general, cli]
+sections:
+  requirement:
+    - {value: scope, heading: Scope}
+    - {value: "123", heading: Numbers}
+term_languages: [ja]
+stale_after_days:
+  solution: 90
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      parent_types: [requirement]
+      fields:
+        - {name: reviewer, display_name: Reviewer, field_type: text, required: true}
+      allowed_targets:
+        - {relation: specifies, targets: [requirement]}
+    - id: memo
+      display_name: Memo
+      prefix: MEMO
+      id_format: '{prefix}-{seq:03}'
+      fields: []
+      allowed_targets: []
+    - id: note
+      display_name: Note
+      prefix: NOTE
+      id_format: '{prefix}-{uuid4}'
+      fields: []
+      allowed_targets: []
+    - id: checklist
+      display_name: Checklist
+      prefix: CL
+      id_format: '{prefix}-{uuid4}'
+      fields:
+        - {name: steps, display_name: Steps, field_type: !list text, required: true}
+      allowed_targets: []
+    - id: requirement
+      fields:
+        - {name: owner, display_name: Owner, field_type: text}
+        - name: tier
+          display_name: Tier
+          field_type: !enum
+            values: [gold, silver, 'q"x\y']
+        - {name: tags, display_name: Tags, field_type: !list text}
+  relations:
+    - {id: specifies, display_name: Specifies, inverse: is_specified_by, direction: upstream, primary: true}
+    - {id: is_specified_by, display_name: Is specified by, inverse: specifies, direction: downstream, primary: false}
+human_id_command:
+  - command: printf
+    args: ['%s\n', alice]

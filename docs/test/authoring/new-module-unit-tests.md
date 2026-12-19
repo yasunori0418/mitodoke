@@ -16,7 +16,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T19:37:58+09:00"
+  at: "2026-12-19T19:48:20+09:00"
 ---
 
 # new のサブコマンドのモジュールの単体のテスト
@@ -46,6 +46,6 @@ generated:
 
 ## 範囲
 
-exit code、エンベロープ、置き場所の照合、端末からの実行は、`tests/new.rs` の受け入れテストが持つ。テストのレベルの分け方は
+exit code、エンベロープ、置き場所の照合、端末からの実行は [new の受け入れテスト](new-acceptance-tests.md) が持つ。テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
 に従う。
