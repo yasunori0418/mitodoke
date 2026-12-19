@@ -1,0 +1,3 @@
+# 設定と食い違うコミットした model.yaml。読まれれば、どの型も起票できない。
+item_types: []
+relations: []

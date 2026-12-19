@@ -41,11 +41,21 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
+/// `generated.by` を渡す環境変数。実行する補助はどれも、テストが渡さない限りこれを消す。
+pub const GENERATED_BY_ENV: &str = "MITODOKE_GENERATED_BY";
+
 /// `dir` を作業ディレクトリにして mitodoke を実行する。標準入力は空にし、標準出力と標準エラーはパイプで受ける。
 pub fn mitodoke(dir: &Path, args: &[&str]) -> Run {
+    mitodoke_env(dir, args, &[])
+}
+
+/// `mitodoke` に環境変数を足して実行する。
+pub fn mitodoke_env(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
     let output = Command::new(BIN)
         .args(args)
         .current_dir(dir)
+        .env_remove(GENERATED_BY_ENV)
+        .envs(env.iter().copied())
         .stdin(Stdio::null())
         .output()
         .expect("mitodoke を起動できる");
@@ -59,6 +69,11 @@ pub fn mitodoke(dir: &Path, args: &[&str]) -> Run {
 /// 標準入力と標準出力を疑似端末にしてプログラムを実行する。標準エラーはパイプで受ける。
 /// `stdout` には端末に出た文字が CRLF のまま入る。
 pub fn in_pty(program: &Path, args: &[&str], dir: &Path) -> Run {
+    in_pty_env(program, args, dir, &[])
+}
+
+/// `in_pty` に環境変数を足して実行する。`MITODOKE_GENERATED_BY` は渡さない限り消す。
+pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)]) -> Run {
     let (mut master, mut slave) = (-1, -1);
     // SAFETY: openpty は渡した 2 つの int に fd を書くだけで、名前・端末の設定・窓の大きさは渡さない。
     let rc = unsafe {
@@ -76,6 +91,8 @@ pub fn in_pty(program: &Path, args: &[&str], dir: &Path) -> Run {
     let mut child = Command::new(program)
         .args(args)
         .current_dir(dir)
+        .env_remove(GENERATED_BY_ENV)
+        .envs(env.iter().copied())
         .stdin(Stdio::from(slave.try_clone().expect("slave を複製できる")))
         .stdout(Stdio::from(slave))
         .stderr(Stdio::piped())
