@@ -101,7 +101,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `TemplateError::Exists`（書く先にすでにある） | `E_PRECONDITION` |
 | `TemplateError::Write`（雛形を書けない） | `io::ErrorKind` から選ぶ |
 | `HumanIdError::NotConfigured`（設定に識別子のコマンドが無い）・`Output`（出力を拒んだ） | `E_PRECONDITION` |
-| `HumanIdError::Run`（段を起動できない）・`Failed`（段が 0 でない exit code かシグナルで終わった） | `E_IO` |
+| `HumanIdError::Run`（段を起動できない）・`Failed`（段が失敗に数える終わり方をした） | `E_IO` |
 | `NewError::Rejected`（`new` が自分の規則で拒んだ起票と、sara-core の起票が拒んだ ID・既にある出力先） | `E_PRECONDITION` |
 | `NewError::Write`（item のファイルかディレクトリを書けない） | `io::ErrorKind` から選ぶ |
 | `NewError::Template`（雛形の 2 度目の差し替え。1 回の実行では起きない） | `E_INTERNAL` |
