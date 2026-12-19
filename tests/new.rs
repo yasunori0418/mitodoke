@@ -21,8 +21,23 @@ use serde_json::Value;
 const FIXTURE: &str = "new";
 const CONFIG: &str = "mitodoke.yaml";
 
-fn envelope(text: &str) -> Value {
-    serde_json::from_str(text).unwrap_or_else(|e| panic!("JSON でない（{e}）: {text}"))
+fn envelope(run: &Run) -> Value {
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+}
+
+/// `dir` の中の `name` の絶対パス。一時ディレクトリの途中のシンボリックリンクは解いた形にする。
+fn absolute(dir: &Path, name: &str) -> String {
+    dir.canonicalize().unwrap().join(name).display().to_string()
+}
+
+/// 共通の補助で渡せない引数や上限を持つコマンドを実行する。標準入力は空にする。
+fn run_command(command: &mut Command) -> Run {
+    let output = command.stdin(Stdio::null()).output().unwrap();
+    Run {
+        code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
 }
 
 /// 作業ディレクトリの下のファイルとディレクトリを、相対パスの順に並べる。
@@ -96,7 +111,7 @@ fn assert_refused(dir: &Path, args: &[&str], env: &[(&str, &str)], needle: &str)
     assert_eq!(text.stdout, "", "{args:?}");
     assert!(text.stderr.starts_with("error: "), "{args:?}: {text:?}");
     assert!(text.stderr.contains(needle), "{args:?}: {}", text.stderr);
-    let v = envelope(&json.stdout);
+    let v = envelope(&json);
     assert_eq!(json.code, Some(2), "{args:?}");
     assert_eq!(v["errors"][0]["code"], "E_PRECONDITION", "{args:?}: {v}");
     assert_eq!(v["command"], "new");
@@ -296,14 +311,17 @@ fn json_result_lists_the_written_file_and_records_the_id_and_config() {
     );
 
     assert_eq!(run.code, Some(0), "{run:?}");
-    let v = envelope(&run.stdout);
+    let v = envelope(&run);
     let result = &v["results"][0]["result"];
     assert_eq!(v["command"], "new");
     assert_eq!(v["dryRun"], false);
-    assert_eq!(v["workingDirectory"], dir.path().to_str().unwrap());
+    assert_eq!(
+        v["workingDirectory"],
+        dir.path().canonicalize().unwrap().to_str().unwrap()
+    );
     assert_eq!(
         v["info"],
-        serde_json::json!({"configFile": dir.path().join(CONFIG).to_str().unwrap()})
+        serde_json::json!({"configFile": absolute(dir.path(), CONFIG)})
     );
     assert_eq!(result["items"].as_array().unwrap().len(), 1);
     assert_eq!(result["items"][0]["kind"], "file");
@@ -570,31 +588,31 @@ fn type_without_location_is_placed_inside_the_scan_root_outside_other_locations(
 fn type_name_takes_the_hyphenated_id_and_the_lowercase_prefix() {
     let dir = fixture(FIXTURE);
 
-    for (type_name, slug, location, prefix, type_id) in [
-        ("test-case", "c1", "docs/test/cli", "CASE", "test_case"),
-        ("case", "c2", "docs/test/cli", "CASE", "test_case"),
-        ("test_case", "c3", "docs/test/cli", "CASE", "test_case"),
-        ("tc", "t1", "docs/test/cli", "TC", "test_condition"),
-        ("req", "r1", "docs/requirements", "REQ", "requirement"),
-        ("use-case", "u1", "docs/use-cases", "UC", "use_case"),
+    for (type_name, slug, location, prefix, type_id, extra) in [
+        (
+            "test-case",
+            "c1",
+            "docs/test/cli",
+            "CASE",
+            "test_case",
+            &[][..],
+        ),
+        ("case", "c2", "docs/test/cli", "CASE", "test_case", &[]),
+        ("test_case", "c3", "docs/test/cli", "CASE", "test_case", &[]),
+        ("tc", "t1", "docs/test/cli", "TC", "test_condition", &[]),
+        (
+            "req",
+            "r1",
+            "docs/requirements",
+            "REQ",
+            "requirement",
+            &["--section", "scope"],
+        ),
+        ("use-case", "u1", "docs/use-cases", "UC", "use_case", &[]),
     ] {
-        let run = mitodoke(
-            dir.path(),
-            &by(&[
-                "new",
-                type_name,
-                slug,
-                location,
-                "--",
-                "-d",
-                "x",
-                "--section",
-                "scope",
-            ])
-            .into_iter()
-            .filter(|a| type_id == "requirement" || !["--section", "scope"].contains(a))
-            .collect::<Vec<_>>(),
-        );
+        let mut args = by(&["new", type_name, slug, location, "--", "-d", "x"]);
+        args.extend_from_slice(extra);
+        let run = mitodoke(dir.path(), &args);
         let (id, file) = printed(&run);
         assert!(is_uuid_id(&id, prefix), "{type_name}: {id}");
         assert_eq!(file, format!("{location}/{slug}.md"));
@@ -719,7 +737,6 @@ fn lists_and_relations_are_written_as_block_sequences() {
 #[test]
 fn id_option_sets_the_id_and_taken_or_invalid_ids_are_refused() {
     let dir = fixture(FIXTURE);
-    let existing = dir.path().join("docs/requirements/existing.md");
 
     let run = mitodoke(
         dir.path(),
@@ -751,14 +768,14 @@ fn id_option_sets_the_id_and_taken_or_invalid_ids_are_refused() {
             "REQ-given",
             format!(
                 "identifier REQ-given is already used by {}",
-                dir.path().join("docs/requirements/given.md").display()
+                absolute(dir.path(), "docs/requirements/given.md")
             ),
         ),
         (
             "REQ-00000000-0000-4000-8000-000000000001",
             format!(
                 "identifier REQ-00000000-0000-4000-8000-000000000001 is already used by {}",
-                existing.display()
+                absolute(dir.path(), "docs/requirements/existing.md")
             ),
         ),
     ] {
@@ -786,9 +803,8 @@ fn id_option_sets_the_id_and_taken_or_invalid_ids_are_refused() {
 #[test]
 fn numbered_id_taken_by_an_item_of_another_type_is_refused() {
     let dir = fixture(FIXTURE);
-    let fake = dir.path().join("docs/requirements/fake.md");
     fs::write(
-        &fake,
+        dir.path().join("docs/requirements/fake.md"),
         "---\nid: \"MEMO-001\"\ntype: requirement\nname: \"f\"\ndescription: \"d\"\n\
          section: scope\nstatus: stable\n---\n# f\n",
     )
@@ -798,7 +814,10 @@ fn numbered_id_taken_by_an_item_of_another_type_is_refused() {
         dir.path(),
         &by(&["new", "memo", "m1", "docs/memos", "--", "-d", "x"]),
         &[],
-        &format!("identifier MEMO-001 is already used by {}", fake.display()),
+        &format!(
+            "identifier MEMO-001 is already used by {}",
+            absolute(dir.path(), "docs/requirements/fake.md")
+        ),
     );
     assert!(!dir.path().join("docs/memos").exists());
 }
@@ -1168,11 +1187,7 @@ fn argument_errors_before_the_separator_are_input_errors() {
             text.stdout.is_empty() && text.stderr.starts_with("error: "),
             "{text:?}"
         );
-        assert_eq!(
-            envelope(&json.stdout)["errors"][0]["code"],
-            "E_INPUT",
-            "{args:?}"
-        );
+        assert_eq!(envelope(&json)["errors"][0]["code"], "E_INPUT", "{args:?}");
         assert_eq!(tree(dir.path()), before);
     }
     // `--` の後の --json はエンベロープを選ばない。
@@ -1218,14 +1233,10 @@ fn generated_by_source_is_chosen_by_presence_in_order() {
 
     assert_eq!(flag.code, Some(0), "{flag:?}");
     assert_eq!(by_of("docs/design/flag.md"), "  by: \"flag\"");
-    assert!(
-        envelope(&flag.stdout)["info"]
-            .get("generatedByEnv")
-            .is_none()
-    );
+    assert!(envelope(&flag)["info"].get("generatedByEnv").is_none());
     assert_eq!(env.code, Some(0), "{env:?}");
     assert_eq!(by_of("docs/design/env.md"), "  by: \"env\"");
-    assert_eq!(envelope(&env.stdout)["info"]["generatedByEnv"], "env");
+    assert_eq!(envelope(&env)["info"]["generatedByEnv"], "env");
     assert_eq!(flag_over_empty_env.code, Some(0));
     assert_eq!(by_of("docs/design/over.md"), "  by: \"x\"");
     assert_refused(
@@ -1336,28 +1347,28 @@ fn by_that_is_not_utf8_is_an_input_error() {
     let before = tree(dir.path());
     for json in [false, true] {
         let mut command = Command::new(BIN);
-        command.current_dir(dir.path()).stdin(Stdio::null());
+        command.current_dir(dir.path());
         if json {
             command.arg("--json");
         }
 
         // 環境変数に使える値を置き、使えない --by を飛ばして環境変数を選ばないことも確かめる。
-        let output = command
-            .args(["new", "design", "a", "docs/design", "--by"])
-            .arg(OsStr::from_bytes(b"a\xff"))
-            .args(["--", "-d", "x"])
-            .env(GENERATED_BY_ENV, "env")
-            .output()
-            .unwrap();
+        let run = run_command(
+            command
+                .args(["new", "design", "a", "docs/design", "--by"])
+                .arg(OsStr::from_bytes(b"a\xff"))
+                .args(["--", "-d", "x"])
+                .env(GENERATED_BY_ENV, "env"),
+        );
 
-        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert_eq!(run.code, Some(2), "{run:?}");
         let message = if json {
-            let v = envelope(&String::from_utf8(output.stdout).unwrap());
+            let v = envelope(&run);
             assert_eq!(v["errors"][0]["code"], "E_INPUT", "{v}");
             v["errors"][0]["message"].as_str().unwrap().to_string()
         } else {
-            assert!(output.stdout.is_empty(), "{output:?}");
-            String::from_utf8(output.stderr).unwrap()
+            assert_eq!(run.stdout, "", "{run:?}");
+            run.stderr
         };
         assert!(message.contains("--by"), "{message}");
         assert_eq!(tree(dir.path()), before);
@@ -1390,7 +1401,7 @@ fn environment_variable_that_is_not_utf8_is_refused_even_on_a_terminal() {
         text.stderr.contains("MITODOKE_GENERATED_BY is not UTF-8"),
         "{text:?}"
     );
-    let v = envelope(&json.stdout.replace("\r\n", "\n"));
+    let v = envelope(&json);
     assert_eq!(json.code, Some(2), "{json:?}");
     assert_eq!(v["errors"][0]["code"], "E_PRECONDITION", "{v}");
     assert!(v["info"].get("generatedByEnv").is_none(), "{v}");
@@ -1454,7 +1465,7 @@ fn environment_variable_is_chosen_over_the_human_id_even_on_a_terminal() {
         &[(GENERATED_BY_ENV, "env")],
     );
 
-    let v = envelope(&run.stdout.replace("\r\n", "\n"));
+    let v = envelope(&run);
     assert_eq!(run.code, Some(0), "{run:?}");
     assert_eq!(v["info"]["generatedByEnv"], "env");
     assert!(v["info"].get("humanId").is_none(), "{v}");
@@ -1476,7 +1487,7 @@ fn environment_variable_is_chosen_over_the_human_id_even_on_a_terminal() {
         dir.path(),
         &[(GENERATED_BY_ENV, "")],
     );
-    let v = envelope(&empty.stdout.replace("\r\n", "\n"));
+    let v = envelope(&empty);
     assert_eq!(empty.code, Some(2), "{empty:?}");
     assert_eq!(v["errors"][0]["code"], "E_PRECONDITION");
     assert!(
@@ -1489,7 +1500,7 @@ fn environment_variable_is_chosen_over_the_human_id_even_on_a_terminal() {
     assert_eq!(tree(dir.path()), before);
 }
 
-/// 疑似端末で `--json` の new を実行し、エンベロープを返す。端末の出力の CRLF は LF に戻す。
+/// 疑似端末で `--json` の new を実行し、エンベロープを返す。
 fn new_in_terminal(dir: &Path, slug: &str) -> (Run, Value) {
     let run = in_pty_env(
         Path::new(BIN),
@@ -1506,7 +1517,7 @@ fn new_in_terminal(dir: &Path, slug: &str) -> (Run, Value) {
         dir,
         &[],
     );
-    let v = envelope(&run.stdout.replace("\r\n", "\n"));
+    let v = envelope(&run);
     (run, v)
 }
 
@@ -1625,7 +1636,7 @@ fn id_command_stages_are_piped_in_the_working_directory() {
         &[],
     );
 
-    let v = envelope(&run.stdout.replace("\r\n", "\n"));
+    let v = envelope(&run);
     assert_eq!(run.code, Some(0), "{run:?}");
     assert_eq!(v["info"]["humanId"], "human:alice");
     assert!(root.path().join("docs/design/piped.md").is_file());
@@ -1664,7 +1675,6 @@ fn generated_at_uses_the_local_offset_to_seconds() {
 fn config_option_reads_the_location_from_the_config_directory() {
     let root = fixture(FIXTURE);
     let work = tempfile::tempdir().unwrap();
-    let config = root.path().join(CONFIG);
     let name = root.path().file_name().unwrap().to_str().unwrap();
     let relative = format!("../{name}/{CONFIG}");
     assert_eq!(root.path().parent(), work.path().parent());
@@ -1688,8 +1698,8 @@ fn config_option_reads_the_location_from_the_config_directory() {
     );
 
     assert_eq!(run.code, Some(0), "{run:?}");
-    let v = envelope(&run.stdout);
-    assert_eq!(v["info"]["configFile"], config.to_str().unwrap());
+    let v = envelope(&run);
+    assert_eq!(v["info"]["configFile"], absolute(root.path(), CONFIG));
     assert!(root.path().join("docs/design/a.md").is_file());
     assert!(tree(work.path()).is_empty());
     let missing = mitodoke(
@@ -1707,7 +1717,7 @@ fn config_option_reads_the_location_from_the_config_directory() {
             "x",
         ],
     );
-    let v = envelope(&missing.stdout);
+    let v = envelope(&missing);
     assert_eq!(missing.code, Some(2));
     assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
     assert!(v.get("info").is_none(), "{v}");
@@ -1727,7 +1737,7 @@ fn config_in_parent_directory_is_not_read() {
     assert_eq!(run.code, Some(2), "{run:?}");
     assert_eq!(run.stdout, "");
     assert!(run.stderr.contains("config file not found"), "{run:?}");
-    let v = envelope(&json.stdout);
+    let v = envelope(&json);
     assert_eq!(json.code, Some(2), "{json:?}");
     assert_eq!(v["errors"][0]["code"], "E_NOTFOUND", "{v}");
     assert!(v.get("info").is_none(), "{v}");
@@ -1778,11 +1788,13 @@ fn committed_model_yaml_is_not_read_and_unreadable_items_stop_new() {
             "x",
         ]),
     );
-    let v = envelope(&run.stdout);
+    let v = envelope(&run);
     assert_eq!(run.code, Some(2), "{run:?}");
     assert_eq!(v["errors"][0]["code"], "E_INPUT");
-    let path = dir.path().join("docs/requirements/broken.md");
-    assert_eq!(v["errors"][0]["detail"]["path"], path.to_str().unwrap());
+    assert_eq!(
+        v["errors"][0]["detail"]["path"],
+        absolute(dir.path(), "docs/requirements/broken.md")
+    );
     assert!(
         v["errors"][0]["message"]
             .as_str()
@@ -1810,7 +1822,6 @@ fn write_failing_midway_keeps_the_partial_file() {
             "x",
         ]))
         .current_dir(dir.path())
-        .stdin(Stdio::null())
         // 計測付きのビルドが終わりに書くプロファイルも上限に当たるので、上限の効かない先へ捨てる。
         .env("LLVM_PROFILE_FILE", "/dev/null");
     // SAFETY: fork の後の子では、async-signal-safe な signal と setrlimit だけを呼ぶ。
@@ -1829,14 +1840,14 @@ fn write_failing_midway_keeps_the_partial_file() {
         });
     }
 
-    let output = command.output().unwrap();
+    let run = run_command(&mut command);
 
-    assert_eq!(output.status.code(), Some(2), "{output:?}");
-    let v = envelope(&String::from_utf8(output.stdout).unwrap());
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(&run);
     assert_eq!(v["errors"][0]["code"], "E_IO", "{v}");
-    let path = dir.path().join("docs/design/part.md");
+    let path = absolute(dir.path(), "docs/design/part.md");
     let message = v["errors"][0]["message"].as_str().unwrap();
-    assert!(message.contains(path.to_str().unwrap()), "{message}");
+    assert!(message.contains(&path), "{message}");
     assert!(v["results"].as_array().unwrap().is_empty(), "{v}");
     assert!(fs::metadata(&path).unwrap().len() <= LIMIT);
 }
