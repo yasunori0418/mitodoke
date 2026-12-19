@@ -54,7 +54,7 @@ verified:
 複数行・`"` や `\` を含むか CR が残るときと、コマンドが失敗したときを指す。コマンドの失敗は、段のどれかを起動できないか、
 どれかが 0 でない exit code か SIGPIPE のほかのシグナルで終わるか、最後の段が SIGPIPE で終わることを指す。条件「設定に識別子のコマンドがある」は、端末からの実行で出どころの無い
 規則でだけ働くので、ほかの規則では「-」にする。Y の規則の test_case には、末尾に
-LF が 1 つ付いた出力を選ぶ。どの出力を拒むかの class は
+LF が 1 つ付いた出力と、段を 2 つ以上つないで最後でない段が SIGPIPE で終わる設定を選び、後者を失敗に数えないことを確かめる。どの出力を拒むかの class は
 [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](../freshness/human-id-rejected-on-invalid-command-output.md)
 が `verify` で確かめるので、この表の規則からは代表の 1 つを選んで test_case を起こす。空の値を拒むこと自体は
 [generated.by は空の値と二重引用符・バックスラッシュ・改行を含む値だけを、new の入力と check の既存の item で同じく拒む](generated-by-rejects-only-empty-quote-backslash-newline.md)

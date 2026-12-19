@@ -21,7 +21,8 @@
       "classes": [
         { "name": "型の ID の書式に従う採番", "valid": true },
         { "name": "--id の指定", "valid": true },
-        { "name": "採番か指定の ID をほかのファイルが既に持つ", "valid": false }
+        { "name": "採番か指定の ID をほかのファイルが既に持つ", "valid": false },
+        { "name": "--id の値が ID の形でない", "valid": false }
       ]
     }
   ]

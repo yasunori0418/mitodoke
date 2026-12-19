@@ -253,6 +253,10 @@
           "valid": true
         },
         {
+          "name": "command を欠く段",
+          "valid": false
+        },
+        {
           "name": "空の command",
           "valid": false
         },
