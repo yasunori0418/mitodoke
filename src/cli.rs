@@ -11,7 +11,7 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 use crate::config::{self, ConfigError};
 use crate::generate::GenerateError;
 use crate::init::{self, TemplateError};
-use crate::load::LoadError;
+use crate::load::{LoadError, UnreadableError};
 use crate::model::{self, ModelCommandError};
 use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
 use crate::sara::ModelError;
@@ -294,7 +294,6 @@ impl From<TemplateError> for RunError {
 impl From<LoadError> for RunError {
     fn from(error: LoadError) -> Self {
         let code = match &error {
-            LoadError::Model(ModelError::Read { source, .. }) => code_of_io(source.kind()),
             LoadError::Model(ModelError::Invalid { .. }) => CommonCode::Input,
             LoadError::Model(ModelError::InstallFailed { .. }) | LoadError::Internal(_) => {
                 CommonCode::Internal
@@ -308,19 +307,27 @@ impl From<LoadError> for RunError {
     }
 }
 
+/// 読み飛ばしを、ファイルごとの `E_INPUT` の誤りにする。文はファイルの絶対パスと読み飛ばしの理由を持つ。
+impl From<UnreadableError> for Vec<RunError> {
+    fn from(error: UnreadableError) -> Self {
+        error
+            .skipped
+            .into_iter()
+            .map(|skip| RunError {
+                code: CommonCode::Input,
+                message: format!("cannot read {}: {}", skip.path.display(), skip.reason),
+                detail: vec![("path".to_string(), skip.path.display().to_string())],
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
 
     use super::*;
-    use crate::sara::GraphError;
-
-    fn read_error(kind: io::ErrorKind) -> LoadError {
-        LoadError::Model(ModelError::Read {
-            path: PathBuf::from("/work/model.yaml"),
-            source: io::Error::from(kind),
-        })
-    }
+    use crate::sara::{GraphError, Skipped};
 
     #[test]
     fn config_not_found_maps_to_notfound_and_names_the_path() {
@@ -334,18 +341,38 @@ mod tests {
     }
 
     #[test]
-    fn unreadable_model_file_maps_by_io_error_kind() {
-        for (kind, code) in [
-            (io::ErrorKind::NotFound, CommonCode::NotFound),
-            (io::ErrorKind::PermissionDenied, CommonCode::Permission),
-            (io::ErrorKind::InvalidData, CommonCode::Io),
-        ] {
-            let error = RunError::from(read_error(kind));
+    fn each_skipped_file_maps_to_input_naming_path_and_reason() {
+        let skip = |name: &str, reason: &str| Skipped {
+            path: PathBuf::from(format!("/work/docs/{name}")),
+            reason: reason.to_string(),
+        };
+        let errors = Vec::<RunError>::from(UnreadableError {
+            skipped: vec![
+                skip("a.md", "Invalid YAML in a.md: x"),
+                skip("b.md", "Invalid frontmatter in b.md: y"),
+            ],
+        });
 
-            assert_eq!(error.code, code, "{kind:?}");
-            assert!(error.message.contains("/work/model.yaml"), "{error:?}");
-            assert!(error.detail.is_empty());
-        }
+        let shown: Vec<_> = errors
+            .iter()
+            .map(|e| (e.code, e.message.as_str(), e.detail.clone()))
+            .collect();
+        let detail = |name: &str| vec![("path".to_string(), format!("/work/docs/{name}"))];
+        assert_eq!(
+            shown,
+            [
+                (
+                    CommonCode::Input,
+                    "cannot read /work/docs/a.md: Invalid YAML in a.md: x",
+                    detail("a.md")
+                ),
+                (
+                    CommonCode::Input,
+                    "cannot read /work/docs/b.md: Invalid frontmatter in b.md: y",
+                    detail("b.md")
+                ),
+            ]
+        );
     }
 
     #[test]
