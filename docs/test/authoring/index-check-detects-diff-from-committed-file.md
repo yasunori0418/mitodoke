@@ -26,7 +26,8 @@ verified:
 `is not a generated file` であることも確かめる。見る範囲は、型ごとの置き場所のディレクトリとテストの置き場所の、どちらも
 下のすべての深さで、その外にある `index.md` は差分にしない。残った `index.md` は、
 型ごとの置き場所とテストの置き場所のそれぞれで、2 段以上深いサブディレクトリにも置く。置き場所の下に
-読めないディレクトリがあれば exit code 2 で終わることも確かめる。そのディレクトリは、走査が降りない `.` で始まる名前にする。差分が無いときは、該当なしの exit code 0 で終わる。
+読めないディレクトリがあれば exit code 2 で終わることも確かめる。そのディレクトリは、item の読み込みの
+走査が降りない `.` で始まる名前にする。同じ名前のディレクトリを置いた `index.md` でも exit code 2 で終わることを確かめる。差分が無いときは、該当なしの exit code 0 で終わる。
 
 拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) の `index --check` が差分を見逃して exit code 0 で
 終わる向きで、生成の対象に無いのに残っている `index.md` を見逃す向きを含む。この risk はこの向きで採点されている。差分の判定は `check` の構造の契約の `index.md` の差分と
