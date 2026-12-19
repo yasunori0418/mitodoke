@@ -10,6 +10,7 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
 use crate::config::{self, ConfigError};
 use crate::generate::GenerateError;
+use crate::human_id::HumanIdError;
 use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
 use crate::load::{LoadError, UnreadableError};
@@ -343,6 +344,21 @@ impl From<LoadError> for RunError {
     }
 }
 
+/// 識別子のコマンドの誤り。コマンドを起動できないか失敗したら `E_IO`、出力の誤りと設定の欠けは `E_PRECONDITION` にする。
+impl From<HumanIdError> for RunError {
+    fn from(error: HumanIdError) -> Self {
+        let code = match &error {
+            HumanIdError::Run { .. } | HumanIdError::Failed { .. } => CommonCode::Io,
+            HumanIdError::NotConfigured | HumanIdError::Output(_) => CommonCode::Precondition,
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
 /// index の誤り。読み飛ばしはファイルごとの誤りにし、ほかは 1 つの誤りにする。
 impl From<IndexError> for Vec<RunError> {
     fn from(error: IndexError) -> Self {
@@ -458,6 +474,31 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    #[test]
+    fn human_id_failures_map_to_io_and_rejections_to_precondition() {
+        use crate::human_id::{Ended, OutputError};
+
+        let failed = RunError::from(HumanIdError::Failed {
+            command: "gh".to_string(),
+            ended: Ended::Code(1),
+        });
+        let run = RunError::from(HumanIdError::Run {
+            command: "gh".to_string(),
+            source: io::Error::from(io::ErrorKind::NotFound),
+        });
+        let output = RunError::from(HumanIdError::Output(OutputError::Empty));
+        let missing = RunError::from(HumanIdError::NotConfigured);
+
+        assert_eq!(failed.code, CommonCode::Io);
+        assert_eq!(
+            failed.message,
+            "the human ID command `gh` exited with status 1"
+        );
+        assert_eq!(run.code, CommonCode::Io);
+        assert_eq!(output.code, CommonCode::Precondition);
+        assert_eq!(missing.code, CommonCode::Precondition);
     }
 
     #[test]

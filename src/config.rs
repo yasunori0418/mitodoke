@@ -131,6 +131,14 @@ pub struct Custom {
     pub relations: Vec<Value>,
 }
 
+/// 人の識別子を取るコマンドの段 1 つ。段を並べると、前の段の標準出力を次の段の標準入力につなぐ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommandStage {
+    /// 起動するコマンド。`PATH` から探す。
+    pub command: String,
+    pub args: Vec<String>,
+}
+
 /// 検証した設定。省けるキーを省いた設定は、空の値を持つ。
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -147,6 +155,8 @@ pub struct Config {
     /// 再確認待ちを伝播させる独自の relation の名前。
     pub propagating_relations: Vec<String>,
     pub custom: Custom,
+    /// 人の識別子を取るコマンドの段の列。空ならコマンドは無い。
+    pub human_id_command: Vec<CommandStage>,
 }
 
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
@@ -195,6 +205,15 @@ struct RawConfig {
     risk_matrix: Option<RawRiskMatrix>,
     propagating_relations: Option<Vec<String>>,
     custom: Option<RawCustom>,
+    human_id_command: Option<Vec<RawCommandStage>>,
+}
+
+/// `args` を省くか null にした段は、引数の無い段として読む。
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawCommandStage {
+    command: String,
+    args: Option<Vec<String>>,
 }
 
 /// 中身が空の `risk_matrix` を省いたときと同じに扱うために、キーの有無を残して読む。
@@ -233,6 +252,7 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_stale_after_days)
         .and_then(check_risk_matrix)
         .and_then(check_propagating_relations)
+        .and_then(check_human_id_command)
 }
 
 /// 文字列の欄と、キーに書く型の名前を調べ、YAML が数値・真偽値・null として読む値を拒む。
@@ -262,6 +282,11 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         for (i, row) in seq_at(matrix, "rows").iter().enumerate() {
             check_text_list(Some(row), &format!("risk_matrix.rows[{i}]"))?;
         }
+    }
+    for (i, stage) in seq_at(&root, "human_id_command").iter().enumerate() {
+        let at = format!("human_id_command[{i}]");
+        check_texts(stage, &["command"], &at)?;
+        check_text_list(stage.get("args"), &format!("{at}.args"))?;
     }
     root.get("custom").map_or(Ok(()), check_custom_texts)
 }
@@ -381,6 +406,15 @@ fn config_of(raw: RawConfig) -> Config {
         risk_matrix: raw.risk_matrix.and_then(risk_matrix_of),
         propagating_relations: raw.propagating_relations.unwrap_or_default(),
         custom: custom_of(raw.custom.unwrap_or_default()),
+        human_id_command: raw
+            .human_id_command
+            .unwrap_or_default()
+            .into_iter()
+            .map(|stage| CommandStage {
+                command: stage.command,
+                args: stage.args.unwrap_or_default(),
+            })
+            .collect(),
     }
 }
 
@@ -940,6 +974,18 @@ fn check_propagating_relations(config: Config) -> Result<Config, Problem> {
     Ok(config)
 }
 
+/// 人の識別子を取るコマンドの段が、どれも空でないコマンドを持つことを確かめる。
+fn check_human_id_command(config: Config) -> Result<Config, Problem> {
+    match config
+        .human_id_command
+        .iter()
+        .position(|stage| stage.command.is_empty())
+    {
+        Some(i) => invalid(format!("human_id_command[{i}].command is empty")),
+        None => Ok(config),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1161,6 +1207,7 @@ test_categories: [general]
         assert_eq!(config.risk_matrix, None);
         assert!(config.propagating_relations.is_empty());
         assert_eq!(config.custom, Custom::default());
+        assert!(config.human_id_command.is_empty());
     }
 
     #[test]
@@ -1169,6 +1216,7 @@ test_categories: [general]
             + "sections:\n  design:\n    - {value: scope, heading: Scope}\n"
             + "term_languages: [ja]\nstale_after_days: {solution: 90}\n"
             + "propagating_relations: [specified_by]\n"
+            + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n  - {command: sort, args: ~}\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1194,6 +1242,23 @@ test_categories: [general]
         assert_eq!(config.term_languages, ["ja"]);
         assert_eq!(config.stale_after_days["solution"], 90);
         assert_eq!(config.propagating_relations, ["specified_by"]);
+        assert_eq!(
+            config.human_id_command,
+            [
+                CommandStage {
+                    command: "git".to_string(),
+                    args: vec!["config".to_string(), "user.name".to_string()],
+                },
+                CommandStage {
+                    command: "cat".to_string(),
+                    args: Vec::new(),
+                },
+                CommandStage {
+                    command: "sort".to_string(),
+                    args: Vec::new(),
+                },
+            ]
+        );
         assert_eq!(config.custom.additions[0].type_id, "risk");
         assert_eq!(config.custom.item_types.len(), 1);
         let matrix = config.risk_matrix.unwrap();
@@ -1214,6 +1279,8 @@ test_categories: [general]
             "custom:\n  item_types: []\n  relations: ~\n",
             "sections:\n  design:\n",
             "sections:\n  design: []\n",
+            "human_id_command:\n",
+            "human_id_command: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1496,6 +1563,10 @@ test_categories: [general]
                 with("propagating_relations: [refines]\n"),
                 "propagating_relations has the built-in relation `refines`",
             ),
+            (
+                with("human_id_command: [{command: gh}, {command: ''}]\n"),
+                "human_id_command[1].command is empty",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -1568,6 +1639,19 @@ test_categories: [general]
                 with("sections:\n  design:\n    - {value: a, heading: A, order: 1}\n"),
                 "unknown field `order`",
             ),
+            (
+                with("human_id_command: [{command: gh, type: string}]\n"),
+                "unknown field `type`",
+            ),
+            (with("human_id_command: gh\n"), "invalid type"),
+            (
+                with("human_id_command: [{command: git, args: config}]\n"),
+                "invalid type",
+            ),
+            (
+                with("human_id_command: [{args: [a]}]\n"),
+                "missing field `command`",
+            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1590,7 +1674,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 9] = [
+    const TEXT_FIELDS: [TextField; 11] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -1643,6 +1727,24 @@ test_categories: [general]
             "propagating_relations[0]",
             |v| with(&format!("propagating_relations: [{v}]\n")),
             |c| &c.propagating_relations[0],
+        ),
+        (
+            "human_id_command[1].command",
+            |v| {
+                with(&format!(
+                    "human_id_command: [{{command: a}}, {{command: {v}}}]\n"
+                ))
+            },
+            |c| &c.human_id_command[1].command,
+        ),
+        (
+            "human_id_command[0].args[1]",
+            |v| {
+                with(&format!(
+                    "human_id_command: [{{command: a, args: [b, {v}]}}]\n"
+                ))
+            },
+            |c| &c.human_id_command[0].args[1],
         ),
     ];
 

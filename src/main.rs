@@ -19,6 +19,11 @@ mod config;
 )]
 mod frontmatter;
 mod generate;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+)]
+mod human_id;
 mod index;
 mod init;
 #[cfg_attr(

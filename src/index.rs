@@ -495,6 +495,7 @@ mod tests {
             risk_matrix: None,
             propagating_relations: Vec::new(),
             custom: Custom::default(),
+            human_id_command: Vec::new(),
         }
     }
 
