@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:45:10+09:00"
+  at: "2026-12-19T19:05:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -34,6 +34,7 @@ verified:
 | `--check` を付けた生成（`WritesChecked`）で、差分のあるファイルを失敗の item で渡す | `dryRun` が真で、`changes[]` に書くはずだった変更が並び、item が `failed` になる |
 | `--check` の差分のファイルを `ResultItem::outdated_file` で作り、内容の違うファイルと無いファイルを渡す | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE`、指摘の文が `differs from the generated content` と `does not exist` になり、`changes[]` に `modify` と `add` が並ぶ |
 | 生成の対象に無い残ったファイルを `ResultItem::leftover_file` で作る | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE` の `failed` になり、指摘の文が `is not a generated file` で、`changes[]` に並ばない |
+| 起票した item の ID と書いたファイルを `created_report` に渡す | 結果の `info` が ID を持ち、item が書いたファイルの `file` の `success` になり、text 出力が `id:` と `file:` の 2 行になる |
 | 読むだけの種類（`ReadOnly`）で、変更を持つ item を渡す | `dryRun` が真で、`changes[]` を出さない |
 | 入力や環境の誤りで exit code 2 で終わる | `results[]` が空になり、誤りがトップレベルの `errors[]` に共通コードで置かれる |
 | exit code 2 で、サブコマンドの種類が決まっている実行と決まる前の実行 | `command` と `dryRun` は、決まっていればそのサブコマンドの値、決まる前は `mitodoke` と真になる |
