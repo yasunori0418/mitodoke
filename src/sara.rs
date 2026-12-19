@@ -589,11 +589,9 @@ mod tests {
 
     #[test]
     fn scan_maps_single_valued_fields() {
-        let req = REQ_001.replace(
-            "status: stable",
-            "status: stable\nspecification: \"仕様\"\ndue: \"2026-12-19\"\naliases: [\"別名\"]",
-        );
-        let dir = write_files(&[("req.md", &req), ("dsg.md", DSG_001)]);
+        let req = REQ_001.replace("status: stable", "status: stable\nspecification: \"仕様\"");
+        let note = "---\nid: \"NOTE-001\"\ntype: note\nname: \"メモ\"\ndue: \"2026-12-19\"\naliases: [\"別名\"]\n---\n";
+        let dir = write_files(&[("req.md", &req), ("dsg.md", DSG_001), ("note.md", note)]);
 
         let mut docs = scan_dir(&dir).docs;
         docs.sort_by(|a, b| a.id.cmp(&b.id));
@@ -603,8 +601,8 @@ mod tests {
             fields,
             [
                 BTreeMap::new(),
+                BTreeMap::from([("due".to_string(), "2026-12-19".to_string())]),
                 BTreeMap::from([
-                    ("due".to_string(), "2026-12-19".to_string()),
                     ("specification".to_string(), "仕様".to_string()),
                     ("status".to_string(), "stable".to_string()),
                 ]),

@@ -20,14 +20,6 @@ const TEST_MODEL: &str = r#"item_types:
         display_name: Specification
         field_type: text
         required: false
-      - name: due
-        display_name: Due
-        field_type: date
-        required: false
-      - name: aliases
-        display_name: Aliases
-        field_type: !list text
-        required: false
     allowed_targets: []
   - id: design
     display_name: Design
@@ -38,6 +30,21 @@ const TEST_MODEL: &str = r#"item_types:
     allowed_targets:
       - relation: satisfies
         targets: [requirement, design]
+  - id: note
+    display_name: Note
+    prefix: NOTE
+    id_format: '{prefix}-{seq:03}'
+    parent_types: []
+    fields:
+      - name: due
+        display_name: Due
+        field_type: date
+        required: false
+      - name: aliases
+        display_name: Aliases
+        field_type: !list text
+        required: false
+    allowed_targets: []
 relations:
   - id: satisfies
     display_name: Satisfies
