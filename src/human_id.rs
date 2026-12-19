@@ -120,11 +120,17 @@ pub fn run(stages: &[CommandStage], working_dir: &Path) -> Result<Vec<u8>, Human
     let mut output = Vec::new();
     let read = previous.map_or(Ok(0), |mut stdout| stdout.read_to_end(&mut output));
     let last = children.last().map(|(stage, _)| *stage);
-    let count = children.len();
     let statuses = reap(children);
     if let (Err(source), Some(stage)) = (read, last) {
         return Err(run_error(stage, source));
     }
+    check_ended(statuses)?;
+    Ok(output)
+}
+
+/// 段の終わり方を並びの順に調べ、最初の失敗を返す。
+fn check_ended(statuses: Vec<(&CommandStage, io::Result<ExitStatus>)>) -> Result<(), HumanIdError> {
+    let count = statuses.len();
     for (index, (stage, status)) in statuses.into_iter().enumerate() {
         let status = status.map_err(|source| run_error(stage, source))?;
         if let Some(ended) = failure(status, index + 1 == count) {
@@ -134,7 +140,7 @@ pub fn run(stages: &[CommandStage], working_dir: &Path) -> Result<Vec<u8>, Human
             });
         }
     }
-    Ok(output)
+    Ok(())
 }
 
 /// 起動した段の終わりを、起動した順に待つ。
