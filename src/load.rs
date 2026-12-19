@@ -333,9 +333,12 @@ mod tests {
 
     #[test]
     fn readable_passes_load_without_skips() {
-        let dir = write_files(&[("req.md", REQ_001)]);
+        let dir = write_files(&[("a.md", REQ_001), ("b.md", REQ_001)]);
+        let loaded = load_dir(&dir);
+        assert!(!loaded.findings.is_empty());
+        assert!(loaded.graph.is_none());
 
-        let result = readable(load_dir(&dir));
+        let result = readable(loaded);
 
         let ids: Vec<_> = result
             .unwrap()
@@ -343,7 +346,7 @@ mod tests {
             .iter()
             .map(|d| d.doc.id.clone())
             .collect();
-        assert_eq!(ids, ["REQ-001"]);
+        assert_eq!(ids, ["REQ-001", "REQ-001"]);
     }
 
     #[test]
