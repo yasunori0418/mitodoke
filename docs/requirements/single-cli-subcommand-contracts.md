@@ -89,7 +89,7 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
 - [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
-- [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-write-fails.md)
+- [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)
 - [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](../adr/interrupt-keeps-records-and-exits-as-interrupted.md)
 - [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
