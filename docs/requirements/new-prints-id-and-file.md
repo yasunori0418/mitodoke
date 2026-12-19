@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-11T10:25:29+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-19T12:24:01+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:47+09:00"

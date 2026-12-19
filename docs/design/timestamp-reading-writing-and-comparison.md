@@ -10,7 +10,7 @@ satisfies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:21:15+09:00"
+  at: "2026-12-19T12:24:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:37:37+09:00"

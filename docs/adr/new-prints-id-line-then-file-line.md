@@ -13,7 +13,7 @@ justifies:
   - "REQ-dde5eee8-1d60-4c78-a6de-e7aaf000e6c6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:23:39+09:00"
+  at: "2026-12-19T12:24:01+09:00"
 ---
 # new は起票に成功したときの 2 行を id: → file: の順に固定する
 

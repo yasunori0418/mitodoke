@@ -16,7 +16,7 @@ references:
   - "ADR-13da89a5-66ea-4640-a612-87a86eae78b7"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:23:39+09:00"
+  at: "2026-12-19T12:24:01+09:00"
 ---
 # new は frontmatter の type のほかの値をすべて二重引用符で囲んで書く
 

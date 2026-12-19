@@ -15,7 +15,7 @@ supersedes:
   - "ADR-c22aa87b-e242-4ac3-a272-e15afc6c6cfb"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:23:39+09:00"
+  at: "2026-12-19T12:24:01+09:00"
 ---
 # slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る
 

@@ -16,7 +16,7 @@ references:
   - "ADR-efea958d-e3dc-4aa8-9d68-1fa0048f3b97"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T12:23:39+09:00"
+  at: "2026-12-19T12:24:01+09:00"
 ---
 # new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る
 
