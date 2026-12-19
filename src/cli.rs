@@ -346,19 +346,18 @@ impl From<LoadError> for RunError {
 /// index の誤り。読み飛ばしはファイルごとの誤りにし、ほかは 1 つの誤りにする。
 impl From<IndexError> for Vec<RunError> {
     fn from(error: IndexError) -> Self {
-        let code = match error {
-            IndexError::Generate(error) => return vec![error.into()],
-            IndexError::Load(error) => return vec![error.into()],
-            IndexError::Unreadable(error) => return error.into(),
+        match error {
+            IndexError::Generate(error) => vec![error.into()],
+            IndexError::Load(error) => vec![error.into()],
+            IndexError::Unreadable(error) => error.into(),
             IndexError::Read { ref source, .. } | IndexError::Write { ref source, .. } => {
-                code_of_io(source.kind())
+                vec![RunError {
+                    code: code_of_io(source.kind()),
+                    message: error.to_string(),
+                    detail: Vec::new(),
+                }]
             }
-        };
-        vec![RunError {
-            code,
-            message: error.to_string(),
-            detail: Vec::new(),
-        }]
+        }
     }
 }
 

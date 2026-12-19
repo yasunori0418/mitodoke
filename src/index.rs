@@ -2,6 +2,7 @@
 //! `--check` では書かずに、生成した内容と違うファイル・無いファイル・生成の対象に無いのに残っているファイルを報告する。
 
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -46,15 +47,14 @@ pub enum IndexError {
 }
 
 /// 生成した index.md 1 つ。`path` は絶対パスである。
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Generated {
+struct GeneratedIndex {
     path: PathBuf,
     content: String,
 }
 
 /// 書くはずの変更 1 つ。
 struct Planned {
-    generated: Generated,
+    generated: GeneratedIndex,
     change: Change,
 }
 
@@ -82,15 +82,15 @@ fn read_docs(
 }
 
 /// 生成するすべての index.md を、型ごと・区分ごと・テストの置き場所の順に作る。
-fn render_all(file: &ConfigFile, config: &Config, docs: &[LoadedDoc]) -> Vec<Generated> {
-    let mut generated: Vec<Generated> = config
+fn render_all(file: &ConfigFile, config: &Config, docs: &[LoadedDoc]) -> Vec<GeneratedIndex> {
+    let mut generated: Vec<GeneratedIndex> = config
         .locations
         .iter()
         .map(|(type_id, location)| {
             let dir = file.dir.join(&location.path);
             let placed = placed(docs, &dir, &[type_id.as_str()]);
             let body = with_inactive(type_body(type_id, config, &placed), &placed, config);
-            Generated {
+            GeneratedIndex {
                 path: dir.join(INDEX_FILE),
                 content: page(&location.title, &body),
             }
@@ -101,7 +101,7 @@ fn render_all(file: &ConfigFile, config: &Config, docs: &[LoadedDoc]) -> Vec<Gen
         let dir = test_root.join(category);
         let placed = placed(docs, &dir, &builtin::FIXED_LOCATION_TYPES);
         let body = with_inactive(category_body(&placed, config), &placed, config);
-        generated.push(Generated {
+        generated.push(GeneratedIndex {
             path: dir.join(INDEX_FILE),
             content: page(category, &body),
         });
@@ -111,7 +111,7 @@ fn render_all(file: &ConfigFile, config: &Config, docs: &[LoadedDoc]) -> Vec<Gen
         .iter()
         .map(|c| format!("* [{c}](./{c}/{INDEX_FILE})"))
         .collect();
-    generated.push(Generated {
+    generated.push(GeneratedIndex {
         path: test_root.join(INDEX_FILE),
         content: page(TEST_TITLE, &links.join("\n")),
     });
@@ -125,15 +125,12 @@ fn placed<'a>(docs: &'a [LoadedDoc], dir: &Path, types: &[&str]) -> Vec<&'a Load
         .filter(|d| types.contains(&d.doc.type_id.as_str()))
         .filter(|d| d.doc.root.join(&d.doc.path).parent() == Some(dir))
         .collect();
-    placed.sort_by(|a, b| file_name(a).cmp(file_name(b)));
+    placed.sort_by_key(|d| file_name(d).as_encoded_bytes());
     placed
 }
 
-fn file_name(doc: &LoadedDoc) -> &[u8] {
-    doc.doc
-        .path
-        .file_name()
-        .map_or(&[][..], |n| n.as_encoded_bytes())
+fn file_name(doc: &LoadedDoc) -> &OsStr {
+    doc.doc.path.file_name().unwrap_or_default()
 }
 
 /// 型の index.md の主題の並び。section の値と見出しを持つ型は節に分け、item の無い節は出さない。
@@ -174,27 +171,24 @@ fn type_body(type_id: &str, config: &Config, placed: &[&LoadedDoc]) -> String {
 
 /// 区分の index.md の主題の並び。2 つの節の見出しは item が無くても出す。
 fn category_body(placed: &[&LoadedDoc], config: &Config) -> String {
-    let mut body = String::new();
-    for (type_id, heading) in [
+    [
         (builtin::TEST_CONDITION, CONDITIONS_HEADING),
         (builtin::TEST_CASE, CASES_HEADING),
-    ] {
-        if !body.is_empty() {
-            body.push_str("\n\n");
-        }
-        body.push_str(heading);
+    ]
+    .map(|(type_id, heading)| {
         let entries = lines(
             placed
                 .iter()
                 .filter(|d| d.is_active() && d.doc.type_id == type_id)
                 .map(|d| line(d, config)),
         );
-        if !entries.is_empty() {
-            body.push_str("\n\n");
-            body.push_str(&entries);
+        if entries.is_empty() {
+            heading.to_string()
+        } else {
+            format!("{heading}\n\n{entries}")
         }
-    }
-    body
+    })
+    .join("\n\n")
 }
 
 /// 主題の並びの後ろに、deprecated の item を 1 つの並びにした末尾の節を足す。無ければ足さない。
@@ -228,16 +222,10 @@ fn page(title: &str, body: &str) -> String {
 
 /// item 1 つの行。リンク文字列・説明・adr の status を並べる。
 fn line(doc: &LoadedDoc, config: &Config) -> String {
-    let file = doc
-        .doc
-        .path
-        .file_name()
-        .map(Path::new)
-        .unwrap_or(Path::new(""));
     let mut line = format!(
         "* [{}](./{})",
         escape_brackets(&label(doc, config)),
-        file.display()
+        file_name(doc).display()
     );
     let description = doc
         .doc
@@ -295,20 +283,17 @@ fn join_newlines(text: &str) -> String {
             run.push(c);
             continue;
         }
-        flush_run(&mut out, &mut run);
+        out.push_str(folded(&run));
+        run.clear();
         out.push(c);
     }
-    flush_run(&mut out, &mut run);
+    out.push_str(folded(&run));
     out
 }
 
-fn flush_run(out: &mut String, run: &mut String) {
-    if run.contains('\n') {
-        out.push(' ');
-    } else {
-        out.push_str(run);
-    }
-    run.clear();
+/// 空白の連なりを、改行を含めば空白 1 つにし、含まなければそのまま返す。
+fn folded(run: &str) -> &str {
+    if run.contains('\n') { " " } else { run }
 }
 
 /// H1 の後にある最初の散文の塊を、行の前後の空白を除いてつなぐ。改行の両側が ASCII の文字のときだけ空白 1 つを入れる。
@@ -372,7 +357,7 @@ fn is_list_item(line: &str) -> bool {
 }
 
 /// 生成した index.md を今のファイルと比べ、違うものと無いものだけを書くはずの変更にする。
-fn plan(generated: Vec<Generated>) -> Result<Vec<Planned>, IndexError> {
+fn plan(generated: Vec<GeneratedIndex>) -> Result<Vec<Planned>, IndexError> {
     let mut planned = Vec::new();
     for generated in generated {
         let change = match std::fs::read(&generated.path) {
@@ -429,7 +414,7 @@ fn leftovers(
     tops.insert(file.dir.join(builtin::TEST_ROOT));
     let mut found = BTreeSet::new();
     for top in &tops {
-        collect_index_files(top, &mut found)?;
+        found.extend(index_files_under(top)?);
     }
     Ok(found
         .into_iter()
@@ -438,11 +423,11 @@ fn leftovers(
         .collect())
 }
 
-/// ディレクトリの下のすべての深さの index.md を集める。ディレクトリが無ければ何もしない。
-fn collect_index_files(dir: &Path, found: &mut BTreeSet<PathBuf>) -> Result<(), IndexError> {
+/// ディレクトリの下のすべての深さの index.md を返す。シンボリックリンクは降りず、ディレクトリが無ければ空にする。
+fn index_files_under(dir: &Path) -> Result<BTreeSet<PathBuf>, IndexError> {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
-        Err(source) if source.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(source) if source.kind() == io::ErrorKind::NotFound => return Ok(BTreeSet::new()),
         Err(source) => {
             return Err(IndexError::Read {
                 path: dir.to_path_buf(),
@@ -450,6 +435,7 @@ fn collect_index_files(dir: &Path, found: &mut BTreeSet<PathBuf>) -> Result<(), 
             });
         }
     };
+    let mut found = BTreeSet::new();
     for entry in entries {
         let entry = entry.map_err(|source| IndexError::Read {
             path: dir.to_path_buf(),
@@ -461,12 +447,12 @@ fn collect_index_files(dir: &Path, found: &mut BTreeSet<PathBuf>) -> Result<(), 
             source,
         })?;
         if kind.is_dir() {
-            collect_index_files(&path, found)?;
+            found.extend(index_files_under(&path)?);
         } else if entry.file_name() == INDEX_FILE {
             found.insert(path);
         }
     }
-    Ok(())
+    Ok(found)
 }
 
 fn relative(file: &ConfigFile, path: &Path) -> PathBuf {
