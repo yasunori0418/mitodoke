@@ -61,7 +61,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 
 | 起きたこと | `check` | ドキュメントグラフを読み込むほかのサブコマンド |
 |---|---|---|
-| ファイルを読み飛ばした | 読み飛ばしたファイルを、専用のコードを付けた `failed` の item で表し、exit 1 で終える | `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` は、処理を始めずに入力の誤りとして exit 2 で終える。`new` と `verify` は書き込みを拒む |
+| ファイルを読み飛ばした | 読み飛ばしたファイルを、専用のコードを付けた `failed` の item で表し、exit 1 で終える | `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` は、処理を始めずに入力の誤りとして exit 2 で終える。`new` と `verify` は書き込みを拒む。`index` は `--check` でも止まる。誤りは読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、すべてを並べる |
 | モデルを読めない、またはモデルの install が失敗した | exit 2 で終える | exit 2 で終える |
 
 - 読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも入れない。読み飛ばしにも契約名を
@@ -70,6 +70,10 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - `init` と `model` はドキュメントグラフを読まないので、この扱いの対象にしない
 - install するモデルは、組み込みの定義と設定から組み立てたものにし、コミットした model.yaml は読まない。組み立てた
   モデルを sara-core が受け付けないときは、設定の誤りとして exit 2 で終える
+- 組み立てたモデルは `section` を持つ型の `section` に設定の値だけを許すので、設定に無い値の item と `section` の無い
+  item は読み飛ばしになる。`index` の「見出しの無い `section` の値で止まる」条件は、この読み飛ばしの扱いで満たし、
+  `index` は `section` の値を調べる処理を持たない
+- 走査の根がまだ無いときは、読み飛ばしにせず、item の無い読み込みにする
 - item が 0 件であること自体は、誤りにも該当にもしない。item が 0 件であることだけを理由に、exit code を
   0 以外にしない
 
@@ -93,5 +97,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
+- [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
+- [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)

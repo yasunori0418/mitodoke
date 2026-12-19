@@ -62,12 +62,13 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `NewError` の `Vec<RunError>` への写しである。
+  `Unreadable`・`IndexError`・`NewError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
   サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
-- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない
+- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は `Unreadable` の写しで、読み飛ばし 1 つを
+  `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、`detail` の `path` を絶対パスにする
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
@@ -92,8 +93,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `ConfigError::Read`（設定ファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `ConfigError::Invalid`（不正な設定） | `E_INPUT` |
 | `ConfigError::AltersBuiltin`（組み込みの定義を変える設定） | `E_INPUT` |
-| `LoadError::Model` の `ModelError::Read`（モデルのファイルを読めない） | `io::ErrorKind` から選ぶ |
-| `LoadError::Model` の `ModelError::Invalid`（読んだ内容をモデルとして解釈できない） | `E_INPUT` |
+| `LoadError::Model` の `ModelError::Invalid`（文字列をモデルとして解釈できない） | `E_INPUT` |
 | `LoadError::Model` の `ModelError::InstallFailed`（install の失敗） | `E_INTERNAL` |
 | `LoadError::Internal`（検証が指摘でない sara-core の誤りを返した） | `E_INTERNAL` |
 | `GenerateError::Custom`（sara-core が独自の定義を拒んだ） | `E_INPUT` |
@@ -102,6 +102,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `TemplateError::Write`（雛形を書けない） | `io::ErrorKind` から選ぶ |
 | `HumanIdError::NotConfigured`（設定に識別子のコマンドが無い）・`Output`（出力を拒んだ） | `E_PRECONDITION` |
 | `HumanIdError::Run`（段を起動できない）・`Failed`（段が失敗に数える終わり方をした） | `E_IO` |
+| `Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
+| `IndexError::Generate`・`Load`・`Unreadable` | 入れ子の誤りの写しのとおり |
+| `IndexError::Read`・`Write`（既にある `index.md` か置き場所の下を読めない・`index.md` を書けない） | `io::ErrorKind` から選ぶ |
 | `NewError::Rejected`（`new` が自分の規則で拒んだ起票と、sara-core の起票が拒んだ ID・既にある出力先） | `E_PRECONDITION` |
 | `NewError::Write`（item のファイルかディレクトリを書けない） | `io::ErrorKind` から選ぶ |
 | `NewError::Template`（雛形の 2 度目の差し替え。1 回の実行では起きない） | `E_INTERNAL` |
@@ -122,3 +125,4 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [誤りの型は、返す関数と同じモジュールに置く](../adr/error-types-placed-with-returning-function.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
 - [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](../adr/new-own-rejections-coded-as-precondition.md)
+- [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)

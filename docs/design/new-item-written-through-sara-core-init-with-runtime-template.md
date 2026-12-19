@@ -299,6 +299,7 @@ sara-core の起票の誤りは、型がモデルに無いことを `UnknownType
 - [new は必須で仮の値を持たないフィールドを省いた起票を、1 つの規則で拒む](../adr/new-rejects-omitted-required-fields-without-placeholder.md)
 - [new が書く item の本文は `# <name>` の 1 行だけにする](../adr/new-writes-only-name-heading-as-body.md)
 - [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](../adr/new-writes-item-through-sara-core-init-with-runtime-template.md)
+- [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 - [new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる](../adr/new-numbers-ids-by-type-id-format-with-existing-items-graph.md)
 - [new は frontmatter の type のほかの値をすべて二重引用符で囲んで書く](../adr/new-writes-values-double-quoted-except-type.md)
 - [slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る](../adr/slug-limited-to-lowercase-digits-hyphen-without-leading-hyphen.md)

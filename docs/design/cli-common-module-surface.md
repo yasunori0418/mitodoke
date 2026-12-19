@@ -141,6 +141,7 @@ derive、誤りの文面は、実装のときに決める。
 | `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
 | `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
 | `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self`（`kind` が `outdated_file` の `failed` の item） |
+| `ResultItem::leftover_file` | 生成の対象に無いのに残っているファイルのパス | `Self`（`kind` が `outdated_file` の `failed` の item。指摘の文は `is not a generated file` で、`changes[]` に並べない） |
 | `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
@@ -214,12 +215,15 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<ModelCommandError> for RunError` | `ModelCommandError` | `RunError`（`model` の誤りの写し） |
 | `From<TemplateError> for RunError` | `TemplateError` | `RunError`（`init` の誤りの写し） |
 | `From<HumanIdError> for RunError` | `HumanIdError` | `RunError`（識別子のコマンドの誤りの写し） |
+| `From<Unreadable> for Vec<RunError>` | `Unreadable` | `Vec<RunError>`（読み飛ばしの写し。読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<IndexError> for Vec<RunError>` | `IndexError` | `Vec<RunError>`（`index` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`new` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
-`Read` のときだけ `configFile` を出さない。この判定は、誤りの variant をすべて並べる match で書く。写しの規則と共通コードの
+`TemplateError`・`HumanIdError`・`Unreadable`・`IndexError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
+分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
 
 `src/main.rs` には単体のテストを置かない。`src/cli.rs` の単体のテストは、誤りから `RunError` への写しだけを確かめ、
@@ -294,3 +298,4 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する](../adr/config-errors-report-first-one-only.md)
 - [new は区切りの前と後でオプションを分けて読み、区切りの前の --json だけで引数の誤りの出し方を決める](../adr/new-separator-splits-subcommand-options-from-field-values.md)
+- [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)

@@ -48,10 +48,10 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 
 | 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
 |---|---|---|---|
-| `install_model` | モデルのパス | `Result<(), ModelError>` | `std::fs::read_to_string` でファイルを読んでから `install_model_str` を呼ぶ |
 | `install_model_str` | モデルの YAML の文字列、誤りに示すパス | `Result<(), ModelError>` | `Schema::from_yaml_str`、`schema::install` |
 | `render_model` | モデルの YAML の文字列 | `Result<String, RenderError>`（sara-core が読んで書き出した YAML） | `Schema::from_yaml_str`、`Schema::to_yaml` |
 | `scan` | 走査の根の列 | `Scan` | `repository::parse_repositories` |
+| `body` | 文書の文字列 | `String`（frontmatter の後ろの本文。frontmatter が無いか閉じていなければ全文） | `parser::extract_body` |
 | `check` | `&Scan` | `Result<CheckReport, GraphError>` | `service::check_items`（strict を無効にする） |
 | `build_graph` | `&Scan` | `Result<DocGraph, GraphError>` | `KnowledgeGraphBuilder`（検証しない） |
 | `type_schema` | 型の id | `Option<TypeSchema>`（install したモデルの型の定義。フィールドはモデルの宣言の順。型が無ければ `None`） | `schema::active` |
@@ -70,7 +70,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 
 | 型 | 表すもの |
 |---|---|
-| `Doc` | sara-core が item として返したファイル 1 つ。ID、型の id、`name`、`description`、走査の根と根からの相対パス、`status`、relation（relation の id と先の ID の組）を持つ |
+| `Doc` | sara-core が item として返したファイル 1 つ。ID、型の id、`name`、`description`、走査の根と根からの相対パス、`status`、モデルが型に宣言したフィールドのうち値が 1 つの文字列のもの（名前から値）、relation（relation の id と先の ID の組）を持つ |
 | `Skipped` | 読み飛ばしたファイル 1 つ。パスと、読み飛ばした理由の文字列を持つ |
 | `Scan` | 走査の結果。`Doc` の列と `Skipped` の列を持ち、検証に渡す sara-core の item をモジュールの中だけで持つ |
 | `Finding` | 検証の指摘 1 つ。`SaraKind`、メッセージ、関わる item の ID、分かるときはファイルを持つ |
@@ -84,7 +84,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `TemplateInstalledError` | 雛形の 2 度目の差し替え。型の id を持つ |
 | `NewItem` | 起票の入力。型の id、ファイル、ID、`name`、`description`、フィールド、relation を持つ |
 | `Created` | 起票の結果。ID、型の id、ファイルを持つ |
-| `ModelError` | モデルのファイルを読めないこと（`Read`。パスと `io::Error` を持つ）、読んだ内容をモデルとして解釈できないこと（`Invalid`。メッセージを持つ）、install の失敗（`InstallFailed`。パスを持つ。2 度目の install を含む）を区別する |
+| `ModelError` | 文字列をモデルとして解釈できないこと（`Invalid`。メッセージを持つ）と、install の失敗（`InstallFailed`。パスを持つ。2 度目の install を含む）を区別する |
 | `GraphError` | sara-core が返した誤り。誤りの種類の名前とメッセージを文字列で持つ |
 | `RenderError` | `render_model` の失敗。sara-core の理由から、組み立てたモデルの中の位置（項目の番号と行と列）を除いた文を持つ |
 | `PatchError` | `patch` の失敗。メッセージを持つ |
@@ -95,16 +95,16 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 
 モデルは 1 つのプロセスで 1 度だけ、走査の前に install する。sara-core は型と relation の解決に install した
 モデルを使い、install の前に走査すると組み込みのモデルで固定されるためである。2 度目の install は
-`ModelError::InstallFailed` で返す。`install_model` はモデルのファイルを `std::fs::read_to_string` で読んでから
-`install_model_str` を呼び、ファイルを読めないことと内容をモデルとして解釈できないことを区別する。`type_schema`・`resolve_type`・
+`ModelError::InstallFailed` で返す。モデルは、設定から組み立てた文字列を `install_model_str` で install し、モデルの
+ファイルは読まない。`type_schema`・`resolve_type`・
 `init_item` は install した型の定義を引くので、読み込みの後にだけ呼ぶ。install の前に呼ぶと、sara-core が組み込みの
 モデルで固定され、そのあとの install が失敗する。`install_template` は 1 つのプロセスで 1 度だけ、最初の起票より前に呼ぶ。
-sara-core は最初の描画で雛形を固め、2 度目の差し替えは `TemplateInstalledError` で返す。設定から組み立てた
-モデルは `install_model_str` で install する。`render_model` は、組み立てたモデルを sara-core に読ませて検証し、
+sara-core は最初の描画で雛形を固め、2 度目の差し替えは `TemplateInstalledError` で返す。`render_model` は、組み立てたモデルを sara-core に読ませて検証し、
 `Schema::to_yaml` で書き出す。
 
-走査は `parse_repositories` を包む。存在しない走査の根は、読み飛ばしとして返る。`sara.toml` は読まず、モデルの
-パスと走査の根を引数で受ける。sara-core は `sara.toml` に書いたパスを作業ディレクトリからの相対で解決するので、
+走査は `parse_repositories` を包む。存在しない走査の根は、読み飛ばしとして返る。グラフを読むサブコマンドは、まだ無い
+走査の根を渡さないので、走査の根の無いプロジェクトは item の無い読み込みになる。`sara.toml` は読まず、モデルの
+文字列と走査の根を引数で受ける。sara-core は `sara.toml` に書いたパスを作業ディレクトリからの相対で解決するので、
 設定ファイルのディレクトリを基準にするパスと食い違いうる。
 
 型ごとの置き場所の共通の親の下にある、item でないが frontmatter に `type:` を持つファイルは、特別に扱わない。
@@ -176,17 +176,19 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 
 | 関数 | 引数 | 戻り値 | 中で呼ぶ sara-core の関数 |
 |---|---|---|---|
-| `load` | モデルのパス、走査の根の列 | `Result<Loaded, LoadError>` | なし（`src/sara.rs` の `install_model`・`scan`・`check` と、`src/frontmatter.rs` の `read` を呼ぶ） |
+| `load` | 組み立てたモデルの文字列、誤りに示すパス、走査の根の列 | `Result<Loaded, LoadError>` | なし（`src/sara.rs` の `install_model_str`・`scan`・`check`・`body` と、`src/frontmatter.rs` の `read` を呼ぶ） |
+| `readable` | `Loaded` | `Result<Loaded, Unreadable>`（読み飛ばしが無ければそのまま返し、あれば読み飛ばしのすべてを誤りにする） | なし |
 | `LoadedDoc::is_active` | なし | `bool` | なし |
 | `Loaded::unchecked_graph` | なし | `Result<DocGraph, GraphError>` | なし（`src/sara.rs` の `build_graph` を呼ぶ） |
 
 | 型 | 表すもの |
 |---|---|
 | `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
-| `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` の組 |
+| `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` と本文の組 |
+| `Unreadable` | 読み飛ばしを誤りにしたもの。`Skipped` の列を持ち、文は `cannot read <数> files under the scan root` |
 | `LoadError` | モデルの誤り（`Model`。`ModelError` を入れ子で持つ）と、`check` が指摘でない sara-core の誤りを返したこと（`Internal`。`GraphError` を入れ子で持つ）を区別する |
 
-公開の `load` は、モデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
+公開の `load` は、組み立てたモデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
 非公開の関数に切り出す。モデルは 1 つのプロセスで 1 度しか install できないので、install 済みのプロセスで
 読み込みを繰り返し確かめるときは、この非公開の関数を使う。
 
@@ -194,8 +196,12 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 `Loaded` は走査の結果を非公開の欄に持ち、`Loaded::unchecked_graph` はそこから `build_graph` で検証しないグラフを作る。
 検証の前段で止まってグラフが無い読み込みでも、読めた item のすべてからグラフを作る。`new` が起票の直前に呼び、ほかの
 サブコマンドは呼ばない。
-frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`LoadedDoc::is_active` は、`status` が
+frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`Doc` のファイルは 1 度だけ読み、同じ文字列から
+frontmatter と本文を取る。ファイルを読めなければ本文は無しにする。`LoadedDoc::is_active` は、`status` が
 `deprecated` でないことを判定する。
+
+`load` は読み飛ばしを結果に入れたまま返す。`check` は読み飛ばしを item にするためである。`check` のほかのグラフを
+読むサブコマンドは、`load` の直後に `readable` を通し、読み飛ばしがあれば止める。
 
 sara-core が item として返したが frontmatter の層が読めない文書（キーが重複した frontmatter など）は、文書の列に
 frontmatter 無しで残し、同じパスを読み飛ばしにも加える。item の集合は sara-core の読み込みと同じままにし、読めない
@@ -218,6 +224,7 @@ frontmatter 無しで残し、同じパスを読み飛ばしにも加える。it
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
+- [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 - [model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く](../adr/model-yaml-serialized-by-sara-core-with-one-comment.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](../adr/own-error-types-nested-in-upper-layer-errors.md)
