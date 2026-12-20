@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:41:27+09:00"
+  at: "2026-12-20T16:39:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -153,9 +153,8 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
-- [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+- [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 - [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)
-- [更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る](../adr/fenced-lines-not-h1-in-update-check.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)

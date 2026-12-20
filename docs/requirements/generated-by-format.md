@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:27+09:00"
+  at: "2026-12-20T16:35:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:23+09:00"
@@ -34,6 +34,5 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [generated.by は自由な文字列にする](../adr/generated-by-free-form-string.md)
+- [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](../adr/generated-by-free-form-except-empty-quote-backslash-line-break.md)
 - [generated.by の空の値は長さ 0 の文字列だけとし、空白だけの値は受け付ける](../adr/empty-generated-by-is-zero-length-only.md)
-- [generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く](../adr/generated-by-line-breaks-are-lf-and-cr-and-other-controls-accepted.md)

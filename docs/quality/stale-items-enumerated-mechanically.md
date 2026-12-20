@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T22:01:38+09:00"
+  at: "2026-12-20T16:39:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -36,10 +36,10 @@ sara の構造の検査は、型・relation・接続性が正しいかを見る�
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
 item を挙げる。比べる 2 点は `git merge-base <base> HEAD` のコミットと作業ツリーで、本文は
-frontmatter の外の行から `# ` で始まる H1 の行を常に除いたものとし、空白だけの差も常に数えない。ほかに除く行は、適用先の製品が
+frontmatter の外の行から、コードフェンスの外の `# ` で始まる H1 の行を常に除いたものとし、空白だけの差も常に数えない。ほかに除く行は、適用先の製品が
 設定に行の先頭の文字列の一覧として書いて決める。一覧の既定は空で、文書の書式を前提にしない。除く行を
 この形にした理由は
-[更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+[更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 が持つ。新しく足した
 item と削除した item は比べず、改名した item は旧パスの内容と比べる。この範囲にした理由と、時刻を
 比べない理由は [generated の更新漏れは PR の差分で確かめる](../adr/generated-update-checked-in-pr-diff.md) が持つ。
@@ -79,5 +79,5 @@ item と削除した item は比べず、改名した item は旧パスの内容
 
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
-- [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/generated-update-excluded-lines-fixed-and-configured.md)
+- [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 - [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](../adr/own-docs-exclude-status-line-from-update-check.md)

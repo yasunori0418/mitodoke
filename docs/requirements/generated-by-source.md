@@ -9,7 +9,7 @@ derives_from:
   - "UC-7575b60a-c45b-4d2c-9c88-3cf68a884a35"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:27+09:00"
+  at: "2026-12-20T16:35:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:05:09+09:00"
@@ -45,7 +45,7 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](../adr/generated-by-from-env-or-flag.md)
+- [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](../adr/generated-by-taken-from-flag-env-then-terminal-human-id.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)

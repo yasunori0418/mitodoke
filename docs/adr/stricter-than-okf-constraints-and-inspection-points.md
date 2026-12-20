@@ -20,12 +20,13 @@ justifies:
 supersedes:
   - "ADR-c291c77e-7e40-4b89-a2c2-0dfec4c911f9"
   - "ADR-7967c58b-2d03-40d6-89b4-680be30fa5d1"
-references:
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
+references:
+  - "ADR-207b5e06-79c2-405f-a88e-6cac7392f926"
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T11:22:37+09:00"
+  at: "2026-12-20T16:37:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:11+09:00"
@@ -34,7 +35,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-22
-- 関連: [OKF より厳しい 5 つの制約を構造の契約に引き継ぐ](stricter-than-okf-constraints-kept.md), [item に生成者・確認の記録・期限のフィールドを持たせる](generated-verified-stale-after-fields.md), [status を OKF の 3 値にし全ての型に持たせる](status-okf-values.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #72, GitHub Issue #6, GitHub Issue #4
+- 関連: [OKF より厳しい 5 つの制約を構造の契約に引き継ぐ](stricter-than-okf-constraints-kept.md), [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md), [status を OKF の 3 値にし全ての型に持たせる](status-okf-values.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #72, GitHub Issue #6, GitHub Issue #4
 - 起点: issue #72 の grilling（2026-11-22）で確定。OKF より厳しい 5 つの制約を構造の契約に引き継ぐ ADR を書き直した
 
 ## 背景

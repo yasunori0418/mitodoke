@@ -11,6 +11,8 @@ sources:
     title: "#4"
 justifies:
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
+supersedes:
+  - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:

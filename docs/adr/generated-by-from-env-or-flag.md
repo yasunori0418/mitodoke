@@ -4,7 +4,7 @@ type: adr
 name: "generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする"
 description: "mitodoke new は generated.by を MITODOKE_GENERATED_BY か --by で受け取り、どちらも無いときは端末からの実行に限り human:<id> を作り、端末の無い実行では起票を拒む。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -22,7 +22,15 @@ verified:
 ---
 # generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `generated.by` を環境変数 `MITODOKE_GENERATED_BY` か引数 `--by` で受け取る → 両方があるときは `--by` を使う決定を加えて [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - どちらも無いときは、端末からの実行に限り、設定のコマンドの出力から `human:<id>` を作る → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - 端末の無い実行では起票を拒む → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - TTY による判断は人の実行の証明ではない → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - 規範を置く場所（要件 `generated-by-source`）→ [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [item に生成者・確認の記録・期限を持たせる](generated-verified-stale-after.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q29）で確定

@@ -26,7 +26,7 @@ depends_on:
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  at: "2026-12-20T16:35:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:08+09:00"
@@ -306,7 +306,7 @@ sara-core の起票の誤りは、型がモデルに無いことを `UnknownType
 - [new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる](../adr/new-numbers-ids-by-type-id-format-with-existing-items-graph.md)
 - [new は frontmatter の type のほかの値をすべて二重引用符で囲んで書く](../adr/new-writes-values-double-quoted-except-type.md)
 - [slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る](../adr/slug-limited-to-lowercase-digits-hyphen-without-leading-hyphen.md)
-- [generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く](../adr/generated-by-line-breaks-are-lf-and-cr-and-other-controls-accepted.md)
+- [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](../adr/generated-by-free-form-except-empty-quote-backslash-line-break.md)
 - [new は置き場所を引数で受け取り、型ごとの置き場所と比べる](../adr/new-takes-location-argument.md)
 - [new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない](../adr/new-creates-missing-location-directory.md)
 - [成功した起票は、書いた item のファイルと作った置き場所のディレクトリのほかに何も残さない](../adr/new-leaves-only-written-item-file.md)

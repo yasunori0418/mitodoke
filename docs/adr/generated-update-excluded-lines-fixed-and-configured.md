@@ -4,7 +4,7 @@ type: adr
 name: "更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める"
 description: "generated の更新漏れの比較で、frontmatter の外の行から固定で除くのは H1 の行と空白だけの差の 2 つにし、ほかに除く行は設定に書いた行の先頭の文字列の一覧で決め、一覧の既定は空にする。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -24,7 +24,14 @@ verified:
 ---
 # 更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `# ` で始まる H1 の行を固定で除く → コードフェンスの外の行に限る決定に変えて [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
+> - 空白だけの差を固定で除く → [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
+> - ほかに除く行は、設定の「行の先頭の文字列」の一覧で決める → [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
+> - 一覧の既定は空にする → [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-includes-paired-test-design-json.md), [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-body-includes-specification-and-paired-json.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える ADR のうち、比較から除く行の決定を書き直した

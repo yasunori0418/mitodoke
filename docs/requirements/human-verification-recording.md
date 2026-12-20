@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:24+09:00"
+  at: "2026-12-20T16:37:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:55+09:00"
@@ -40,4 +40,4 @@ verified:
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
 - [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](../adr/verify-appends-verified-without-changing-other-keys.md)
 - [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
-- [item に生成者・確認の記録・期限のフィールドを持たせる](../adr/generated-verified-stale-after-fields.md)
+- [generated.at は本文を意味のある形で変えたときだけ動かす](../adr/generated-at-moves-only-when-body-changes.md)

@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-09T17:38:24+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-20T16:38:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -67,7 +67,7 @@ verified:
 
 - [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](../adr/verify-walks-branch-interactively.md)
 - [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](../adr/verify-walk-layers-by-longest-path.md)
-- [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](../adr/verify-offers-items-awaiting-reconfirmation.md)
+- [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 - [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](../adr/verify-starts-from-solution-adr-or-term.md)
 - [verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる](../adr/verify-root-lists-ordered-by-file-name.md)
 - [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](../adr/verify-walk-targets-path-and-all-downstream.md)

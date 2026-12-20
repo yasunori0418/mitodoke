@@ -24,11 +24,12 @@ justifies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
 supersedes:
   - "ADR-d9b3f9ad-3587-429b-ac1e-d3075d3fb58b"
+  - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:33:06+09:00"
+  at: "2026-12-20T16:39:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-06T22:26:16+09:00"
@@ -37,7 +38,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-06
-- 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-body-includes-specification-and-paired-json.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #181, GitHub Issue #160, GitHub Issue #113, GitHub Issue #74
+- 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-body-includes-specification-and-paired-json.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #181, GitHub Issue #160, GitHub Issue #113, GitHub Issue #74
 - 起点: issue #181 の grilling（2026-12-06）で確定。generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える ADR を書き直した
 
 ## 背景
@@ -69,7 +70,7 @@ base との差分で本文が変わったのに `generated.at` が変わって�
 - git が追跡していない対の JSON も、作業ツリーにあれば数える
 - 比べる 2 点は、基準のリビジョンと HEAD の merge-base（`git merge-base <base> HEAD`）のコミットと、
   作業ツリーとする
-- frontmatter の外の行の比較で除く行は、[更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md)
+- frontmatter の外の行の比較で除く行は、[更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
   が決める
 - 新しく足した item と削除した item は対象にしない。改名した item は旧パスの内容と比べる。改名した
   `test_condition` の対の JSON は旧パスの対の JSON と比べる。Markdown と JSON を一緒に改名して中身が
