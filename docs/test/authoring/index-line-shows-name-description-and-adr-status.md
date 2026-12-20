@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T00:56:56+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:23:38+09:00"
 ---
 # index.md の行は name と説明（無ければ本文の最初の段落）と adr の status を出し、角括弧をエスケープし、用語には設定で選んだ言語の名前を添える
 
