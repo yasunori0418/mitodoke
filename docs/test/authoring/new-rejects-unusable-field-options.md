@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:33+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:23:28+09:00"
 ---
 
 # new は区切りの後の型に無いオプションと使えない値、区切りの前の 2 回の --by を拒み、区切りの前の --json だけで誤りの出し方を決める
