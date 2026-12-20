@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:23:26+09:00"
 ---
 
 # new は区切りの後のオプションで frontmatter の値と relation を受け取り、型の名前の別の綴りを受け、name を省けば slug を name にして、検査に違反しない frontmatter を書く
