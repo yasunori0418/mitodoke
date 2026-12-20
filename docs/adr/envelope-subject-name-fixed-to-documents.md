@@ -17,10 +17,10 @@ justifies:
 supersedes:
   - "ADR-4c874628-3899-42e4-9627-4de82605ed11"
 references:
-  - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
+  - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:23+09:00"
+  at: "2026-12-20T17:13:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:30+09:00"
@@ -29,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), GitHub Issue #74, GitHub Issue #160
+- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #74, GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。エンベロープの subject を固定の documents 1 つにする ADR の subject.name の決定を写した
 
 ## 背景

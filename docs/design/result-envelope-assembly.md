@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  at: "2026-12-20T17:13:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -115,10 +115,13 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
-- [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](../adr/report-findings-as-success-items-with-warnings.md)
+- [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
+- [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
+- [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
-- [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](../adr/json-output-conforms-to-outturn.md)
+- [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](../adr/all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
+- [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](../adr/json-opt-in-second-contract-keeping-text-default.md)

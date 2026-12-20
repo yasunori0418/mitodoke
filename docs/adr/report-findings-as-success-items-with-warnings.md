@@ -4,7 +4,7 @@ type: adr
 name: "報告の指摘は success の item の警告で表し、働く強さは exit code で決める"
 description: "指摘に働く強さをその実行の exit code を 0 でなくするかで決め、失敗は failed の item と E_MITODOKE_ のコード、報告は success の item と W_MITODOKE_ の警告で表し、gap の情報の節と到達率は result.info に置く。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
@@ -24,7 +24,16 @@ verified:
 ---
 # 報告の指摘は success の item の警告で表し、働く強さは exit code で決める
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - その実行で指摘に働く強さは、その指摘が exit code を 0 でなくするかどうかで決まる → [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](finding-strength-decided-by-nonzero-exit-code.md)
+> - 失敗の指摘は、`failed` の item と、`error` の `E_MITODOKE_<契約名>` で表す → [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](findings-as-failed-items-or-success-item-warnings-by-strength.md)
+> - 報告の指摘は、`success` の item と、`warnings` の `W_MITODOKE_<契約名>` で表し、報告の指摘だけを持つ組も item にする。成り立った組は item にしない → [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](findings-as-failed-items-or-success-item-warnings-by-strength.md)
+> - 単体の `gap` と `fresh` では、該当した組はすべて失敗で、あれば exit 1 で終わる → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+> - `check` は強さの設定に従い、報告の指摘だけなら exit 0 で、`status` は `success` になる → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+> - `gap` の情報の節（2 つの一覧）と到達率は、item にせず `result.info` に置く → 一覧を 2 つに限らず要件に任せる決定に変えて [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-23
 - 関連: [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定

@@ -14,10 +14,10 @@ justifies:
   - "INF-dee49f6e-3499-4d26-9a97-2cd6e03a5d0f"
   - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
 references:
-  - "ADR-941d3900-029c-4806-bac8-79ae5e9df389"
+  - "ADR-480f0022-6e15-47fe-a4a6-ecfbb264f488"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T00:11:25+09:00"
+  at: "2026-12-20T17:13:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:37:21+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-26
-- 関連: [requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す](requirement-risk-exempt.md), [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](report-findings-as-success-items-with-warnings.md), GitHub Issue #31, `docs/model.yaml`
+- 関連: [requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す](requirement-risk-exempt.md), [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md), GitHub Issue #31, `docs/model.yaml`
 - 起点: #31 の grilling（2026-11-26）で確定
 
 ## 背景

@@ -13,9 +13,10 @@ justifies:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 supersedes:
   - "ADR-5b4f881c-da4c-46a2-8f04-fe2ab1c80753"
+  - "ADR-2a2d9fd1-b21d-4a6b-a070-c0fb909224cb"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:37:53+09:00"
+  at: "2026-12-20T17:13:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:12:41+09:00"
@@ -24,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](acceptance-scope-inherited-from-copied-contract-tests.md), [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](copied-contract-tests-as-acceptance-with-listed-reinterpretations.md), [受け入れテストは fixture だけに依り、実物のモデルを重ねない](acceptance-tests-depend-on-fixtures-only.md), [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), GitHub Issue #183
+- 関連: [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](acceptance-scope-inherited-from-copied-contract-tests.md), [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md), [受け入れテストは fixture だけに依り、実物のモデルを重ねない](acceptance-tests-depend-on-fixtures-only.md), [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストから受け入れテストに引き継ぐ範囲を決めた ADR を書き直した
 
 ## 背景

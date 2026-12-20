@@ -18,10 +18,10 @@ justifies:
 references:
   - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
   - "ADR-f27ed60d-f38b-4187-adb7-5d6a651a89a8"
-  - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
+  - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:37:47+09:00"
+  at: "2026-12-20T17:13:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:30+09:00"
@@ -30,7 +30,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), GitHub Issue #215
+- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景

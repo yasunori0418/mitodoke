@@ -2,13 +2,13 @@
 id: "TP-cf0c38d2-8929-4a69-adef-8d2dc63115df"
 type: test_plan
 name: "CLI の受け入れは、写した契約テストで確かめる"
-description: "mitodoke の CLI の受け入れは、写した契約テストで、JSON のキー・exit code・起票の id: と file: の 2 行を写した fixture と同じ期待で確かめ、要件と食い違う期待は件ごとに挙げて読み替える。"
+description: "mitodoke の CLI の受け入れは、写した契約テストで、写した fixture と同じ期待で確かめ、引き継ぐ範囲は期待の種類ごとの表に従い、要件と食い違う期待は件ごとに挙げて読み替える。"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:43:28+09:00"
+  at: "2026-12-20T17:20:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
@@ -68,7 +68,8 @@ fixture と同じ期待で確かめる。
 - 除外の一覧に外す理由の無い行があるときに exit code 1 で終わる期待は、不正な設定として exit code 2 で拒む期待に
   読み替える
 
-揃えるのは次の 3 つで、text 出力の見出しと行の形式は揃えない。
+引き継ぐ期待の種類は、[mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](test-levels-and-scope.md) の
+表に従う。そのうち次の 3 つは、次のように確かめる。text 出力の見出しと行の形式だけを確かめる期待は引き継がない。
 
 - JSON のキー。報告の節の該当は `results[]` の item で、情報の節と到達率は outturn のエンベロープの
   `result.info` の下で確かめる
@@ -87,4 +88,7 @@ fixture と同じ期待で確かめる。
 
 根拠の決定は次の ADR が持つ。
 
-- [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](../adr/copied-contract-tests-as-acceptance-with-listed-reinterpretations.md)
+- [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](../adr/copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md)
+- [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](../adr/conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
+- [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](../adr/acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md)
+- [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
