@@ -4,7 +4,7 @@ type: adr
 name: "generated.by は自由な文字列にする"
 description: "generated.by の値は書式を限らない自由な文字列とし、空の値と二重引用符・バックスラッシュ・改行を含む値だけを拒む。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -20,7 +20,14 @@ verified:
 ---
 # generated.by は自由な文字列にする
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `generated.by` は自由な文字列にする → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - 拒むのは、空の値と、`"`・`\`・改行を含む値だけにする → 改行を LF と CR に定めて [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - エージェントの書き方は README の例にとどめる → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - `generated.by` の値を判定に使わない → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q40）で確定

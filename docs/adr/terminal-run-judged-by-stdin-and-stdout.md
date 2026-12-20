@@ -13,11 +13,11 @@ justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 references:
-  - "ADR-83279925-6de1-44cd-a4bc-6923b0ed900b"
+  - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
   - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:50:33+09:00"
+  at: "2026-12-20T16:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:23+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-23
-- 関連: [generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](generated-by-from-env-or-flag.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #74
+- 関連: [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定
 
 ## 背景

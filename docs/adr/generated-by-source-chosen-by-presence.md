@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
 references:
-  - "ADR-83279925-6de1-44cd-a4bc-6923b0ed900b"
+  - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:19+09:00"
+  at: "2026-12-20T16:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:51:39+09:00"
@@ -24,12 +24,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](generated-by-from-env-or-flag.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), GitHub Issue #160
+- 関連: [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
 
-[generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](generated-by-from-env-or-flag.md)
+[generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
 で、`mitodoke new` は `generated.by` を引数 `--by`、環境変数 `MITODOKE_GENERATED_BY`、端末からの実行に限る
 人の識別子の順に取ると決めた。
 [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../requirements/generated-by-format.md)

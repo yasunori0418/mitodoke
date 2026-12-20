@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
 references:
-  - "ADR-83279925-6de1-44cd-a4bc-6923b0ed900b"
+  - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:19+09:00"
+  at: "2026-12-20T16:35:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:52:49+09:00"
@@ -24,14 +24,14 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](generated-by-from-env-or-flag.md), [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](human-id-from-command-output-after-one-trailing-newline.md), [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md), GitHub Issue #160
+- 関連: [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](human-id-from-command-output-after-one-trailing-newline.md), [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
 
 `mitodoke new` は、`--by` も環境変数 `MITODOKE_GENERATED_BY` も無いときに、端末からの実行に限り、設定に
 定義したコマンドの出力から `human:<id>` を作って `generated.by` に書く
-（[generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする](generated-by-from-env-or-flag.md)）。
+（[generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)）。
 `mitodoke verify` も、同じコマンドの出力から確認の記録の `human:<id>` を作る。
 
 出力を拒む規則（空、複数行、二重引用符・バックスラッシュ・改行を含む、コマンドの失敗）は、主語が

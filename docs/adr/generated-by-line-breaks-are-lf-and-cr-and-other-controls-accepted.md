@@ -4,7 +4,7 @@ type: adr
 name: "generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く"
 description: "generated.by の値で拒む改行は LF と CR の両方を指し、タブなどのほかの制御文字は拒まずに二重引用符の中でエスケープして書き、制御文字を拒む規則は new の区切りの後のオプションの値だけに当てる。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-216"
     resource: "https://github.com/yasunori0418/mitodoke/issues/216"
@@ -23,7 +23,13 @@ verified:
 ---
 # generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 拒む「改行」は LF と CR の両方を指す → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - ほかの制御文字は受け付け、二重引用符の中でエスケープして書く → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - 制御文字を拒む規則は `--` の後のオプションの値だけに当てる → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-19
 - 関連: [generated.by は自由な文字列にする](generated-by-free-form-string.md), [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../requirements/generated-by-format.md), GitHub Issue #216
 - 起点: issue #216 の計画の grilling（2026-12-19）で確定

@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-a69187a5-ad91-4cee-bf29-efa34e79f812"
 references:
-  - "ADR-2ef9fd58-2f13-4af7-9175-f17697f8cb2f"
+  - "ADR-85654ec4-ea92-4a1b-a8eb-0cfeacc5a179"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:49+09:00"
+  at: "2026-12-20T16:35:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:13+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [generated.by は自由な文字列にする](generated-by-free-form-string.md), GitHub Issue #160
+- 関連: [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
