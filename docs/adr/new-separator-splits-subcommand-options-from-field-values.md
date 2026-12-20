@@ -16,6 +16,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:25+09:00"
 ---
 # new は区切りの前と後でオプションを分けて読み、区切りの前の --json だけで引数の誤りの出し方を決める
 
