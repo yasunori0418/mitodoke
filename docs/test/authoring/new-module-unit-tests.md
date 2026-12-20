@@ -17,6 +17,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T19:48:20+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:20:44+09:00"
 ---
 
 # new のサブコマンドのモジュールの単体のテスト
