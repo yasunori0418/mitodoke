@@ -14,8 +14,6 @@ justifies:
 supersedes:
   - "ADR-9a646576-31bd-4cea-996d-54993ff2b8fa"
   - "ADR-6d21ed34-a320-44ff-a8e4-ff57a6e76dff"
-references:
-  - "ADR-a3f7a8a4-04f4-435c-b7c9-a1502787a089"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-22T17:07:51+09:00"
@@ -41,6 +39,7 @@ verified:
 > - 入れ子のキーの形を確かめる（製品）→ [OKF のキーは型を問わず受け付け、OKF v0.2 の定義に従うかを検査する](okf-keys-accepted-on-all-types.md)
 > - 入れ子のキーの形を `okf-frontmatter.sh` が確かめ、平たいキーを `docs/model.yaml` のフィールドにする（写した script）→ [写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる](copied-scripts-attach-and-check-generated-while-running.md)。製品で平たいキーをモデルのフィールドにする点は [組み込みのフィールドは status・stale_after・section を除いたものを指し、この 3 つは mitodoke が独自の型にも生成する](builtin-fields-exclude-status-stale-after-and-section.md)
 > - `generated.at` と git の履歴が合っているかを確かめない → [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+> - どの item に `verified` と `stale_after` を必須にするかは別の ADR が決める → `verified` は [level が high の risk と、有効な solution と use_case に人の verified を求める](human-verified-required-for-high-risk-and-upper-layers.md)、`stale_after` は [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](solution-requires-stale-after-within-interval.md)
 
 - ステータス: deprecated
 - 日付: 2026-11-22
