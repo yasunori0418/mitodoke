@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:25:04+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:03+09:00"
 ---
 # 再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む
 
