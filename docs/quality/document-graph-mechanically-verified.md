@@ -7,7 +7,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:25:21+09:00"
+  at: "2026-12-20T16:26:09+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -58,7 +58,7 @@ verified:
 - [ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする](../adr/adr-justifies-requirement-design-infrastructure-quality-test-plan.md)
 - [欠陥とフィードバックから学んだことを上流の item へ追補する](../adr/defect-and-feedback-backfill-upstream.md)
 - [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)
-- [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)
+- [status を OKF の 3 値にし、deprecated でない item を有効な item とする](../adr/status-three-okf-values-with-draft-counted-as-active.md)
 - [adr の status_note を持たない](../adr/adr-status-note-removed.md)
 - [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
