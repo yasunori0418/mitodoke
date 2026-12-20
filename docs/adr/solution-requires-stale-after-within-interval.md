@@ -12,12 +12,14 @@ sources:
 justifies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
   - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
-references:
+supersedes:
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
+references:
+  - "ADR-e0faef6d-5dd6-46a9-a8d8-42d63003ce99"
   - "ADR-05ab6fb0-899b-46e7-a853-82ed1b6857ff"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-22T17:23:48+09:00"
+  at: "2026-12-20T16:37:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:55:51+09:00"
@@ -26,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-22
-- 関連: [item に生成者・確認の記録・期限のフィールドを持たせる](generated-verified-stale-after-fields.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), GitHub Issue #80, `docs/model.yaml`, `dev/scripts/sara-new.sh`
+- 関連: [OKF のキーは型を問わず受け付け、OKF v0.2 の定義に従うかを検査する](okf-keys-accepted-on-all-types.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), GitHub Issue #80, `docs/model.yaml`, `dev/scripts/sara-new.sh`
 - 起点: issue #80 の grilling（2026-11-22）で確定
 
 ## 背景

@@ -13,6 +13,7 @@ justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
 supersedes:
   - "ADR-83279925-6de1-44cd-a4bc-6923b0ed900b"
+  - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
   - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
   - "ADR-f92ea990-92bb-45c1-9b2a-f71aebfbd9ac"

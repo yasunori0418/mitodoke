@@ -33,9 +33,9 @@
 * [adr の status_note を持たない](./adr-status-note-removed.md) - ADR のステータス行には「採用（2026-06-14 改訂: … → 後継の ADR）」のようなカッコ書きの改訂注記が付いていた。enum の値に収まらないので、frontmatter に `status_note` フィールドを設けて受け皿にしていた。 (stable)
 * [risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う](./empty-exempt-and-judgement-values-treated-as-absent.md) - risk_exempt・infrastructure_exempt・human_judgement の値が長さ 0 の文字列か null のときは欄を持たないものとして扱い、空白だけの値は値として扱い、check はこれらの空の値を違反にしない。 (stable)
 * [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](./external-sources-in-okf-sources.md) - Issue など item にできない外部の出典は relation で表さず、frontmatter の sources に id・resource（URL）・title の組で書く。 (stable)
+* [generated.at は本文を意味のある形で変えたときだけ動かす](./generated-at-moves-only-when-body-changes.md) - generated.at は本文を最後に意味のある形で変えた時刻とし、本文を変えたら generated を更新し、frontmatter だけの変更や改名では動かさない。 (stable)
 * [既存の文書への generated の埋め戻しは CLI に持たず、README に例を載せる](./generated-backfill-left-to-adopters.md) - 既存の文書を持つ適用先の製品が item に generated を付ける機能を mitodoke の CLI に持たず、README の導入の手順に埋め戻しの例を載せる。 (stable)
 * [new は generated の by と at の値を二重引用符で囲んで書く](./generated-values-written-double-quoted.md) - new は generated の by と at の値を二重引用符で囲んで書き、frontmatter の中の位置は定めない。 (stable)
-* [item に生成者・確認の記録・期限のフィールドを持たせる](./generated-verified-stale-after-fields.md) - 生成者と時刻の generated を必須にし、確認の記録 verified と期限 stale_after の形を決め、入れ子キーの形を契約テストで確かめる (stable)
 * [new は frontmatter の type のほかの値をすべて二重引用符で囲んで書く](./new-writes-values-double-quoted-except-type.md) - mitodoke new は frontmatter の id・name・description・フィールドの値・generated の値を二重引用符で囲み、type だけを囲まずに書く。 (stable)
 * [OKF v0.2 と互換の frontmatter キーを item に足す](./okf-compatible-frontmatter.md) - OKF v0.2 と互換の frontmatter キーを sara の item に足す方針と、バンドル単位の適合を追わない範囲を決める (stable)
 * [status を OKF の 3 値にし、deprecated でない item を有効な item とする](./status-three-okf-values-with-draft-counted-as-active.md) - status の値を OKF の draft・stable・deprecated にし、検討中・定まった・もう有効でないを表し、draft と stable の item を有効な item とする。提案を棄却した ADR も deprecated にし、棄却したことは決定節に書く。 (stable)
@@ -331,6 +331,7 @@
 
 ## 移し方と記録
 
+* [写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる](./copied-scripts-attach-and-check-generated-while-running.md) - 写した shell script で自身の文書を管理している間は、sara-new が環境変数 SARA_NEW_GENERATED_BY から generated を付けて空の値と二重引用符・バックスラッシュ・改行を含む値を拒み、dev/tests/okf-frontmatter.sh が入れ子の OKF のキーと stale_after の形を確かめ、平たいキーは手書きの docs/model.yaml のフィールドにする。 (stable)
 * [写した shell script で自身の文書を管理し、CLI が完成したら置き換える](./copied-scripts-until-cli-replaces-them.md) - mitodoke 自身の文書を写した shell script で管理し、CLI が完成したら CLI で置き換えると決める。 (stable)
 * [決定は adr に、作業は Issue に記録する](./decisions-in-adr-work-in-issues.md) - grilling の決定は mitodoke のリポジトリの adr に、実装の作業は mitodoke の Issue に記録すると決める。 (stable)
 * [文書管理の規範と決定は、写した時点から mitodoke だけで変える](./norms-changed-only-in-mitodoke-after-copy.md) - layat から写した時点から、文書管理の規範と決定を mitodoke だけで変えると決める。 (stable)
@@ -377,6 +378,7 @@
 * [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](./generated-update-check-includes-paired-test-design-json.md) - base との差分で、frontmatter の外の行、specification・specification_<言語>、test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。 (deprecated)
 * [generated の更新漏れの検査は、frontmatter の specification も本文に数える](./generated-update-check-includes-specification.md) - base との差分で、frontmatter の外の行と `specification`・`specification_<言語>` が変わったのに `generated.at` が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。 (deprecated)
 * [generated の更新漏れは PR の差分で確かめる](./generated-update-checked-in-pr-diff.md) - base との差分で本文が変わったのに generated.at が変わっていない item を挙げ、全履歴と時刻は比べない (deprecated)
+* [item に生成者・確認の記録・期限のフィールドを持たせる](./generated-verified-stale-after-fields.md) - 生成者と時刻の generated を必須にし、確認の記録 verified と期限 stale_after の形を決め、入れ子キーの形を契約テストで確かめる (deprecated)
 * [item に生成者・確認の記録・期限を持たせる](./generated-verified-stale-after.md) - 生成者と時刻の generated を必須にし、確認の記録 verified と期限 stale_after を任意で持たせ、入れ子キーの形を契約テストで確かめる (deprecated)
 * [人の識別子は、設定に定義したコマンドの出力から取る](./human-id-from-configured-command.md) - mitodoke verify が書く human:<id> の <id> は、mitodoke.yaml に定義したコマンドを利用者の環境で実行した出力から取り、不正な出力では何も書かない。 (deprecated)
 * [level が high の risk に人の verified を求める](./human-verified-required-for-high-risk.md) - level が high の risk 自身に、generated.at 以降の human: の verified を求め、medium・low の risk と TC・CASE には求めない (deprecated)

@@ -15,6 +15,7 @@ justifies:
 supersedes:
   - "ADR-2ef9fd58-2f13-4af7-9175-f17697f8cb2f"
   - "ADR-03800e65-3958-4b66-9f62-d6914acdb5c5"
+  - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
   - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
 generated:

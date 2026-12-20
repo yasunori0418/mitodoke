@@ -24,6 +24,7 @@ justifies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
 supersedes:
   - "ADR-d9b3f9ad-3587-429b-ac1e-d3075d3fb58b"
+  - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
