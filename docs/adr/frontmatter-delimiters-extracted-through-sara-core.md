@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:36+09:00"
 ---
 # frontmatter の区切りの切り出しを sara-core に委ね、frontmatter の層は sara-core を呼ぶモジュールの関数を呼ぶ
 
