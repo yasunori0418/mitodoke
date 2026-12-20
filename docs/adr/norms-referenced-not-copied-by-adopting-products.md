@@ -17,6 +17,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:28:28+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:54+09:00"
 ---
 # 適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する
 
