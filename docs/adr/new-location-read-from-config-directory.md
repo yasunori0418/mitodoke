@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:08+09:00"
 ---
 # new は引数の置き場所を、設定ファイルのあるディレクトリからの相対パスとして読む
 
