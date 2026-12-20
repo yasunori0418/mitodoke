@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:02:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:22:23+09:00"
 ---
 # new が書く item のファイル名・ID・frontmatter の値か、出す id: と file: の行を誤る
 
