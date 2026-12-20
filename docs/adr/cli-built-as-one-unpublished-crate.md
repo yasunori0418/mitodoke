@@ -17,18 +17,19 @@ references:
   - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:48+09:00"
+  at: "2026-12-20T19:33:45+09:00"
 ---
 # CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](cli-split-into-role-modules-combined-by-subcommands.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [CLI のモジュールを役割で分け、依存の向きを決める](../design/module-roles-and-dependency-direction.md), GitHub Issue #303
+- 関連: [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](cli-split-into-role-modules-combined-by-subcommands.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](distributed-by-nix-flake-with-sara-cli.md), [CLI のモジュールを役割で分け、依存の向きを決める](../design/module-roles-and-dependency-direction.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ ADR の「決定」節のうち、1 つの crate にする決定と、ライブラリとして公開しない決定を書き直した
 
 ## 背景
 
-CLI は Rust で書き、sara-core を crate として組み込む。crates.io への公開は、出力が固まってからにすると決めている。
+CLI は Rust で書き、sara-core を crate として組み込む。crates.io への公開は、出力が固まってからにすると
+[Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](distributed-by-nix-flake-with-sara-cli.md) で決めている。
 CLI の実装を、いくつの crate に分けるかを決める必要がある。
 
 ## 決定

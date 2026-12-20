@@ -15,7 +15,7 @@ supersedes:
   - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:28:26+09:00"
+  at: "2026-12-20T19:33:45+09:00"
 ---
 # mitodoke のリポジトリ自身を mitodoke で管理し、規範と文書管理の決定をその item として持つ
 
@@ -41,6 +41,10 @@ mitodoke のリポジトリ自身を mitodoke で管理する。solution は mit
 mitodoke 自身を mitodoke で管理すれば、規範を含めた実際のグラフで、最初から CLI を確かめられる。
 
 ## 棄却した代替案
+
+### mitodoke 自身は mitodoke で管理しない
+
+実際のグラフで CLI を確かめる機会が得られない。
 
 ### 規範を item にせず、README などの散文の文書として持つ
 
