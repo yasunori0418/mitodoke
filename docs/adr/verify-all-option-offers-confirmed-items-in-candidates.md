@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
-  - "ADR-86f40696-4413-4ab9-b8ff-f053d1eb1c63"
+  - "ADR-a2bcce79-68d7-4286-a9b8-d8a0f4072acc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:35:45+09:00"
+  at: "2026-12-20T16:38:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:26+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](verify-offers-items-awaiting-reconfirmation.md), GitHub Issue #183
+- 関連: [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
@@ -32,7 +32,7 @@ verified:
 要件
 [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、`status` が `deprecated` の item と、確認済みの item を表示しないと、条件を付けずに定める。
-[人の確認を記録する対話は、再確認待ちの item も確認の対象にする](verify-offers-items-awaiting-reconfirmation.md)
+[人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 は、確認済みの item も対象にする `--all` の動作は変えないと決め、この要件を justifies する。
 
 `--all` が確認済みの item を、枝を選ぶ候補と `adr`・`ubiquitous_term` の一覧にも出すか、`deprecated` の item を出すかは、
@@ -46,7 +46,7 @@ verified:
 - `status` が `deprecated` の item は、`--all` を付けても表示せず、候補にも一覧にも出さない
 
 確認済みの item も確認の対象にする点は、
-[人の確認を記録する対話は、再確認待ちの item も確認の対象にする](verify-offers-items-awaiting-reconfirmation.md)
+[人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 の決定による。この ADR は、候補と一覧にも出す点と、`deprecated` の item を出さない点を決める。
 
 ## 根拠

@@ -4,7 +4,7 @@ type: adr
 name: "人の確認を記録する対話は、再確認待ちの item も確認の対象にする"
 description: "人の確認を記録する対話は、人の確認が無い item に加えて、上流の generated.at が自身の基準時刻より新しい再確認待ちの item も、確認済みとせずに候補と対象に出す。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -26,7 +26,16 @@ verified:
 ---
 # 人の確認を記録する対話は、再確認待ちの item も確認の対象にする
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 再確認待ちの item も確認の対象にする → [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 確認済みの item は、`generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item とする → [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 再確認待ちの判定は、挙げるコマンドと同じ条件にする → 条件の中身（たどる relation）を書かずに要件と別の ADR に任せる決定に変えて [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 再確認待ちの item は、「確認済み」の印を付けずに候補に出し、確認の対象に入れる → [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 確認済みの item も対象にする `--all` の動作は変えない → [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 要件 `interactive-verification-walk` に確認済みの扱いと表示しない item を書く → 後継なし（完了した一回限りの作業）
+
+- ステータス: deprecated
 - 日付: 2026-12-05
 - 関連: [上流より古い item と generated の更新漏れは機械的に列挙する](../quality/stale-items-enumerated-mechanically.md), GitHub Issue #160, `dev/scripts/sara-verify.sh`, `dev/scripts/sara-fresh.sh`
 - 起点: issue #160 の PR をマージしたあとの再確認（2026-12-05）で、再確認待ちの item を人の確認の記録の対話から選べないことが分かり、確定

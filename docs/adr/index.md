@@ -70,10 +70,10 @@
 * [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](./verify-appends-verified-without-changing-other-keys.md) - verify は、人の確認を verified のリストの末尾に要素を 1 つ足して書き、既存の要素と、generated を含むほかのキーを変えない。 (stable)
 * [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](./verify-commits-recorded-items-per-file-with-comment-body.md) - verify は、記録した item を記録の順にファイルごとに 1 つのコミットにし、件名を docs(<型>): <ファイル名から .md を除いたもの>、本文を人が入力したコメントにする。確認の対象のファイルに未コミットの変更があれば、表示の前に記録を拒む。 (stable)
 * [deprecated の item を経由してしか届かない item は、verify の対象にも候補にもしない](./verify-excludes-items-reached-only-through-deprecated.md) - item を指定しない verify は、status が deprecated の item を経由してしか届かない item を、確認の対象にも、枝を選ぶ候補にもしない。 (stable)
-* [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](./verify-offers-items-awaiting-reconfirmation.md) - 人の確認を記録する対話は、人の確認が無い item に加えて、上流の generated.at が自身の基準時刻より新しい再確認待ちの item も、確認済みとせずに候補と対象に出す。 (stable)
 * [verify は item ごとに、記録する・次へ進む・中断するを選ばせる](./verify-offers-record-skip-or-abort-per-item.md) - item を指定しない verify は、表示した item ごとに、確認を記録するか、記録せずに次へ進むか、対話を中断するかを人に選ばせる。記録せずに次へ進んだ item には何も書かず、コメントのエディタも開かない。 (stable)
 * [verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる](./verify-root-lists-ordered-by-file-name.md) - verify が起点に adr か ubiquitous_term を選んだときに出す item の一覧は、ファイル名の順（バイト順）に並べる。 (stable)
 * [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](./verify-starts-from-solution-adr-or-term.md) - item を指定しない verify は、はじめに、確認を始める型を solution・adr・ubiquitous_term の 3 つから人に選ばせる。 (stable)
+* [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](./verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md) - 人の確認を記録する対話は、人の確認が無い item に加えて、fresh と同じ条件で再確認待ちの item も確認済みとせずに候補と対象に出し、--all では確認済みの item も対象にする。 (stable)
 * [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](./verify-walk-targets-path-and-all-downstream.md) - item を指定しない verify は、根の solution から子の item を 1 段ずつ人に選ばせ、根から選んだ item までの経路と、選んだ item の下流のすべてを確認の対象にする。子の item は、再確認待ちの判定と同じ relation でたどる。 (stable)
 
 ## ADR と規範文の書き方
@@ -427,5 +427,6 @@
 * [用語を ubiquitous_term の item で管理する](./ubiquitous-term-type.md) - 用語の正名・避ける綴り・定義は、`CONTEXT.md`（日本語の長い定義）と `docs/glossary.md` / `docs/glossary.ja.md`（英日の短い定義）の 3 ファイルが重ねて持っていた。3 ファイルの同期は手作業で、語の数も定義の中身もすでに食い違っている。用語を 2 語足すだけで 5 ファイルを直す必要があった（#644）。 (deprecated)
 * [用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ](./ubiquitous-terms-listed-by-generated-index.md) - 用語は 1 語 1 ファイルの ubiquitous_term の item で管理し、語の一覧は `docs/ubiquitous-language/index.md` に生成して、`docs/glossary.md` と glossary-index の契約テストは廃止する (deprecated)
 * [宣言の無い frontmatter のキーを構造の契約の違反にする](./undeclared-frontmatter-keys-rejected.md) - sara の組み込みのキーでも、model で宣言されたフィールドや relation でもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、OKF のキーは違反にしない。 (deprecated)
+* [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](./verify-offers-items-awaiting-reconfirmation.md) - 人の確認を記録する対話は、人の確認が無い item に加えて、上流の generated.at が自身の基準時刻より新しい再確認待ちの item も、確認済みとせずに候補と対象に出す。 (deprecated)
 * [verify の対話の途中でビューアが失敗したときは、それまでの記録を残して入力や環境の誤りで終える](./verify-viewer-failure-keeps-records.md) - verify の対話の途中でビューアが失敗したときは、それまでの記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の、ただ 1 つの例外にする。 (deprecated)
 * [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model の書き込みが途中で失敗したときは先に書いたファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 2 つだけにする。 (deprecated)

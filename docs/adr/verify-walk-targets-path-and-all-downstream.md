@@ -14,10 +14,10 @@ justifies:
 references:
   - "ADR-319f319a-e826-4709-a779-55155e332340"
   - "ADR-c715e4e8-b7d5-4729-aa09-ad44bb7214fa"
-  - "ADR-86f40696-4413-4ab9-b8ff-f053d1eb1c63"
+  - "ADR-a2bcce79-68d7-4286-a9b8-d8a0f4072acc"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:35:45+09:00"
+  at: "2026-12-20T16:38:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:45+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](verify-walk-layers-by-longest-path.md), [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](verify-offers-items-awaiting-reconfirmation.md), GitHub Issue #183
+- 関連: [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](verify-walk-layers-by-longest-path.md), [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
@@ -51,7 +51,7 @@ relation もたどる（[再確認待ちは、設定で宣言した独自の rel
 
 ## 根拠
 
-[人の確認を記録する対話は、再確認待ちの item も確認の対象にする](verify-offers-items-awaiting-reconfirmation.md)
+[人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 の根拠は、挙げるコマンドが挙げた item のすべてを、対話でたどって確かめられることである。独自の relation で
 再確認待ちになった item に枝が届かなければ、この根拠が崩れる。
 
