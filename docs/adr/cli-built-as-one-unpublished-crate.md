@@ -15,6 +15,7 @@ supersedes:
   - "ADR-62978a60-3840-447c-8fef-382f78b98320"
 references:
   - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
+  - "ADR-7707ddc2-ee32-49a1-9316-918fe860394c"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:33:45+09:00"
