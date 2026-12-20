@@ -19,8 +19,8 @@ depends_on:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-19T23:10:06+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-20T17:04:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -163,11 +163,11 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、読めない item か対の JSON | `E_INPUT` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、読めない item か対の JSON | `E_INPUT` |
 | 読むべき設定ファイルやモデルのファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
-| 拒んだ起票と記録、拒んだ初期化 | `E_PRECONDITION` |
+| 自分の規則で拒んだ起票・記録・初期化（`new` が引数で受けた値を拒むものを含む） | `E_PRECONDITION` |
 | モデルの install の失敗、想定外の誤り | `E_INTERNAL` |
 
 設定ファイルが無いことの `E_NOTFOUND` は、設定ファイルを読むサブコマンドが、`src/cli.rs` にある `ConfigError` の
@@ -289,7 +289,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
 - [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
-- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
+- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
 - [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)
 - [設定ファイルの絶対パスはリンクを解決せずに作る](../adr/config-file-absolute-path-built-without-resolving-links.md)
 - [引数の読み取りに usage-rs を使う](../adr/arguments-parsed-by-usage-rs.md)

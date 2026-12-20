@@ -14,11 +14,11 @@ justifies:
   - "DSG-ba614ade-8866-4b49-9568-02e476dd8c4b"
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
 references:
-  - "ADR-efea958d-e3dc-4aa8-9d68-1fa0048f3b97"
+  - "ADR-5179a0ee-8c54-45b8-b8eb-75aec3274697"
   - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T17:04:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:25+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](common-codes-assigned-per-input-error-cause.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), GitHub Issue #30
+- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

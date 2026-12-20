@@ -7,7 +7,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T22:01:16+09:00"
+  at: "2026-12-20T17:05:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:45+09:00"
@@ -45,7 +45,7 @@ verified:
 
 肯定の規範が中心で否定が付随するだけの item は対象にしない。題に否定が入っているなら、決定の形に
 改めるだけにする。この範囲にした理由は
-[棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](../adr/rejected-proposals-deprecated-with-proposal-form-norm-sections.md) が持つ。
+[棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](../adr/rejected-proposals-kept-deprecated-in-proposal-form.md) が持つ。
 
 ## 出典
 

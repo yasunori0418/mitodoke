@@ -14,6 +14,8 @@ justifies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
+supersedes:
+  - "ADR-908855be-dbd3-48d2-8829-b5f9455094ee"
 references:
   - "ADR-f314f58d-3de1-43af-ac8d-4409b1611d6d"
   - "ADR-7950f7a8-ecc6-4045-bf82-19317aef497e"

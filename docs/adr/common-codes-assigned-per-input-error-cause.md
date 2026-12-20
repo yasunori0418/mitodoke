@@ -4,7 +4,7 @@ type: adr
 name: "入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる"
 description: "exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、E_INPUT はツールに渡した入力が規則に反することの意味で使う。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-215"
     resource: "https://github.com/yasunori0418/mitodoke/issues/215"
@@ -26,7 +26,12 @@ verified:
 ---
 # 入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - exit code 2 の誤りに、原因ごとに 6 つの共通コードを置く → `new` の引数の誤りを引数を読む段の誤りに限り、`init` の書く先の親のディレクトリが無いことと、拒んだ初期化を加えた決定に変えて [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
+> - `E_INPUT` は「ツールに渡した入力が規則に反する」の意味で使う → [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-14
 - 関連: [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定

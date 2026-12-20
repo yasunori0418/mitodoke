@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  at: "2026-12-20T17:04:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
@@ -126,5 +126,5 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [誤りの型の名前を Error で終える](../adr/error-type-names-end-with-error.md)
 - [誤りの型は、返す関数と同じモジュールに置く](../adr/error-types-placed-with-returning-function.md)
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
-- [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](../adr/new-own-rejections-coded-as-precondition.md)
+- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)

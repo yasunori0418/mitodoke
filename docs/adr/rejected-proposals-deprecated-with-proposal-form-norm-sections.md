@@ -4,7 +4,7 @@ type: adr
 name: "棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す"
 description: "棄却した提案と作らないと決めた機能を記録する use_case・requirement・design は、提案の形の題と本文に棄却の記述を添え、「## 仕様」節も提案の形で書き、status を deprecated にして残す。"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-181"
     resource: "https://github.com/yasunori0418/mitodoke/issues/181"
@@ -28,7 +28,15 @@ verified:
 ---
 # 棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `use_case`・`requirement`・`design` で棄却した提案は、提案の形の題で `deprecated` にして残し、本文の先頭に棄却した旨を書き、「## 仕様」節も提案の形で書く → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-kept-deprecated-in-proposal-form.md)
+> - 作らないと決めた機能はその `use_case` を `deprecated` にし、作らない理由を散文で補う → [作らないと決めた機能は、その use_case を deprecated にし、理由を散文で補う](features-not-built-recorded-as-deprecated-use-cases.md)
+> - 肯定の規範が中心で否定が付随するだけの item は対象にせず、題の否定は決定の形に改めるだけにする → [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-kept-deprecated-in-proposal-form.md)
+> - 親の `use_case` がすべて `deprecated` の有効な `requirement` を、未カバーとして報告する → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+> - 有効な `requirement` を 1 本も持たない有効な `use_case` を報告する → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-06
 - 関連: [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](rejected-proposals-deprecated-including-use-cases.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), GitHub Issue #181, GitHub Issue #80, `docs/model.md`
 - 起点: issue #181 の grilling（2026-12-06）で確定。棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す ADR を書き直した
