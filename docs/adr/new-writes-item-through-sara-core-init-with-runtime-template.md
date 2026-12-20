@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:30+09:00"
 ---
 # new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く
 
