@@ -87,11 +87,14 @@ sara-new adr <slug> docs/adr -- --name "<name>" --description "<要約>" \
 
 ### 3-4. 古い ADR を deprecated にする
 
-根拠: 改訂の規範の「deprecated にした ADR に残すもの」。変えるのは次の 3 つだけ。
+根拠: 改訂の規範の「deprecated にした ADR に残すもの」。変えるのは、下の例外を除いて次の 3 つだけ。
 
 - frontmatter の `status: deprecated`
 - 本文の `- ステータス: deprecated`
 - H1 の直後に置く後継の一覧
+
+例外: `supersedes` を張る既存の ADR（3-3）の ID が古い ADR の `references` にあれば、その 1 行を外す。空になったらキーごと消す。
+残すと `sara check` が `Circular reference detected` で失敗する。
 
 後継の一覧は次の形で書く。日付は deprecated にした日にする。
 
