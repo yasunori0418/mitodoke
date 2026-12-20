@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:20:33+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:18+09:00"
 ---
 # 要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える
 
