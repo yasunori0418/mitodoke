@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:06+09:00"
 ---
 # new は引数の置き場所を畳んでから型の置き場所と要素ごとに比べ、畳んだ形を file: に出す
 
