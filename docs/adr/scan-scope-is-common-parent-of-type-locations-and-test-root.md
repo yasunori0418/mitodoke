@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:13:48+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:09+09:00"
 ---
 # 走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする
 
