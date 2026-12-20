@@ -33,7 +33,7 @@ verified:
 > - 書く先にすでにあるものは上書きしない → 書く先にファイル・ディレクトリ・シンボリックリンクのどれかがあれば、何も書かずに拒む決定に変えて [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](init-writes-config-path-and-refuses-existing-entry.md)
 > - 文書管理の規範は、適用先の製品へ複製しない → [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md)
 > - model.yaml と `sara.toml` は `init` では作らない → [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md)
-> - model.yaml と `sara.toml` は `model` が生成する → [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md)
+> - model.yaml と `sara.toml` は `model` が生成する → [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md)、[model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする](generated-model-files-written-beside-config.md)
 
 - ステータス: deprecated
 - 日付: 2026-12-15
