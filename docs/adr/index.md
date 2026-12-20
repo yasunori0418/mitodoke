@@ -81,11 +81,12 @@
 * [ADR を起こす前に、同じ item を justifies している有効な ADR を確かめ、置き換えか独立かを決める](./adr-overlap-checked-through-justifies-before-writing.md) - ADR を起こす前に、張る予定の item を既に justifies している有効な ADR の決定を読み比べ、1 つでも変えるなら置き換え、変えないなら独立した ADR として起こす。この規範は改訂の規範を持つ quality の item に置く。 (stable)
 * [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](./adr-revised-by-whole-replacement-including-narrowing-and-readings.md) - 決定を変えた ADR は、狭める・広げる変更と読み替えも含めて後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。既存の有効な ADR への supersedes の追加と、後継へのリンクと references の張り替えは改訂に当たらない。 (stable)
 * [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](./citations-kept-as-written.md) - item の `## 出典` と ADR の本文が引く文書の名前と節は書いた時点の根拠の記録として扱い、文書が移動・削除されても書き換えず、消えた文書は残っている最後のコミットの permalink で読む。 (stable)
+* [作らないと決めた機能は、その use_case を deprecated にし、理由を散文で補う](./features-not-built-recorded-as-deprecated-use-cases.md) - 作らないと決めた機能は、その use_case の status を deprecated にし、作らない理由を散文で補う。 (stable)
 * [infrastructure の item は、仕組みの単位で分ける](./infrastructure-items-split-by-mechanism.md) - infrastructure の item を文書の検証・ホスティングの設定・ビルドとリリースの仕組みの単位で分け、支えの無い quality をそれぞれへ振り分ける。 (stable)
 * [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](./norm-wording-not-inspected-left-to-adopter-tools.md) - 規範の文面は検査せず、文章の書式を確かめたいときは利用者が選ぶツールに任せる。「## 仕様」節の文末の形と、強度と助動詞の対応は定めない。 (stable)
 * [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](./norms-held-in-body-specification-section.md) - 規範は item の本文の「## 仕様」節に置き、frontmatter に規範文のフィールドを持たない。節の全体を規範とし、節を書く言語は定めない。 (stable)
 * [まだ作っていない仕組みは、status が draft の item で表す](./planned-mechanisms-as-draft-items.md) - 支える仕組みをまだ作っていない quality と test_plan は、status が draft の infrastructure と design で支えを表し、仕組みを作ったときに stable にする。 (stable)
-* [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](./rejected-proposals-deprecated-with-proposal-form-norm-sections.md) - 棄却した提案と作らないと決めた機能を記録する use_case・requirement・design は、提案の形の題と本文に棄却の記述を添え、「## 仕様」節も提案の形で書き、status を deprecated にして残す。 (stable)
+* [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](./rejected-proposals-kept-deprecated-in-proposal-form.md) - 棄却した提案の use_case・requirement・design は、提案の形の題で status を deprecated にして残し、本文の先頭に棄却した旨を書き、「## 仕様」節も提案の形で書く。肯定の規範に否定が付随するだけの item は対象にしない。 (stable)
 
 ## 文書の配置と index.md の生成
 
@@ -398,6 +399,7 @@
 * [item の出典は分割した時点のパスのまま残す](./provenance-keeps-split-time-paths.md) - item の `## 出典` にある分割した時点の文書のパスは書き換えず、出典の読み方は `docs/model.md` の 1 か所に置く (deprecated)
 * [テスト計画の型を品質方針の型から分けて設ける](./quality-and-test-plan-types.md) - テスト計画や品質方針にあたる文書は、受け皿の型が無いため `requirement` として置かれていた。`requirement` の親は use_case だが、これらの文書は「ユーザーがどう使うか」から導かれないので親を持てず、接続漏れのまま残っていた。 (deprecated)
 * [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](./rejected-proposals-deprecated-including-use-cases.md) - 棄却した提案と作らないと決めた機能を記録する use_case・requirement・design は、提案の形の題と本文に棄却の記述を添え、status を deprecated にして残す。 (deprecated)
+* [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](./rejected-proposals-deprecated-with-proposal-form-norm-sections.md) - 棄却した提案と作らないと決めた機能を記録する use_case・requirement・design は、提案の形の題と本文に棄却の記述を添え、「## 仕様」節も提案の形で書き、status を deprecated にして残す。 (deprecated)
 * [棄却した提案の要件と設計は提案の形の題で deprecated にして残す](./rejected-proposals-deprecated.md) - 棄却した提案を記録する要件と設計は、提案の形の題と本文に棄却の記述を添え、status を deprecated にして残す。 (deprecated)
 * [risk の impact を検出後の回復可能性で採点する](./risk-impact-as-recoverability.md) - risk の `impact` の high 行は、「ユーザー環境・実データの破壊」と「沈黙の不整合を残すこと」を並べていた。気づかれないまま通る脅威は、開発の中に留まるものでも high を採る読み方だった。 (deprecated)
 * [level の導出表を設定で変えられるようにし、値の集合は固定する](./risk-matrix-configurable-values-fixed.md) - likelihood と impact の組から level への対応を設定で変えられるようにし、設定に無ければ既定の 9 通りの表を使い、low・medium・high の値の集合は製品で固定する。 (deprecated)

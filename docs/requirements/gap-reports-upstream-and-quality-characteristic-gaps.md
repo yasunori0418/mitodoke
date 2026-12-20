@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:17:34+09:00"
+  at: "2026-12-20T17:05:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:40:54+09:00"
@@ -73,7 +73,6 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [棄却した提案の要求・要件・設計は提案の形の題で deprecated にして残す](../adr/rejected-proposals-deprecated-including-use-cases.md)
-- [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](../adr/rejected-proposals-deprecated-with-proposal-form-norm-sections.md)
 - [risk に ISO/IEC 25010:2023 の品質特性を 1 つ必須で持たせる](../adr/risk-quality-characteristic.md)
 - [test_condition に、人が最終的に判断する理由の human_judgement を持たせる](../adr/test-condition-human-judgement.md)
 - [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](../adr/quality-infrastructure-exempt.md)
