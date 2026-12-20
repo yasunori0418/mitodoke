@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:15+09:00"
 ---
 # 端末からの実行は stdin と stdout の両方が端末であることで判定する
 
