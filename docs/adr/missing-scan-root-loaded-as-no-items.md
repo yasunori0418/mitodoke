@@ -15,13 +15,14 @@ justifies:
   - "DSG-b857397d-045c-427e-8746-bdbf3a651151"
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-db8bc56e-f98f-41c5-94f7-1eaeebdbc55b"
+supersedes:
+  - "ADR-389f3678-962c-4912-93a3-11f980c65a7f"
 references:
   - "ADR-8d944bb2-632e-471c-9cf0-f1b7e8e1f679"
-  - "ADR-389f3678-962c-4912-93a3-11f980c65a7f"
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:25+09:00"
+  at: "2026-12-20T19:28:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:19:03+09:00"
@@ -30,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-19
-- 関連: [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](scan-skips-fail-check-and-block-graph-commands.md), [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #216
+- 関連: [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](scan-skips-fail-check-and-block-graph-commands.md), [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #216
 - 起点: issue #216 の計画の grilling（2026-12-19）で確定
 
 ## 背景

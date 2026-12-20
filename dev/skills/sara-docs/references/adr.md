@@ -94,7 +94,12 @@ sara-new adr <slug> docs/adr -- --name "<name>" --description "<要約>" \
 - H1 の直後に置く後継の一覧
 
 例外: `supersedes` を張る既存の ADR（3-3）の ID が古い ADR の `references` にあれば、その 1 行を外す。空になったらキーごと消す。
-残すと `sara check` が `Circular reference detected` で失敗する。
+残すと `sara check` が `Circular reference detected` で失敗する。直接指していなくても同じ失敗が出たら、次のようにする。
+
+1. 失敗の行に並ぶ ID から、後継へ戻る経路を挙げる。経路は 2 つ以上あることがある
+2. 経路の上の deprecated の ADR（前から deprecated のものを含む）から、循環を断つのに要る `references` の行だけを外す。
+   外す先へのリンクが、その ADR の本文に残っていることを確かめる
+3. 有効な ADR の行を外さないと断てないときは、止まって報告する
 
 後継の一覧は次の形で書く。日付は deprecated にした日にする。
 

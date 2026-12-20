@@ -11,6 +11,8 @@ sources:
     title: "#4"
 justifies:
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
+supersedes:
+  - "ADR-62978a60-3840-447c-8fef-382f78b98320"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-21T16:32:52+09:00"

@@ -9,7 +9,7 @@ depends_on:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:23:30+09:00"
+  at: "2026-12-20T19:27:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
@@ -108,9 +108,10 @@ ADR と節を書くにとどめ、`supersedes` はまだ張らない。最後の
 - frontmatter の `status`
 - 冒頭に置く後継の一覧（どの決定がどの ADR に移ったかを示すバナー）
 
-例外として、`deprecated` にする ADR が、後継として `supersedes` を張る有効な ADR を `references` で指していれば、
-その ADR を `references` から外す。残すと 2 本が互いを指し、グラフの検査が循環として拒むため。ほかの
-`references` は残す。
+例外として、後継から `supersedes` を張ると、`deprecated` の ADR の `references` をたどって後継へ戻る循環ができる
+ときは、`deprecated` の ADR から、循環を作る `references` を外す。残すと、グラフの検査が循環として拒むため。
+`deprecated` にする ADR が後継を直接指す場合も、以前から `deprecated` の ADR など、ほかの ADR を経由する場合も
+含む。外すのは循環を断つのに要る行だけで、ほかの `references` は残す。
 
 `justifies` も外さない。要件や設計の item の出典が古い ADR を指していても、その参照は経緯として
 そのまま有効になる。

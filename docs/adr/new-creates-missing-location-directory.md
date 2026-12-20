@@ -11,6 +11,8 @@ sources:
     title: "docs: 写した契約テストの期待にだけある挙動を、要件に起こすか扱わないと決める"
 justifies:
   - "REQ-a69171a6-7587-4d92-8fce-1cf84d62b36f"
+supersedes:
+  - "ADR-389f3678-962c-4912-93a3-11f980c65a7f"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:38:23+09:00"

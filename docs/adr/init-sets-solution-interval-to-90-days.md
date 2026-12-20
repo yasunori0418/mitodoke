@@ -15,7 +15,7 @@ references:
   - "ADR-518a3910-4e6e-4e41-9ece-f6f4ea7b1700"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T19:28:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:52:58+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](solution-requires-stale-after-within-interval.md), [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](init-creates-only-config-file.md), [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](items-without-stale-after-skip-expiry-checks.md), GitHub Issue #160
+- 関連: [solution に stale_after を必須にし、期限までの間隔を 90 日以内にする](solution-requires-stale-after-within-interval.md), [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md), [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](items-without-stale-after-skip-expiry-checks.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景

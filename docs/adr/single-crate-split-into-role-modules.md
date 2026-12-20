@@ -11,9 +11,6 @@ sources:
     title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
 justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
-references:
-  - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
-  - "ADR-7707ddc2-ee32-49a1-9316-918fe860394c"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-12T17:14:28+09:00"

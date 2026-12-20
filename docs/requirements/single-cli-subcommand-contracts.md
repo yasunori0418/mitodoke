@@ -11,7 +11,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:25+09:00"
+  at: "2026-12-20T19:00:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -86,7 +86,8 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 
 根拠の決定は次の ADR が持つ。
 
-- [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](../adr/single-cli-with-subcommands.md)
+- [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](../adr/subcommands-held-inside-one-cli.md)
+- [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](../adr/subcommands-define-inputs-outputs-and-exit-codes.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
 - [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
 - [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)

@@ -14,11 +14,11 @@ justifies:
 supersedes:
   - "ADR-34e97b34-98a3-4e2a-a24b-c21bf86d05dd"
 references:
-  - "ADR-f3d7ea3d-2959-41ec-8170-9678815196d0"
+  - "ADR-7bea8abc-2ccf-4010-9903-323e936e58f3"
   - "ADR-7bef3ffc-d2db-4da1-98d0-3678f57c3ea6"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T19:00:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:51+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](single-cli-with-subcommands.md), [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #30
+- 関連: [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md), [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定。サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分けるの ADR を書き直した
 
 ## 背景

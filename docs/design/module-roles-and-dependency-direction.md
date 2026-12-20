@@ -9,7 +9,7 @@ satisfies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  at: "2026-12-20T19:01:51+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:34:10+09:00"
@@ -47,7 +47,7 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
 | git のモジュール | git を呼ぶ |
 | 共通のモジュール | 時刻の読み書きと比較と、端末からの実行の判定と、設定の識別子のコマンドの実行と出力の規則を持つ、小さなモジュール |
 | 契約のモジュール | 契約を 1 つずつ持つ |
-| サブコマンドのモジュール | サブコマンドごとに 1 つ置き、引数を読んで上のモジュールを組み合わせる |
+| サブコマンドのモジュール | サブコマンドごとに 1 つ置き、呼び分けの処理が読んだ引数の値を受けて、上のモジュールを組み合わせる |
 
 ### 依存の向き
 
@@ -89,7 +89,8 @@ sara は crate として組み込み、sara の CLI は呼ばない。sara の C
 
 根拠の決定は次の ADR が持つ。
 
-- [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](../adr/role-modules-with-writes-through-sara-core-module.md)
+- [CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない](../adr/cli-built-as-one-unpublished-crate.md)
+- [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](../adr/cli-split-into-role-modules-combined-by-subcommands.md)
 - [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](../adr/new-writes-item-through-sara-core-init-with-runtime-template.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
 - [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](../adr/distributed-by-nix-flake-with-sara-cli.md)

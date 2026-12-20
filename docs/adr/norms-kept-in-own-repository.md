@@ -4,7 +4,7 @@ type: adr
 name: "規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する"
 description: "mitodoke のリポジトリ自身を mitodoke で管理して規範と文書管理の決定を持ち、適用先の製品は規範を写さず mitodoke の文書として参照する"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -20,7 +20,14 @@ verified:
 ---
 # 規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - mitodoke のリポジトリ自身を mitodoke で管理する → [mitodoke のリポジトリ自身を mitodoke で管理し、規範と文書管理の決定をその item として持つ](own-repository-managed-by-mitodoke.md)
+> - solution は mitodoke、規範 14 本は mitodoke の quality item、文書管理の決定は mitodoke の adr にする → 規範の本数を定めない決定に変えて [mitodoke のリポジトリ自身を mitodoke で管理し、規範と文書管理の決定をその item として持つ](own-repository-managed-by-mitodoke.md)
+> - 適用先の製品は規範を自分のグラフへ写さず、mitodoke の文書として参照する → [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md)
+> - 適用先の製品の走査対象に mitodoke の規範のディレクトリを加え、ID で参照する形は、後から加えられる → [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q6）で確定

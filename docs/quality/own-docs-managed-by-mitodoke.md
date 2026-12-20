@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:45:54+09:00"
+  at: "2026-12-20T19:28:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:14:19+09:00"
@@ -32,4 +32,5 @@ mitodoke のリポジトリは、自身の文書を mitodoke で管理する。�
 
 根拠の決定は次の ADR が持つ。
 
-- [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](../adr/norms-kept-in-own-repository.md)
+- [mitodoke のリポジトリ自身を mitodoke で管理し、規範と文書管理の決定をその item として持つ](../adr/own-repository-managed-by-mitodoke.md)
+- [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](../adr/norms-referenced-not-copied-by-adopting-products.md)

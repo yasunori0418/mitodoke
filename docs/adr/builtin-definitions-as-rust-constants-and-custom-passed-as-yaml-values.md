@@ -13,11 +13,11 @@ justifies:
   - "DSG-ba614ade-8866-4b49-9568-02e476dd8c4b"
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
-references:
+supersedes:
   - "ADR-62978a60-3840-447c-8fef-382f78b98320"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T19:01:53+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:00+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](role-modules-with-writes-through-sara-core-module.md), GitHub Issue #30
+- 関連: [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](cli-split-into-role-modules-combined-by-subcommands.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

@@ -23,10 +23,10 @@ justifies:
 supersedes:
   - "ADR-016ab157-f36d-4c8c-a76d-4f48aabc4e0e"
 references:
-  - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
+  - "ADR-9088da62-8b1f-4cc2-9b41-dab4b91f4383"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:34:18+09:00"
+  at: "2026-12-20T19:28:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-06T22:25:59+09:00"
@@ -35,7 +35,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-06
-- 関連: [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), GitHub Issue #181, GitHub Issue #27
+- 関連: [文書運用の規範を 1 主張 1 本の quality の item に持たせる](norms-held-by-one-claim-quality-items.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md), GitHub Issue #181, GitHub Issue #27
 - 起点: issue #181 の grilling（2026-12-06）で確定。文書運用の規範を 1 主張 1 本の quality の item に持たせる ADR を書き直した
 
 ## 背景
@@ -66,7 +66,7 @@ ADR の書き方といった文書運用の規範は、規約文書やエージ�
 規範を変えるたびに重複した箇所を残らず直す必要があり、食い違いを見つける仕組みも無い。
 
 規範を製品に依らない 1 本ずつの item にすれば、適用先の製品は規範を写さずに参照できる
-（[規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md) と同じ向き）。
+（[適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md) と同じ向き）。
 
 ## 棄却した代替案
 
