@@ -17,7 +17,7 @@ references:
   - "ADR-394484db-988a-4fe0-b390-805e79bccec1"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:16:03+09:00"
+  at: "2026-12-20T17:13:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:06+09:00"
@@ -77,6 +77,6 @@ item が 0 件のグラフで比が欠け、写した契約テストの 0 件の
 
 ### 到達率を製品から外す
 
-[報告の指摘は success の item の警告で表し、働く強さは exit code で決める](report-findings-as-success-items-with-warnings.md) と
+[gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md) と
 [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](quality-infrastructure-exempt.md) の、stable の 2 本を置き換えることになり、`follows` されない
 `test_plan` の欠けを示す唯一の数字も消える。

@@ -13,11 +13,11 @@ justifies:
   - "REQ-d97dc7f2-36d9-4677-ab39-5cae92843bc5"
   - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
 references:
-  - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
+  - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
   - "ADR-6f2020c5-dc77-44c6-8471-1bd2f72f1f48"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:24:39+09:00"
+  at: "2026-12-20T17:13:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:36+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-23
-- 関連: [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), GitHub Issue #74
+- 関連: [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定
 
 ## 背景

@@ -19,12 +19,12 @@ justifies:
 supersedes:
   - "ADR-4c874628-3899-42e4-9627-4de82605ed11"
 references:
-  - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
+  - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
   - "ADR-715b563f-eedd-48d0-b456-0b5d6af65647"
   - "ADR-ce25a7ea-1aa5-436b-891f-ac08fcf097d0"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:23+09:00"
+  at: "2026-12-20T17:13:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:26+09:00"
@@ -33,7 +33,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [エンベロープの subject.name は固定の文字列 documents にする](envelope-subject-name-fixed-to-documents.md), [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), GitHub Issue #74, GitHub Issue #160
+- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [エンベロープの subject.name は固定の文字列 documents にする](envelope-subject-name-fixed-to-documents.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), GitHub Issue #74, GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。エンベロープの subject を固定の documents 1 つにする ADR を書き直した
 
 ## 背景

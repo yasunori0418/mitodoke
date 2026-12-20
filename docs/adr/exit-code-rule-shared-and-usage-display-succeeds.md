@@ -13,6 +13,8 @@ justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 supersedes:
   - "ADR-1065ece6-cd52-44a6-865c-184a064c7250"
+  - "ADR-2a2d9fd1-b21d-4a6b-a070-c0fb909224cb"
+  - "ADR-941d3900-029c-4806-bac8-79ae5e9df389"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"

@@ -4,7 +4,7 @@ type: adr
 name: "写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える"
 description: "写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、要件と食い違う期待はテスト計画に 1 件ずつ挙げて読み替える。報告の節の該当は failed の item で、情報の節と到達率は result.info の下で確かめる。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -22,7 +22,20 @@ verified:
 ---
 # 写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる → [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md)
+> - 要件と食い違う期待は、テスト計画に 1 件ずつ挙げて読み替える → [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
+> - 開発用の script と契約テストは変えない → [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
+> - 読み替えの一覧の最初は、更新漏れのキーを持たない期待を `generated_update_check_skipped` を持つ期待に読み替える 1 件にする → 件をテスト計画の一覧に任せる決定に変えて [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
+> - 揃えるのは JSON のキー、exit code、`id:` と `file:` の 2 行である → 3 つに限らず、引き継ぐ範囲を期待の種類ごとに決める決定に変えて [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md)
+> - 報告の節の該当は `failed` の item で表し、情報の節と到達率は `result.info` の下で揃える → [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md)
+> - exit code の意味は、すべてのサブコマンドに共通の規則に従う → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+> - text 出力の見出しと行の形式は揃えない → [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md)
+> - 偽の sara に差し替える節は外す → [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md)
+> - 単体の報告のサブコマンドの exit code 1 と `check` の強さは別に扱い、受け入れテストは前者を確かめる → [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える](copied-contract-tests-as-acceptance-with-one-reinterpretation.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), [サブコマンドを new・gap・fresh・index・matrix・model・verify・export・check に分ける](subcommands-split-by-function.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストを CLI の受け入れテストにし、要件と食い違う 1 つの期待だけを読み替える ADR を書き直した

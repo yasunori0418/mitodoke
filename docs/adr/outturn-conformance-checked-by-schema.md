@@ -13,7 +13,7 @@ justifies:
   - "TP-2d0beccd-8660-4804-8637-4c4e83736efe"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-25T00:19:26+09:00"
+  at: "2026-12-20T17:13:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:35:04+09:00"
@@ -22,7 +22,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-24
-- 関連: [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](json-output-conforms-to-outturn.md), [outturn の Rust の crate を outturn の側に作って使う](outturn-rust-crate-provided-by-outturn.md), GitHub Issue #6, GitHub Issue #75
+- 関連: [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [outturn の Rust の crate を outturn の側に作って使う](outturn-rust-crate-provided-by-outturn.md), GitHub Issue #6, GitHub Issue #75
 - 起点: issue #75 の grilling（2026-11-24）で確定
 
 ## 背景

@@ -9,7 +9,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T19:05:08+09:00"
+  at: "2026-12-20T17:13:31+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:24+09:00"
@@ -37,4 +37,6 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](../adr/tool-specific-error-and-warning-codes.md)
-- [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](../adr/report-findings-as-success-items-with-warnings.md)
+- [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
+- [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
+- [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)

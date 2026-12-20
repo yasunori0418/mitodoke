@@ -11,6 +11,8 @@ sources:
     title: "#4"
 justifies:
   - "REQ-4ac9181f-5394-4617-b05e-be2387228008"
+supersedes:
+  - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-21T16:35:12+09:00"
