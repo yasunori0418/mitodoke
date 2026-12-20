@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:33:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:01+09:00"
 ---
 # mitodoke のリポジトリ自身を mitodoke で管理し、規範と文書管理の決定をその item として持つ
 
