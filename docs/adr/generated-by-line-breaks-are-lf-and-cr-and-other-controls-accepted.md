@@ -28,6 +28,7 @@ verified:
 > - 拒む「改行」は LF と CR の両方を指す → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 > - ほかの制御文字は受け付け、二重引用符の中でエスケープして書く → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 > - 制御文字を拒む規則は `--` の後のオプションの値だけに当てる → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - 規範を置く場所（要件 `generated-by-format`）→ [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 
 - ステータス: deprecated
 - 日付: 2026-12-19

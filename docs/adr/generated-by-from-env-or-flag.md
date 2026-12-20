@@ -28,6 +28,7 @@ verified:
 > - どちらも無いときは、端末からの実行に限り、設定のコマンドの出力から `human:<id>` を作る → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
 > - 端末の無い実行では起票を拒む → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
 > - TTY による判断は人の実行の証明ではない → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - 規範を置く場所（要件 `generated-by-source`）→ [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
 
 - ステータス: deprecated
 - 日付: 2026-11-17

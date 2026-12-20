@@ -26,6 +26,7 @@ verified:
 > - 拒むのは、空の値と、`"`・`\`・改行を含む値だけにする → 改行を LF と CR に定めて [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 > - エージェントの書き方は README の例にとどめる → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 > - `generated.by` の値を判定に使わない → [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
+> - 規範を置く場所（要件 `generated-by-format`）→ [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](generated-by-free-form-except-empty-quote-backslash-line-break.md)
 
 - ステータス: deprecated
 - 日付: 2026-11-17
