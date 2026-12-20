@@ -4,7 +4,7 @@ type: adr
 name: "検査・起票・生成を 1 つの CLI のサブコマンドとして持つ"
 description: "契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -20,7 +20,14 @@ verified:
 ---
 # 検査・起票・生成を 1 つの CLI のサブコマンドとして持つ
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 1 つの CLI が、契約ごとの検査をサブコマンドとして内部に持つ → [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md)
+> - 外部ツールに任せるのは、専用の仕事をしている sara と git などに限る → 実行中に呼ぶ外部のプロセスを git と設定ファイルに書かれたコマンドだけにし、sara は crate として組み込む決定に変えて [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](external-processes-limited-to-git-and-configured-commands.md)
+> - shell script の検査は CLI の中へ移す → [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md)
+> - サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする → [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](subcommands-define-inputs-outputs-and-exit-codes.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q1）で確定

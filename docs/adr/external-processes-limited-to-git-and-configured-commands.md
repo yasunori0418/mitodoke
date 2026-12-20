@@ -11,12 +11,13 @@ sources:
     title: "cli-upstream: 3 全体の構造の設計を design と ADR に起こす"
 justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
-references:
+supersedes:
   - "ADR-f3d7ea3d-2959-41ec-8170-9678815196d0"
+references:
   - "ADR-7707ddc2-ee32-49a1-9316-918fe860394c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T18:53:02+09:00"
+  at: "2026-12-20T19:00:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:59+09:00"
@@ -25,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-23
-- 関連: [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](single-cli-with-subcommands.md), [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](distributed-by-nix-flake-with-sara-cli.md), GitHub Issue #74
+- 関連: [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md), [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](distributed-by-nix-flake-with-sara-cli.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定
 
 ## 背景

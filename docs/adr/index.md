@@ -173,7 +173,8 @@
 * [製品名を mitodoke にする](./product-named-mitodoke.md) - 製品名を、日本語の見届けに由来する mitodoke にし、製品名を含む名前をすべてこの名前から決める (stable)
 * [CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ](./role-modules-with-writes-through-sara-core-module.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、frontmatter の書き込みを sara-core を呼ぶモジュールに置き、ライブラリとして公開しない。 (stable)
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
-* [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](./single-cli-with-subcommands.md) - 契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る (stable)
+* [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](./subcommands-define-inputs-outputs-and-exit-codes.md) - 各サブコマンドは受け取る入力・出す出力・exit code を定め、利用者と CI はこの取り決めを頼りにサブコマンドを外から組み合わせる。 (stable)
+* [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](./subcommands-held-inside-one-cli.md) - 契約ごとの検査・item の起票・派生するファイルの生成を、独立した実行ファイルや shell script として CLI の外に置かず、1 つの CLI のサブコマンドとして内部に持つ。 (stable)
 * [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md) - verify の対話の途中でビューアが失敗したときはそれまでの記録を、model と index の書き込みが途中で失敗したときは先に書いたファイルを、new の書き込みが途中で失敗したときは書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。 (stable)
 
 ## モデルと設定
@@ -418,6 +419,7 @@
 * [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](./scan-scope-is-common-parent-of-type-locations.md) - mitodoke が読むディレクトリは、設定が持つ型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにし、設定に別の項目を設けない。 (deprecated)
 * [省略形の禁止は起票の機械化と全面移行で担保する](./short-form-ban-enforced-by-tooling.md) - 8 文字の省略形を使わないという規則は [ID はフル UUID に統一し 8 文字省略形を使わない](full-uuid-ids-no-short-form.md) が決めた。本 ADR は、その禁止をどう担保するかだけを決める。担保の方法は、禁止の規則を変えずに単独で覆せる。後から CI の検出を入れるなら、本 ADR だけを廃止すればよい。そのため規則とは別の ADR にする。 (deprecated)
 * [沈黙性を risk のスコア軸にせず本文に書く](./silence-not-a-score-axis.md) - [risk の impact を検出後の回復可能性で採点する](risk-impact-as-recoverability.md) と決め、`impact` から沈黙の不整合を外した。気づけるかどうかは脅威の性質として重要な情報で、捨てるには惜しい。これをどこに残すかを決める必要があった。 (deprecated)
+* [検査・起票・生成を 1 つの CLI のサブコマンドとして持つ](./single-cli-with-subcommands.md) - 契約ごとの検査を独立した実行ファイルに分けず、1 つの CLI がサブコマンドとして内部に持ち、外部ツールは sara と git などに限る (deprecated)
 * [CLI を 1 つの crate にし、役割ごとのモジュールに分ける](./single-crate-split-into-role-modules.md) - CLI を workspace に分けない 1 つの crate にし、sara-core・frontmatter・読み込み・設定・outturn・git・時刻と端末・契約・サブコマンドの役割ごとのモジュールに分け、ライブラリとして公開しない。 (deprecated)
 * [frontmatter を読む層を 1 つ持ち、読み込みを 1 つにまとめる](./single-frontmatter-layer-and-unified-loading.md) - frontmatter を YAML として読む層を 1 つ持ち、sara-core が返した item と読み飛ばしたファイルだけを読み、どのサブコマンドもこの 2 つを合わせた 1 つの読み込みの結果を使う。 (deprecated)
 * [slug は英小文字・数字・ハイフンだけからなる空でない文字列に限る](./slug-limited-to-lowercase-digits-hyphen.md) - slug は英小文字・数字・ハイフンだけからなる空でない文字列に限り、ほかの slug の起票を拒む。先頭と末尾のハイフンは拒まない。 (deprecated)
