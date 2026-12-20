@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:19:03+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:52+09:00"
 ---
 # 走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする
 
