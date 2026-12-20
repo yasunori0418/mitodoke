@@ -330,7 +330,7 @@
 
 ## 移し方と記録
 
-* [写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる](./copied-scripts-attach-and-check-generated-while-running.md) - 写した shell script で自身の文書を管理している間は、sara-new が環境変数 SARA_NEW_GENERATED_BY から generated を付けて空の値と二重引用符・バックスラッシュ・改行を含む値を拒み、dev/tests/okf-frontmatter.sh が入れ子の OKF のキーと stale_after の形を確かめ、平たいキーは手書きの docs/model.yaml のフィールドにする。 (stable)
+* [写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる](./copied-scripts-attach-and-check-generated-while-running.md) - 写した shell script で自身の文書を管理している間は、sara-new が環境変数 SARA_NEW_GENERATED_BY から generated を付けて空の値と二重引用符・バックスラッシュ・改行（LF）を含む値を拒み、dev/tests/okf-frontmatter.sh が入れ子の OKF のキーと stale_after の形を確かめ、平たいキーは手書きの docs/model.yaml のフィールドにする。 (stable)
 * [写した shell script で自身の文書を管理し、CLI が完成したら置き換える](./copied-scripts-until-cli-replaces-them.md) - mitodoke 自身の文書を写した shell script で管理し、CLI が完成したら CLI で置き換えると決める。 (stable)
 * [決定は adr に、作業は Issue に記録する](./decisions-in-adr-work-in-issues.md) - grilling の決定は mitodoke のリポジトリの adr に、実装の作業は mitodoke の Issue に記録すると決める。 (stable)
 * [文書管理の規範と決定は、写した時点から mitodoke だけで変える](./norms-changed-only-in-mitodoke-after-copy.md) - layat から写した時点から、文書管理の規範と決定を mitodoke だけで変えると決める。 (stable)

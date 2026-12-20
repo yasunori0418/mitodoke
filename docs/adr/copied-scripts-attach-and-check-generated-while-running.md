@@ -2,7 +2,7 @@
 id: "ADR-c5bef9d5-4ad5-40be-b65e-cae7f97b795a"
 type: adr
 name: "写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる"
-description: "写した shell script で自身の文書を管理している間は、sara-new が環境変数 SARA_NEW_GENERATED_BY から generated を付けて空の値と二重引用符・バックスラッシュ・改行を含む値を拒み、dev/tests/okf-frontmatter.sh が入れ子の OKF のキーと stale_after の形を確かめ、平たいキーは手書きの docs/model.yaml のフィールドにする。"
+description: "写した shell script で自身の文書を管理している間は、sara-new が環境変数 SARA_NEW_GENERATED_BY から generated を付けて空の値と二重引用符・バックスラッシュ・改行（LF）を含む値を拒み、dev/tests/okf-frontmatter.sh が入れ子の OKF のキーと stale_after の形を確かめ、平たいキーは手書きの docs/model.yaml のフィールドにする。"
 section: migration-records
 status: stable
 sources:
@@ -20,7 +20,7 @@ references:
   - "ADR-e0faef6d-5dd6-46a9-a8d8-42d63003ce99"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:37:31+09:00"
+  at: "2026-12-20T16:47:20+09:00"
 ---
 # 写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる
 
@@ -48,7 +48,7 @@ generated:
 置き換えたら、この ADR を置き換える。
 
 - 起票では `sara-new` が `generated` を付け、`by` を環境変数 `SARA_NEW_GENERATED_BY` から取る。未設定か空の値と、
-  二重引用符・バックスラッシュ・改行を含む値では起票を拒む（exit 2）
+  二重引用符・バックスラッシュ・改行（LF）を含む値では起票を拒む（exit 2）
 - 入れ子のキー（`generated`・`verified`・`sources`）と `stale_after` の形は `dev/tests/okf-frontmatter.sh` が
   確かめる
 - 平たいキーは手書きの `docs/model.yaml` のフィールドにして、`sara check` に確かめさせる
