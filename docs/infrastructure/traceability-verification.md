@@ -24,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:02:51+09:00"
+  at: "2026-12-20T16:25:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -130,7 +130,7 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [親を持たない型を solution・adr・ubiquitous_term に限る](../adr/roots-limited-to-solution-adr-term.md)、[sara check を strict モードで回す](../adr/sara-check-strict-mode.md)、
 [risk の親に test_plan を含めない](../adr/risk-parent-excludes-test-plan.md)、
 [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)、[infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)、
-[design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)、[ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)、
+[design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)、[ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする](../adr/adr-justifies-requirement-design-infrastructure-quality-test-plan.md)、
 [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)、
 [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)、[adr の status_note を持たない](../adr/adr-status-note-removed.md)、
 [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement-including-narrowing-and-readings.md)、

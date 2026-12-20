@@ -2,7 +2,7 @@
 
 ## グラフのモデル
 
-* [ADR の justifies 対象を specification を持つ全型に広げる](./adr-justifies-quality-and-test-plan.md) - `adr` の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality とtest_plan を設けた（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）ことで、規範の文を持つ型が増えた。 (stable)
+* [ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする](./adr-justifies-requirement-design-infrastructure-quality-test-plan.md) - adr の justifies の対象を、規範を持つ requirement・design・infrastructure・quality・test_plan の 5 型にする。 (stable)
 * [design の satisfies 対象に test_plan を含める](./design-satisfies-test-plan.md) - design の `satisfies` は `requirement` だけを対象にしていた。テスト計画にあたる `requirement` を test_plan へ移す（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）と、それらを `satisfies` で指していた design item の辺は張り先を失う。中には `satisfies` がその 1 本だけの design item もあり、移した途端に design 側が接続漏れになる。 (stable)
 * [保証する連鎖は requirement → risk → test_condition → test_case とし、design は任意の中継点にする](./guaranteed-chain-design-optional.md) - 要件からテストまでで保証する連鎖を requirement → risk → test_condition → test_case に定め、requirement に design を必須にせず、risk を持たない design を正常とする。 (stable)
 * [infrastructure 型を改名しない](./infrastructure-name-kept.md) - infrastructure を技術基盤として定義し直した（[infrastructure を技術基盤として再定義し root から外す](infrastructure-redefined-non-root.md)）とき、型名が内容に合っているかが問題になった。違和感の主な原因は、品質系の文書と基盤系の文書の同居だった。 (stable)
@@ -340,6 +340,7 @@
 
 * [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](./acceptance-scope-inherited-from-copied-contract-tests.md) - 写した契約テストの期待 141 行のうち、書いたファイルの中身・index.md の中身・verify の対話を含む 110 行を受け入れテストに引き継いで、空のグラフで exit code 0 になることを新しく確かめ、term-avoid.sh は受け入れテストにせずリポジトリの検査として残す。 (deprecated)
 * [ADR の issues を sources に移す](./adr-issues-to-sources.md) - ADR の外部参照の Issue を OKF の sources リストへ移し、origin は拡張キーとして残す (deprecated)
+* [ADR の justifies 対象を specification を持つ全型に広げる](./adr-justifies-quality-and-test-plan.md) - `adr` の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality とtest_plan を設けた（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）ことで、規範の文を持つ型が増えた。 (deprecated)
 * [ADR は単独で覆せる 1 つの決定だけを書く](./adr-one-decision-granularity.md) - layat の ADR は、1 本に複数の決定を束ねて書いてきた。後から 1 つの決定だけを変えると、元の ADR に改訂注記を足して「この節だけが変わった」と示すしかない。改訂を 4 回以上受けた ADR は 13 本あり、どの決定がいまも有効かは注記を順に読んで組み立て直さないと分からなくなっていた。 (deprecated)
 * [ADR の改訂は丸ごとの置き換えで表す](./adr-revised-by-whole-replacement.md) - 決定を変えた ADR は後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。 (deprecated)
 * [ADR の規則を汎用とプロジェクト当てはめに分けて書く](./adr-rules-generic-and-project-split.md) - ADR の規則は `docs/adr/README.md` に、layat の ADR 番号・型の区分・実データと同じ文書に書かれていた。 (deprecated)

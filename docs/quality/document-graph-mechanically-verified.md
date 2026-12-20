@@ -7,7 +7,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:02:50+09:00"
+  at: "2026-12-20T16:25:21+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -55,7 +55,7 @@ verified:
 - [infrastructure を技術基盤として再定義し root から外す](../adr/infrastructure-redefined-non-root.md)
 - [infrastructure 型を改名しない](../adr/infrastructure-name-kept.md)
 - [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)
-- [ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)
+- [ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする](../adr/adr-justifies-requirement-design-infrastructure-quality-test-plan.md)
 - [欠陥とフィードバックから学んだことを上流の item へ追補する](../adr/defect-and-feedback-backfill-upstream.md)
 - [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)
 - [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)
