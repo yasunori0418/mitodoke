@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:42+09:00"
 ---
 # slug は英小文字・数字・ハイフンだけからなり、ハイフンで始まらない、空でない文字列に限る
 
