@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:00+09:00"
 ---
 # index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる
 
