@@ -11,10 +11,10 @@ sources:
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 references:
-  - "ADR-da15d310-2a19-44f4-af58-afcf91950380"
+  - "ADR-a5d227fb-d2fe-4c39-9386-3b862c4c2614"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-30T07:29:31+09:00"
+  at: "2026-12-20T16:02:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:22:53+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-01
-- 関連: [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md), GitHub Issue #499
+- 関連: [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md), GitHub Issue #499
 - 起点: Issue #499 の grilling（2026-11-01）で確定。ADR-0048 §2 を書き直した
 
 ## 背景
@@ -33,7 +33,7 @@ verified:
 ADR のステータス行には「採用（2026-06-14 改訂: … → 後継の ADR）」のようなカッコ書きの改訂注記が
 付いていた。enum の値に収まらないので、frontmatter に `status_note` フィールドを設けて受け皿にしていた。
 
-[ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md) と決めたので、ADR は
+[ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md) と決めたので、ADR は
 部分改訂を受けなくなる。
 
 ## 決定

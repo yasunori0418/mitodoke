@@ -24,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-12T19:01:27+09:00"
+  at: "2026-12-20T16:02:51+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -133,7 +133,7 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [design の satisfies 対象に test_plan を含める](../adr/design-satisfies-test-plan.md)、[ADR の justifies 対象を specification を持つ全型に広げる](../adr/adr-justifies-quality-and-test-plan.md)、
 [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)、
 [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)、[adr の status_note を持たない](../adr/adr-status-note-removed.md)、
-[ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)、
+[ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement-including-narrowing-and-readings.md)、
 [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)、
 [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
 [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)、

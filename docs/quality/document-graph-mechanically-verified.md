@@ -6,8 +6,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-06T22:01:16+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-20T16:02:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:11:00+09:00"
@@ -60,7 +60,7 @@ verified:
 - [item にできない外部の出典は relation にせず、OKF の sources に URL で書く](../adr/external-sources-in-okf-sources.md)
 - [status を OKF の 3 値にし、いまも有効かだけを表す](../adr/status-three-okf-values.md)
 - [adr の status_note を持たない](../adr/adr-status-note-removed.md)
-- [ADR の改訂は丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement.md)
+- [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)
 - [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)

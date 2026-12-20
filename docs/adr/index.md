@@ -79,7 +79,8 @@
 ## ADR と規範文の書き方
 
 * [ADR は単独で覆せる決定ごとに 1 本にする](./adr-one-overturnable-decision-each.md) - ADR には単独で覆せる 1 つの決定だけを書き、決定を変えるときは ADR を丸ごと置き換えられるようにする。 (stable)
-* [ADR の改訂は丸ごとの置き換えで表す](./adr-revised-by-whole-replacement.md) - 決定を変えた ADR は後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。 (stable)
+* [ADR を起こす前に、同じ item を justifies している有効な ADR を確かめ、置き換えか独立かを決める](./adr-overlap-checked-through-justifies-before-writing.md) - ADR を起こす前に、張る予定の item を既に justifies している有効な ADR の決定を読み比べ、1 つでも変えるなら置き換え、変えないなら独立した ADR として起こす。この規範は改訂の規範を持つ quality の item に置く。 (stable)
+* [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](./adr-revised-by-whole-replacement-including-narrowing-and-readings.md) - 決定を変えた ADR は、狭める・広げる変更と読み替えも含めて後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。既存の有効な ADR への supersedes の追加と、後継へのリンクと references の張り替えは改訂に当たらない。 (stable)
 * [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](./citations-kept-as-written.md) - item の `## 出典` と ADR の本文が引く文書の名前と節は書いた時点の根拠の記録として扱い、文書が移動・削除されても書き換えず、消えた文書は残っている最後のコミットの permalink で読む。 (stable)
 * [infrastructure の item は、仕組みの単位で分ける](./infrastructure-items-split-by-mechanism.md) - infrastructure の item を文書の検証・ホスティングの設定・ビルドとリリースの仕組みの単位で分け、支えの無い quality をそれぞれへ振り分ける。 (stable)
 * [規範の文面は検査せず、文章の書式は利用者が選ぶツールに任せる](./norm-wording-not-inspected-left-to-adopter-tools.md) - 規範の文面は検査せず、文章の書式を確かめたいときは利用者が選ぶツールに任せる。「## 仕様」節の文末の形と、強度と助動詞の対応は定めない。 (stable)
@@ -341,6 +342,7 @@
 * [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](./acceptance-scope-inherited-from-copied-contract-tests.md) - 写した契約テストの期待 141 行のうち、書いたファイルの中身・index.md の中身・verify の対話を含む 110 行を受け入れテストに引き継いで、空のグラフで exit code 0 になることを新しく確かめ、term-avoid.sh は受け入れテストにせずリポジトリの検査として残す。 (deprecated)
 * [ADR の issues を sources に移す](./adr-issues-to-sources.md) - ADR の外部参照の Issue を OKF の sources リストへ移し、origin は拡張キーとして残す (deprecated)
 * [ADR は単独で覆せる 1 つの決定だけを書く](./adr-one-decision-granularity.md) - layat の ADR は、1 本に複数の決定を束ねて書いてきた。後から 1 つの決定だけを変えると、元の ADR に改訂注記を足して「この節だけが変わった」と示すしかない。改訂を 4 回以上受けた ADR は 13 本あり、どの決定がいまも有効かは注記を順に読んで組み立て直さないと分からなくなっていた。 (deprecated)
+* [ADR の改訂は丸ごとの置き換えで表す](./adr-revised-by-whole-replacement.md) - 決定を変えた ADR は後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。 (deprecated)
 * [ADR の規則を汎用とプロジェクト当てはめに分けて書く](./adr-rules-generic-and-project-split.md) - ADR の規則は `docs/adr/README.md` に、layat の ADR 番号・型の区分・実データと同じ文書に書かれていた。 (deprecated)
 * [提案を棄却した決定は status 不採用 で記録する](./adr-status-rejected.md) - ADR の `status` は、実データの表記に合わせて日本語の値を持つ enum にしている。組み込みの英語の値（`proposed` / `accepted` / `deprecated`）は使っていない。 (deprecated)
 * [ADR の失効は supersedes と 廃止 で表す](./adr-supersedes-and-deprecated-status.md) - `docs/model.yaml` は、ADR 間の関係として節単位の部分改訂を表す `revises` だけを持っていた。文書丸ごとの失効を表す `supersedes` と、ステータスの `廃止` は持たなかった。当時は丸ごと失効したADR の実例が無く、実例の無い関係を先に置くと部分改訂に誤用されると考えたためである。 (deprecated)
