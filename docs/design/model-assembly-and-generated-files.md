@@ -21,7 +21,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  at: "2026-12-20T19:28:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:19+09:00"
@@ -183,7 +183,7 @@ verified:
 - [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](../adr/sara-toml-holds-model-scan-scope-and-validation.md)
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)
 - [init が作る設定ファイルは、solution の stale_after の間隔を 90 日にする](../adr/init-sets-solution-interval-to-90-days.md)
-- [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](../adr/init-creates-only-config-file.md)
+- [init は初期の mitodoke.yaml だけを作る](../adr/init-creates-nothing-but-config-file.md)
 - [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
 - [組み込みの 12 型・relation・フィールドの定義をコードの 1 か所に持ち、名前をそこから公開する](../adr/builtin-definitions-held-in-one-place-in-code.md)
 - [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](../adr/builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)

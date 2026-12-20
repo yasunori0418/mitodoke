@@ -17,7 +17,6 @@ justifies:
 references:
   - "ADR-34e97b34-98a3-4e2a-a24b-c21bf86d05dd"
   - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
-  - "ADR-a8ba58e1-b92b-481a-b566-49d9b303dcd9"
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
 generated:
   by: "claude-code/claude-opus-5-5"

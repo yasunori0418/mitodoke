@@ -9,7 +9,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T19:28:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:52+09:00"
@@ -32,6 +32,7 @@ model.yaml と `sara.toml` の生成は、[model.yaml と sara.toml は設定フ
 
 根拠の決定は次の ADR が持つ。
 
-- [init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない](../adr/init-creates-only-config-file.md)
+- [init は初期の mitodoke.yaml だけを作る](../adr/init-creates-nothing-but-config-file.md)
+- [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](../adr/norms-referenced-not-copied-by-adopting-products.md)
 - [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](../adr/init-writes-config-path-and-refuses-existing-entry.md)
 - [init の雛形は組み込みの 10 型を docs の下に置き、区分を general の 1 つにし、省けるキーを例のコメントで示す](../adr/init-template-places-builtin-types-under-docs.md)

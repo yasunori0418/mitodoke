@@ -4,7 +4,7 @@ type: adr
 name: "init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない"
 description: "mitodoke init は初期の mitodoke.yaml だけを作り、型ごとの置き場所のディレクトリは new に作らせ、書く先にすでにあるものは上書きせず、文書管理の規範は複製せず、model.yaml と sara.toml は model に生成させる。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-30"
     resource: "https://github.com/yasunori0418/mitodoke/issues/30"
@@ -15,9 +15,7 @@ supersedes:
   - "ADR-80d1238a-f2ba-4c39-8213-22263a92d91a"
 references:
   - "ADR-7f129590-f719-42a9-b50e-8f94392dcfb8"
-  - "ADR-bd483045-6d18-48f9-83bc-b4cd795fecd5"
   - "ADR-d252b2c6-d54a-40a7-9d0b-3658b333d1dc"
-  - "ADR-a8ba58e1-b92b-481a-b566-49d9b303dcd9"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T14:25:04+09:00"
@@ -27,7 +25,17 @@ verified:
 ---
 # init は初期の mitodoke.yaml だけを作り、置き場所のディレクトリ・規範・model.yaml と sara.toml は作らない
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `mitodoke init` は、初期の `mitodoke.yaml` だけを作る → [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md)
+> - 型ごとの置き場所のディレクトリは作らない → [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md)
+> - ディレクトリは `new` が起票のときに作る → `index` も一覧を書くときに作る決定に変えて [new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない](new-creates-missing-location-directory.md)、[走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](missing-scan-root-loaded-as-no-items.md)
+> - 書く先にすでにあるものは上書きしない → 書く先にファイル・ディレクトリ・シンボリックリンクのどれかがあれば、何も書かずに拒む決定に変えて [init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む](init-writes-config-path-and-refuses-existing-entry.md)
+> - 文書管理の規範は、適用先の製品へ複製しない → [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](norms-referenced-not-copied-by-adopting-products.md)
+> - model.yaml と `sara.toml` は `init` では作らない → [init は初期の mitodoke.yaml だけを作る](init-creates-nothing-but-config-file.md)
+> - model.yaml と `sara.toml` は `model` が生成する → [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-15
 - 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [new は照合を通った置き場所のディレクトリが無ければ作り、拒んだ起票では作らない](new-creates-missing-location-directory.md), [規範は mitodoke のリポジトリ自身で管理し、適用先は写さず参照する](norms-kept-in-own-repository.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定。init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しないの ADR を書き直した
