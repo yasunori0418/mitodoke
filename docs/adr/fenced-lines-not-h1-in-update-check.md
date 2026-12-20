@@ -4,7 +4,7 @@ type: adr
 name: "更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る"
 description: "generated の更新漏れの比較で固定で除く H1 の行は、コードフェンスの外の行に限り、コードフェンスの中の # で始まる行は本文の変更に数える。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -23,7 +23,12 @@ verified:
 ---
 # 更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 除く H1 の行をコードフェンスの外の行に限り、フェンスの定義は Markdown に従う → [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
+> - 前の ADR は置き換えない → 後継なし（撤回した。[更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md) が前の ADR を置き換えた）
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定

@@ -47,11 +47,9 @@
 
 ## 機械検証と鮮度
 
-* [更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る](./fenced-lines-not-h1-in-update-check.md) - generated の更新漏れの比較で固定で除く H1 の行は、コードフェンスの外の行に限り、コードフェンスの中の # で始まる行は本文の変更に数える。 (stable)
 * [鮮度は上流の relation を辿って下流へ伝播させる](./freshness-propagates-along-upstream-relations.md) - 下流の item の基準時刻より上流の generated.at が新しければ、上流の relation のうち justifies を除く 7 種を辿って下流を再検証待ちとして挙げる (stable)
 * [実物のグラフの未カバーは CI で一覧にし、job は失敗にしない](./gap-on-own-graph-reported-in-ci.md) - CI の sara job で実物のグラフへ sara-gap を実行し、未カバーの一覧をログと job のサマリーに出す。該当ありでは job を失敗にせず、実行の失敗か見出しの欠落だけで失敗にする。 (stable)
 * [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](./generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md) - 基準のリビジョンと HEAD の merge-base のコミットと作業ツリーを比べ、frontmatter の外の行と test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。 (stable)
-* [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](./generated-update-excluded-lines-fixed-and-configured.md) - generated の更新漏れの比較で、frontmatter の外の行から固定で除くのは H1 の行と空白だけの差の 2 つにし、ほかに除く行は設定に書いた行の先頭の文字列の一覧で決め、一覧の既定は空にする。 (stable)
 * [level が high の risk と、有効な solution と use_case に人の verified を求める](./human-verified-required-for-high-risk-and-upper-layers.md) - level が high の risk と、status が deprecated でない solution と use_case 自身に、generated.at 以降の human: の verified を求め、medium・low の risk と TC・CASE には求めない。 (stable)
 * [init が作る設定ファイルは、solution の stale_after の間隔を 90 日にする](./init-sets-solution-interval-to-90-days.md) - init が作る設定ファイルは、型ごとの stale_after の間隔として solution に 90 日を書く。 (stable)
 * [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](./items-without-stale-after-skip-expiry-checks.md) - fresh は、stale_after を持たない item を、期限切れとしても間隔の超過としても検査しない。 (stable)
@@ -66,6 +64,7 @@
 * [再確認待ちの item には、基準時刻より新しい上流を、上流と relation の組ごとに添える](./stale-items-list-newer-upstreams.md) - 再確認待ちの item には、基準時刻より新しい上流を、上流と relation の組ごとに、上流の ID・たどった relation の名前・上流の generated.at の書かれたままの値で添える。 (stable)
 * [端末からの実行は stdin と stdout の両方が端末であることで判定する](./terminal-run-judged-by-stdin-and-stdout.md) - 端末からの実行を stdin と stdout の両方が端末であることで判定し、判定を 1 か所に置いて verify と new で同じものを使い、判定を外す環境変数は製品に持たない。 (stable)
 * [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](./unresolvable-base-revision-exits-as-input-error.md) - generated の更新漏れの検査で、渡された基準のリビジョンを解決できないときと、HEAD との merge-base が無いときは、入力の誤りとして exit code 2 で終える。 (stable)
+* [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](./update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md) - generated の更新漏れの比較で、frontmatter の外の行から固定で除くのはコードフェンスの外の H1 の行と空白だけの差の 2 つにし、ほかに除く行は設定に書いた行の先頭の文字列の一覧で決め、一覧の既定は空にする。 (stable)
 * [verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない](./verify-all-option-offers-confirmed-items-in-candidates.md) - verify の --all を付けた実行は、確認済みの item を、枝を選ぶ候補と adr・ubiquitous_term の一覧にも出す。status が deprecated の item は、--all を付けても出さない。 (stable)
 * [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](./verify-appends-verified-without-changing-other-keys.md) - verify は、人の確認を verified のリストの末尾に要素を 1 つ足して書き、既存の要素と、generated を含むほかのキーを変えない。 (stable)
 * [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](./verify-commits-recorded-items-per-file-with-comment-body.md) - verify は、記録した item を記録の順にファイルごとに 1 つのコミットにし、件名を docs(<型>): <ファイル名から .md を除いたもの>、本文を人が入力したコメントにする。確認の対象のファイルに未コミットの変更があれば、表示の前に記録を拒む。 (stable)
@@ -366,6 +365,7 @@
 * [エンベロープの subject は固定の documents 1 つにする](./envelope-subject-fixed-to-documents.md) - エンベロープの results[] の要素を常に 1 つにし、subject.name を固定の文字列 documents にする。 (deprecated)
 * [exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする](./exit-codes-shared-by-all-subcommands.md) - exit code の 0・1・2 の意味と、1 を返す 3 つの場合を、サブコマンドごとの要件に散らさず、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置く。 (deprecated)
 * [item にできない外部参照は text フィールドへ逃がす](./external-references-as-text-fields.md) - ADR は GitHub の Issue や、決定の起点になったセッションを参照する。これらは sara の item ではないので、relation では表せない。relation の参照先は実在する item でなければならず、実在しない ID は破損した参照として検出される。 (deprecated)
+* [更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る](./fenced-lines-not-h1-in-update-check.md) - generated の更新漏れの比較で固定で除く H1 の行は、コードフェンスの外の行に限り、コードフェンスの中の # で始まる行は本文の変更に数える。 (deprecated)
 * [フル ID は frontmatter と H1 見出しだけに書き、item にはリンクで触れる](./full-ids-in-frontmatter-and-h1.md) - フル ID の書き場所を frontmatter と H1 見出しに限り、`specification` などの文字列でも item へは Markdown リンクで触れ、ファイル名は `<slug>.md` にする。 (deprecated)
 * [フル ID は frontmatter だけに書き、item にはリンクで触れる](./full-ids-in-frontmatter-only.md) - フル ID の書き場所を frontmatter の id と relation リストに限り、H1 見出しは name だけにし、本文や specification などの文字列では item へ Markdown リンクで触れる。 (deprecated)
 * [ID はフル UUID に統一し 8 文字省略形を使わない](./full-uuid-ids-no-short-form.md) - item の正式 ID はフル UUIDv4 だが、ファイル名と散文中の参照には前方 8 文字の省略形を使っていた。フル UUID は人が読めないという前提への対処だった。 (deprecated)
@@ -378,6 +378,7 @@
 * [generated の更新漏れの検査は、frontmatter の specification とテスト設計の対の JSON も本文に数える](./generated-update-check-includes-paired-test-design-json.md) - base との差分で、frontmatter の外の行、specification・specification_<言語>、test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。 (deprecated)
 * [generated の更新漏れの検査は、frontmatter の specification も本文に数える](./generated-update-check-includes-specification.md) - base との差分で、frontmatter の外の行と `specification`・`specification_<言語>` が変わったのに `generated.at` が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。 (deprecated)
 * [generated の更新漏れは PR の差分で確かめる](./generated-update-checked-in-pr-diff.md) - base との差分で本文が変わったのに generated.at が変わっていない item を挙げ、全履歴と時刻は比べない (deprecated)
+* [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](./generated-update-excluded-lines-fixed-and-configured.md) - generated の更新漏れの比較で、frontmatter の外の行から固定で除くのは H1 の行と空白だけの差の 2 つにし、ほかに除く行は設定に書いた行の先頭の文字列の一覧で決め、一覧の既定は空にする。 (deprecated)
 * [item に生成者・確認の記録・期限のフィールドを持たせる](./generated-verified-stale-after-fields.md) - 生成者と時刻の generated を必須にし、確認の記録 verified と期限 stale_after の形を決め、入れ子キーの形を契約テストで確かめる (deprecated)
 * [item に生成者・確認の記録・期限を持たせる](./generated-verified-stale-after.md) - 生成者と時刻の generated を必須にし、確認の記録 verified と期限 stale_after を任意で持たせ、入れ子キーの形を契約テストで確かめる (deprecated)
 * [人の識別子は、設定に定義したコマンドの出力から取る](./human-id-from-configured-command.md) - mitodoke verify が書く human:<id> の <id> は、mitodoke.yaml に定義したコマンドを利用者の環境で実行した出力から取り、不正な出力では何も書かない。 (deprecated)

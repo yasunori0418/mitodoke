@@ -12,10 +12,10 @@ sources:
 justifies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
 references:
-  - "ADR-fe666db8-5b9b-48f1-adbc-c886343829f7"
+  - "ADR-78303c64-c0db-43c7-aa6a-ed7c4f9a3b3c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:49+09:00"
+  at: "2026-12-20T16:39:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:48+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](generated-update-excluded-lines-fixed-and-configured.md), [sara check を strict モードで回す](sara-check-strict-mode.md), GitHub Issue #160
+- 関連: [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md), [sara check を strict モードで回す](sara-check-strict-mode.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
