@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:18:32+09:00"
 ---
 # generated.by で拒む改行は LF と CR を指し、ほかの制御文字は受け付けてエスケープして書く
 

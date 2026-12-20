@@ -30,6 +30,9 @@ follows:
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-19T23:10:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:20:33+09:00"
 ---
 
 # new の受け入れテスト

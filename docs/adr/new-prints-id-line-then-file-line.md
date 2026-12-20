@@ -14,6 +14,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:20+09:00"
 ---
 # new は起票に成功したときの 2 行を id: → file: の順に固定する
 

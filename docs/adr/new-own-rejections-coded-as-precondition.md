@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:14+09:00"
 ---
 # new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る
 

@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:23+09:00"
 ---
 # new は必須で仮の値を持たないフィールドを省いた起票を、1 つの規則で拒む
 

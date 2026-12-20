@@ -15,6 +15,9 @@ justifies:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:33+09:00"
 ---
 # new は指定しなかった必須の欄のうち、モデルが仮の値を持つものに仮の値を書く
 

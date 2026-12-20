@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:15+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:21:17+09:00"
 ---
 # new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む
 

@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:18:42+09:00"
 ---
 # index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる
 

@@ -27,6 +27,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:22:08+09:00"
 ---
 # new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く
 

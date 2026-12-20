@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:47+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:21:37+09:00"
 ---
 # new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す
 

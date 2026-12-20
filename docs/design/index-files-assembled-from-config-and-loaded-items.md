@@ -20,6 +20,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:27+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:22:13+09:00"
 ---
 # index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する
 

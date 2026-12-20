@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T00:57:34+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:24:22+09:00"
 ---
 # index.md は deprecated の item を主題の節から外し、末尾の節にまとめる
 

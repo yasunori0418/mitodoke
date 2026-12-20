@@ -25,6 +25,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:19+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:22:11+09:00"
 ---
 # 組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く
 
