@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:38+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:21:29+09:00"
 ---
 # new は区切りの後のオプションで新しい item の frontmatter の値を受け取る
 
