@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:21:22+09:00"
 ---
 # new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒む
 
