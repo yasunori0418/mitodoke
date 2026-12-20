@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:13:28+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:35+09:00"
 ---
 # 失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す
 
