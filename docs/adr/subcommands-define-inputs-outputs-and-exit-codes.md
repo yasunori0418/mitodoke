@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:00:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:13+09:00"
 ---
 # サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする
 
