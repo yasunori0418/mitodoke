@@ -20,7 +20,7 @@ supersedes:
   - "ADR-4de11190-40c0-442d-890b-ed92f3c786b9"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:29+09:00"
+  at: "2026-12-20T17:20:33+09:00"
 ---
 # gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す
 
@@ -31,16 +31,16 @@ generated:
 
 ## 背景
 
-`gap` は、つながりの欠けの節のほかに、理由を書いて欠けから外した文書などの一覧を出す情報の節と、到達率を出す。
-outturn のエンベロープでは、主体ごとの結果に item の配列があり、ツール固有の値は `info` の下だけに置く。`gap` が
-出すもののうち、どれを item にし、どれを `result.info` に置くかを決める必要がある。
+`gap` と `fresh` は、節ごとに該当を出す。`gap` はほかに、理由を書いて欠けから外した文書などの一覧を出す情報の節と、
+到達率を出す。outturn のエンベロープでは、主体ごとの結果に item の配列があり、ツール固有の値は `info` の下だけに
+置く。`gap` と `fresh` が出すもののうち、どれを item にし、どれを `result.info` に置くかを決める必要がある。
 
 ## 決定
 
 - `gap` の情報の節と到達率は、item にせず `result.info` に置く。どの一覧が情報の節に当たるかと、`result.info` の
   キーは、[gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md) が持つ
-- 節の該当（exit code 1）は、節ごとに別の契約名の `kind` を持つ、`status` が `failed` の item で表す。同じ該当の一覧を
-  `result.info` の配列に重ねて置かない
+- `gap` と `fresh` の節の該当（exit code 1）は、節ごとに別の契約名の `kind` を持つ、`status` が `failed` の item で
+  表す。同じ該当の一覧を `result.info` の配列に重ねて置かない
 
 ## 根拠
 

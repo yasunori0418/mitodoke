@@ -17,13 +17,13 @@ references:
   - "ADR-e2dbdd69-660f-44ed-9dbc-090797ffb5ae"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:28+09:00"
+  at: "2026-12-20T17:20:33+09:00"
 ---
 # 要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md), GitHub Issue #303
+- 関連: [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md), [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える ADR の「決定」節のうち、要件と食い違う期待の読み替えの決定を書き直した
 
 ## 背景
@@ -35,8 +35,8 @@ generated:
 
 ## 決定
 
-- 写した期待のうち要件と食い違うものは、テスト計画に 1 件ずつ名指しして読み替える。一覧に無い期待は、写した
-  fixture と同じまま残す。一覧は [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md) が持つ
+- 写した期待のうち要件と食い違うものは、テスト計画に 1 件ずつ名指しして読み替える。引き継ぐ期待のうち
+  一覧に無いものは、写した fixture と同じまま残す。一覧は [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md) が持つ
 - 開発用の script と契約テストは、要件に合わせて直さない
 - 読み替えで変えるのは、期待の値か、fixture か、テストの流し方だけにする
 

@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:30+09:00"
+  at: "2026-12-20T17:20:33+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
@@ -76,7 +76,7 @@ fixture と同じ期待で確かめる。
 - exit code。意味はすべてのサブコマンドに共通の exit code の規則に従う（0 は該当なしか書き込みの成功か使い方の
   表示、1 は該当あり、2 は入力や環境の誤り。人の割り込みによる中断は別の exit code）。exit code 1 になる該当は、
   `status` が `failed` の item として確かめる
-- 起票で出す `id:` と `file:` の 2 行。写した fixture と同じ期待で確かめる
+- 起票で出す `id:` と `file:` の 2 行
 
 写した契約テストのうち、偽の sara に差し替えて確かめる節（JSON の形の異常で exit code 2 になる
 こと、`sara init` の exit code 3 がそのまま返ること）は外す。

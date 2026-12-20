@@ -26,7 +26,7 @@ verified:
 >
 > - すべてのサブコマンドの `--json` を outturn のエンベロープにし、§8 の `standalone` まで含めて適合させる → [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
 > - `--json` は選んだときだけ出す第 2 の契約とし、既定の text 出力は変えない → [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](json-opt-in-second-contract-keeping-text-default.md)
-> - 報告のサブコマンドの JSON のキーは `result.info` の下で揃える → 情報の節と到達率だけを `result.info` に置く決定に変えて [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md)
+> - 報告のサブコマンドの JSON のキーは `result.info` の下で揃える → 情報の節と到達率を `result.info` に置き、節の該当は item で表す決定に変えて [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md)
 > - 該当あり（exit code 1）は `failed` の item で表す → [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](findings-as-failed-items-or-success-item-warnings-by-strength.md)、[gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md)
 > - `export` が出す sara の形は item の `info` の下に置く → [export は sara 0.12 の items[] の形を写して固定し、OKF のキーを加える](export-shape-fixed-from-sara-items.md)
 > - スキルが JSON を読む箇所は、読むパスも直す → [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
