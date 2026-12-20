@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:13+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:23+09:00"
 ---
 # generated.by の空の値は長さ 0 の文字列だけとし、空白だけの値は受け付ける
 
