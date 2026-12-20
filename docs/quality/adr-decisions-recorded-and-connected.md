@@ -9,7 +9,7 @@ depends_on:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:02:00+09:00"
+  at: "2026-12-20T16:05:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
@@ -80,8 +80,8 @@ ADR の粒度・本文の構成・統合と分割の手順・`justifies` の選�
 
 #### 起こす前に重なりを確かめる
 
-ADR を起こす前に、その ADR が `justifies` で張る item を既に `justifies` している有効な ADR を挙げ、
-決定を読み比べる。
+ADR を起こす前に、その ADR が `justifies` で張る item を既に `justifies` している有効な ADR（`deprecated` でないもの。
+`draft` を含む）を挙げ、決定を読み比べる。
 
 - 既存の ADR の決定を 1 つでも変えるなら、その ADR の置き換えとして起こす
 - 変えないなら独立した ADR として起こし、関係する ADR は `references` で指す
