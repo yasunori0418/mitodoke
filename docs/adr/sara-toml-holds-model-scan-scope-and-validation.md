@@ -11,9 +11,11 @@ sources:
     title: "docs: #77 の計画で見つけた、要件の曖昧さと文書どうしの食い違いを片づける"
 justifies:
   - "REQ-76368939-a62b-47cb-b334-8bd7d7ee8389"
+supersedes:
+  - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:56:34+09:00"
+  at: "2026-12-20T16:13:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:57:45+09:00"
@@ -22,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations.md), GitHub Issue #160
+- 関連: [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md), GitHub Issue #160
 - 起点: 2026-12-04 の grilling（issue #160 の項目 5）で確定
 
 ## 背景

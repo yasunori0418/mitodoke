@@ -3,7 +3,7 @@ id: "ADR-1d295034-9bab-4e30-9ead-173e5f56c396"
 type: adr
 name: "ADR の justifies 対象を specification を持つ全型に広げる"
 section: graph-model
-status: stable
+status: deprecated
 sources:
   - id: "issue-583"
     resource: "https://github.com/yasunori0418/layat/issues/583"
@@ -30,7 +30,12 @@ verified:
 ---
 # ADR の justifies 対象を specification を持つ全型に広げる
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `adr` の `justifies` の対象を `requirement` / `design` / `infrastructure` / `quality` / `test_plan` にする → [ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする](adr-justifies-requirement-design-infrastructure-quality-test-plan.md)
+> - `specification` を持つ型には、どれにも ADR から接続できる → 後継なし（前提のフィールド `specification` は [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md) で撤回した）
+
+- ステータス: deprecated
 - 日付: 2026-11-03
 - 関連: [テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md), [model.yaml で組み込みモデルを全面置換し、汎用の型名を使う](model-yaml-full-replacement.md), GitHub Issue #583, #237, #203, `docs/model.yaml`
 - 起点: epic #203 の grilling セッション（2026-08-08）で確定。ADR-0049 §5 を書き直した

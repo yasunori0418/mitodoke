@@ -9,7 +9,7 @@ depends_on:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:05:38+09:00"
+  at: "2026-12-20T16:23:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
@@ -102,11 +102,15 @@ ADR と節を書くにとどめ、`supersedes` はまだ張らない。最後の
 
 #### deprecated にした ADR に残すもの
 
-置き換えで `deprecated` にした ADR は、本文も既存の注記も原文のまま残す。変えるのは次の 3 つだけ。
+置き換えで `deprecated` にした ADR は、本文も既存の注記も原文のまま残す。変えるのは、下の例外を除いて次の 3 つだけ。
 
 - 本文のステータス行
 - frontmatter の `status`
 - 冒頭に置く後継の一覧（どの決定がどの ADR に移ったかを示すバナー）
+
+例外として、`deprecated` にする ADR が、後継として `supersedes` を張る有効な ADR を `references` で指していれば、
+その ADR を `references` から外す。残すと 2 本が互いを指し、グラフの検査が循環として拒むため。ほかの
+`references` は残す。
 
 `justifies` も外さない。要件や設計の item の出典が古い ADR を指していても、その参照は経緯として
 そのまま有効になる。
@@ -122,7 +126,8 @@ frontmatter の `generated` も変えない。後継の一覧は本文に加え�
 - `deprecated` にした ADR を指す有効な文書の本文のリンクと `references` を、その決定を引き継いだ後継へ
   張り替える
 
-`deprecated` の文書の本文と `references` は張り替えない。
+`deprecated` の文書の本文と `references` は張り替えない。`references` から外すことがあるのは、上の
+「deprecated にした ADR に残すもの」の例外に当たるときだけである。
 
 ### 採番
 

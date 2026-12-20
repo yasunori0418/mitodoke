@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-20T16:13:48+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:42:46+09:00"
@@ -46,5 +46,5 @@ test_condition と test_case を置く区分のディレクトリは、
 根拠の決定は次の ADR が持つ。
 
 - [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](../adr/type-location-match-is-structural-contract.md)
-- [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](../adr/scan-scope-is-common-parent-of-type-locations.md)
+- [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](../adr/scan-scope-is-common-parent-of-type-locations-and-test-root.md)
 - [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](../adr/type-locations-required-without-defaults-and-not-nested.md)

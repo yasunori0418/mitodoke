@@ -15,10 +15,10 @@ justifies:
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
 references:
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
-  - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
+  - "ADR-0b3052b6-15c4-4225-89a1-2d8b14f81cb8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-20T16:13:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:55+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations.md), GitHub Issue #30
+- 関連: [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

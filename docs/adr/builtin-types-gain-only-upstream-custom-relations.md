@@ -12,6 +12,8 @@ sources:
 justifies:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
+supersedes:
+  - "ADR-31104a30-7bf2-4198-a492-9a3e93e36455"
 references:
   - "ADR-e7f77675-7d60-4905-851b-7764754d3225"
 generated:

@@ -4,7 +4,7 @@ type: adr
 name: "独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない"
 description: "設定では型・relation・フィールドのすべてを独自に追加でき、組み込みの定義は削除も変更もできない。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-181"
     resource: "https://github.com/yasunori0418/mitodoke/issues/181"
@@ -25,7 +25,14 @@ verified:
 ---
 # 独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 型・relation・フィールドのすべてを、設定で独自に追加できる → [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md)
+> - 組み込みの 12 型と、その relation・フィールドは、設定で削除も変更もできず、独自の定義は追加だけにする → [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md)
+> - 組み込みの型から独自の型へ張れる relation（`allowed_targets`）を加えることは許す → 張り先が独自の型だけで `direction` が `upstream` の独自の relation に限る決定に変えて [組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る](builtin-types-gain-only-custom-relations-to-custom-types.md) と [組み込みの型に加えてよい独自の relation を、direction が upstream のものに限る](builtin-types-gain-only-upstream-custom-relations.md)
+> - `infrastructure.dod` は製品のフィールドにせず、独自のフィールドにする → [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-06
 - 関連: [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md), [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](adr-origin-written-only-in-body-line.md), GitHub Issue #181, GitHub Issue #4
 - 起点: issue #181 の grilling（2026-12-06）で確定。独自の型・relation・フィールドは追加だけを許す ADR を、独自の定義の追加の決定と起点の置き場所の決定に分けて書き直した

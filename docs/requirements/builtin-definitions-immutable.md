@@ -9,7 +9,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-20T16:24:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:57:02+09:00"
@@ -45,9 +45,8 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [独自の型・relation・フィールドは追加だけを許し、組み込みの定義は変えさせない](../adr/custom-definitions-additive-only-without-origin.md)
+- [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](../adr/custom-definitions-additive-only-including-fields-on-builtin-types.md)
 - [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
-- [組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む](../adr/custom-fields-on-builtin-types-except-reserved-names.md)
 - [組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る](../adr/builtin-types-gain-only-custom-relations-to-custom-types.md)
 - [組み込みの型への追加は同じ id の項目に fields と allowed_targets だけを書き、mitodoke が取り出して組み込みの定義に重ねる](../adr/builtin-type-additions-under-same-id-fields-and-targets-only.md)
 - [独自のフィールドに使えない名前の一覧を、組み込みの型への追加と独自の型の定義の両方に当てる](../adr/reserved-field-names-rejected-on-all-types.md)

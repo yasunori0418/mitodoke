@@ -4,7 +4,7 @@ type: adr
 name: "組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む"
 description: "組み込みの型に独自のフィールドを加えることは組み込みの定義の変更に当たらない。組み込みのフィールドや OKF のキーと同じ名前のフィールドを加える設定は、変更として拒む。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -20,7 +20,12 @@ verified:
 ---
 # 組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 組み込みの型に独自のフィールドを加えることは、組み込みの定義の変更に当たらない → [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md)
+> - 組み込みのフィールドや OKF のキーと同じ名前のフィールドを加える設定は、組み込みの定義の変更として拒む → 拒む名前の一覧を広げ、独自の型の定義にも当てる決定に変えて [独自のフィールドに使えない名前の一覧を、組み込みの型への追加と独自の型の定義の両方に当てる](reserved-field-names-rejected-on-all-types.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md), [組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る](builtin-types-gain-only-custom-relations-to-custom-types.md), [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
