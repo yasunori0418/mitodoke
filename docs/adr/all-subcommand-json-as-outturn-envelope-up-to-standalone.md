@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:13:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:09+09:00"
 ---
 # すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる
 
