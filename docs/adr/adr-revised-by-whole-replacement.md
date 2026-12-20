@@ -4,7 +4,7 @@ type: adr
 name: "ADR の改訂は丸ごとの置き換えで表す"
 description: "決定を変えた ADR は後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。"
 section: authoring
-status: stable
+status: deprecated
 sources:
   - id: "issue-27"
     resource: "https://github.com/yasunori0418/mitodoke/issues/27"
@@ -25,7 +25,15 @@ verified:
 ---
 # ADR の改訂は丸ごとの置き換えで表す
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 決定を変えた ADR は、後継から `supersedes` を張って `deprecated` にする → 狭める・広げる変更と読み替えも改訂に数える決定に変えて [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
+> - 部分改訂の関係（`revises` / `is_revised_by`）と改訂注記を持たない → [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
+> - 改訂を伴わない参照は `references` で表し、`supersedes` と併用しない → [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
+> - 全決定に後継が揃うまで `deprecated` にしない → [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
+> - 細目を置く場所（quality の「改訂は丸ごとの置き換えで表す」節） → 改訂に当たらない付け替えの細目も同じ節に置く決定に変えて [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-29
 - 関連: [ADR の失効は supersedes と 廃止 で表す](adr-supersedes-and-deprecated-status.md), [ADR は UUID だけで採番する](adr-uuid-only-numbering.md), [ADR は単独で覆せる決定ごとに 1 本にする](adr-one-overturnable-decision-each.md), GitHub Issue #27
 - 起点: issue #27 の grilling（2026-11-29）で確定。ADR の失効は supersedes と 廃止 で表す ADR と、ADR は UUID だけで採番する ADR を書き直した

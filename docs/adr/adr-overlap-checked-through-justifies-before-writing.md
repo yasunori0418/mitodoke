@@ -12,17 +12,17 @@ sources:
 justifies:
   - "QA-030f926b-5ae7-4543-b8cb-e66aae5e2b5e"
 references:
-  - "ADR-da15d310-2a19-44f4-af58-afcf91950380"
+  - "ADR-a5d227fb-d2fe-4c39-9386-3b862c4c2614"
   - "ADR-8d622d33-d655-4ed1-83df-f6b60b3874ef"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:00:50+09:00"
+  at: "2026-12-20T16:02:00+09:00"
 ---
 # ADR を起こす前に、同じ item を justifies している有効な ADR を確かめ、置き換えか独立かを決める
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [ADR の改訂は丸ごとの置き換えで表す](adr-revised-by-whole-replacement.md), [ADR は単独で覆せる決定ごとに 1 本にする](adr-one-overturnable-decision-each.md), GitHub Issue #303
+- 関連: [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](adr-revised-by-whole-replacement-including-narrowing-and-readings.md), [ADR は単独で覆せる決定ごとに 1 本にする](adr-one-overturnable-decision-each.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定
 
 ## 背景
