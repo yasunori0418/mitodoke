@@ -14,10 +14,10 @@ justifies:
   - "DSG-ba614ade-8866-4b49-9568-02e476dd8c4b"
 references:
   - "ADR-7d849821-e40a-40f1-a0c4-39382e8e03c6"
-  - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
+  - "ADR-0b3052b6-15c4-4225-89a1-2d8b14f81cb8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  at: "2026-12-20T16:13:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:17+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md), [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations.md), GitHub Issue #30
+- 関連: [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md), [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

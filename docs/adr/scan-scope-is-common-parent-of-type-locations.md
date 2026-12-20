@@ -4,7 +4,7 @@ type: adr
 name: "走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする"
 description: "mitodoke が読むディレクトリは、設定が持つ型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにし、設定に別の項目を設けない。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -21,7 +21,13 @@ verified:
 ---
 # 走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする → テストの置き場所 `docs/test` も含める決定に変えて [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md)
+> - 設定に、走査の範囲のための別の項目は設けない → [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md)
+> - 生成する sara.toml の `repositories.paths` もこのディレクトリ 1 つになる → [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md), GitHub Issue #160
 - 起点: 2026-12-04 の grilling（issue #160 の項目 43）で確定

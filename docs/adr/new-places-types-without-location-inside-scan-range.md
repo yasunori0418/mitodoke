@@ -14,10 +14,10 @@ justifies:
   - "DSG-b857397d-045c-427e-8746-bdbf3a651151"
 references:
   - "ADR-c737be5b-39b9-4cf8-86e6-0d6d8a2312a6"
-  - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
+  - "ADR-0b3052b6-15c4-4225-89a1-2d8b14f81cb8"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:27+09:00"
+  at: "2026-12-20T16:13:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:19:16+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-19
-- 関連: [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](type-locations-required-without-defaults-and-not-nested.md), [走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations.md), [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../requirements/new-location-check.md), GitHub Issue #216
+- 関連: [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](type-locations-required-without-defaults-and-not-nested.md), [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md), [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../requirements/new-location-check.md), GitHub Issue #216
 - 起点: issue #216 の計画の grilling（2026-12-19）で確定
 
 ## 背景
