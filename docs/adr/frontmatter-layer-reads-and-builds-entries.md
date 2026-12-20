@@ -14,6 +14,7 @@ justifies:
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 supersedes:
   - "ADR-0f884c6d-5be5-4b57-8ae1-473fbfed76d9"
+  - "ADR-62978a60-3840-447c-8fef-382f78b98320"
 references:
   - "ADR-c878c66c-7514-408a-be81-9cfbff159738"
 generated:
