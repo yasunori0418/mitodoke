@@ -33,6 +33,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-06T22:26:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:43+09:00"
 ---
 # generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える
 
