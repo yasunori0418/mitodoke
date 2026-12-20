@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:35:44+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:39+09:00"
 ---
 # generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む
 
