@@ -131,6 +131,9 @@ sara-new adr <slug> docs/adr -- --name "<name>" --description "<要約>" \
 
 ### 3-6. `generated` を更新するかを決める
 
+根拠: 一般の規則は SKILL.md の「OKF 互換のキー」節。deprecated にした ADR は例外で、改訂の規範の
+「deprecated にした ADR に残すもの」に従う。
+
 | 変えたもの | `generated` |
 |---|---|
 | 新しく起こした ADR | `sara-new` が付ける |
