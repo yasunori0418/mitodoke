@@ -11,9 +11,11 @@ sources:
     title: "docs: #77 の計画で見つけた、要件の曖昧さと文書どうしの食い違いを片づける"
 justifies:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
+supersedes:
+  - "ADR-31104a30-7bf2-4198-a492-9a3e93e36455"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:15+09:00"
+  at: "2026-12-20T16:24:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:47:24+09:00"
@@ -22,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md), [組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む](custom-fields-on-builtin-types-except-reserved-names.md), [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), GitHub Issue #160
+- 関連: [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md), [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md), [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景

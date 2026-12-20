@@ -12,11 +12,11 @@ sources:
 justifies:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
-references:
+supersedes:
   - "ADR-7a8b93d5-1ffe-4402-acd6-34ed83823f96"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  at: "2026-12-20T16:24:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:35+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [組み込みの型に独自のフィールドを加えることを許し、組み込みのフィールドや OKF のキーと同じ名前は変更として拒む](custom-fields-on-builtin-types-except-reserved-names.md), GitHub Issue #30
+- 関連: [独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない](custom-definitions-additive-only-including-fields-on-builtin-types.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景
