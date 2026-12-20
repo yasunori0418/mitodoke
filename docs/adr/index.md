@@ -79,6 +79,7 @@
 ## ADR と規範文の書き方
 
 * [ADR は単独で覆せる決定ごとに 1 本にする](./adr-one-overturnable-decision-each.md) - ADR には単独で覆せる 1 つの決定だけを書き、決定を変えるときは ADR を丸ごと置き換えられるようにする。 (stable)
+* [ADR を起こす前に、同じ item を justifies している有効な ADR を確かめ、置き換えか独立かを決める](./adr-overlap-checked-through-justifies-before-writing.md) - ADR を起こす前に、張る予定の item を既に justifies している有効な ADR の決定を読み比べ、1 つでも変えるなら置き換え、変えないなら独立した ADR として起こす。この規範は改訂の規範を持つ quality の item に置く。 (stable)
 * [ADR の改訂は丸ごとの置き換えで表す](./adr-revised-by-whole-replacement.md) - 決定を変えた ADR は後継から supersedes を張って deprecated にし、部分改訂の関係と注記は持たない。改訂を伴わない参照は references で表し、全決定に後継が揃うまで deprecated にしない。 (stable)
 * [item の出典と ADR が引く文書は、指す文書が消えても書いた時点のまま残す](./citations-kept-as-written.md) - item の `## 出典` と ADR の本文が引く文書の名前と節は書いた時点の根拠の記録として扱い、文書が移動・削除されても書き換えず、消えた文書は残っている最後のコミットの permalink で読む。 (stable)
 * [infrastructure の item は、仕組みの単位で分ける](./infrastructure-items-split-by-mechanism.md) - infrastructure の item を文書の検証・ホスティングの設定・ビルドとリリースの仕組みの単位で分け、支えの無い quality をそれぞれへ振り分ける。 (stable)

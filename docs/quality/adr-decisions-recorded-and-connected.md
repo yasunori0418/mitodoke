@@ -8,8 +8,8 @@ derives_from:
 depends_on:
   - "QA-6bf957d9-17d9-4660-92b7-ebd6eeb71a8c"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-06T18:55:12+09:00"
+  by: "claude-code/claude-opus-5-5"
+  at: "2026-12-20T16:00:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:00+09:00"
@@ -74,6 +74,16 @@ ADR の粒度・本文の構成・統合と分割の手順・`justifies` の選�
 - `supersedes` は文書丸ごとの失効だけを表す。後継の ADR から置き換えた ADR へ張る
 - `supersedes` で指された ADR は `deprecated` にする。この対応は frontmatter だけで機械的に確かめる
 - 改訂を伴わない参照は `references` で表す。`supersedes` とは併用しない
+
+#### 起こす前に重なりを確かめる
+
+ADR を起こす前に、その ADR が `justifies` で張る item を既に `justifies` している有効な ADR を挙げ、
+決定を読み比べる。
+
+- 既存の ADR の決定を 1 つでも変えるなら、その ADR の置き換えとして起こす
+- 変えないなら独立した ADR として起こし、関係する ADR は `references` で指す
+
+確かめずに起こすと、前の決定を変えたことに気づかないまま、`supersedes` の無い改訂ができる。
 
 #### deprecated にできる条件
 
