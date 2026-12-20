@@ -30,6 +30,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:58:11+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:12+09:00"
 ---
 # OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない
 

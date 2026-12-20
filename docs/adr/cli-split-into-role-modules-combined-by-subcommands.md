@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:01:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:15+09:00"
 ---
 # CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする
 

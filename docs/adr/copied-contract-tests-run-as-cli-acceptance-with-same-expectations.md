@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:13:28+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:19+09:00"
 ---
 # 写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる
 

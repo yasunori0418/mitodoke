@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:05:21+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:33+09:00"
 ---
 # 作らないと決めた機能は、その use_case を deprecated にし、理由を散文で補う
 

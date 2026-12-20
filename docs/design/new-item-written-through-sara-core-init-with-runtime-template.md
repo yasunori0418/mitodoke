@@ -30,6 +30,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:28:42+09:00"
 ---
 # new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く
 

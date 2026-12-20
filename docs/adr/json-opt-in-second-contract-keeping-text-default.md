@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:13:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:51+09:00"
 ---
 # --json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない
 

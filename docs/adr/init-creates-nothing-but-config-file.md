@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:33:44+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:46+09:00"
 ---
 # init は初期の mitodoke.yaml だけを作る
 

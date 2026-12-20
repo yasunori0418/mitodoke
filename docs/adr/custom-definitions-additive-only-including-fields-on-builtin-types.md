@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:29:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:21+09:00"
 ---
 # 独自の型・relation・フィールドは、組み込みの型へのフィールドの追加を含めて追加だけを許し、組み込みの定義は変えさせない
 

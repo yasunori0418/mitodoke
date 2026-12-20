@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:29:03+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:02+09:00"
 ---
 # 製品は CLI とモデルに、文書管理の規範・スキル・欠陥運用の規範を加えたものにする
 

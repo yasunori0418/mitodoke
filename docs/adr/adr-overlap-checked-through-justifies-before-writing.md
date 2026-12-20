@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:02:00+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:05+09:00"
 ---
 # ADR を起こす前に、同じ item を justifies している有効な ADR を確かめ、置き換えか独立かを決める
 

@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:57:45+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:08+09:00"
 ---
 # 生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ
 

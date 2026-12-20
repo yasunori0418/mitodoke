@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:29:08+09:00"
 ---
 # gap が免除の欄と対象外の品質特性の宣言を読み誤り、品質特性の報告を誤る
 

@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:07+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:11+09:00"
 ---
 # 組み込みの型への追加は同じ id の項目に fields と allowed_targets だけを書き、mitodoke が取り出して組み込みの定義に重ねる
 

@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:37:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:38+09:00"
 ---
 # generated.at は本文を意味のある形で変えたときだけ動かす
 

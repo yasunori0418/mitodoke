@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:25:20+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:04+09:00"
 ---
 # ADR の justifies の対象を requirement・design・infrastructure・quality・test_plan にする
 

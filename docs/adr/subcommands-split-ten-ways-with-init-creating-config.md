@@ -22,6 +22,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:51+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:14+09:00"
 ---
 # サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する
 

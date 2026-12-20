@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:59+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:32+09:00"
 ---
 # 実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする
 

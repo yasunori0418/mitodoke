@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:47:20+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:20+09:00"
 ---
 # 写した script が動いている間は、sara-new が SARA_NEW_GENERATED_BY から generated を付け、okf-frontmatter.sh が OKF のキーの形を確かめる
 

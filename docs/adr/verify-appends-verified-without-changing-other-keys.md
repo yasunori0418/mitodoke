@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:21+09:00"
 ---
 # verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない
 

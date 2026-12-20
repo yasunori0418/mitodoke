@@ -28,6 +28,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:26+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:28+09:00"
 ---
 # results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする
 

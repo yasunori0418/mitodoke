@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:52:49+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:45+09:00"
 ---
 # new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む
 

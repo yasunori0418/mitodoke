@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:55:51+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:10+09:00"
 ---
 # solution に stale_after を必須にし、期限までの間隔を 90 日以内にする
 

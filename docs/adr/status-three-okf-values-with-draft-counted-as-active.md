@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:26:08+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:11+09:00"
 ---
 # status を OKF の 3 値にし、deprecated でない item を有効な item とする
 

@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:33:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:13+09:00"
 ---
 # CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない
 

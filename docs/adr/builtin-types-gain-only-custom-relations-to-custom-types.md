@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:47:24+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:12+09:00"
 ---
 # 組み込みの型に加えてよい relation を、張り先が独自の型だけの独自の relation に限る
 

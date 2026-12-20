@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:02:00+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:06+09:00"
 ---
 # ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す
 

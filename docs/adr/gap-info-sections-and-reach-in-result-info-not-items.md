@@ -21,6 +21,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:20:33+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:37+09:00"
 ---
 # gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す
 

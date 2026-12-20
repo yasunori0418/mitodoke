@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:35:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:41+09:00"
 ---
 # generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る
 

@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:30+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:29+09:00"
 ---
 # エンベロープの subject.name は固定の文字列 documents にする
 

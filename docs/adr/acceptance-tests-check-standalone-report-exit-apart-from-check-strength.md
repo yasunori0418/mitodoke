@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:13:28+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:02+09:00"
 ---
 # 受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う
 

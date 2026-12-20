@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:37:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:04+09:00"
 ---
 
 # quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す

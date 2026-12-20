@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:02:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:28:51+09:00"
 ---
 # gap が到達率の分子か分母を誤るか、result.info のキーを取り違える
 

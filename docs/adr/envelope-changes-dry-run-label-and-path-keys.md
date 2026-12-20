@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:26:36+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:24+09:00"
 ---
 # changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す
 

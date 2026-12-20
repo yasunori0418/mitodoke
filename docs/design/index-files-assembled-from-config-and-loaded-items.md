@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:13+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:28:44+09:00"
 ---
 # index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する
 

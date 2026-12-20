@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:32+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:58+09:00"
 ---
 # 自分の誤りの型は、上の層の誤りの型に入れ子で持つ
 

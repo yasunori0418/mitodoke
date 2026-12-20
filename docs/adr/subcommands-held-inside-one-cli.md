@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:00:33+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:13+09:00"
 ---
 # 検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ
 

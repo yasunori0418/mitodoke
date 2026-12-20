@@ -21,6 +21,8 @@ verified:
     at: "2026-12-17T00:58:07+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-18T21:34:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:29:14+09:00"
 ---
 # init が既存の mitodoke.yaml を上書きするか、規範を適用先へ複製する
 
