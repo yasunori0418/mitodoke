@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:19:03+09:00"
 ---
 # 走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする
 
