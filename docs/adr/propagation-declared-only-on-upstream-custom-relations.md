@@ -11,6 +11,8 @@ sources:
     title: "docs: #77 の計画で見つけた、要件の曖昧さと文書どうしの食い違いを片づける"
 justifies:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
+supersedes:
+  - "ADR-3025eaf5-b673-4f6e-b730-d601620c43c7"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:15+09:00"

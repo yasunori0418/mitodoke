@@ -4,7 +4,7 @@ type: adr
 name: "再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む"
 description: "再確認待ちを伝播させる独自の relation は propagating_relations に id を並べて宣言し、組み込みの relation、独自の定義に無い relation、direction が upstream でない relation を書いた設定を拒む。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-30"
     resource: "https://github.com/yasunori0418/mitodoke/issues/30"
@@ -14,7 +14,6 @@ justifies:
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"
 references:
   - "ADR-c715e4e8-b7d5-4729-aa09-ad44bb7214fa"
-  - "ADR-d6590926-803d-4f7b-955e-2d114ca68fb1"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
@@ -24,7 +23,14 @@ verified:
 ---
 # 再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - トップレベルのキー `propagating_relations` に、再確認待ちを伝播させる独自の relation の `id` を並べる → [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む](propagating-relations-listed-at-top-level-without-builtin-unknown-or-duplicate.md)
+> - 組み込みの relation の名前、独自の定義に無い名前を書いた設定を拒む → [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む](propagating-relations-listed-at-top-level-without-builtin-unknown-or-duplicate.md)
+> - `direction` が `upstream` でない relation の名前を書いた設定を拒む → [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](propagation-declared-only-on-upstream-custom-relations.md)
+> - 同じ名前を 2 度書いた設定を拒む → [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む](propagating-relations-listed-at-top-level-without-builtin-unknown-or-duplicate.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-15
 - 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](propagation-declared-only-on-upstream-custom-relations.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
