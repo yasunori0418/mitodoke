@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:24+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:30+09:00"
 ---
 # 誤りの型は、返す関数と同じモジュールに置く
 
