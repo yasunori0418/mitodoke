@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:06+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:38+09:00"
 ---
 # gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない
 
