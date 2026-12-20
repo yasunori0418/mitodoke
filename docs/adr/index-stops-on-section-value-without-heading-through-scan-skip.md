@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T17:22:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:18:57+09:00"
 ---
 # index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない
 
