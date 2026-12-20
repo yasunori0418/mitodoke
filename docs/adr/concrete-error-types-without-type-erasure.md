@@ -12,10 +12,10 @@ sources:
 justifies:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 references:
-  - "ADR-efea958d-e3dc-4aa8-9d68-1fa0048f3b97"
+  - "ADR-5179a0ee-8c54-45b8-b8eb-75aec3274697"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-15T01:42:55+09:00"
+  at: "2026-12-20T17:04:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:15+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](common-codes-assigned-per-input-error-cause.md), [誤りの型の書き方と、入力や環境の誤りへの写し](../design/error-types-and-run-error-mapping.md), GitHub Issue #254
+- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [誤りの型の書き方と、入力や環境の誤りへの写し](../design/error-types-and-run-error-mapping.md), GitHub Issue #254
 - 起点: issue #254 の計画の grilling（2026-12-15）で確定
 
 ## 背景

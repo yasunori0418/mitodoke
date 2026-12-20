@@ -26,7 +26,7 @@ depends_on:
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:35:45+09:00"
+  at: "2026-12-20T17:04:27+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:08+09:00"
@@ -295,7 +295,6 @@ sara-core の起票の誤りは、型がモデルに無いことを `UnknownType
 - [new は引数の置き場所を畳んでから型の置き場所と要素ごとに比べ、畳んだ形を file: に出す](../adr/new-location-folded-and-matched-by-element.md)
 - [new は起票に成功したときの 2 行を id: → file: の順に固定する](../adr/new-prints-id-line-then-file-line.md)
 - [new は置き場所を設定に持たない独自の型を、走査の範囲の下で、ほかの型とテストの置き場所の外に限って起票する](../adr/new-places-types-without-location-inside-scan-range.md)
-- [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](../adr/new-own-rejections-coded-as-precondition.md)
 - [new は区切りの後に、型のフィールドと relation のオプションと id・name・description のオプションを受け付け、ほかのオプションと使えない値を拒む](../adr/new-takes-field-relation-and-id-options-and-rejects-others.md)
 - [new は区切りの前と後でオプションを分けて読み、区切りの前の --json だけで引数の誤りの出し方を決める](../adr/new-separator-splits-subcommand-options-from-field-values.md)
 - [new は指定しなかった必須の欄のうち、モデルが仮の値を持つものに仮の値を書く](../adr/new-writes-model-placeholder-for-omitted-required-fields.md)
@@ -312,4 +311,4 @@ sara-core の起票の誤りは、型がモデルに無いことを `UnknownType
 - [成功した起票は、書いた item のファイルと作った置き場所のディレクトリのほかに何も残さない](../adr/new-leaves-only-written-item-file.md)
 - [new は generated の by と at の値を二重引用符で囲んで書く](../adr/generated-values-written-double-quoted.md)
 - [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](../adr/generated-by-source-chosen-by-presence.md)
-- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](../adr/common-codes-assigned-per-input-error-cause.md)
+- [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)

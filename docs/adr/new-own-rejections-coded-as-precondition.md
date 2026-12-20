@@ -4,7 +4,7 @@ type: adr
 name: "new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る"
 description: "mitodoke new が自分の規則で拒む起票は区切りの後のオプションの誤りや使えない slug を含めてすべて E_PRECONDITION にし、E_INPUT は引数を読む段で分かる誤りと読み飛ばしだけにし、識別子のコマンドを起動できないか、失敗に数える終わり方をしたときは E_IO にする。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-216"
     resource: "https://github.com/yasunori0418/mitodoke/issues/216"
@@ -23,7 +23,13 @@ verified:
 ---
 # new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `mitodoke new` が自分の規則で拒む場合は、すべて `E_PRECONDITION` にする → [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
+> - `E_INPUT` は、引数を読む段で分かる誤りと、item のファイルの読み飛ばしだけにする → [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
+> - 識別子のコマンドを起動できないか、失敗に数える終わり方をしたときは `E_IO` にする → [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](human-id-command-key-holds-stages-run-without-shell.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-19
 - 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](common-codes-assigned-per-input-error-cause.md), [誤りの型の書き方と、入力や環境の誤りへの写し](../design/error-types-and-run-error-mapping.md), GitHub Issue #216
 - 起点: issue #216 の計画の grilling（2026-12-18）で確定

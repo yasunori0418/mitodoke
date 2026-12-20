@@ -291,7 +291,7 @@
 
 ## JSON 出力
 
-* [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](./common-codes-assigned-per-input-error-cause.md) - exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、E_INPUT はツールに渡した入力が規則に反することの意味で使う。 (stable)
+* [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](./common-codes-per-cause-with-own-rule-rejections-as-precondition.md) - exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION に、new では引数を読む段で分かる誤りだけを引数の誤りとして E_INPUT にし、E_INPUT はツールに渡した入力が規則に反することの意味で使う。 (stable)
 * [設定ファイルの絶対パスはリンクを解決せずに作る](./config-file-absolute-path-built-without-resolving-links.md) - 設定ファイルの絶対パスは、作業ディレクトリと渡されたパスをつないで . と .. を文字の上で畳んで作り、シンボリックリンクを解決しない。 (stable)
 * [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](./contract-name-per-sara-validation-kind.md) - sara の検証を指摘の種類ごとに mitodoke の契約名へ割り当て、読み飛ばしにも契約名を割り当て、kind は契約名の小文字のスネークケース、コードはその大文字に接頭辞を付けたものにする。 (stable)
 * [写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える](./copied-contract-tests-as-acceptance-with-listed-reinterpretations.md) - 写した契約テストを CLI の受け入れテストにして写した fixture と同じ期待で確かめ、要件と食い違う期待はテスト計画に 1 件ずつ挙げて読み替える。報告の節の該当は failed の item で、情報の節と到達率は result.info の下で確かめる。 (stable)
@@ -303,7 +303,6 @@
 * [export は sara 0.12 の items\[\] の形を写して固定し、OKF のキーを加える](./export-shape-fixed-from-sara-items.md) - export の形は今の sara 0.12 の items[] を写して mitodoke の形として固定し、OKF のキーを加えて outturn の item の info の下に置き、sara の形が変わっても自動では変えない。 (stable)
 * [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](./gap-and-fresh-items-ordered-by-id.md) - gap と fresh の結果の文書を表す item は節ごとに文書の ID の順に並べ、fresh が再確認待ちの item に添える上流も上流の ID の順に並べる。 (stable)
 * [サブコマンドの --json は outturn のエンベロープにし、standalone まで適合させる](./json-output-conforms-to-outturn.md) - mitodoke のすべてのサブコマンドの --json を outturn の結果エンベロープにし、§8 の standalone まで含めて適合させ、既定の text 出力は変えない。 (stable)
-* [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](./new-own-rejections-coded-as-precondition.md) - mitodoke new が自分の規則で拒む起票は区切りの後のオプションの誤りや使えない slug を含めてすべて E_PRECONDITION にし、E_INPUT は引数を読む段で分かる誤りと読み飛ばしだけにし、識別子のコマンドを起動できないか、失敗に数える終わり方をしたときは E_IO にする。 (stable)
 * [outturn の Rust の crate を outturn の側に作って使う](./outturn-rust-crate-provided-by-outturn.md) - エンベロープの型と item の id の導出を持つ Rust の crate を outturn の側に作り、mitodoke はそれに git のコミットで依存して、mitodoke のコードと text 出力だけを自分で持つ。 (stable)
 * [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](./quality-characteristic-items-keyed-by-enum-value.md) - 有効な risk を持たない品質特性を表す item は、key と label の両方を、モデルの enum にある品質特性の値にする。 (stable)
 * [報告の指摘は success の item の警告で表し、働く強さは exit code で決める](./report-findings-as-success-items-with-warnings.md) - 指摘に働く強さをその実行の exit code を 0 でなくするかで決め、失敗は failed の item と E_MITODOKE_ のコード、報告は success の item と W_MITODOKE_ の警告で表し、gap の情報の節と到達率は result.info に置く。 (stable)
@@ -348,6 +347,7 @@
 * [ADR も UUID で採番し、連番の旧 ADR は legacy_adr 型に凍結する](./adr-uuid-ids-and-legacy-type.md) - ADR だけは連番（`ADR-NNNN`）で採番してきた。既存 ADR の相互参照やコミットメッセージでの言及を無効にしないためである。一方、並列レーンで ADR を起こすと、複数のレーンが同じ「次の番号」を取る構造が残っていた。 (deprecated)
 * [ADR は UUID だけで採番する](./adr-uuid-only-numbering.md) - 連番で採番していた旧 ADR は、UUID で採番する新 ADR と並べて `legacy_adr` 型に凍結していた。旧 ADR の決定は 1 決定 1 ADR の新 ADR へすべて移り、旧 ADR は全部 `廃止` になった。docs/adr の外の参照も新 ADR の ID へ付け替え終えている。 (deprecated)
 * [プラットフォームの差が出る層は、マージ前に配布の対象のすべてのプラットフォームで検証を成功させる](./all-platforms-verified-before-merge.md) - mitodoke 自身の開発で、プラットフォームの差が出る層をマージ前に配布の対象のすべてのプラットフォームで検証する規範を quality に起こすと決める。 (deprecated)
+* [入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる](./common-codes-assigned-per-input-error-cause.md) - exit code 2 で終わる入力や環境の誤りに、原因ごとに E_INPUT・E_NOTFOUND・E_IO・E_PERMISSION・E_PRECONDITION・E_INTERNAL のどれを置くかを決め、E_INPUT はツールに渡した入力が規則に反することの意味で使う。 (deprecated)
 * [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](./config-notation-follows-embedded-sara-core.md) - 設定の書き方のすべては、組み込む版の sara-core が model.yaml として受け付ける書き方を指し、YAML のアンカーとエイリアスも含む。 (deprecated)
 * [設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する](./config-read-from-working-directory-and-recorded.md) - 設定ファイルの指定を省いたときは作業ディレクトリのものだけを読み、実行時の作業ディレクトリと読んだ設定ファイルの絶対パスをエンベロープのトップレベルの info に記録する。 (deprecated)
 * [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする](./config-top-level-key-per-input-in-snake-case.md) - mitodoke.yaml は設定の入力ごとにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにし、独自の定義は custom の下に sara の model.yaml と同じ書き方で置く。 (deprecated)
@@ -388,6 +388,7 @@
 * [index.md の節は item の section から生成する](./index-sections-from-item-section.md) - requirement・design・ubiquitous_term の index.md は、item が持つ必須の enum フィールド section ごとに節を分けて生成し、見出しと並び順は生成スクリプトの表に置く (deprecated)
 * [init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、規範は複製しない](./init-creates-config-and-directories.md) - mitodoke init は初期の mitodoke.yaml と型ごとの置き場所のディレクトリを作り、mitodoke.yaml があれば上書きせずに拒み、文書管理の規範は複製せず、model.yaml と sara.toml は model に生成させる。 (deprecated)
 * [new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け付ける](./new-field-options-follow-model-fields.md) - new は区切りの後で frontmatter の値だけを受け取り、オプションの名前をモデルがその型に持つフィールドの名前から決め、name と description のオプションを加える。 (deprecated)
+* [new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る](./new-own-rejections-coded-as-precondition.md) - mitodoke new が自分の規則で拒む起票は区切りの後のオプションの誤りや使えない slug を含めてすべて E_PRECONDITION にし、E_INPUT は引数を読む段で分かる誤りと読み飛ばしだけにし、識別子のコマンドを起動できないか、失敗に数える終わり方をしたときは E_IO にする。 (deprecated)
 * [文書運用の規範を 1 主張 1 本の quality の item に持たせる](./norms-held-by-one-claim-quality-items.md) - 文書運用の規範は 1 主張 1 本の quality の item が持ち、規範文は specification に、判定の手引きは本文に置く。規約文書とスキルは規範を書き写さずリンクし、規範を決めた ADR は justifies をその item へ張る。 (deprecated)
 * [OKF の index.md を sara check の出力から生成してコミットする](./okf-index-generation.md) - OKF の index.md を sara check --format json から生成し、コミットして契約テストで差分ゼロを守る (deprecated)
 * [sara の運用規範は quality の item が持ち、規約文書は図と索引に縮退させる](./operational-norms-held-by-quality-items.md) - sara の運用規範を規約文書の散文から 1 主張 1 本の quality item へ移し、規約文書は図と item への索引だけにする。 (deprecated)
