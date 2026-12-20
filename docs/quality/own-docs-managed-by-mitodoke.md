@@ -14,6 +14,8 @@ verified:
     at: "2026-11-28T21:14:19+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-05T22:50:55+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:28:05+09:00"
 ---
 # mitodoke の文書は mitodoke 自身で管理する
 
