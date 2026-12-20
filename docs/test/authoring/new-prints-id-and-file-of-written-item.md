@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:45+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:23:33+09:00"
 ---
 
 # new は型の ID の書式に従って採番するか --id の ID を使い、ほかのファイルが持つ ID を拒み、frontmatter の id と同じ ID と書いたファイルのパスを id: と file: の 2 行で出す
