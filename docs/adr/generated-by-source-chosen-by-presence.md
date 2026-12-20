@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:51:39+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:26:40+09:00"
 ---
 # generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む
 
