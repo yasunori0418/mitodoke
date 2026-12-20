@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:38:42+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:21+09:00"
 ---
 # 人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする
 
