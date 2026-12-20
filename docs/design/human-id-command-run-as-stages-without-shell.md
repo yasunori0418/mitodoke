@@ -15,6 +15,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-19T13:03:29+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:22:21+09:00"
 ---
 # 人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する
 
