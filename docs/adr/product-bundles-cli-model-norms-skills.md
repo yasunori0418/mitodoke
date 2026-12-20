@@ -4,7 +4,7 @@ type: adr
 name: "製品に CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含める"
 description: "製品の範囲を CLI とモデルに加えて文書管理の規範・スキル・欠陥運用の規範までとし、開発の進め方の規範と DoD は含めない"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -20,7 +20,13 @@ verified:
 ---
 # 製品に CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含める
 
-- ステータス: stable
+> **廃止（2026-12-20）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 製品は、CLI とモデルに加え、文書管理の規範（quality 14 本）、スキル、欠陥運用の規範を含める → 文書管理の規範を、本数ではなく性質で定める決定に変えて [製品は CLI とモデルに、文書管理の規範・スキル・欠陥運用の規範を加えたものにする](product-contents-limited-to-doc-management-mechanism.md)
+> - 開発の進め方の規範、特定の製品に結びついた規範、DoD は含めない → [製品は CLI とモデルに、文書管理の規範・スキル・欠陥運用の規範を加えたものにする](product-contents-limited-to-doc-management-mechanism.md)
+> - スキルの本数と名前は決めず、GitHub Issue #46 で決める → [製品は CLI とモデルに、文書管理の規範・スキル・欠陥運用の規範を加えたものにする](product-contents-limited-to-doc-management-mechanism.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q4）で確定

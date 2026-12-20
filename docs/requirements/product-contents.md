@@ -10,7 +10,7 @@ derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-11-21T16:33:32+09:00"
+  at: "2026-12-20T19:29:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:56:35+09:00"
@@ -39,4 +39,4 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [製品に CLI・モデル・文書管理の規範・スキル・欠陥運用の規範を含める](../adr/product-bundles-cli-model-norms-skills.md)
+- [製品は CLI とモデルに、文書管理の規範・スキル・欠陥運用の規範を加えたものにする](../adr/product-contents-limited-to-doc-management-mechanism.md)
