@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T00:56:31+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:23:31+09:00"
 ---
 # index は見出しを持たない section の値の item があると、index.md を書かずに exit code 2 で終わる
 
