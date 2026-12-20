@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:06+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-20T12:21:09+09:00"
 ---
 # index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する
 
