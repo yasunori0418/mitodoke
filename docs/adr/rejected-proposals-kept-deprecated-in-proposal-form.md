@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:05:21+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-20T23:27:05+09:00"
 ---
 # 棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す
 
