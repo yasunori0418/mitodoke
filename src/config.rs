@@ -139,6 +139,14 @@ pub struct CommandStage {
     pub args: Vec<String>,
 }
 
+/// 対象外にした品質特性 1 つと、その理由。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QualityCharacteristicExclusion {
+    pub quality_characteristic: String,
+    pub reason: String,
+}
+
 /// 検証した設定。省けるキーを省いた設定は、空の値を持つ。
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -157,6 +165,8 @@ pub struct Config {
     pub custom: Custom,
     /// 人の識別子を取るコマンドの段の列。空ならコマンドは無い。
     pub human_id_command: Vec<CommandStage>,
+    /// 対象外にした品質特性の宣言。空なら対象外の特性は無い。
+    pub quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>,
 }
 
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
@@ -206,6 +216,7 @@ struct RawConfig {
     propagating_relations: Option<Vec<String>>,
     custom: Option<RawCustom>,
     human_id_command: Option<Vec<RawCommandStage>>,
+    quality_characteristic_exclusions: Option<Vec<QualityCharacteristicExclusion>>,
 }
 
 /// `args` を省くか null にした段は、引数の無い段として読む。
@@ -253,6 +264,7 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_risk_matrix)
         .and_then(check_propagating_relations)
         .and_then(check_human_id_command)
+        .and_then(check_quality_characteristic_exclusions)
 }
 
 /// 文字列の欄と、キーに書く型の名前を調べ、YAML が数値・真偽値・null として読む値を拒む。
@@ -287,6 +299,13 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         let at = format!("human_id_command[{i}]");
         check_texts(stage, &["command"], &at)?;
         check_text_list(stage.get("args"), &format!("{at}.args"))?;
+    }
+    for (i, exclusion) in seq_at(&root, "quality_characteristic_exclusions")
+        .iter()
+        .enumerate()
+    {
+        let at = format!("quality_characteristic_exclusions[{i}]");
+        check_texts(exclusion, &["quality_characteristic", "reason"], &at)?;
     }
     root.get("custom").map_or(Ok(()), check_custom_texts)
 }
@@ -415,6 +434,9 @@ fn config_of(raw: RawConfig) -> Config {
                 args: stage.args.unwrap_or_default(),
             })
             .collect(),
+        quality_characteristic_exclusions: raw
+            .quality_characteristic_exclusions
+            .unwrap_or_default(),
     }
 }
 
@@ -987,6 +1009,30 @@ fn check_human_id_command(config: Config) -> Result<Config, Problem> {
     }
 }
 
+/// 対象外の宣言が、9 つの品質特性のどれかを 1 回ずつ、空でない理由とともに名指すことを確かめる。
+fn check_quality_characteristic_exclusions(config: Config) -> Result<Config, Problem> {
+    let mut seen = BTreeSet::new();
+    for (i, exclusion) in config.quality_characteristic_exclusions.iter().enumerate() {
+        let name = exclusion.quality_characteristic.as_str();
+        if !builtin::QUALITY_CHARACTERISTICS.contains(&name) {
+            return invalid(format!(
+                "quality_characteristic_exclusions[{i}] has `{name}`, which is not a quality characteristic"
+            ));
+        }
+        if exclusion.reason.is_empty() {
+            return invalid(format!(
+                "quality_characteristic_exclusions[{i}] has an empty reason for `{name}`"
+            ));
+        }
+        if !seen.insert(name) {
+            return invalid(format!(
+                "quality_characteristic_exclusions has `{name}` more than once"
+            ));
+        }
+    }
+    Ok(config)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1209,6 +1255,7 @@ test_categories: [general]
         assert!(config.propagating_relations.is_empty());
         assert_eq!(config.custom, Custom::default());
         assert!(config.human_id_command.is_empty());
+        assert!(config.quality_characteristic_exclusions.is_empty());
     }
 
     #[test]
@@ -1218,6 +1265,7 @@ test_categories: [general]
             + "term_languages: [ja]\nstale_after_days: {solution: 90}\n"
             + "propagating_relations: [specified_by]\n"
             + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n  - {command: sort, args: ~}\n"
+            + "quality_characteristic_exclusions:\n  - {quality_characteristic: safety, reason: No hazard}\n  - {reason: One platform, quality_characteristic: compatibility}\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1260,6 +1308,19 @@ test_categories: [general]
                 },
             ]
         );
+        assert_eq!(
+            config.quality_characteristic_exclusions,
+            [
+                QualityCharacteristicExclusion {
+                    quality_characteristic: "safety".to_string(),
+                    reason: "No hazard".to_string(),
+                },
+                QualityCharacteristicExclusion {
+                    quality_characteristic: "compatibility".to_string(),
+                    reason: "One platform".to_string(),
+                },
+            ]
+        );
         assert_eq!(config.custom.additions[0].type_id, "risk");
         assert_eq!(config.custom.item_types.len(), 1);
         let matrix = config.risk_matrix.unwrap();
@@ -1282,6 +1343,8 @@ test_categories: [general]
             "sections:\n  design: []\n",
             "human_id_command:\n",
             "human_id_command: []\n",
+            "quality_characteristic_exclusions:\n",
+            "quality_characteristic_exclusions: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1568,6 +1631,12 @@ test_categories: [general]
                 with("human_id_command: [{command: gh}, {command: ''}]\n"),
                 "human_id_command[1].command is empty",
             ),
+            (
+                with(
+                    "quality_characteristic_exclusions: [{quality_characteristic: nosuch, reason: r}]\n",
+                ),
+                "quality_characteristic_exclusions[0] has `nosuch`",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -1653,6 +1722,24 @@ test_categories: [general]
                 with("human_id_command: [{args: [a]}]\n"),
                 "missing field `command`",
             ),
+            (
+                with("quality_characteristic_exclusions: [{quality_characteristic: safety}]\n"),
+                "quality_characteristic_exclusions[0]: missing field `reason` at line",
+            ),
+            (
+                with("quality_characteristic_exclusions: [{reason: r}]\n"),
+                "quality_characteristic_exclusions[0]: missing field `quality_characteristic`",
+            ),
+            (
+                with(
+                    "quality_characteristic_exclusions: [{quality_characteristic: safety, reason: r, by: x}]\n",
+                ),
+                "unknown field `by`",
+            ),
+            (
+                with("quality_characteristic_exclusions: {safety: r}\n"),
+                "invalid type",
+            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1675,7 +1762,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 11] = [
+    const TEXT_FIELDS: [TextField; 13] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -1746,6 +1833,24 @@ test_categories: [general]
                 ))
             },
             |c| &c.human_id_command[0].args[1],
+        ),
+        (
+            "quality_characteristic_exclusions[0].quality_characteristic",
+            |v| {
+                with(&format!(
+                    "quality_characteristic_exclusions: [{{quality_characteristic: {v}, reason: a}}]\n"
+                ))
+            },
+            |c| &c.quality_characteristic_exclusions[0].quality_characteristic,
+        ),
+        (
+            "quality_characteristic_exclusions[1].reason",
+            |v| {
+                with(&format!(
+                    "quality_characteristic_exclusions: [{{quality_characteristic: safety, reason: a}}, {{quality_characteristic: security, reason: {v}}}]\n"
+                ))
+            },
+            |c| &c.quality_characteristic_exclusions[1].reason,
         ),
     ];
 
@@ -2015,6 +2120,45 @@ test_categories: [general]
                 .unwrap();
         assert_eq!(config.stale_after_days["solution"], 90);
         assert_eq!(config.stale_after_days["adr"], 1);
+    }
+
+    #[test]
+    fn quality_characteristic_exclusions_name_each_characteristic_once_with_a_reason() {
+        let check = |declared: &[(&str, &str)]| {
+            let exclusions: String = declared
+                .iter()
+                .map(|(name, reason)| {
+                    format!("  - {{quality_characteristic: {name}, reason: '{reason}'}}\n")
+                })
+                .collect();
+            check_quality_characteristic_exclusions(draft(&with(&format!(
+                "quality_characteristic_exclusions:\n{exclusions}"
+            ))))
+        };
+
+        let all = builtin::QUALITY_CHARACTERISTICS.map(|name| (name, "r"));
+        assert!(check(&all).is_ok());
+        assert!(check(&[("safety", " ")]).is_ok());
+        for (declared, message) in [
+            (
+                &[("safety", "r"), ("nosuch", "")][..],
+                "quality_characteristic_exclusions[1] has `nosuch`, which is not a quality characteristic",
+            ),
+            (
+                &[("safety", "")],
+                "quality_characteristic_exclusions[0] has an empty reason for `safety`",
+            ),
+            (
+                &[("safety", "a"), ("safety", "")],
+                "quality_characteristic_exclusions[1] has an empty reason for `safety`",
+            ),
+            (
+                &[("safety", "a"), ("security", "b"), ("safety", "c")],
+                "quality_characteristic_exclusions has `safety` more than once",
+            ),
+        ] {
+            assert_eq!(check(declared), Err(Problem::Invalid(message.to_string())));
+        }
     }
 
     #[test]

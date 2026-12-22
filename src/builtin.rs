@@ -33,6 +33,19 @@ pub const LEVEL: &str = "level";
 /// 採点の軸と level の値。並びは model.yaml の enum の並び。
 pub const SCORE_VALUES: [&str; 3] = ["high", "medium", "low"];
 
+/// risk の品質特性の値。並びは model.yaml の enum の並び。
+pub const QUALITY_CHARACTERISTICS: [&str; 9] = [
+    "functional_suitability",
+    "performance_efficiency",
+    "compatibility",
+    "interaction_capability",
+    "reliability",
+    "security",
+    "maintainability",
+    "flexibility",
+    "safety",
+];
+
 /// 用語の別言語の名前のフィールドの名前の接頭辞。
 pub const TERM_NAME_PREFIX: &str = "name_";
 
@@ -263,17 +276,7 @@ pub const TYPES: [TypeDef; 12] = [
             FieldDef {
                 name: "quality_characteristic",
                 display_name: "Quality Characteristic",
-                field_type: FieldType::Enum(&[
-                    "functional_suitability",
-                    "performance_efficiency",
-                    "compatibility",
-                    "interaction_capability",
-                    "reliability",
-                    "security",
-                    "maintainability",
-                    "flexibility",
-                    "safety",
-                ]),
+                field_type: FieldType::Enum(&QUALITY_CHARACTERISTICS),
                 required: true,
                 placeholder: None,
             },
