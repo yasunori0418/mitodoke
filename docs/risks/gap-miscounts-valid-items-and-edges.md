@@ -35,7 +35,7 @@ verified:
 `gap` が数える item と辺を誤り、つながりの欠けを見逃すか余分に報告する懸念である。
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)
 は、`gap` がすべての節で有効な item だけを数え、辺は両端が有効な item のものだけを数えることを求める。
-失敗の向きは次の 5 つある。
+失敗の向きは次の 6 つある。
 
 - `deprecated` の item を数え、`deprecated` の risk から `threatens` された requirement を覆われたと
   みなすなど、欠けを見逃す
@@ -48,6 +48,7 @@ verified:
 - 上流の item に逆の relation で書いた辺を数えず、つながっている item を欠けとして余分に報告する。
   [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md)
   は、どちらの item に書いた relation も同じ辺として数えることを求める
+- 独自の型の item が組み込みの relation で張った辺を数え、有効な組み込みの型の item につながっていない欠けを見逃す
 
 [組み込みの relation は上流の 8 つと peer の 3 つとし、保証する連鎖は requirement → risk → test_condition → test_case とする](../requirements/builtin-relations-and-guaranteed-chain.md)
 への辺は、この連鎖の欠けを数えることと、design を連鎖の任意の中継点として未カバーの指標に数えないことを

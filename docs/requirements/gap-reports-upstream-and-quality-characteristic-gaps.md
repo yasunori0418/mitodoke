@@ -51,7 +51,8 @@ verified:
   ときは、不正な設定として exit code 2 で終わる。空の理由は長さ 0 の文字列だけを指し、空白だけの理由は受け付ける
 - 「有効な」は、`status` が `deprecated` でないことを指し、`draft` を含む
 - relation は、下流の item に書いたものも、上流の item に逆の relation で書いたものも、同じ辺として数える
-- ドキュメントグラフが「`sara check`」の項目に違反していて exit code 2 で終わるときは、違反のすべてを、1 つずつ誤りとして示す
+- ドキュメントグラフが「`sara check`」の項目に違反していて exit code 2 で終わるときは、
+  検証が見つけた違反のすべてを、1 つずつ誤りとして示す
 
 到達率は `requirement`・`test_plan`・`quality` の 3 つである。到達率はつながりの欠けに数えず、exit code を変えない。
 
