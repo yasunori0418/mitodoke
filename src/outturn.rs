@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use outturn::{Identity, Key, derive_id};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 /// `results[]` のただ 1 つの要素の `subject.name`。
 pub const SUBJECT: &str = "documents";
@@ -338,6 +338,70 @@ pub fn created_report(run: &Run, id: &str, file: PathBuf) -> Report {
     built
 }
 
+/// 情報の一覧に出す文書 1 つ。`file` は設定ファイルのあるディレクトリからの相対パス。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ListedDocument {
+    pub id: String,
+    pub name: String,
+    pub file: PathBuf,
+}
+
+/// 到達率 1 つ。`type_id` は分母にする型の名前。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ReachRate {
+    pub type_id: &'static str,
+    pub total: usize,
+    pub reached: usize,
+    pub ratio: f64,
+}
+
+/// `gap` の、item にしない情報の一覧と到達率。どれも渡された順に出す。
+#[derive(Debug, Clone, PartialEq)]
+pub struct GapInfo {
+    pub exempt: Vec<ListedDocument>,
+    pub exempt_quality: Vec<ListedDocument>,
+    pub human_judgement: Vec<ListedDocument>,
+    pub reach: Vec<ReachRate>,
+}
+
+/// `gap` の結果を組み立てる。情報の一覧と到達率を `results[].result.info` に置き、text では item の後ろに続ける。
+/// text では空の一覧の見出しを出さない。
+pub fn gap_report(run: &Run, items: Vec<ResultItem>, info: &GapInfo) -> Report {
+    let mut result_info = Map::new();
+    let mut text = String::new();
+    for (key, documents) in [
+        ("exempt", &info.exempt),
+        ("exempt_quality", &info.exempt_quality),
+        ("human_judgement", &info.human_judgement),
+    ] {
+        if !documents.is_empty() {
+            let _ = writeln!(text, "## {key}");
+        }
+        let mut rows = Vec::with_capacity(documents.len());
+        for d in documents {
+            let file = path_string(&d.file);
+            let _ = writeln!(text, "{}\t{}\t{file}", d.id, d.name);
+            rows.push(json!({"id": d.id, "name": d.name, "file": file}));
+        }
+        result_info.insert(key.to_string(), Value::Array(rows));
+    }
+    text.push_str("## reach\n");
+    let mut reach = Map::new();
+    for r in &info.reach {
+        // text の綴りも JSON の数値から作り、1 を `1.0` と書く。
+        let ratio = json!(r.ratio);
+        let _ = writeln!(text, "{}\t{}\t{}\t{ratio}", r.type_id, r.reached, r.total);
+        let rate = json!({"total": r.total, "reached": r.reached, "ratio": ratio});
+        reach.insert(r.type_id.to_string(), rate);
+    }
+    result_info.insert("reach".to_string(), Value::Object(reach));
+    let mut built = report(run, CommandKind::ReadOnly, items, Some(result_info));
+    if built.exit_code != 2 {
+        built.text.push_str(&text);
+    }
+    built
+}
+
 /// 入力や環境の誤りで終わる実行のエンベロープを組み立てる。`results[]` は空で、exit code は 2 になる。
 /// `dryRun` は、サブコマンドの種類が決まっていればその値、決まる前は真にする。
 pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>) -> Report {
@@ -607,6 +671,100 @@ mod tests {
         assert_eq!(result["items"][0]["label"], "docs/requirements/a.md");
         assert_eq!(result["changes"][0]["kind"], "add");
         assert_eq!(json["dryRun"], false);
+    }
+
+    fn listed(id: &str) -> ListedDocument {
+        ListedDocument {
+            id: id.to_string(),
+            name: format!("{id} の名前"),
+            file: PathBuf::from(format!("docs/{id}.md")),
+        }
+    }
+
+    fn rate(type_id: &'static str, total: usize, reached: usize, ratio: f64) -> ReachRate {
+        ReachRate {
+            type_id,
+            total,
+            reached,
+            ratio,
+        }
+    }
+
+    fn gap_info() -> GapInfo {
+        GapInfo {
+            exempt: vec![listed("REQ-002"), listed("REQ-003")],
+            exempt_quality: Vec::new(),
+            human_judgement: vec![listed("TC-001")],
+            reach: vec![
+                rate("requirement", 3, 1, 1.0 / 3.0),
+                rate("test_plan", 2, 2, 1.0),
+                rate("quality", 0, 0, 1.0),
+            ],
+        }
+    }
+
+    const GAP_INFO_TEXT: &str = "## exempt\n\
+         REQ-002\tREQ-002 の名前\tdocs/REQ-002.md\n\
+         REQ-003\tREQ-003 の名前\tdocs/REQ-003.md\n\
+         ## human_judgement\n\
+         TC-001\tTC-001 の名前\tdocs/TC-001.md\n\
+         ## reach\n\
+         requirement\t1\t3\t0.3333333333333333\n\
+         test_plan\t2\t2\t1.0\n\
+         quality\t0\t0\t1.0\n";
+
+    #[test]
+    fn gap_report_puts_lists_and_reach_in_result_info() {
+        let report = gap_report(&run("gap"), Vec::new(), &gap_info());
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(v["dryRun"], true);
+        assert_eq!(
+            v["results"][0]["result"]["info"],
+            json!({
+                "exempt": [
+                    {"id": "REQ-002", "name": "REQ-002 の名前", "file": "docs/REQ-002.md"},
+                    {"id": "REQ-003", "name": "REQ-003 の名前", "file": "docs/REQ-003.md"},
+                ],
+                "exempt_quality": [],
+                "human_judgement": [
+                    {"id": "TC-001", "name": "TC-001 の名前", "file": "docs/TC-001.md"},
+                ],
+                "reach": {
+                    "requirement": {"total": 3, "reached": 1, "ratio": 1.0 / 3.0},
+                    "test_plan": {"total": 2, "reached": 2, "ratio": 1.0},
+                    "quality": {"total": 0, "reached": 0, "ratio": 1.0},
+                },
+            })
+        );
+    }
+
+    #[test]
+    fn gap_text_shows_lists_with_rows_and_reach_after_items() {
+        let item = ResultItem::contract(
+            "unmitigated_risk",
+            doc("RISK-001"),
+            vec![finding(Strength::Failure, "x")],
+        )
+        .unwrap();
+
+        let without_items = gap_report(&run("gap"), Vec::new(), &gap_info());
+        let with_item = gap_report(&run("gap"), vec![item], &gap_info());
+
+        assert_eq!(
+            without_items.to_text(),
+            format!("No findings.\n{GAP_INFO_TEXT}")
+        );
+        assert_eq!(with_item.exit_code(), 1);
+        assert_eq!(
+            with_item.to_text(),
+            format!(
+                "## unmitigated_risk\n\
+                 RISK-001\tRISK-001 の名前\tdocs/RISK-001.md\tE_MITODOKE_UNMITIGATED_RISK\tx\n\
+                 {GAP_INFO_TEXT}"
+            )
+        );
     }
 
     #[test]
