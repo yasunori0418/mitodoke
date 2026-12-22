@@ -1,6 +1,6 @@
 //! sara-core を呼ぶ唯一のモジュール。sara-core の型をこのモジュールの外へ出さず、mitodoke の型へ写して渡す。
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -332,6 +332,26 @@ impl DocGraph {
             &start,
             &traversal_options(max_depth),
         ))
+    }
+
+    /// relation を張る側と張り先の ID の組を、重複を除いて ID の順に返す。
+    /// 張り先の側に逆の relation で書いた辺も、同じ向きの組にする。
+    pub fn links(&self, relation: &str) -> Vec<(String, String)> {
+        let links: BTreeSet<_> = self
+            .graph
+            .relationships()
+            .filter_map(|(from, to, kind)| {
+                if kind.as_str() == relation {
+                    Some((from, to))
+                } else if kind.inverse().as_str() == relation {
+                    Some((to, from))
+                } else {
+                    None
+                }
+            })
+            .map(|(from, to)| (from.as_str().to_string(), to.as_str().to_string()))
+            .collect();
+        links.into_iter().collect()
     }
 }
 
@@ -914,6 +934,48 @@ mod tests {
         let mut down = graph.downstream("REQ-001", None).unwrap();
         down.sort_unstable();
         assert_eq!(down, ["DSG-001", "DSG-002", "DSG-003"]);
+    }
+
+    #[test]
+    fn links_point_from_the_holder_to_the_target_whichever_side_wrote_them() {
+        let req_002 = REQ_001.replace("REQ-001", "REQ-002").replace(
+            "status: stable\n",
+            "status: stable\nis_satisfied_by:\n  - \"DSG-001\"\n",
+        );
+        let dir = write_files(&[("r1.md", REQ_001), ("r2.md", &req_002), ("d1.md", DSG_001)]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        assert_eq!(
+            graph.links("satisfies"),
+            [("DSG-001", "REQ-001"), ("DSG-001", "REQ-002")]
+                .map(|(from, to)| (from.to_string(), to.to_string()))
+        );
+    }
+
+    #[test]
+    fn links_return_a_relation_written_on_both_sides_once() {
+        let req = REQ_001.replace(
+            "status: stable\n",
+            "status: stable\nis_satisfied_by:\n  - \"DSG-001\"\n",
+        );
+        let dir = write_files(&[("req.md", &req), ("dsg.md", DSG_001)]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        assert_eq!(
+            graph.links("satisfies"),
+            [("DSG-001".to_string(), "REQ-001".to_string())]
+        );
+    }
+
+    #[test]
+    fn links_leave_out_other_relations() {
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", DSG_001)]);
+
+        let graph = build_graph(&scan_dir(&dir)).unwrap();
+
+        assert_eq!(graph.links("covers"), []);
     }
 
     #[test]
