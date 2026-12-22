@@ -49,6 +49,20 @@ pub const QUALITY_CHARACTERISTICS: [&str; 9] = [
 /// 用語の別言語の名前のフィールドの名前の接頭辞。
 pub const TERM_NAME_PREFIX: &str = "name_";
 
+/// 契約が読むフィールドの名前。
+pub const RISK_EXEMPT: &str = "risk_exempt";
+pub const INFRASTRUCTURE_EXEMPT: &str = "infrastructure_exempt";
+pub const HUMAN_JUDGEMENT: &str = "human_judgement";
+pub const QUALITY_CHARACTERISTIC: &str = "quality_characteristic";
+
+/// 契約が数える relation の名前。
+pub const DERIVES_FROM: &str = "derives_from";
+pub const SATISFIES: &str = "satisfies";
+pub const THREATENS: &str = "threatens";
+pub const MITIGATES: &str = "mitigates";
+pub const COVERS: &str = "covers";
+pub const FOLLOWS: &str = "follows";
+
 /// どの型の item も frontmatter に持てる OKF のキーと sara のキー。フィールドの名前に使えない。
 pub const OKF_KEYS: [&str; 4] = ["generated", "verified", "sources", "stale_after"];
 pub const SARA_KEYS: [&str; 4] = ["id", "type", "name", "description"];
@@ -175,11 +189,8 @@ pub const TYPES: [TypeDef; 12] = [
         display_name: "Requirement",
         prefix: "REQ",
         parent_types: &[USE_CASE],
-        fields: &[text("risk_exempt", "Risk Exempt")],
-        allowed_targets: &[
-            ("derives_from", &[USE_CASE]),
-            ("depends_on", &[REQUIREMENT]),
-        ],
+        fields: &[text(RISK_EXEMPT, "Risk Exempt")],
+        allowed_targets: &[(DERIVES_FROM, &[USE_CASE]), ("depends_on", &[REQUIREMENT])],
         stale_after_required: false,
     },
     TypeDef {
@@ -189,7 +200,7 @@ pub const TYPES: [TypeDef; 12] = [
         parent_types: &[REQUIREMENT, TEST_PLAN],
         fields: &[],
         allowed_targets: &[
-            ("satisfies", &[REQUIREMENT, TEST_PLAN]),
+            (SATISFIES, &[REQUIREMENT, TEST_PLAN]),
             ("depends_on", &[DESIGN]),
         ],
         stale_after_required: false,
@@ -207,9 +218,9 @@ pub const TYPES: [TypeDef; 12] = [
                 required: false,
                 placeholder: None,
             },
-            text("infrastructure_exempt", "Infrastructure Exempt"),
+            text(INFRASTRUCTURE_EXEMPT, "Infrastructure Exempt"),
         ],
-        allowed_targets: &[("derives_from", &[SOLUTION]), ("depends_on", &[QUALITY])],
+        allowed_targets: &[(DERIVES_FROM, &[SOLUTION]), ("depends_on", &[QUALITY])],
         stale_after_required: false,
     },
     TypeDef {
@@ -218,7 +229,7 @@ pub const TYPES: [TypeDef; 12] = [
         prefix: "TP",
         parent_types: &[SOLUTION],
         fields: &[],
-        allowed_targets: &[("derives_from", &[SOLUTION]), ("depends_on", &[TEST_PLAN])],
+        allowed_targets: &[(DERIVES_FROM, &[SOLUTION]), ("depends_on", &[TEST_PLAN])],
         stale_after_required: false,
     },
     TypeDef {
@@ -228,7 +239,7 @@ pub const TYPES: [TypeDef; 12] = [
         parent_types: &[QUALITY, DESIGN],
         fields: &[],
         allowed_targets: &[
-            ("satisfies", &[QUALITY, DESIGN]),
+            (SATISFIES, &[QUALITY, DESIGN]),
             ("depends_on", &[INFRASTRUCTURE]),
         ],
         stale_after_required: false,
@@ -274,14 +285,14 @@ pub const TYPES: [TypeDef; 12] = [
             score(IMPACT, "Impact"),
             score(LEVEL, "Level"),
             FieldDef {
-                name: "quality_characteristic",
+                name: QUALITY_CHARACTERISTIC,
                 display_name: "Quality Characteristic",
                 field_type: FieldType::Enum(&QUALITY_CHARACTERISTICS),
                 required: true,
                 placeholder: None,
             },
         ],
-        allowed_targets: &[("threatens", &[REQUIREMENT, DESIGN])],
+        allowed_targets: &[(THREATENS, &[REQUIREMENT, DESIGN])],
         stale_after_required: false,
     },
     TypeDef {
@@ -290,7 +301,7 @@ pub const TYPES: [TypeDef; 12] = [
         prefix: "TC",
         parent_types: &[RISK],
         fields: &[
-            text("human_judgement", "Human Judgement"),
+            text(HUMAN_JUDGEMENT, "Human Judgement"),
             FieldDef {
                 name: "technique",
                 display_name: "Technique",
@@ -306,7 +317,7 @@ pub const TYPES: [TypeDef; 12] = [
                 placeholder: None,
             },
         ],
-        allowed_targets: &[("mitigates", &[RISK])],
+        allowed_targets: &[(MITIGATES, &[RISK])],
         stale_after_required: false,
     },
     TypeDef {
@@ -321,7 +332,7 @@ pub const TYPES: [TypeDef; 12] = [
             required: true,
             placeholder: Some("path/to/test-asset"),
         }],
-        allowed_targets: &[("covers", &[TEST_CONDITION]), ("follows", &[TEST_PLAN])],
+        allowed_targets: &[(COVERS, &[TEST_CONDITION]), (FOLLOWS, &[TEST_PLAN])],
         stale_after_required: false,
     },
 ];
@@ -336,14 +347,14 @@ pub const RELATIONS: [RelationDef; 11] = [
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "derives_from",
+        id: DERIVES_FROM,
         display_name: "Derives from",
         inverse: "derives",
         inverse_display_name: "Derives",
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "satisfies",
+        id: SATISFIES,
         display_name: "Satisfies",
         inverse: "is_satisfied_by",
         inverse_display_name: "Is satisfied by",
@@ -378,28 +389,28 @@ pub const RELATIONS: [RelationDef; 11] = [
         direction: Direction::Peer,
     },
     RelationDef {
-        id: "threatens",
+        id: THREATENS,
         display_name: "Threatens",
         inverse: "is_threatened_by",
         inverse_display_name: "Is threatened by",
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "mitigates",
+        id: MITIGATES,
         display_name: "Mitigates",
         inverse: "is_mitigated_by",
         inverse_display_name: "Is mitigated by",
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "covers",
+        id: COVERS,
         display_name: "Covers",
         inverse: "is_covered_by",
         inverse_display_name: "Is covered by",
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "follows",
+        id: FOLLOWS,
         display_name: "Follows",
         inverse: "is_followed_by",
         inverse_display_name: "Is followed by",
