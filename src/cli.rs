@@ -9,15 +9,16 @@ use usage_rs::help::Style;
 use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
 use crate::config::{self, ConfigError};
+use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
 use crate::human_id::HumanIdError;
 use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
-use crate::load::{LoadError, UnreadableError};
+use crate::load::{LoadError, UnreadableError, ViolationError};
 use crate::model::{self, ModelCommandError};
 use crate::new::{self, NewError};
 use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
-use crate::sara::ModelError;
+use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
 
@@ -48,6 +49,7 @@ enum Command {
     Model(ModelArgs),
     Index(IndexArgs),
     New(NewArgs),
+    Gap(GapArgs),
 }
 
 /// Create the initial config file
@@ -89,6 +91,10 @@ struct NewArgs {
     #[usage(arg, double_dash = "required", value_name = "options")]
     options: Vec<String>,
 }
+
+/// Report missing connections between items and how far the items are connected
+#[derive(Debug, SubcommandArgs)]
+struct GapArgs;
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -143,6 +149,7 @@ pub fn run(args: &[OsString], working_dir: &Path) -> Output {
 fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::LocalOffset)) -> Output {
     let mut info = RunInfo::default();
     let mut created = None;
+    let mut gap_info = None;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -221,6 +228,21 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
             };
             ("new", CommandKind::Writes, result)
         }
+        Command::Gap(GapArgs) => {
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(|e| vec![e.into()])
+                .and_then(|file| {
+                    let result = gap::run(&file);
+                    if gap_read_config(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(Vec::from).map(|gaps| {
+                        gap_info = Some(gaps.info);
+                        gaps.items
+                    })
+                });
+            ("gap", CommandKind::ReadOnly, result)
+        }
     };
     let (started, offset) = clock;
     let finished = time::read_clock().0;
@@ -231,8 +253,8 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
-    match (created, result) {
-        (Some(item), Ok(_)) => {
+    match (created, gap_info, result) {
+        (Some(item), _, Ok(_)) => {
             let report = outturn::created_report(&run, &item.id, item.file);
             Output {
                 stdout: if args.json {
@@ -244,7 +266,19 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, result) => output_of(&run, kind, result, args.json),
+        (_, Some(info), Ok(items)) => {
+            let report = outturn::gap_report(&run, items, &info);
+            Output {
+                stdout: if args.json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        (_, _, result) => output_of(&run, kind, result, args.json),
     }
 }
 
@@ -289,6 +323,13 @@ fn new_read_config<T>(result: &Result<T, NewError>) -> bool {
             | NewError::Template(_)
             | NewError::Write { .. },
         ) => true,
+    }
+}
+
+fn gap_read_config<T>(result: &Result<T, GapError>) -> bool {
+    match result {
+        Err(GapError::Generate(error)) => generate_read_config(error),
+        Ok(_) | Err(GapError::Load(_) | GapError::Unreadable(_) | GapError::Violation(_)) => true,
     }
 }
 
@@ -498,6 +539,43 @@ impl From<IndexError> for Vec<RunError> {
     }
 }
 
+/// gap の誤り。読み飛ばしはファイルごと、sara check の項目の違反は違反ごとの誤りにし、ほかは 1 つの誤りにする。
+impl From<GapError> for Vec<RunError> {
+    fn from(error: GapError) -> Self {
+        match error {
+            GapError::Generate(error) => vec![error.into()],
+            GapError::Load(error) => vec![error.into()],
+            GapError::Unreadable(error) => error.into(),
+            GapError::Violation(error) => error.into(),
+        }
+    }
+}
+
+/// sara check の項目の違反を、違反ごとの `E_INPUT` の誤りにする。文は契約名と、分かるときは ID とファイルを名指す。
+impl From<ViolationError> for Vec<RunError> {
+    fn from(error: ViolationError) -> Self {
+        let run_error = |finding: Finding| {
+            let contract = finding.kind.contract_name();
+            let path = finding.file.map(|f| f.display().to_string());
+            let mut subject = finding.ids;
+            subject.extend(path.iter().map(|p| format!("({p})")));
+            let message = if subject.is_empty() {
+                format!("{contract}: {}", finding.message)
+            } else {
+                format!("{contract}: {}: {}", subject.join(" "), finding.message)
+            };
+            let mut detail = vec![("contract".to_string(), contract.to_string())];
+            detail.extend(path.map(|p| ("path".to_string(), p)));
+            RunError {
+                code: CommonCode::Input,
+                message,
+                detail,
+            }
+        };
+        error.findings.into_iter().map(run_error).collect()
+    }
+}
+
 /// 読み飛ばしを、ファイルごとの `E_INPUT` の誤りにする。文はファイルの絶対パスと読み飛ばしの理由を持つ。
 impl From<UnreadableError> for Vec<RunError> {
     fn from(error: UnreadableError) -> Self {
@@ -520,7 +598,7 @@ mod tests {
     use usage_rs::{Arg, InvalidValue};
 
     use super::*;
-    use crate::sara::{GraphError, Skipped};
+    use crate::sara::{GraphError, SaraKind, Skipped};
 
     #[test]
     fn argument_errors_name_the_argument_the_library_names() {
@@ -726,6 +804,81 @@ mod tests {
         assert_eq!(run.code, CommonCode::Io);
         assert_eq!(output.code, CommonCode::Precondition);
         assert_eq!(missing.code, CommonCode::Precondition);
+    }
+
+    #[test]
+    fn each_violation_maps_to_input_naming_contract_ids_and_file() {
+        let finding = |kind, ids: &[&str], file: Option<&str>| Finding {
+            kind,
+            message: "reason".to_string(),
+            ids: ids.iter().map(ToString::to_string).collect(),
+            file: file.map(PathBuf::from),
+        };
+        let findings = vec![
+            finding(
+                SaraKind::BrokenReference,
+                &["TC-1", "RISK-9"],
+                Some("/work/tc.md"),
+            ),
+            finding(SaraKind::DuplicateIdentifier, &["REQ-1"], None),
+            finding(SaraKind::InvalidMetadata, &[], Some("/work/sol.md")),
+            finding(SaraKind::InvalidMetadata, &[], None),
+        ];
+
+        let errors = Vec::<RunError>::from(GapError::from(ViolationError { findings }));
+
+        assert!(errors.iter().all(|e| e.code == CommonCode::Input));
+        let messages: Vec<_> = errors.iter().map(|e| e.message.as_str()).collect();
+        assert_eq!(
+            messages,
+            [
+                "broken_reference: TC-1 RISK-9 (/work/tc.md): reason",
+                "duplicate_identifier: REQ-1: reason",
+                "invalid_metadata: (/work/sol.md): reason",
+                "invalid_metadata: reason",
+            ]
+        );
+        let detail = |contract: &str, path: Option<&str>| {
+            let mut detail = vec![("contract".to_string(), contract.to_string())];
+            detail.extend(path.map(|p| ("path".to_string(), p.to_string())));
+            detail
+        };
+        let details: Vec<_> = errors.into_iter().map(|e| e.detail).collect();
+        assert_eq!(
+            details,
+            [
+                detail("broken_reference", Some("/work/tc.md")),
+                detail("duplicate_identifier", None),
+                detail("invalid_metadata", Some("/work/sol.md")),
+                detail("invalid_metadata", None),
+            ]
+        );
+    }
+
+    #[test]
+    fn gap_errors_map_like_the_nested_errors() {
+        let config = Vec::from(GapError::from(GenerateError::Config(
+            ConfigError::NotFound {
+                path: PathBuf::from("/work/mitodoke.yaml"),
+            },
+        )));
+        let load = Vec::from(GapError::from(LoadError::Model(ModelError::Invalid {
+            message: "x".to_string(),
+        })));
+        let skipped = ["/work/a.md", "/work/b.md"].map(|path| Skipped {
+            path: PathBuf::from(path),
+            reason: "x".to_string(),
+        });
+        let unreadable: Vec<RunError> = GapError::from(UnreadableError {
+            skipped: skipped.to_vec(),
+        })
+        .into();
+
+        let codes = |errors: &[RunError]| errors.iter().map(|e| e.code).collect::<Vec<_>>();
+        assert_eq!(codes(&config), [CommonCode::NotFound]);
+        assert_eq!(codes(&load), [CommonCode::Input]);
+        assert_eq!(codes(&unreadable), [CommonCode::Input; 2]);
+        assert_eq!(unreadable[1].message, "cannot read /work/b.md: x");
     }
 
     #[test]

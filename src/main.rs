@@ -9,14 +9,6 @@
 mod builtin;
 mod cli;
 mod config;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
-)]
 mod contract;
 #[cfg_attr(
     not(test),
@@ -27,29 +19,14 @@ mod contract;
     allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
 )]
 mod frontmatter;
+mod gap;
 mod generate;
 mod human_id;
 mod index;
 mod init;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
-)]
 mod load;
 mod model;
 mod new;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
-)]
 mod outturn;
 #[cfg_attr(
     not(test),
