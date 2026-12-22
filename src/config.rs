@@ -2136,7 +2136,17 @@ test_categories: [general]
             ))))
         };
 
-        let all = builtin::QUALITY_CHARACTERISTICS.map(|name| (name, "r"));
+        let all = [
+            ("functional_suitability", "r"),
+            ("performance_efficiency", "r"),
+            ("compatibility", "r"),
+            ("interaction_capability", "r"),
+            ("reliability", "r"),
+            ("security", "r"),
+            ("maintainability", "r"),
+            ("flexibility", "r"),
+            ("safety", "r"),
+        ];
         assert!(check(&all).is_ok());
         assert!(check(&[("safety", " ")]).is_ok());
         for (declared, message) in [
