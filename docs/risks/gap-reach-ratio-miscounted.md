@@ -32,7 +32,7 @@ exit code を変えないこと、`result.info` のキーと一覧の要素の�
 - 分母に、`risk_exempt` か `infrastructure_exempt` を持つ item か、`deprecated` の item を入れる。または、
   免除されていない有効な item を分母から落とす
 - 分子に、連鎖の末端まで届かない item を数える。連鎖の途中に `deprecated` の item があるもの、`design` を経由して
-  届くものを数える向きを含む
+  届くものを数える向きを含む。または、上流の item に逆の relation で書いた辺を数えず、届いている item を分子から落とす
 - 分母が 0 のときの比を 1 にしないか、比を丸める
 - 到達率が 1 未満のときに exit code を変える
 - `exempt`・`exempt_quality`・`human_judgement`・`reach` のキーか、`total`・`reached`・`ratio` のキーか、
