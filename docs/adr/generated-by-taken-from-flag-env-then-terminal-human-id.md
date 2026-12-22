@@ -19,8 +19,8 @@ references:
   - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
   - "ADR-f92ea990-92bb-45c1-9b2a-f71aebfbd9ac"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:35:43+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:24:38+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:41+09:00"

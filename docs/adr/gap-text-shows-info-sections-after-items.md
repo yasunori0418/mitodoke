@@ -18,7 +18,7 @@ references:
   - "ADR-480f0022-6e15-47fe-a4a6-ecfbb264f488"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:21:02+09:00"
+  at: "2026-12-23T00:24:38+09:00"
 ---
 # gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す
 

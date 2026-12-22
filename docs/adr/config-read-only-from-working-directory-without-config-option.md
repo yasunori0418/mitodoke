@@ -17,7 +17,7 @@ references:
   - "ADR-f2d8d15d-b62b-4a7a-ace0-d3a6fbeab30e"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:20:10+09:00"
+  at: "2026-12-23T00:24:38+09:00"
 ---
 # 設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない
 

@@ -11,8 +11,8 @@ satisfies:
   - "REQ-0abd8c28-b3ef-46ee-b111-bd5bd38e4e89"
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:30+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:24:41+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"

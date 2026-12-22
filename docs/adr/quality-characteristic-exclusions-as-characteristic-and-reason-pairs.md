@@ -16,7 +16,7 @@ references:
   - "ADR-881c7b19-0160-46d1-93b1-d4e10dc653e8"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:21:01+09:00"
+  at: "2026-12-23T00:24:38+09:00"
 ---
 # 対象外の品質特性の宣言は、quality_characteristic と reason を持つ組の列で書く
 

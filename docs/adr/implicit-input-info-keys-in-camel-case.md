@@ -18,7 +18,7 @@ references:
   - "ADR-e2dbdd69-660f-44ed-9dbc-090797ffb5ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:20:11+09:00"
+  at: "2026-12-23T00:24:38+09:00"
 ---
 # info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る
 

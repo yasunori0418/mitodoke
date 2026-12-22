@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:33+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:24:45+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:38+09:00"

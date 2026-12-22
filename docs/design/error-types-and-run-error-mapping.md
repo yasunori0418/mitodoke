@@ -11,8 +11,8 @@ satisfies:
 depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:04:27+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:24:41+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"

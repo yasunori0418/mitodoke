@@ -5,7 +5,9 @@
 * [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](./acceptance-test-execution.md) - テスト計画 4 本が定めた受け入れテストの実行の仕方をまとめ、受け入れテストを Rust の統合テストとして置いてビルドの check で流す仕組みと、まだ無い部分を加える範囲を決める
 * [サブコマンドが共通に使うモジュールが外へ公開する関数と型](./cli-common-module-surface.md) - 設定・outturn・時刻・端末のモジュールと呼び分けの処理が外へ公開する関数と型を、引数・戻り値・誤りの区別で決める
 * [設定ファイルのキーと読み込みの検証](./config-file-keys-and-validation.md) - mitodoke.yaml のトップレベルのキー、キーごとの形と拒む規則、読み込みと検証のステップの関数、設定のモジュールが外へ公開する関数と型を決める
+* [つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](./connection-contracts-shared-by-check-and-gap.md) - 契約のモジュールの形と、つながりの欠けの 8 つの契約名・該当の条件・指摘の文、数える辺、免除の欄の読み方、情報の一覧と到達率、外へ公開する関数と型を決める
 * [誤りの型の書き方と、入力や環境の誤りへの写し](./error-types-and-run-error-mapping.md) - 誤りの型を thiserror の derive で書き、自分の誤りの型を入れ子で持ち、入力や環境の誤りへの写しをサブコマンドに共通の 1 か所に誤りの型ごとに書く規則と、誤りの variant から共通コードへの表を決める
+* [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](./gap-reports-connections-and-reach.md) - gap の引数と処理の順、失敗の強さの item と exit code、result.info のキー、text 出力の節の順と行、sara check の項目の違反で止まるときの誤り、外へ公開する関数と型と共通コードを決める
 * [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](./human-id-command-run-as-stages-without-shell.md) - 設定の human_id_command の段を前から順に直接起動して前の段の標準出力を次の段の標準入力につなぎ、最後の段の出力から人の識別子を作る共通のモジュールの関数・型・誤りを決める
 * [index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する](./index-files-assembled-from-config-and-loaded-items.md) - index の処理の順、生成する index.md の集合と載せる item、本文と 1 行の組み立て、ファイルとの比べ方と書き込み、--check の報告、誤りの型と文と共通コードを決める
 * [組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く](./model-assembly-and-generated-files.md) - 組み込みの定義の置き場所、モデルの組み立てと生成物の内容、model と init の書き方と結果、生成・model・init のモジュールが外へ公開する関数と型を決める

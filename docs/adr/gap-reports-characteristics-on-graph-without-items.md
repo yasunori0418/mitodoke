@@ -16,7 +16,7 @@ references:
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:21:01+09:00"
+  at: "2026-12-23T00:24:38+09:00"
 ---
 # gap は item が 0 件のグラフでも、対象外に宣言していない品質特性を報告する
 
