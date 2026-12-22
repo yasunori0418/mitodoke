@@ -2,7 +2,7 @@
 id: "ADR-b8ccc77f-72e4-4552-aaeb-a7e70aec9c0b"
 type: adr
 name: "gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す"
-description: "グラフが構造の契約の sara check の項目に違反しているとき、gap は違反 1 つを共通コード E_INPUT の誤り 1 つにし、契約名と対象を文に書いて、すべての違反を出す。"
+description: "グラフが構造の契約の sara check の項目に違反しているとき、gap は違反 1 つを共通コード E_INPUT の誤り 1 つにし、契約名と対象を文に書いて、sara-core の検証が見つけた違反のすべてを出す。検証の前段に違反があるグラフでは、前段の違反だけが出る。"
 section: json-output
 status: stable
 sources:
@@ -35,7 +35,8 @@ generated:
 
 ## 決定
 
-`gap` は、違反 1 つを `E_INPUT` の誤り 1 つにし、違反のすべてを出す。誤りの文には、契約名と対象を書く。
+`gap` は、違反 1 つを `E_INPUT` の誤り 1 つにし、sara-core の検証が見つけた違反のすべてを出す。検証の前段（ID の重複など）に
+違反があるグラフでは、検証が前段の違反だけを返すので、出るのもそれだけになる。誤りの文には、契約名と対象を書く。
 
 文の形と `detail` と並びは [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](../design/gap-reports-connections-and-reach.md) が持つ。
 
