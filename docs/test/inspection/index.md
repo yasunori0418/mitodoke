@@ -17,3 +17,5 @@
 * [外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る](./test-case-and-asset-one-to-one.md) - 外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る
 
 ## テストケース（`test_case`）
+
+* [つながりの欠けの契約のモジュールの単体のテスト](./connection-contract-module-unit-tests.md) - つながりの欠けの契約のモジュールが、有効な item と組み込みの型の有効な item が張った辺だけから 8 つの契約の違反を決め、免除の一覧と到達率を同じ数え方で返すことを単体のテストで確かめる
