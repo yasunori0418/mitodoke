@@ -4,7 +4,7 @@ type: adr
 name: "設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする"
 description: "mitodoke.yaml は設定の入力ごとにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにし、人の識別子を取るコマンドの human_id_command を含む 9 つのキーを持ち、独自の定義は custom の下に sara の model.yaml と同じ書き方で置く。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-216"
     resource: "https://github.com/yasunori0418/mitodoke/issues/216"
@@ -24,7 +24,14 @@ verified:
 ---
 # 設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする
 
-- ステータス: stable
+> **廃止（2026-12-23）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 設定の入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md)
+> - 置くキーは 9 つ → 一覧を設計の item が持つ決定に変えて [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md)
+> - `custom` の中は sara の model.yaml と同じ書き方で、`item_types` と `relations` を持つ → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md)
+> - あとから加える入力も、同じ規則でトップレベルのキーにする → [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-19
 - 関連: [設定の書き方の正本を、組み込む sara-core の版が model.yaml として受け付ける書き方にする](config-notation-follows-embedded-sara-core.md), [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする](config-top-level-key-per-input-in-snake-case.md), GitHub Issue #216
 - 起点: issue #216 の計画の grilling（2026-12-18）で、人の識別子を取るコマンドのキーを加えると決め、確定。設定ファイルは入力 1 つにトップレベルのキーを 1 つ置き、キーの名前を英語のスネークケースにする ADR を書き直した

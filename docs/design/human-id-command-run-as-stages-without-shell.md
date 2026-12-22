@@ -114,7 +114,7 @@ human_id_command:
 根拠の決定は次の ADR が持つ。
 
 - [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](../adr/human-id-command-key-holds-stages-run-without-shell.md)
-- [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](../adr/config-top-level-nine-keys-per-input-in-snake-case.md)
+- [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](../adr/config-top-level-key-list-held-by-design.md)
 - [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](../adr/human-id-from-command-output-after-one-trailing-newline.md)
 - [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](../adr/id-command-output-rules-applied-to-new.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
