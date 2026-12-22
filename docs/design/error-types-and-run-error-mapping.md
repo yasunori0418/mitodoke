@@ -66,13 +66,17 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `UnreadableError`・`IndexError`・`NewError` の `Vec<RunError>` への写しである。
+  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
   サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
-- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は `UnreadableError` の写しで、読み飛ばし 1 つを
-  `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、`detail` の `path` を絶対パスにする
+- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は次の 2 つの写しである
+  - `UnreadableError`: 読み飛ばし 1 つを `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、
+    `detail` の `path` を絶対パスにする
+  - `ViolationError`: 「`sara check`」の項目の違反 1 つを `E_INPUT` の誤り 1 つにし、`message` を
+    `<契約名>: <ID> (<絶対パス>): <sara-core の文>`、`detail` の `contract` を契約名、`path` を絶対パスにする。ファイルの分からない
+    違反では、文のパスと `detail` の `path` を置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
@@ -114,6 +118,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `NewError::Template`（雛形の 2 度目の差し替え。1 回の実行では起きない） | `E_INTERNAL` |
 | `NewError::Generate`・`Load`・`HumanId` | 入れ子の誤りの写しのとおり |
 | `NewError::Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
+| `ViolationError`（「`sara check`」の項目の違反） | 違反ごとに `E_INPUT` |
+| `GapError::Generate`・`Load`・`Unreadable`・`Violation` | 入れ子の誤りの写しのとおり |
 | `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典
@@ -130,3 +136,4 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
+- [gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す](../adr/gap-reports-every-sara-check-violation-as-input-error.md)

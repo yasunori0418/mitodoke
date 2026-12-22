@@ -60,6 +60,9 @@ verified:
 | `FIXED_LOCATION_TYPES` | 置き場所を設定に書かない 2 型（test_condition・test_case） |
 | `TEST_ROOT` | `docs/test` |
 | `STATUS`・`STALE_AFTER`・`SECTION`・`LIKELIHOOD`・`IMPACT`・`LEVEL`・`TERM_NAME_PREFIX`・`ID_FORMAT` | `&str` |
+| `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC` | `&str`。契約が読むフィールドの名前 |
+| `DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS` | `&str`。契約が数える relation の名前 |
+| `QUALITY_CHARACTERISTICS` | `[&str; 9]`。risk の品質特性の値を model.yaml の enum の順に並べたもの |
 | `SCORE_VALUES` | high・medium・low |
 | `OKF_KEYS`・`SARA_KEYS` | frontmatter で OKF と sara が読むキー |
 | `RESERVED_FIELDS` | 独自のフィールドに使えない 10 個の名前。`STATUS`・`STALE_AFTER`・`SECTION`、`OKF_KEYS` のうち `stale_after` を除く 3 つ、`SARA_KEYS` から組む |
@@ -69,8 +72,8 @@ verified:
 | `Direction` | `Upstream`・`Peer` |
 | `RelationDef` | `id`・`display_name`・`inverse`・`inverse_display_name`・`direction` |
 | `STATUS_FIELD` | `status` のフィールドの定義 |
-| `TYPES` | 12 型の `TypeDef` |
-| `RELATIONS` | 11 の `RelationDef` |
+| `TYPES` | 12 型の `TypeDef`。フィールドと relation の名前と品質特性の値は、上の定数があればそれを使う |
+| `RELATIONS` | 11 の `RelationDef`。relation の名前は、上の定数があればそれを使う |
 | `DEFAULT_RISK_MATRIX` | 既定の導出表の 9 行 |
 | `type_def` | 型の名前から `Option<&'static TypeDef>` |
 | `is_relation` | 組み込みの relation の名前か。逆の relation の名前も真にする |

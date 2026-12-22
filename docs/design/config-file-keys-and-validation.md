@@ -15,6 +15,7 @@ satisfies:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
   - "REQ-fe865691-be47-4ddf-b878-01fc88c0a549"
   - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
+  - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
 depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
@@ -43,7 +44,7 @@ verified:
 
 ### キーの一覧
 
-設定の入力 1 つにトップレベルのキーを 1 つ置き、名前は英語のスネークケースにする。
+設定の入力 1 つにトップレベルのキーを 1 つ置き、名前は英語のスネークケースにする。キーの一覧は、この表が持つ。
 
 | キー | 必須 | 値の形 |
 |---|---|---|
@@ -56,9 +57,9 @@ verified:
 | `custom` | 省ける | `item_types` と `relations`。sara の model.yaml と同じ書き方 |
 | `propagating_relations` | 省ける | 独自の relation の `id` の列 |
 | `human_id_command` | 省ける | 人の識別子を取るコマンドの段の列。段は `command`（文字列）と `args`（文字列の列。省ける）を持つ |
+| `quality_characteristic_exclusions` | 省ける | 対象外にする品質特性の宣言の列。宣言は `quality_characteristic`（品質特性の値）と `reason`（理由）の文字列を持ち、どちらも必須 |
 
-- この 9 つのほかのキーは、定めていないキーとして拒む。対象外の品質特性の宣言のキー `quality_characteristic_exclusions` は
-  名前だけを決め、読む処理を加えるまでは同じく拒む
+- この表のほかのキーは、定めていないキーとして拒む
 - 省けるキーは、空の値を省いたときと同じに扱う。`sections` の中で値の列が空の型も、書いていない型と同じに扱う
 - 中身が空の設定ファイルは、必須のキーが無い設定として拒む
 
@@ -81,12 +82,14 @@ verified:
 | `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
 | `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
 | `human_id_command` | 段の列でない値、`command` と `args` のほかのキー（`type` を含む）を持つ段、`command` の無い段、空の `command`、列でない `args` | 不正な設定 |
+| `quality_characteristic_exclusions` | 宣言の列でない値、`quality_characteristic` と `reason` のほかのキーを持つ宣言、どちらかの無い宣言、9 つの品質特性に無い値、長さ 0 の `reason`、同じ品質特性の 2 つ以上の宣言 | 不正な設定 |
 
 - `locations` のパスは、`.` の要素を畳み、末尾の `/` を無視して比べる。`docs/test` との比べ方は畳んだパスの要素の
   前方一致で、同じパスも入れ子と同じ文で拒む。`docs/testing` は受け付ける
 - `sections` は、型の名前の規則を値の空より先に当てる。test_condition と test_case の `sections` は受け付ける
 - `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
   ステップの誤りになる
+- `quality_characteristic_exclusions` の `reason` は、空白だけの値を受け付ける
 - `custom.relations` に無い relation を組み込みの型に加える定義は、設定のモジュールでは拒まず、sara-core の読み込みに任せる
 
 ### 文字列の欄の値の型
@@ -96,7 +99,7 @@ verified:
 
 | 場所 | 文字列の欄 |
 |---|---|
-| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
+| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`quality_characteristic_exclusions` の `quality_characteristic` と `reason`、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
 | `custom.item_types` の項目 | `id`・`display_name`・`prefix`・`id_format`、`parent_types` の値、`allowed_targets` の `relation` と `targets` の値、`fields` の `name`・`display_name`・`placeholder` と、`field_type` の `values` の値 |
 | `custom.relations` の項目 | `id`・`display_name`・`inverse` |
 
@@ -142,7 +145,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 順 | ステップ | 確かめること |
 |---|---|---|
 | 1 | `reject_duplicate_keys` | YAML として読めること、YAML のキーの重なり、YAML のライブラリが値として読めない整数 |
-| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素を含む）と、キーに書く型の名前の値の型 |
+| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素と、`quality_characteristic_exclusions` の 2 つの欄を含む）と、キーに書く型の名前の値の型 |
 | 3 | `deserialize` | 定めていないキー、そのほかの値の型、必須のキー、中身が空のファイル |
 | 4 | `config_of`（`map`） | 読んだ値から `Config` を作る。組み込みの型と同じ `id` の項目を取り出す |
 | 5 | `check_custom_ids` | `custom` の `id` と `prefix` の重なり |
@@ -161,6 +164,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 18 | `check_risk_matrix` | 導出表の軸と行 |
 | 19 | `check_propagating_relations` | 伝播の宣言 |
 | 20 | `check_human_id_command` | 段の空の `command` |
+| 21 | `check_quality_characteristic_exclusions` | 宣言を先頭から順に、9 つの品質特性に無い値、空の理由、同じ品質特性の重なり |
 
 各ステップには単体のテストを書き、読み込みのステップだけを通した設定をそのステップに直接渡して確かめる。
 
@@ -176,13 +180,14 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
-| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列） |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（同じ） |
 | `Location` | なし | `path: PathBuf`、`title: String` |
 | `Section` | なし | `value: String`、`heading: String` |
 | `RiskMatrix` | なし | `axes: Vec<String>`、`rows: Vec<Vec<String>>` |
 | `Custom` | なし | `additions: Vec<Addition>`（組み込みの型への追加）、`item_types`・`relations`（`serde_yaml` の `Value` の列） |
 | `Addition` | なし | `type_id: String`、`fields`・`allowed_targets`（`serde_yaml` の `Value` の列） |
 | `CommandStage` | なし | `command: String`、`args: Vec<String>`（省いた `args` と null は空の列） |
+| `QualityCharacteristicExclusion` | なし | `quality_characteristic: String`、`reason: String` |
 | `relative_location` | `&Path` | `Option<PathBuf>`（相対パスの `.` と重なった区切りと末尾の区切りを畳んだパス。空のパス、絶対パス、`..` を含むパスなら `None`） |
 | `ConfigError` | なし | 下の表の 4 つの variant |
 
@@ -197,7 +202,18 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 
 `message` は、違反したキーと値を名指す英語の文にする。文字列の欄の値の型の誤りは、読んだ時点で書かれた文字が残らないので、
 値の代わりに、欄の位置と YAML の読んだ種類を名指す。YAML として読めないファイルには名指せるキーが無いので、読めない理由を
-名指す。設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
+名指す。
+
+`quality_characteristic_exclusions` の宣言の誤りの `message` は次のとおりにする。番号は 0 から数える。
+
+| 拒む宣言 | 文 |
+|---|---|
+| 9 つの品質特性に無い値 | `` quality_characteristic_exclusions[0] has `nosuch`, which is not a quality characteristic `` |
+| 長さ 0 の理由 | `` quality_characteristic_exclusions[0] has an empty reason for `safety` `` |
+| 同じ品質特性の 2 つ以上の宣言 | `` quality_characteristic_exclusions has `safety` more than once `` |
+| キーの無い宣言 | `` quality_characteristic_exclusions[0]: missing field `reason` at line <行> column <列> `` |
+
+設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
 `info` の `configFile` を記録する。`NotFound` と `Read` のときは記録しない。
 
 ## 出典
@@ -211,6 +227,9 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 - [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](../adr/human-id-command-key-holds-stages-run-without-shell.md)
 - [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
 - [stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く](../adr/stale-after-days-and-quality-characteristic-exclusions-keys.md)
+- [対象外の品質特性の宣言は、quality_characteristic と reason を持つ組の列で書く](../adr/quality-characteristic-exclusions-as-characteristic-and-reason-pairs.md)
+- [対象外の品質特性の宣言の空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける](../adr/quality-characteristic-exclusion-reason-empty-is-zero-length-only.md)
+- [値に無い特性名、理由の無い宣言、同じ特性を重ねた宣言を、不正な設定として拒む](../adr/invalid-quality-characteristic-exclusions-rejected.md)
 - [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](../adr/type-locations-required-without-defaults-and-not-nested.md)
 - [区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む](../adr/test-category-list-required.md)
 - [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](../adr/section-field-generated-only-for-types-with-values.md)

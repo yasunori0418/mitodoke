@@ -76,9 +76,9 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions` を持つ |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
-| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
+| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
 | `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
 
 `locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
@@ -155,6 +155,10 @@ derive、誤りの文面は、実装のときに決める。
 | `Report::to_text` | なし | `String`（汎用の text 出力） |
 | `report` | `&Run`、`CommandKind`、`Vec<ResultItem>`、`Option<serde_json::Map<String, serde_json::Value>>`（`result.info`） | `Report` |
 | `created_report` | `&Run`、ID、書いたファイルのパス | `Report`（`new` の成功の結果。書いたファイルの item と `result.info` の `id` を持ち、text は `id:` と `file:` の 2 行） |
+| `ListedDocument` | なし | 情報の一覧に出す文書 1 つ。`id: String`、`name: String`、`file: PathBuf` を持つ |
+| `ReachRate` | なし | 到達率 1 つ。`type_id: &'static str`、`total: usize`、`reached: usize`、`ratio: f64` を持つ |
+| `GapInfo` | なし | `gap` の情報の一覧と到達率。`exempt`・`exempt_quality`・`human_judgement`（`Vec<ListedDocument>`）と `reach`（`Vec<ReachRate>`）を持つ |
+| `gap_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &GapInfo` | `Report`（`gap` の結果。`GapInfo` を `result.info` に置き、text では item の節のあとに出す） |
 | `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
 | `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
 
@@ -165,7 +169,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、読めない item か対の JSON | `E_INPUT` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、読めない item か対の JSON | `E_INPUT` |
 | 読むべき設定ファイルやモデルのファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
@@ -180,7 +184,8 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 トップレベルの `info` のキーは `configFile`（読んだ設定ファイルの絶対パス）・`generatedByEnv`（環境変数
 `MITODOKE_GENERATED_BY` から取った値）・`humanId`（設定のコマンドの出力から作った人の識別子）にする。値のある
 キーだけを出し、すべて無ければ `info` を出さない。文書を表す item の `info` のキー `file` に、設定ファイルの
-あるディレクトリからの相対パスを置く。`result.info` のキーの書き方は、そのキーを出すサブコマンドが決める。
+あるディレクトリからの相対パスを置く。キャメルケースにするのは、このトップレベルの `info` のキーだけである。
+`result.info` のキーの書き方は、そのキーを出すサブコマンドが決める。
 
 ### エンベロープの細部
 
@@ -203,7 +208,8 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
   `key`・`label`・`file` までを書く。warnings が複数ある item は warning ごとに 1 行にする
 - `changes[]` は `## changes` の見出しと、`add\t<パス>`・`modify\t<パス>` の行で書く
 - item も changes も無い結果は `No findings.` の 1 行にする
-- `result.info` の中身は出さない
+- `result.info` の中身は出さない。`gap` だけは `gap_report` が情報の一覧と到達率の節を続ける。節の順と行は
+  [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
 
 exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し、標準出力には何も出さない。
 
@@ -222,10 +228,12 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<UnreadableError> for Vec<RunError>` | `UnreadableError` | `Vec<RunError>`（読み飛ばしの写し。読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 | `From<IndexError> for Vec<RunError>` | `IndexError` | `Vec<RunError>`（`index` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
+| `From<ViolationError> for Vec<RunError>` | `ViolationError` | `Vec<RunError>`（「`sara check`」の項目の違反の写し。違反 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<GapError> for Vec<RunError>` | `GapError` | `Vec<RunError>`（`gap` の誤りの写し。読み飛ばしはファイルごとに、違反は違反ごとに 1 つ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
@@ -278,7 +286,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 ### サブコマンドが加えるもの
 
 - サブコマンドの登録と、サブコマンドごとの引数の型
-- `check`・`gap`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
+- `check`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
   加える）
 
 ## 出典
