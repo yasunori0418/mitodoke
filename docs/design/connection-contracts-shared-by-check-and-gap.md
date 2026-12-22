@@ -125,3 +125,7 @@ generated:
 - [gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない](../adr/gap-reach-ratios-defined-by-chain-follows-and-satisfies.md)
 - [有効な risk を持たない品質特性は、モデルの enum の順に並べる](../adr/quality-characteristics-without-risk-in-enum-order.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
+- [つながりの欠けの契約名には、欠けを調べる型か品質特性の名前を入れる](../adr/connection-contracts-named-with-type-names.md)
+- [契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける](../adr/contract-functions-return-findings-without-strength.md)
+- [gap は上流と下流のどちらの item に書いた辺も同じに数える](../adr/gap-counts-edges-written-from-either-side.md)
+- [gap は item が 0 件のグラフでも、対象外に宣言していない品質特性を報告する](../adr/gap-reports-characteristics-on-graph-without-items.md)
