@@ -891,6 +891,8 @@ fn help_and_argument_errors() {
 
         assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
         assert!(run.stdout.contains("Usage: mitodoke gap"), "{run:?}");
+        assert!(!run.stdout.contains("specVersion"), "{run:?}");
+        assert!(run.stderr.is_empty(), "{run:?}");
         assert!(
             run.stdout.contains(
                 "Report missing connections between items and how far the items are connected"

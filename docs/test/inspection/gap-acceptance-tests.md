@@ -29,7 +29,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T02:15:19+09:00"
+  at: "2026-12-23T02:19:33+09:00"
 ---
 
 # gap の受け入れテスト
@@ -88,7 +88,7 @@ fixture は、どの節にも該当が無く、対象外に宣言した 8 つの
 | 重複した ID が 3 組と、空の `stale_after` を持つグラフ | exit code 2 で、検証の前段の違反 4 つが契約名・ID の順にすべて出る |
 | キーの無い `stale_after` と、一覧に無い `section` の値の risk を、接続漏れとともに持つグラフ | exit code 2 で、読み飛ばした 2 つのファイルだけが `E_INPUT` の誤りになり、違反は出ない |
 | コミットした model.yaml が型を持たず、sara.toml が別のディレクトリを走査する fixture で、exit code が 0・1・2 になる実行 | 独自の型の item を読み、その違反を違反として出す。どの実行も、ファイルを作らず書き換えない |
-| 設定の無いディレクトリで `--help` か `-h`（`--json` との組と、`--json` の有無のそれぞれで後ろに引数の誤りがある組を含む） | 使い方を標準出力に出して exit code 0 で終わる |
+| 設定の無いディレクトリで `--help` か `-h`（`--json` との組と、`--json` の有無のそれぞれで後ろに引数の誤りがある組を含む） | 使い方だけを標準出力に出して exit code 0 で終わり、エンベロープを出さない |
 | 知らないオプション（後ろに `--help` がある組を含む）、余分な引数、値の無い `--config` | exit code 2 で、診断が原因の引数を名指す。`--json` では `E_INPUT` で、`detail.argument` がその引数になる |
 | 該当があり 3 つの一覧がどれも空でないグラフの text と、該当が無く `human_judgement` だけが空で test_plan の到達率が 1/3 のグラフの text | item の節（無ければ `No findings.`）、空でない一覧の節、`reach` の 3 行の順に並ぶ。全文で確かめ、一覧と到達率の値が `--json` の `result.info` と一致することも確かめる |
 | `LANG`・`LC_ALL`・`LANGUAGE` を `ja_JP.UTF-8` と `de_DE.UTF-8` にした、該当あり・該当なし・違反・`--help` の実行 | 出力・診断・exit code が `C` のときと同じで、item の name を除いた部分が ASCII の文字だけになる |
