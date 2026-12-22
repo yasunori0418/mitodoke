@@ -13,6 +13,21 @@ pub struct UnreadableError {
     pub skipped: Vec<Skipped>,
 }
 
+/// グラフが sara check の項目に違反しているので、グラフの全体を前提にするサブコマンドを始めない。
+/// `findings` は検証が見つけた違反のすべてで、契約名・ID・文の順に並ぶ。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("the document graph has {} sara check violations", findings.len())]
+pub struct ViolationError {
+    pub findings: Vec<Finding>,
+}
+
+/// 読み飛ばしも sara check の項目の違反も無い読み込みの結果。
+#[derive(Debug)]
+pub struct Conforming {
+    pub docs: Vec<LoadedDoc>,
+    pub graph: DocGraph,
+}
+
 /// 1 つの読み込みの結果。
 #[derive(Debug)]
 pub struct Loaded {
@@ -82,6 +97,22 @@ pub fn readable(loaded: Loaded) -> Result<Loaded, UnreadableError> {
             skipped: loaded.skipped,
         })
     }
+}
+
+/// sara check の項目の違反が 1 つも無ければ item とグラフを返し、あれば違反のすべてを誤りにする。
+/// `readable` のあとに通す。
+pub fn conforming(loaded: Loaded) -> Result<Conforming, ViolationError> {
+    let mut findings = loaded.findings;
+    if findings.is_empty() {
+        return Ok(Conforming {
+            docs: loaded.docs,
+            graph: loaded
+                .graph
+                .expect("検証がグラフを作らないのは違反があるときだけである"),
+        });
+    }
+    findings.sort_by_cached_key(|f| (f.kind.contract_name(), f.ids.clone(), f.message.clone()));
+    Err(ViolationError { findings })
 }
 
 /// install 済みのモデルで、走査・frontmatter の読み取り・検証を順に行う。
@@ -394,6 +425,60 @@ mod tests {
         assert_eq!(error.skipped, skipped);
         assert_eq!(error.skipped.len(), 2, "{:?}", error.skipped);
         assert_eq!(error.to_string(), "cannot read 2 files under the scan root");
+    }
+
+    #[test]
+    fn conforming_passes_load_without_findings() {
+        let dir = write_files(&[("req.md", REQ_001), ("dsg.md", DSG_001)]);
+        let loaded = load_dir(&dir);
+        let docs = loaded.docs.clone();
+
+        let conforming = conforming(loaded).unwrap();
+
+        assert_eq!(conforming.docs, docs);
+        assert_eq!(
+            conforming.graph.links("satisfies"),
+            [("DSG-001".to_string(), "REQ-001".to_string())]
+        );
+    }
+
+    #[test]
+    fn conforming_reports_every_finding_in_order_of_contract_ids_and_message() {
+        let dir = write_files(&[("req.md", REQ_001)]);
+        let mut loaded = load_dir(&dir);
+        let finding = |kind, id: &str, message: &str| Finding {
+            kind,
+            message: message.to_string(),
+            ids: vec![id.to_string()],
+            file: None,
+        };
+        let sorted = [
+            finding(SaraKind::BrokenReference, "REQ-003", "a"),
+            finding(SaraKind::OrphanItem, "REQ-001", "b"),
+            finding(SaraKind::OrphanItem, "REQ-002", "a"),
+            finding(SaraKind::OrphanItem, "REQ-002", "b"),
+        ];
+        loaded.findings = [2, 3, 1, 0].map(|i: usize| sorted[i].clone()).to_vec();
+
+        let error = conforming(loaded).unwrap_err();
+
+        assert_eq!(error.findings, sorted);
+        assert_eq!(
+            error.to_string(),
+            "the document graph has 4 sara check violations"
+        );
+    }
+
+    #[test]
+    fn conforming_reports_findings_of_load_without_graph() {
+        let dir = write_files(&[("a.md", REQ_001), ("b.md", REQ_001)]);
+        let loaded = load_dir(&dir);
+        assert!(loaded.graph.is_none());
+
+        let error = conforming(loaded).unwrap_err();
+
+        let kinds: Vec<_> = error.findings.iter().map(|f| f.kind).collect();
+        assert_eq!(kinds, [SaraKind::DuplicateIdentifier]);
     }
 
     #[test]
