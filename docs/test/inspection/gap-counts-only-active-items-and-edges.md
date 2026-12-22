@@ -24,10 +24,10 @@ verified:
 `gap` が、すべての節で有効な item と、両端が有効な辺だけを数えることを確かめる。有効な item は `status` が
 `deprecated` でない item で、`draft` を含む。
 
-拾う失敗の向きは、[gap が deprecated の item や片方の端が deprecated の辺を数え、欠けを見逃すか余分に報告する](../../risks/gap-miscounts-valid-items-and-edges.md) の 4 つである。`deprecated` の item を数えて欠けを見逃す向き、片方の端が
+拾う失敗の向きは、[gap が deprecated の item や片方の端が deprecated の辺を数え、欠けを見逃すか余分に報告する](../../risks/gap-miscounts-valid-items-and-edges.md) の 5 つである。`deprecated` の item を数えて欠けを見逃す向き、片方の端が
 `deprecated` の辺を数えて欠けを見逃す向き（`follows` の先がすべて `deprecated` の test_plan である test_case
-を含む）、`deprecated` の item 自体を欠けとして挙げる向き、[gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md) の節で有効かの判定を当てない向き
-である。前の 2 つでこの risk は採点されている。
+を含む）、`deprecated` の item 自体を欠けとして挙げる向き、[gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md) の節で有効かの判定を当てない向き、
+上流の item に書いた辺を数えずに余分に報告する向きである。前の 2 つでこの risk は採点されている。
 
 ## テスト設計
 
@@ -36,3 +36,11 @@ verified:
 展開では、mitigates されない risk、follows の先がすべて `deprecated` の test_case、有効な requirement を持たない use_case、親が
 すべて `deprecated` の requirement、有効な risk を持たない品質特性などの各節に規則を当てる。`draft` の
 item を有効の側に置くケースも含める。
+
+辺を書く側では、下流の item だけに書いた辺と、上流の item だけに逆の relation で書いた辺を選び、どちらも同じ辺として数える
+ことを確かめる。上流の item に書く辺は、下流の item が別の上流への relation を自分で書いているものを選ぶ。1 つも書いていない
+item は接続漏れの違反になり、`gap` が節を出す前に止まるからである。同じ辺を両側に書いたグラフも違反で止まるので、ここには
+入れない。
+
+張る側の型では、独自の型の item が組み込みの relation で張った辺を選び、欠けを埋めたことにならないことを確かめる。
+use_case に独自の型だけが `derives_from` を張ったグラフと、test_condition に独自の型だけが `covers` を張ったグラフを含める。
