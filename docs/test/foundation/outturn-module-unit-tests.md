@@ -11,8 +11,8 @@ covers:
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T19:05:39+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T02:07:07+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -37,6 +37,8 @@ verified:
 | `--check` の差分のファイルを `ResultItem::outdated_file` で作り、内容の違うファイルと無いファイルを渡す | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE`、指摘の文が `differs from the generated content` と `does not exist` になり、`changes[]` に `modify` と `add` が並ぶ |
 | 生成の対象に無い残ったファイルを `ResultItem::leftover_file` で作る | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE` の `failed` になり、指摘の文が `is not a generated file` で、`changes[]` に並ばない |
 | 起票した item の ID と書いたファイルを `created_report` に渡す | 結果の `info` が ID を持ち、item が書いたファイルの `file` の `success` になり、text 出力が `id:` と `file:` の 2 行になる |
+| `gap` の情報の一覧と到達率を `gap_report` に渡す | 結果の `info` が 3 つの一覧と `reach` を持ち、空の一覧は空の配列になり、比が丸めない浮動小数になる。exit code は 0 のままになる |
+| `gap_report` に item がある場合と無い場合 | text 出力が item の節か `No findings.` のあとに、空でない一覧の節と `reach` の行を続け、比の 1 を `1.0` と書く |
 | 読むだけの種類（`ReadOnly`）で、変更を持つ item を渡す | `dryRun` が真で、`changes[]` を出さない |
 | 入力や環境の誤りで exit code 2 で終わる | `results[]` が空になり、誤りがトップレベルの `errors[]` に共通コードで置かれる |
 | exit code 2 で、サブコマンドの種類が決まっている実行と決まる前の実行 | `command` と `dryRun` は、決まっていればそのサブコマンドの値、決まる前は `mitodoke` と真になる |
