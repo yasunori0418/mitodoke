@@ -1,0 +1,53 @@
+//! 契約のモジュール。契約は設定の宣言と読み込んだ item と辺を受けて違反の列を返し、強さを持たない。
+//! 強さは呼ぶ側が決め、違反を結果の item にするときに渡す。
+
+pub mod connection;
+
+use std::path::PathBuf;
+
+use crate::config::ConfigFile;
+use crate::load::LoadedDoc;
+use crate::outturn::{Finding, ResultItem, Strength, Target};
+
+/// 契約に反したもの。
+#[derive(Debug, Clone, PartialEq)]
+pub enum Subject<'a> {
+    Document(&'a LoadedDoc),
+    /// 文書の ID を持たない値。
+    Value(&'static str),
+}
+
+/// 1 つの対象が 1 つの契約に反したこと。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Violation<'a> {
+    pub contract: &'static str,
+    pub subject: Subject<'a>,
+    pub message: String,
+}
+
+impl Violation<'_> {
+    /// 渡された強さの指摘を持つ結果の item にする。
+    pub fn into_item(self, file: &ConfigFile, strength: Strength) -> Option<ResultItem> {
+        let target = match self.subject {
+            Subject::Document(doc) => Target::Document {
+                id: doc.doc.id.clone(),
+                name: doc.doc.name.clone(),
+                file: file_of(doc, file),
+            },
+            Subject::Value(value) => Target::Value {
+                value: value.to_string(),
+            },
+        };
+        let finding = Finding {
+            strength,
+            message: self.message,
+        };
+        ResultItem::contract(self.contract, target, vec![finding])
+    }
+}
+
+/// 文書のファイルの、設定ファイルのあるディレクトリからの相対パス。その外の文書は絶対パスのままにする。
+pub fn file_of(doc: &LoadedDoc, file: &ConfigFile) -> PathBuf {
+    let path = doc.doc.root.join(&doc.doc.path);
+    file.relative(&path).unwrap_or(path)
+}
