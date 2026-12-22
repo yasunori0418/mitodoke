@@ -4,7 +4,7 @@ type: adr
 name: "作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する"
 description: "`--config` を省いたときは作業ディレクトリの設定ファイルだけを読み、作業ディレクトリはエンベロープの `workingDirectory` に出し、読んだ設定ファイルの絶対パスと、環境変数と設定のコマンドから取った値は常にトップレベルの `info` に記録する。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
@@ -25,7 +25,17 @@ verified:
 ---
 # 作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する
 
-- ステータス: stable
+> **廃止（2026-12-23）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `--config` を省いたときは、作業ディレクトリの設定ファイルを読み、上のディレクトリへは探さない → [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](config-read-only-from-working-directory-without-config-option.md)
+> - 作業ディレクトリは `workingDirectory` に出し、`info` には書かない → [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md)
+> - 読んだ設定ファイルの絶対パスを、常にトップレベルの `info` に記録する → [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md)
+> - 環境変数から取った値と、設定のコマンドから作った人の識別子を、トップレベルの `info` に記録する → [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md)
+> - 環境変数と `--by` の両方があるときは `--by` を使う → [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md)
+> - 環境変数の値を記録するのは、実際に環境変数から `generated.by` を取ったときだけにする → [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md)
+> - `info` のキーはキャメルケースにする → トップレベルの `info` に置く暗黙の入力の記録に限る決定に変えて [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](implicit-input-info-keys-in-camel-case.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-23
 - 関連: [設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する](config-read-from-working-directory-and-recorded.md), [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定。設定ファイルは作業ディレクトリのものだけを読み、読んだパスを info に記録する ADR を書き直した

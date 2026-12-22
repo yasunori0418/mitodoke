@@ -44,6 +44,8 @@ outturn の §8 は、作業ディレクトリを `workingDirectory` で出す�
 
 根拠の決定は次の ADR が持つ。
 
-- [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
+- [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](../adr/config-read-only-from-working-directory-without-config-option.md)
+- [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
+- [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)
 - [読むべき設定ファイルが無いときは、init を除くサブコマンドが exit 2 で終える](../adr/missing-config-file-exits-as-input-error.md)
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)

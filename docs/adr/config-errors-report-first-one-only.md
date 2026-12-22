@@ -15,7 +15,7 @@ justifies:
 references:
   - "ADR-de680290-f34d-4283-8f47-6cd21ed8b73e"
   - "ADR-c40b2700-401d-4a80-b01a-7841fd8ff37c"
-  - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
+  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-16T09:25:35+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](input-error-diagnostics-name-the-cause.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), GitHub Issue #30
+- 関連: [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](input-error-diagnostics-name-the-cause.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景
