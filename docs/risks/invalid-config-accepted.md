@@ -68,7 +68,7 @@ verified:
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
   `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
 - [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md):
-  品質特性の 9 つの値に無い特性名、理由が無いか空の宣言、同じ特性を 2 回以上重ねた宣言のような、対象外の品質特性の
+  品質特性の 9 つの値に無い特性名、特性か理由の無い宣言、理由が長さ 0 の宣言、同じ特性を 2 回以上重ねた宣言のような、対象外の品質特性の
   宣言の誤り
 
 どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
