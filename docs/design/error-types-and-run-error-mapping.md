@@ -76,7 +76,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
     `detail` の `path` を絶対パスにする
   - `ViolationError`: 「`sara check`」の項目の違反 1 つを `E_INPUT` の誤り 1 つにし、`message` を
     `<契約名>: <ID> (<絶対パス>): <sara-core の文>`、`detail` の `contract` を契約名、`path` を絶対パスにする。ファイルの分からない
-    違反では、文のパスと `detail` の `path` を置かない
+    違反では、文のパスと `detail` の `path` を置かない。ID が複数あるときと無いときの文は
+    [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・

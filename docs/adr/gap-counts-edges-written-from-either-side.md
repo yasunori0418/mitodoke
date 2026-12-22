@@ -2,7 +2,7 @@
 id: "ADR-3ce405ab-fc58-4267-98fa-e2197943a48e"
 type: adr
 name: "gap は上流と下流のどちらの item に書いた辺も同じに数える"
-description: "gap は sara-core のグラフが持つ辺をすべて数え、下流の item に書いた relation と、上流の item に逆の relation で書いた relation を同じ辺として扱う。"
+description: "gap は、下流の item に書いた relation と、上流の item に逆の relation で書いた relation を、sara-core のグラフが持つ同じ辺として数える。"
 section: inspection
 status: stable
 sources:
@@ -32,7 +32,9 @@ sara-core は、`covers` のような上流への relation を下流の item に
 
 ## 決定
 
-`gap` は、sara-core のグラフが持つ辺をすべて数える対象にし、上流と下流のどちらの item に書いた辺も同じに扱う。
+`gap` は、sara-core のグラフが持つ辺を使い、上流と下流のどちらの item に書いた辺も同じに扱う。書いた側は、辺を数えるかを
+決める条件にしない。どの型の item のどの辺を数えるかは、[つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](../design/connection-contracts-shared-by-check-and-gap.md) が
+持つ。
 
 逆の relation のキーを `check` が宣言の無いキーとして拒むかは、この決定に含めない。
 

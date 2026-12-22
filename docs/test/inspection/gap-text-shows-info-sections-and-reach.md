@@ -22,7 +22,7 @@ generated:
 
 - item の節の見出しは `kind` と、情報の一覧と到達率の節の見出しは `result.info` のキーと同じである
 - 節は、item の節、`exempt`、`exempt_quality`、`human_judgement`、`reach` の順に並ぶ
-- 一覧の行は `id`・`name`・`file` を、`reach` の行は型・`reached`・`total`・`ratio` をタブで区切って出す
+- 一覧の行は ID の順に並び、`id`・`name`・`file` を、`reach` の行は型・`reached`・`total`・`ratio` をタブで区切って出す
 - 空の一覧の節は見出しも出さず、`reach` の節は常に `requirement`・`test_plan`・`quality` の 3 行を出す
 - 該当する item が無いときは、先頭に `No findings.` を出し、そのあとに一覧と到達率の節を続ける
 - 一覧の要素と到達率の値は、同じグラフの `--json` の `result.info` と一致する。`ratio` は丸めず、1 は `1.0` と出す
@@ -32,5 +32,7 @@ generated:
 [gap の到達率は、有効で免除されていない item を分母にして test_case まで届く連鎖を数え、分母が 0 なら 1 になり、exit code を変えない](gap-reach-ratios-count-reached-chains.md)
 が確かめる。
 
-一部の一覧だけが空で、到達率に 1 と 1 でない比の両方があるグラフを、該当がある場合と無い場合の 2 つ置き、標準出力の全文を
-比べれば合否が決まるので、テスト設計を持たない。
+次の 2 つのグラフを置き、標準出力の全文を比べれば合否が決まるので、テスト設計を持たない。
+
+- 該当があり、3 つの一覧がどれも空でないグラフ。一覧の 1 つには、ID の順とファイル名の順が食い違う文書を 2 つ以上置く
+- 該当が無く、一覧の一部だけが空のグラフ。`follows` されない test_plan を置いて、test_plan の到達率を 1/3 にする

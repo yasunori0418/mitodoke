@@ -82,15 +82,15 @@ item の節のあとに、情報の一覧と到達率の節を続ける。
 - `## reach` は最後に常に出し、`requirement`・`test_plan`・`quality` の順に 3 行を置く。行は型・`reached`・`total`・`ratio` の
   タブ区切りにし、`ratio` は `--json` と同じ綴りにする
 
-該当が無く、理由を書いて外した requirement が 1 つあるときは、次のようになる。
+該当が無く、理由を書いて外した requirement が 1 つと、どの test_case にも `follows` されない test_plan が 2 つあるときは、次のようになる。
 
 ```text
 No findings.
 ## exempt
 REQ-…	<name>	docs/requirements/exempt.md
 ## reach
-requirement	1	3	0.3333333333333333
-test_plan	1	1	1.0
+requirement	4	4	1.0
+test_plan	1	3	0.3333333333333333
 quality	0	0	1.0
 ```
 
@@ -118,7 +118,7 @@ quality	0	0	1.0
 違反 1 つを誤り 1 つにし、違反のすべてを契約名・ID・sara-core の文の順に並べて出す。
 
 - 誤りの `message` は `<契約名>: <ID> (<パス>): <sara-core の文>` にする。ID が複数あれば空白で並べる。パスは絶対パスで、ファイルが
-  分かるときだけ添える。ID の無い違反では ID を省く
+  分かるときだけ添える。ID の無い違反では ID を省く。ID もファイルも無い違反では `<契約名>: <sara-core の文>` にする
 - 誤りの `detail` には、契約名の `contract` と、ファイルが分かるときはその絶対パスの `path` を置く
 
 設定ファイルを読めた実行は、4 つのどの誤りで終わるときも `info` の `configFile` を記録する。

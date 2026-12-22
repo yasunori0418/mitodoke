@@ -42,5 +42,8 @@ item を有効の側に置くケースも含める。
 item は接続漏れの違反になり、`gap` が節を出す前に止まるからである。同じ辺を両側に書いたグラフも違反で止まるので、ここには
 入れない。
 
-張る側の型では、独自の型の item が組み込みの relation で張った辺を選び、欠けを埋めたことにならないことを確かめる。
-use_case に独自の型だけが `derives_from` を張ったグラフと、test_condition に独自の型だけが `covers` を張ったグラフを含める。
+対の JSON の「辺を数える」は、[つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](../../design/connection-contracts-shared-by-check-and-gap.md) が数えると定めた、組み込みの型の item が張る辺についての動作である。
+独自の型の item が組み込みの relation で張った辺は、item が有効でも数えず、欠けを埋めたことにならないことを確かめる。数えると
+欠けを見逃す。use_case に独自の型だけが `derives_from` を張ったグラフと、test_condition に独自の型だけが `covers` を張ったグラフを含める。
+
+辺を書く側と張る側の型の展開では、`result.info` の `reach` の分子にも同じ扱いが及ぶことを確かめる。
