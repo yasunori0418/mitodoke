@@ -479,7 +479,8 @@ fn empty_exempt_values_count_as_absent_and_blank_values_as_present() {
         assert_eq!(info(&v)["human_judgement"], row, "{value:?}");
         assert_eq!(reach(&v), [(1, 1); 3], "{value:?}");
     }
-    for value in ["\"\"", "null", ""] {
+    // 文字列でない値も、欄を持たないものとして扱う。
+    for value in ["\"\"", "null", "", "5"] {
         let dir = fixture("gap");
         for path in [REQ_EXEMPT, QA_EXEMPT] {
             replace(dir.path(), path, "\"理由\"", value);
@@ -884,6 +885,7 @@ fn help_and_argument_errors() {
         &["gap", "-h"],
         &["--json", "gap", "--help"],
         &["gap", "--help", "--nope"],
+        &["--json", "gap", "--help", "--nope"],
     ] {
         let run = mitodoke(empty.path(), args);
 
