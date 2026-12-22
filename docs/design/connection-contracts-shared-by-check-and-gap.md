@@ -17,7 +17,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:24:41+09:00"
+  at: "2026-12-23T00:54:36+09:00"
 ---
 # つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す
 

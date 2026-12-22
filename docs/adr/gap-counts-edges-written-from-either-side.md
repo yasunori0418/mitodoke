@@ -15,7 +15,7 @@ references:
   - "ADR-394484db-988a-4fe0-b390-805e79bccec1"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:24:38+09:00"
+  at: "2026-12-23T00:54:34+09:00"
 ---
 # gap は上流と下流のどちらの item に書いた辺も同じに数える
 

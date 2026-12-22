@@ -17,7 +17,7 @@ references:
   - "ADR-ac18e753-abae-4da3-aa12-1d57c5bb8f4f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:24:38+09:00"
+  at: "2026-12-23T00:54:34+09:00"
 ---
 # 契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける
 

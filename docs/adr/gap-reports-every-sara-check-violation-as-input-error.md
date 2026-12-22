@@ -19,7 +19,7 @@ references:
   - "ADR-c40b2700-401d-4a80-b01a-7841fd8ff37c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:24:38+09:00"
+  at: "2026-12-23T00:54:34+09:00"
 ---
 # gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す
 

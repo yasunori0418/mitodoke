@@ -19,7 +19,7 @@ references:
   - "ADR-5d77ad02-8030-42ae-8d58-fefea17372cc"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:24:38+09:00"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:17+09:00"
