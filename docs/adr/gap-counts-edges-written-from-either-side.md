@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:50+09:00"
 ---
 # gap は上流と下流のどちらの item に書いた辺も同じに数える
 

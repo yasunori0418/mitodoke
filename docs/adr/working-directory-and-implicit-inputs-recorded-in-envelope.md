@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:36+09:00"
 ---
 # 作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する
 

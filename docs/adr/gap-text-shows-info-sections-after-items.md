@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:03+09:00"
 ---
 # gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す
 

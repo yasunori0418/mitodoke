@@ -22,6 +22,8 @@ verified:
     at: "2026-12-17T00:55:40+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T12:23:47+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:46:35+09:00"
 ---
 
 # どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる

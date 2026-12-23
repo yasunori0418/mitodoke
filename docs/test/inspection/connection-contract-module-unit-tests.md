@@ -16,6 +16,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T02:07:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:41:14+09:00"
 ---
 
 # つながりの欠けの契約のモジュールの単体のテスト

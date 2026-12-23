@@ -16,6 +16,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:20:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:41:48+09:00"
 ---
 
 # サブコマンドに共通の部分のモジュールの単体のテスト

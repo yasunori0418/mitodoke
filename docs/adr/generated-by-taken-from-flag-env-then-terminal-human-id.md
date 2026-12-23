@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:09+09:00"
 ---
 # generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る
 

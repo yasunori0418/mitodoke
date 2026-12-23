@@ -27,6 +27,8 @@ verified:
     at: "2026-12-17T00:52:25+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:18+09:00"
 ---
 # init は --config で指したパスか作業ディレクトリの mitodoke.yaml に書き、書く先に何かあれば E_PRECONDITION で拒む
 

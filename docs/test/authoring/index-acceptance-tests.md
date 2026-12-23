@@ -29,6 +29,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:20:59+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:41:56+09:00"
 ---
 
 # index の受け入れテスト
