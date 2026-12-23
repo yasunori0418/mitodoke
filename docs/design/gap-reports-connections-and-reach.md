@@ -22,6 +22,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:45:43+09:00"
 ---
 # gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す
 
