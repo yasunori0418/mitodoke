@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T02:27:00+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:58+09:00"
 ---
 # gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す
 
