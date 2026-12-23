@@ -11,8 +11,8 @@ satisfies:
   - "REQ-0abd8c28-b3ef-46ee-b111-bd5bd38e4e89"
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:30+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -102,12 +102,16 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - 環境変数 `MITODOKE_GENERATED_BY` から取った値と、`new` と `verify` が設定のコマンドの出力から作った人の識別子も、
   トップレベルの `info` に記録する。`MITODOKE_GENERATED_BY` と `--by` の両方があるときは `--by` の値を使い、
   環境変数から値を取らないので、環境変数の値は `info` に記録しない
-- `info` のキーは、outturn のフィールドに合わせてキャメルケースにする
+- トップレベルの `info` に置くこれらのキーは、outturn のフィールドに合わせてキャメルケースにする。`result.info` のキーには
+  この規則を当てず、`gap` のキーはスネークケースにする
 
 ### text 出力の言語
 
 既定の text 出力の見出しと、診断の文は、英語に固定する。item の `name` と `description` は、書かれた
 言語のまま出す。言語を切り替える仕組みは持たない。
+
+`gap` の text 出力は、`result.info` に置いた情報の一覧と到達率も、item の節のあとに出す。形は
+[gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ。
 
 ## 出典
 
@@ -123,7 +127,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
-- [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](../adr/working-directory-field-and-config-path-always-recorded.md)
+- [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
+- [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)
+- [gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す](../adr/gap-text-shows-info-sections-after-items.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](../adr/all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
 - [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](../adr/json-opt-in-second-contract-keeping-text-default.md)

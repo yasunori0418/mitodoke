@@ -8,8 +8,8 @@ status: stable
 satisfies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:51+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:34:10+09:00"
@@ -48,7 +48,7 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
 | outturn のモジュール | outturn のエンベロープを組み立て、mitodoke のコードを持つ。text 出力もここの結果から作る |
 | git のモジュール | git を呼ぶ |
 | 共通のモジュール | 時刻の読み書きと比較と、端末からの実行の判定と、設定の識別子のコマンドの実行と出力の規則を持つ、小さなモジュール |
-| 契約のモジュール | 契約を 1 つずつ持つ |
+| 契約のモジュール | 契約 1 つを関数 1 つで持つ。関数は、設定と読み込んだ item を受けて契約名・対象・指摘の文の列を返し、強さを持たない |
 | サブコマンドのモジュール | サブコマンドごとに 1 つ置き、呼び分けの処理が読んだ引数の値を受けて、上のモジュールを組み合わせる |
 
 ### 依存の向き
@@ -62,7 +62,9 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
   呼ぶモジュールや frontmatter の層から、item を直接得ない
 - text 出力は、outturn のモジュールが組み立てた結果から作る。サブコマンドのモジュールが text 出力を
   別に組み立てない
-- `check` と、単体の `gap` や `fresh` は、契約のモジュールの同じ実装を呼ぶ
+- `check` と、単体の `gap` や `fresh` は、契約のモジュールの同じ実装を呼ぶ。強さは呼ぶ側が渡す
+- 契約のモジュールは、設定のモジュール（設定の値）・読み込みを 1 つにまとめるモジュール（item と有効な item の判定）・
+  sara-core を呼ぶモジュール（グラフの型と辺）・組み込みの定義のモジュール・outturn のモジュール（item と強さの型）を使う
 - 設定のモジュールは組み込みの定義のモジュールを使う。生成のモジュールは、設定のモジュール・組み込みの定義の
   モジュール・sara-core を呼ぶモジュールを使う。`model` のサブコマンドのモジュールは設定のモジュール・
   生成のモジュール・outturn のモジュールを、`init` のサブコマンドのモジュールは設定のモジュールと outturn のモジュールを使う
@@ -72,6 +74,8 @@ CLI は 1 つの crate にし、役割ごとのモジュールに分ける。wor
 - `new` のサブコマンドのモジュールは、組み込みの定義のモジュール・設定のモジュール・生成のモジュール・読み込みを 1 つにまとめるモジュール・sara-core を呼ぶ
   モジュール（型の定義、雛形の差し替えと起票）・frontmatter の層（`generated` の entry）・識別子のコマンドと時刻の共通のモジュール・
   index のモジュール（生成するファイルの名前）・outturn のモジュールを使う
+- `gap` のサブコマンドのモジュールは、設定のモジュール（設定ファイルの型）・生成のモジュール・読み込みを 1 つにまとめるモジュール・契約のモジュール・
+  組み込みの定義のモジュール（型の名前）・outturn のモジュールを使う
 - サブコマンドのモジュールは、ほかのモジュールを組み合わせるだけにし、読み込みと出力の扱いを自分で
   持たない
 
@@ -93,6 +97,7 @@ sara は crate として組み込み、sara の CLI は呼ばない。sara の C
 
 - [CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない](../adr/cli-built-as-one-unpublished-crate.md)
 - [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](../adr/cli-split-into-role-modules-combined-by-subcommands.md)
+- [契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける](../adr/contract-functions-return-findings-without-strength.md)
 - [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](../adr/new-writes-item-through-sara-core-init-with-runtime-template.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
 - [Nix flake を主な配布にし、sara の CLI を同じタグで一緒に配る](../adr/distributed-by-nix-flake-with-sara-cli.md)

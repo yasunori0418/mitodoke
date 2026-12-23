@@ -17,10 +17,10 @@ supersedes:
 references:
   - "ADR-c715e4e8-b7d5-4729-aa09-ad44bb7214fa"
   - "ADR-d6590926-803d-4f7b-955e-2d114ca68fb1"
-  - "ADR-bdaca244-e05d-40ba-b7dc-b0c996c7fedc"
+  - "ADR-df8a7f64-2b0e-44a0-8f89-b07065fdb1b2"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:25:04+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:03+09:00"
@@ -29,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](propagation-declared-only-on-upstream-custom-relations.md), [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて 9 つのキーを持ち、キーの名前を英語のスネークケースにする](config-top-level-nine-keys-per-input-in-snake-case.md), GitHub Issue #303
+- 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](propagation-declared-only-on-upstream-custom-relations.md), [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む ADR を書き直した
 
 ## 背景

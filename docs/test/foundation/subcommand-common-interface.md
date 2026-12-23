@@ -9,8 +9,8 @@ mitigates:
   - "RISK-b7954f84-33d6-419f-ab16-ae6313590e36"
   - "RISK-ee97fa9f-4bf7-453f-8167-a97062282a62"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:40+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:25+09:00"
@@ -43,7 +43,7 @@ verified:
   `index` と `model` の `--check` に差分があるときの 3 つだけで、ほかのサブコマンドは 1 を返さない
 - exit code 2 で終わるときは、検査や報告の結果を出さず、ファイルを書かない。ただし、`verify` の対話の途中でビューアが失敗したときは、それまでの記録を残して exit code 2 で終わり、`model` と `index` の書き込みが途中で失敗したときは、先に書いたファイルを残して、`new` の書き込みが途中で失敗したときは、書きかけのファイルを消さずに、exit code 2 で終わる
 - `verify` の対話を人が割り込みで中断したときは、そこまでの記録を残して exit code 130 で終わる。ビューアが 130 で終わったときも中断に数える
-- item が 0 件のグラフでは exit code 0 で終わる
+- item が 0 件のグラフでは exit code 0 で終わる。`gap` では、9 つの品質特性をすべて対象外に宣言した設定で確かめる
 
 exit code の意味と 1 を返す場合は、前記の
 [1 つの CLI が、サブコマンドごとに入力・出力・exit code を定める](../../requirements/single-cli-subcommand-contracts.md)
@@ -53,7 +53,9 @@ exit code の意味と 1 を返す場合は、前記の
 [CLI の受け入れは、写した契約テストで確かめる](../../test-plan/acceptance-by-copied-contract-tests.md) も、この意味を
 揃える対象に挙げる。item が 0 件の点は
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
-の「読めない入力」の規則が定める。
+の「読めない入力」の規則が定める。対象外に宣言していない品質特性は、item が 0 件でも `gap` の該当になり、これは
+[gap は有効な risk を持たない品質特性を、設定で対象外と宣言したものを除いて enum の順に報告し、不正な宣言を拒む](../inspection/gap-quality-characteristics-reported-unless-declared-out.md)
+が確かめる。
 
 [exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う](../../risks/subcommand-interface-drift.md)
 の向きのうち、exit code の 0・1・2 の意味がサブコマンドによって違う向き、`--json` を持たないサブコマンドがある向き、
@@ -101,6 +103,7 @@ code で終わるビューアで確かめる。ビューアの失敗の規則は
 書きかけのファイルが消されずに残ることを確かめる。この失敗は、SIGXFSZ を無視し、ファイルサイズの上限を item のファイルより
 小さくした実行で起こす。
 
-該当なしの規則（該当も誤りも無い規則）の展開には、item が 0 件のグラフの fixture を含める。`--json` を付けても、
+該当なしの規則（該当も誤りも無い規則）の展開には、item が 0 件のグラフの fixture を含める。`gap` の fixture は、
+9 つの品質特性をすべて対象外に宣言する。`--json` を付けても、
 `--help` を渡さない実行の exit code は変わらない。そのため、`--help` を渡さない規則では「`--json` を渡した」を
 `-` にし、その展開で `--json` を付けた実行を併せて確かめる。入力や環境の誤りの規則では、誤りを載せたエンベロープが出ることも確かめる。

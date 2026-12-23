@@ -9,6 +9,7 @@
 * [gap は risk_exempt と infrastructure_exempt を持つ item を欠けから外して一覧に出し、空の値の欄は持たないものとして扱う](./gap-leaves-out-exempt-items-and-ignores-empty-values.md) - gap は risk_exempt と infrastructure_exempt を持つ item を欠けから外して一覧に出し、空の値の欄は持たないものとして扱う
 * [gap は有効な risk を持たない品質特性を、設定で対象外と宣言したものを除いて enum の順に報告し、不正な宣言を拒む](./gap-quality-characteristics-reported-unless-declared-out.md) - gap は有効な risk を持たない品質特性を、設定で対象外と宣言したものを除いて enum の順に報告し、不正な宣言を拒む
 * [gap の到達率は、有効で免除されていない item を分母にして test_case まで届く連鎖を数え、分母が 0 なら 1 になり、exit code を変えない](./gap-reach-ratios-count-reached-chains.md) - gap の到達率は、有効で免除されていない item を分母にして test_case まで届く連鎖を数え、分母が 0 なら 1 になり、exit code を変えない
+* [gap の text 出力は、つながりの欠けのあとに空でない情報の一覧と到達率を、--json と同じ名前と値で出す](./gap-text-shows-info-sections-and-reach.md) - gap の text 出力は、つながりの欠けのあとに空でない情報の一覧と到達率を、--json と同じ名前と値で出す
 * [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](./inspection-time-scales-linearly-with-graph.md) - check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる
 * [テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される](./inventory-line-read-as-id-kind-and-name.md) - テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される
 * [テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる](./inventory-merges-sources-and-fails-on-duplicates.md) - テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる

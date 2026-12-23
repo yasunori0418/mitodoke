@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:33+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:40+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:38+09:00"
@@ -33,8 +33,9 @@ verified:
 [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)、
 [組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md)、
-[人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md) が、置き場所・区分の一覧の
-有無・言語の値・間隔・section・独自の型のフィールドの名前・識別子のコマンドの段の規則を定める。
+[人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md)、
+[gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md) が、置き場所・区分の一覧の
+有無・言語の値・間隔・section・独自の型のフィールドの名前・識別子のコマンドの段・対象外の品質特性の宣言の規則を定める。
 
 拾う失敗の向きは [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md) の、キーの綴りの誤りや規則に反する値を受け付け、
 誤った前提で検査や生成をする向きである。区分の一覧の形は
@@ -43,7 +44,9 @@ verified:
 独自の定義の書き方と伝播の宣言は
 [mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む](custom-definitions-in-model-yaml-syntax.md)、
 組み込みの定義の変更は
-[生成したモデルの組み込みの型・relation・フィールドは設定によらず同じになり、組み込みの定義を変える設定は exit code 2 で拒まれる](builtin-definitions-unchanged-by-config.md)
+[生成したモデルの組み込みの型・relation・フィールドは設定によらず同じになり、組み込みの定義を変える設定は exit code 2 で拒まれる](builtin-definitions-unchanged-by-config.md)、
+対象外の品質特性の宣言の、9 つの値に無い特性・空の理由・同じ特性の重なりは
+[gap は有効な risk を持たない品質特性を、設定で対象外と宣言したものを除いて enum の順に報告し、不正な宣言を拒む](../inspection/gap-quality-characteristics-reported-unless-declared-out.md)
 が確かめるので、ここでは扱わない。
 
 ## テスト設計
@@ -55,7 +58,7 @@ verified:
 「0 以下の値」は 0 を必ず含める。
 
 文字列の欄（置き場所のパスと題、区分、言語、section の値と見出し、導出表の軸と行の値、伝播を宣言する relation、キーに書く型の
-名前、識別子のコマンドの段の `command` と `args`）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
+名前、識別子のコマンドの段の `command` と `args`、対象外の品質特性の宣言の特性と理由）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
 診断の文が YAML の読んだ種類（数値・真偽値・null）を名指し、引用符で囲むよう案内することも確かめる。引用符の無い数値は、64 ビットに
 収まる値、64 ビットに収まらず 128 ビットに収まる整数、128 ビットにも収まらない整数を 1 つずつ選ぶ。2 つ目の整数の診断の文は、
 種類の代わりに、YAML のライブラリが読めない理由を名指す。導出表の行の値のように、文字列として読めてもほかの規則で拒まれる欄が

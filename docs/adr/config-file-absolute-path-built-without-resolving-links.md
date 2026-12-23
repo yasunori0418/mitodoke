@@ -15,11 +15,11 @@ sources:
 justifies:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
 references:
-  - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
+  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
   - "ADR-5d77ad02-8030-42ae-8d58-fefea17372cc"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:23:10+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:17+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](document-items-carry-config-relative-file-path.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
+- 関連: [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](document-items-carry-config-relative-file-path.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景

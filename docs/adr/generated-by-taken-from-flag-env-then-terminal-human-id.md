@@ -14,12 +14,13 @@ justifies:
 supersedes:
   - "ADR-83279925-6de1-44cd-a4bc-6923b0ed900b"
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
-references:
   - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
+references:
+  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
   - "ADR-f92ea990-92bb-45c1-9b2a-f71aebfbd9ac"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:35:43+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:41+09:00"
@@ -28,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md), [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](human-id-command-key-holds-stages-run-without-shell.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), GitHub Issue #303
+- 関連: [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md), [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](human-id-command-key-holds-stages-run-without-shell.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。generated.by は環境変数か引数で受け取り、無ければ端末に限り人の識別子にする ADR と、item に生成者・確認の記録・期限のフィールドを持たせる ADR の「決定」節のうち起票で actor を取る決定を書き直した
 
 ## 背景

@@ -12,8 +12,8 @@ depends_on:
   - "DSG-a5468c87-cf5a-4d27-b261-d22a083a6ff0"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:52+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:43:03+09:00"
@@ -69,6 +69,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `frontmatter_block` | 文書の文字列 | `Result<Option<String>, BlockError>`（区切りの間の YAML の部分。`has_frontmatter` が偽なら `None`） | `parser::extract_frontmatter`、`parser::has_frontmatter` |
 | `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
 | `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
+| `DocGraph::links` | `relation: &str` | `Vec<(String, String)>`（その relation を張る側と張り先の ID の組。逆の relation で書いた辺も同じ向きに揃え、重複を除いて ID の順に返す） | `KnowledgeGraph::relationships` |
 
 ### `src/sara.rs` の型
 
@@ -119,7 +120,8 @@ sara-core が読み飛ばしたとおりに、読み飛ばしとして報告す�
 
 検証は 2 つの関数に分ける。`check` は検証つきで、sara-core の検証を strict を無効にして呼ぶ。`build_graph` は
 検証せずにグラフを組み立てる。検証の前段（重複した ID と必須のフィールド）で止まる入力では、`check` はグラフを
-作らずに指摘だけを返す。この入力を `check` のほかのサブコマンドがどう扱うかは、契約を実装するときに決める。
+作らずに指摘だけを返す。`gap`・`fresh`・`verify` は、指摘が 1 つでもあれば処理を始める前に止まるので、グラフの無いこの入力でも
+exit code 2 で終わる。違反で止めない `matrix`・`export` がこの入力をどう扱うかは、そのサブコマンドを実装するときに決める。
 
 指摘の種類から契約名への割り当ては、sara-core の誤りの enum を wildcard 無しで match して引く。sara-core に
 種類が増えると、コンパイルの誤りで気づける。検証の 8 つの種類のほかの誤りが指摘として返ったら、内部の誤りと
@@ -182,6 +184,7 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 |---|---|---|---|
 | `load` | 組み立てたモデルの文字列、誤りに示すパス、走査の根の列 | `Result<Loaded, LoadError>` | なし（`src/sara.rs` の `install_model_str`・`scan`・`check`・`body` と、`src/frontmatter.rs` の `read` を呼ぶ） |
 | `readable` | `Loaded` | `Result<Loaded, UnreadableError>`（読み飛ばしが無ければそのまま返し、あれば読み飛ばしのすべてを誤りにする） | なし |
+| `conforming` | `loaded: Loaded` | `Result<Conforming, ViolationError>`（検証の指摘が無ければ item とグラフを返し、あれば指摘のすべてを誤りにする。`readable` の後に通す） | なし |
 | `LoadedDoc::is_active` | なし | `bool` | なし |
 | `Loaded::unchecked_graph` | なし | `Result<DocGraph, GraphError>` | なし（`src/sara.rs` の `build_graph` を呼ぶ） |
 
@@ -190,6 +193,8 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 | `Loaded` | 1 つの読み込みの結果。`LoadedDoc` の列、`Skipped` の列、`Finding` の列と、作れたときは `DocGraph` を持つ |
 | `LoadedDoc` | `Doc` と、読めたときはそのファイルの `Frontmatter` と本文の組 |
 | `UnreadableError` | 読み飛ばしを誤りにしたもの。`Skipped` の列を持ち、文は `cannot read <数> files under the scan root` |
+| `Conforming` | 読み飛ばしも「`sara check`」の項目の違反も無い読み込みの結果。`docs: Vec<LoadedDoc>` と `graph: DocGraph` を持つ |
+| `ViolationError` | 「`sara check`」の項目の違反を誤りにしたもの。`findings: Vec<Finding>` を契約名・ID・文の順に持ち、文は `the document graph has <数> sara check violations` |
 | `LoadError` | モデルの誤り（`Model`。`ModelError` を入れ子で持つ）と、`check` が指摘でない sara-core の誤りを返したこと（`Internal`。`GraphError` を入れ子で持つ）を区別する |
 
 公開の `load` は、組み立てたモデルの install から始める。install のあとの部分（走査、frontmatter の読み取り、`check`）は
@@ -205,7 +210,9 @@ frontmatter と本文を取る。ファイルを読めなければ本文は無�
 `deprecated` でないことを判定する。
 
 `load` は読み飛ばしを結果に入れたまま返す。`check` は読み飛ばしを item にするためである。`check` のほかのグラフを
-読むサブコマンドは、`load` の直後に `readable` を通し、読み飛ばしがあれば止める。
+読むサブコマンドは、`load` の直後に `readable` を通し、読み飛ばしがあれば止める。「`sara check`」の項目の違反でも止める
+`gap`・`fresh`・`verify` は、そのあとに `conforming` を通す。`status` が `deprecated` の item の違反も数える。sara-core の検証は
+指摘の並びを決めないので、`conforming` が並べ替える。
 
 sara-core が item として返したが frontmatter の層が読めない文書（キーが重複した frontmatter など）は、文書の列に
 frontmatter 無しで残し、同じパスを読み飛ばしにも加える。item の集合は sara-core の読み込みと同じままにし、読めない

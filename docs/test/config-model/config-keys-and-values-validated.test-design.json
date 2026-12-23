@@ -273,6 +273,35 @@
           "valid": false
         }
       ]
+    },
+    {
+      "name": "quality_characteristic_exclusions",
+      "classes": [
+        {
+          "name": "特性と理由の 2 つのキーを持つ宣言",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "宣言の列でない値",
+          "valid": false
+        },
+        {
+          "name": "宣言に定めていないキー",
+          "valid": false
+        },
+        {
+          "name": "特性を欠く宣言",
+          "valid": false
+        },
+        {
+          "name": "理由を欠く宣言",
+          "valid": false
+        }
+      ]
     }
   ]
 }

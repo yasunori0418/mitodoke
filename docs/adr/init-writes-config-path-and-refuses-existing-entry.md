@@ -17,10 +17,11 @@ supersedes:
   - "ADR-389f3678-962c-4912-93a3-11f980c65a7f"
 references:
   - "ADR-5179a0ee-8c54-45b8-b8eb-75aec3274697"
-  - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
+  - "ADR-76779bbf-4740-4036-82cc-e882499d3a22"
+  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:04:26+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:25+09:00"
@@ -31,7 +32,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), GitHub Issue #30
+- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](config-read-only-from-working-directory-without-config-option.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

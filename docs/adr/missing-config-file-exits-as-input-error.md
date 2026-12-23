@@ -12,11 +12,12 @@ sources:
 justifies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 references:
-  - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
+  - "ADR-76779bbf-4740-4036-82cc-e882499d3a22"
+  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:58:23+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-23T00:54:34+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:28+09:00"
@@ -25,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する](working-directory-field-and-config-path-always-recorded.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #160
+- 関連: [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](config-read-only-from-working-directory-without-config-option.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
