@@ -15,7 +15,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T01:18:46+09:00"
+  at: "2026-12-23T02:07:06+09:00"
 ---
 
 # つながりの欠けの契約のモジュールの単体のテスト
@@ -78,9 +78,10 @@ generated:
 
 この test_case が確かめるのは、item と辺の列から違反と一覧と到達率を作るところまでである。次のものは範囲の外とする。
 
-- ドキュメントグラフから辺を読むこと。上流の側と下流の側のどちらから書いた辺も同じに数えることを含み、`gap` の
-  受け入れテストが持つ
-- 値が null の免除の欄、違反を結果の item にすること、`result.info` のキー、exit code。`gap` の受け入れテストが持つ
+- ドキュメントグラフから辺を読むこと。上流の側と下流の側のどちらから書いた辺も同じに数えることを含み、
+  [gap の受け入れテスト](gap-acceptance-tests.md) が持つ
+- 値が null の免除の欄、違反を結果の item にすること、`result.info` のキー、exit code。
+  [gap の受け入れテスト](gap-acceptance-tests.md) が持つ
 - 不正な対象外の宣言を拒むこと。[設定のモジュールの単体のテスト](../foundation/config-module-unit-tests.md) が持つ
 - 空の値の免除の欄を `check` が違反にしないこと。`check` の受け入れテストが持つ
 
