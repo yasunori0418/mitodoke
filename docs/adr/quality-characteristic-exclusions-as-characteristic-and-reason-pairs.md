@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:32+09:00"
 ---
 # 対象外の品質特性の宣言は、quality_characteristic と reason を持つ組の列で書く
 
