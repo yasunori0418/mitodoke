@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:04:08+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:46:43+09:00"
 ---
 # gap の到達率は、有効で免除されていない item を分母にして test_case まで届く連鎖を数え、分母が 0 なら 1 になり、exit code を変えない
 
