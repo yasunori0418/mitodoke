@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:18:44+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:08+09:00"
 ---
 # missing connection
 
