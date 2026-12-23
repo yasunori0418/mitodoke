@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:47+09:00"
 ---
 # 契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける
 
