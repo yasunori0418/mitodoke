@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:43+09:00"
 ---
 # つながりの欠けの契約名には、欠けを調べる型か品質特性の名前を入れる
 
