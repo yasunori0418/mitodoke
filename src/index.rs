@@ -496,6 +496,7 @@ mod tests {
             propagating_relations: Vec::new(),
             custom: Custom::default(),
             human_id_command: Vec::new(),
+            quality_characteristic_exclusions: Vec::new(),
         }
     }
 

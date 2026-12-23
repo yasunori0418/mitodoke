@@ -107,6 +107,12 @@ stale_after_days:
 # human_id_command:
 #   - command: gh
 #     args: [api, user, --jq, .login]
+
+# Quality characteristics that need no risk. Each entry gives one characteristic and the reason
+# that it is out of scope.
+# quality_characteristic_exclusions:
+#   - quality_characteristic: safety
+#     reason: The product does not control anything that can harm people or property.
 "#;
 
 /// 初期の設定ファイルを書けない。パスは絶対パスである。
@@ -332,6 +338,10 @@ mod tests {
         assert_eq!(
             config.human_id_command[0].args,
             ["api", "user", "--jq", ".login"]
+        );
+        assert_eq!(
+            config.quality_characteristic_exclusions[0].quality_characteristic,
+            "safety"
         );
     }
 }
