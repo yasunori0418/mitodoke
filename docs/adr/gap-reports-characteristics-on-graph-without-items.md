@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:54+09:00"
 ---
 # gap は item が 0 件のグラフでも、対象外に宣言していない品質特性を報告する
 
