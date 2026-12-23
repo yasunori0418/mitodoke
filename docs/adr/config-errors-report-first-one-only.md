@@ -22,6 +22,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:19+09:00"
 ---
 # 設定の誤りは 1 回の実行で最初に見つけた 1 つだけを報告する
 
