@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:17+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:33+09:00"
 ---
 # 設定ファイルの絶対パスはリンクを解決せずに作る
 
