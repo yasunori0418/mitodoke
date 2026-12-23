@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:39:36+09:00"
 ---
 # 設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない
 
