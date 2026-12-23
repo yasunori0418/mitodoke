@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:40:21+09:00"
 ---
 # 読むべき設定ファイルが無いときは、init を除くサブコマンドが exit 2 で終える
 
