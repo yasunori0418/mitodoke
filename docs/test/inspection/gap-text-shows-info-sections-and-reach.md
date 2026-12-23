@@ -9,6 +9,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:40+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-23T23:46:10+09:00"
 ---
 # gap の text 出力は、つながりの欠けのあとに空でない情報の一覧と到達率を、--json と同じ名前と値で出す
 
