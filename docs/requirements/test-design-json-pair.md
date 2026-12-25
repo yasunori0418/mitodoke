@@ -43,4 +43,4 @@ mitodoke は、`test_condition` の置き場所にある `<slug>.test-design.jso
 根拠の決定は次の ADR が持つ。
 
 - [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](../adr/test-design-factors-in-paired-json.md)
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)

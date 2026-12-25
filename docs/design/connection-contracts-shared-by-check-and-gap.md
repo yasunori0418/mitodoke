@@ -123,7 +123,7 @@ verified:
 
 - [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](../adr/cli-split-into-role-modules-combined-by-subcommands.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
 - [risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う](../adr/empty-exempt-and-judgement-values-treated-as-absent.md)
 - [gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない](../adr/gap-reach-ratios-defined-by-chain-follows-and-satisfies.md)
 - [有効な risk を持たない品質特性は、モデルの enum の順に並べる](../adr/quality-characteristics-without-risk-in-enum-order.md)

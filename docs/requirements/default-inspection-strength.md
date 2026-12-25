@@ -185,7 +185,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 
 根拠の決定は次の ADR が持つ。
 
-- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
 - [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)

@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-kept-deprecated-in-proposal-form.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md), [規範は 1 ファイル 1 item のグラフが持ち、item の一覧は生成した index.md だけが持つ](../quality/normative-items-placement-and-authoring.md), GitHub Issue #303
+- 関連: [棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す](rejected-proposals-kept-deprecated-in-proposal-form.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md), [規範は 1 ファイル 1 item のグラフが持ち、item の一覧は生成した index.md だけが持つ](../quality/normative-items-placement-and-authoring.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。棄却した提案の要求・要件・設計は、題と仕様節を提案の形にして deprecated で残す ADR の「決定」節のうち、作らないと決めた機能の決定を書き直した
 
 ## 背景
@@ -39,7 +39,7 @@ verified:
 
 作らないと決めた機能はその `use_case` を `status: deprecated` にし、作らない理由を散文で補う。
 
-`use_case` と `requirement` のつながりの欠けの報告は、[構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md) が決める。
+`use_case` と `requirement` のつながりの欠けの報告は、[構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md) が決める。
 
 ## 根拠
 

@@ -14,7 +14,7 @@ justifies:
 supersedes:
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
-  - "ADR-21e51aa5-fdad-4aad-b52d-23bb22fd2961"
+  - "ADR-5d4e9ad2-5bff-4458-b350-28362cfc63de"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:55:49+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない](stricter-than-okf-constraints-and-inspection-points.md), GitHub Issue #160
+- 関連: [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景

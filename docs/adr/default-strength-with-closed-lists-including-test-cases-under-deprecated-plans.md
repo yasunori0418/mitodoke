@@ -4,7 +4,7 @@ type: adr
 name: "構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる"
 description: "検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は CI での報告とし、つながりの欠けに follows の先の test_plan がすべて deprecated の有効な test_case を加えて 3 つの分類の列挙を閉じ、どの検査も設定で強さを変えられるようにする。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -38,7 +38,15 @@ verified:
 ---
 # 構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 構造の契約を失敗にし、列挙を閉じる → 「`sara check`」の項目に含める `stale_after` の欠けを、値が空の文字列の場合に限る決定に変えて [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
+> - テスト設計の対の JSON の 5 つの検査を失敗にする → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
+> - つながりの欠けを CI で報告し、`follows` の先がすべて deprecated の有効な test_case を含めて列挙を閉じる → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
+> - 見直しの義務を CI で報告し、列挙を閉じる → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
+> - どの検査も設定で強さを変えられ、必須にする job は適用先の製品が決める → [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](default-strength-with-closed-lists-including-test-design-pair.md), [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](sara-check-violations-stop-gap-fresh-and-verify.md), [test_case は covers と follows をそれぞれ 1 本以上持つ](test-case-requires-covers-and-follows.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), [sara check を strict モードで回す](sara-check-strict-mode.md), GitHub Issue #183, GitHub Issue #113, GitHub Issue #72, GitHub Issue #4
 - 起点: issue #183 の grilling（2026-12-09）で確定。構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる ADR を書き直した

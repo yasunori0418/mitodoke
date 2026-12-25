@@ -34,5 +34,5 @@ OKF v0.2 の定義に従っているかの検査に重ねて、次の 5 つの�
 
 根拠の決定は次の ADR が持つ。
 
-- [OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない](../adr/stricter-than-okf-constraints-and-inspection-points.md)
+- [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](../adr/stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
 - [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](../adr/missing-generated-by-counted-as-okf-constraint.md)
