@@ -401,6 +401,7 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 #[test]
 fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
     for name in [
+        "nosuch",
         "malformed_frontmatter",
         "misplaced_id",
         "mismatched_risk_level",
@@ -474,7 +475,11 @@ fn prevalidation_violations_stop_contracts_that_need_the_graph() {
         if *early == "invalid_metadata" {
             replace(dir.path(), SOL, STALE_AFTER, "\"\"");
         } else {
-            copy(dir.path(), RISK);
+            // 片方の risk の辺が欠けたグラフで判定すると、その risk が覆う requirement の偽の指摘が出る。
+            let derives = relation("derives_from", "UC", 2);
+            add(dir.path(), "REQ", 60, &derives);
+            let copied = copy(dir.path(), RISK);
+            replace(dir.path(), &copied, &id("REQ", 3), &id("REQ", 60));
         }
 
         for (strength, code) in [("failure", 1), ("report", 0)] {
@@ -486,6 +491,12 @@ fn prevalidation_violations_stop_contracts_that_need_the_graph() {
             assert!(!found.is_empty(), "{early}");
             assert!(found.iter().all(|i| i.0 == *early), "{found:?}");
             assert_eq!(info(&v)["contracts_not_run"], json!(CONTRACTS[EARLY..]));
+            let text = mitodoke(dir.path(), &["check"]).stdout;
+            let names = CONTRACTS[EARLY..].join(", ");
+            assert!(
+                text.contains(&format!("\ncontracts_not_run: {names}\n")),
+                "{text}"
+            );
         }
     }
 }
@@ -507,6 +518,28 @@ fn relation_findings_target_the_document_that_declares_the_relation() {
     // 逆向きの名前で書いた側の文書になる。
     expected("redundant_relationship", id("UC", 2), UC);
     expected("invalid_id", "REQ-57".to_string(), &added(57));
+}
+
+#[test]
+fn findings_of_one_document_and_contract_are_one_item_in_message_order() {
+    let dir = fixture("check");
+    let missing = [99, 98].map(|n| format!("  - \"{}\"\n", id("REQ", n)));
+    let depends = format!("depends_on:\n{}", missing.concat());
+    add(dir.path(), "REQ", 20, &(depends + &exempt_requirement()));
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    let label = name("REQ", 20);
+    assert_eq!(found(&v), [("broken_reference", label.as_str(), "failed")]);
+    let error = &items(&v)[0]["error"];
+    let additional = error["detail"]["additional"].as_array().unwrap();
+    assert_eq!(additional.len(), 1, "{error}");
+    for (message, to) in [(&error["message"], 98), (&additional[0], 99)] {
+        let message = message.as_str().unwrap();
+        assert!(message.contains(&id("REQ", 20)), "{message}");
+        assert!(message.contains(&id("REQ", to)), "{message}");
+    }
 }
 
 #[test]
@@ -588,8 +621,8 @@ fn index_differences_are_failed_items() {
     let dir = fixture("check");
     fs::remove_file(dir.path().join(ADR_INDEX)).unwrap();
     fs::write(dir.path().join("docs/design/index.md"), "# x\n").unwrap();
-    let leftover = "docs/test/old/index.md";
-    fs::create_dir(dir.path().join("docs/test/old")).unwrap();
+    let leftover = "docs/adr/old/index.md";
+    fs::create_dir(dir.path().join("docs/adr/old")).unwrap();
     fs::write(dir.path().join(leftover), "# old\n").unwrap();
 
     let v = check(dir.path(), 1);
@@ -602,11 +635,11 @@ fn index_differences_are_failed_items() {
         messages,
         [
             (ADR_INDEX, &json!("does not exist")),
+            (leftover, &json!("is not a generated file")),
             (
                 "docs/design/index.md",
                 &json!("differs from the generated content")
             ),
-            (leftover, &json!("is not a generated file")),
         ]
     );
 }
@@ -786,9 +819,15 @@ fn text_output_and_diagnostics_stay_english_under_other_locales() {
         };
         let c = run_in("C");
         let japanese = run_in("ja_JP.UTF-8");
-        // sara-core は循環の ID を並べる順を決めないので、行の集まりで比べる。
+        // sara-core は循環の ID を並べる順を決めないので、循環の行を除いて比べる。
+        let stable = |text: &str| -> Vec<String> {
+            let lines = text.lines().map(str::to_string);
+            lines
+                .filter(|l| !l.contains("CIRCULAR_REFERENCE"))
+                .collect()
+        };
         assert_eq!((c.0, japanese.0), (Some(code), Some(code)), "{args:?}");
-        assert_eq!(japanese.1.lines().count(), c.1.lines().count(), "{args:?}");
+        assert_eq!(stable(&japanese.1), stable(&c.1), "{args:?}");
         assert_eq!(japanese.2, c.2, "{args:?}");
         for text in [c.1 + &c.2, japanese.1 + &japanese.2] {
             let text = ["追加", "要求"].iter().fold(text, |t, n| t.replace(n, ""));
