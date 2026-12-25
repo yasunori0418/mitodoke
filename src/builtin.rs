@@ -85,6 +85,7 @@ pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "inconsistent_test_design_json",
 ];
 pub const CONNECTION_CONTRACTS: &[&str] = &[
     "uncovered_test_condition",

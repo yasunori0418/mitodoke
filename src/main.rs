@@ -32,10 +32,6 @@ mod placement;
 )]
 mod sara;
 mod terminal;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")
-)]
 mod test_design;
 #[cfg(test)]
 mod testutil;

@@ -370,7 +370,7 @@ fn gap_read_config<T>(result: &Result<T, GapError>) -> bool {
 fn check_read_config<T>(result: &Result<T, CheckError>) -> bool {
     match result {
         Err(CheckError::Generate(error)) => generate_read_config(error),
-        Ok(_) | Err(CheckError::Load(_) | CheckError::Index(_)) => true,
+        Ok(_) | Err(CheckError::Load(_) | CheckError::Index(_) | CheckError::TestDesign(_)) => true,
     }
 }
 
@@ -617,13 +617,18 @@ impl From<ViolationError> for Vec<RunError> {
     }
 }
 
-/// check の誤り。入れ子の誤りと同じ誤りにする。
+/// check の誤り。対の JSON の読み取りの失敗は 1 つの誤りにし、ほかは入れ子の誤りと同じ誤りにする。
 impl From<CheckError> for Vec<RunError> {
     fn from(error: CheckError) -> Self {
         match error {
             CheckError::Generate(error) => vec![error.into()],
             CheckError::Load(error) => vec![error.into()],
             CheckError::Index(error) => error.into(),
+            CheckError::TestDesign(error) => vec![RunError {
+                code: code_of_io(error.source.kind()),
+                message: error.to_string(),
+                detail: Vec::new(),
+            }],
         }
     }
 }
@@ -651,6 +656,7 @@ mod tests {
 
     use super::*;
     use crate::sara::{GraphError, SaraKind, Skipped};
+    use crate::test_design::TestDesignReadError;
 
     #[test]
     fn argument_errors_name_the_argument_the_library_names() {
@@ -948,6 +954,11 @@ mod tests {
             source: io::Error::from(io::ErrorKind::PermissionDenied),
         })
         .into();
+        let design: Vec<RunError> = CheckError::from(TestDesignReadError {
+            path: PathBuf::from("/work/docs/test/a/x.test-design.json"),
+            source: io::Error::from(io::ErrorKind::PermissionDenied),
+        })
+        .into();
 
         let codes = |errors: &[RunError]| errors.iter().map(|e| e.code).collect::<Vec<_>>();
         assert_eq!(codes(&config), [CommonCode::NotFound]);
@@ -955,6 +966,9 @@ mod tests {
         assert_eq!(codes(&index), [CommonCode::Permission]);
         let start = "cannot read /work/docs/index.md: ";
         assert!(index[0].message.starts_with(start), "{index:?}");
+        assert_eq!(codes(&design), [CommonCode::Permission]);
+        let start = "cannot read /work/docs/test/a/x.test-design.json: ";
+        assert!(design[0].message.starts_with(start), "{design:?}");
     }
 
     #[test]

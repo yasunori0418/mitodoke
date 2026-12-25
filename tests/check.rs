@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 10 個、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 26] = [
+/// 構造の契約のほかの 11 個、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 27] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -32,6 +32,7 @@ const CONTRACTS: [&str; 26] = [
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "inconsistent_test_design_json",
     "uncovered_test_condition",
     "unmitigated_risk",
     "unthreatened_requirement",
@@ -43,7 +44,7 @@ const CONTRACTS: [&str; 26] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 18;
+const CONNECTION: usize = 19;
 /// item 1 つで判定できる契約。
 const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
@@ -62,6 +63,7 @@ const RISK: &str = "docs/risks/risk.md";
 const TC: &str = "docs/test/general/tc.md";
 const ADR_INDEX: &str = "docs/adr/index.md";
 const STALE_AFTER: &str = "\"2099-01-01T00:00:00+09:00\"";
+const DECISION_TABLE: &str = r#"{"technique":"decision_table","conditions":["a"],"actions":["x"],"rules":[{"when":{"a":"Y"},"then":["x"]}]}"#;
 
 fn id(prefix: &str, n: u32) -> String {
     format!("{prefix}-00000000-0000-4000-8000-{n:012}")
@@ -239,6 +241,8 @@ fn graph_violating_every_later_contract() -> TempDir {
     }
     add_undeprecated_superseded_adr(path);
     add(path, "CASE", 82, &relation("covers", "TC", 7));
+    let unpaired = "docs/test/general/unpaired.test-design.json";
+    fs::write(path.join(unpaired), DECISION_TABLE).unwrap();
     let exempt = exempt_requirement();
     add(
         path,
@@ -475,8 +479,8 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 }
 
 #[test]
-fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
-    for name in ["nosuch", "inconsistent_test_design_json", "unreadable_file"] {
+fn strengths_of_unknown_and_unconfigurable_inspections_are_rejected() {
+    for name in ["nosuch", "unreadable_file"] {
         let dir = fixture("check");
         set_strengths(dir.path(), &[(name, "report")]);
 

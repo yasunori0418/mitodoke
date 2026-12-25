@@ -5,12 +5,13 @@ use std::collections::BTreeMap;
 
 use crate::builtin;
 use crate::config::ConfigFile;
-use crate::contract::{Subject, Violation, connection, frontmatter, item, link};
+use crate::contract::{self, Subject, Violation, connection, frontmatter, item, link};
 use crate::generate::{self, GenerateError};
 use crate::index::{self, IndexError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
 use crate::outturn::{CheckInfo, OUTDATED_FILE, ResultItem, Strength, Target};
 use crate::sara::{self, Finding, SaraKind, Skipped};
+use crate::test_design::{self, TestDesignReadError};
 use crate::time::Timestamp;
 
 /// 設定かモデルを読めないか、比べるファイルを読めない。
@@ -22,6 +23,8 @@ pub enum CheckError {
     Load(#[from] LoadError),
     #[error(transparent)]
     Index(#[from] IndexError),
+    #[error(transparent)]
+    TestDesign(#[from] TestDesignReadError),
 }
 
 /// 違反の item と、働かせなかった契約の記録。
@@ -65,6 +68,8 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
             violations.extend(connection::violations(config, docs, graph));
             let strength = config.strength_of(OUTDATED_FILE);
             found.extend(index::differences(file, config, docs, strength)?);
+            let designs = test_design::read(file, config, docs)?;
+            violations.extend(contract::test_design::violations(docs, &designs));
         }
     }
     found.extend(violations.into_iter().filter_map(|mut violation| {
