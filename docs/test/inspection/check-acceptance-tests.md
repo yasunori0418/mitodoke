@@ -18,11 +18,12 @@ covers:
   - "TC-6e804e8e-bd0f-4bfc-b526-23573005050e"
   - "TC-60c61199-5d73-4bc4-9387-87521c61a288"
   - "TC-a3456052-3173-473f-9f7d-f731d3e820e1"
+  - "TC-b4b40a2a-0405-4aa4-8cb1-0ccbcf479670"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T23:55:19+09:00"
+  at: "2026-12-26T00:06:29+09:00"
 ---
 
 # check の受け入れテスト
@@ -30,12 +31,13 @@ generated:
 ## 確かめること
 
 `tests/check.rs` の受け入れテストは、ビルドしたバイナリを fixture の写しで実行し、`check` を確かめる。次の test_condition の、`check` で
-展開する規則のうち、「`sara check`」の項目の 8 つの契約、`index.md` の差分、つながりの欠けの 8 つの契約で確かめられるものを
-確かめる。
+展開する規則のうち、「`sara check`」の項目の 8 つの契約、frontmatter の 4 つの契約（`malformed_frontmatter`・
+`undeclared_frontmatter_key`・`invalid_okf_key`・`okf_constraint_violation`）、`index.md` の差分、つながりの欠けの 8 つの契約で
+確かめられるものを確かめる。
 
 - [check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする](check-applies-strength-per-inspection.md) の、`check` が既定の強さと設定の強さに従うことと、`gap`・`index --check`・`model --check` が強さの設定に従わないこと
-- [check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](check-fails-each-structural-contract-violation.md) の、「`sara check`」の項目と `index.md` の差分のクラスと、読めない `index.md`
-- [check は、読み飛ばしたファイルか検証の前段の違反があるグラフで item 1 つで判定できる契約だけを働かせ、働かせなかった契約の名前を結果に記録する](check-runs-single-item-contracts-on-partial-graph.md) の、働かせない契約の指摘が出ないことと、その名前の記録
+- [check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](check-fails-each-structural-contract-violation.md) の、「`sara check`」の項目と `index.md` の差分のクラス、frontmatter の 4 つの契約の代表のクラス 1 つずつと、読めない `index.md`
+- [check は、読み飛ばしたファイルか検証の前段の違反があるグラフで item 1 つで判定できる契約だけを働かせ、働かせなかった契約の名前を結果に記録する](check-runs-single-item-contracts-on-partial-graph.md) の、frontmatter の 4 つの契約の指摘が出ること、働かせない契約の指摘が出ないことと、その名前の記録
 - [check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ](check-items-target-document-to-fix-in-contract-order.md)
 - [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](../foundation/config-read-from-working-directory.md)
 - [どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く](../foundation/envelope-shape-by-subcommand-kind.md)
@@ -45,6 +47,7 @@ generated:
 - [どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる](../foundation/subcommand-common-interface.md)
 - [既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る](../foundation/text-output-in-english.md)
 - [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](../foundation/unreadable-input-stops-processing.md) の、読み飛ばしで `check` が強さの設定に依らず失敗することと、「`sara check`」の項目の違反を `check` が item で報告し、報告に下げても `gap` が止まること
+- [時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified\[\].at を違反にする](../foundation/timestamp-accepted-formats.md) の、`generated.at` と `verified` の `at` が現在時刻と同じクラスと、`generated.at` が現在時刻より前と先のクラス
 
 fixture は、どの契約の違反も無いグラフである。各テストは、その写しの item を書き換えるか、item を足して違反を作る。足す item の
 ファイル名の順は、ID の順と逆にする。
@@ -52,19 +55,22 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 | 入力 | 結果 |
 |---|---|
 | 違反の無いグラフ | exit code 0 で item が無く、`dryRun` は真、`changes[]` を出さない。`result.info` は `generated_update_check_skipped` だけを持ち、text 出力は `No findings.` と `generated_update_check_skipped: true` の 2 行になる |
-| 前段の 2 つを除く 15 の契約の違反をすべて持つグラフ | exit code 1 で、15 の契約の item が契約の順に並ぶ。構造の契約は `failed` の item の `error` に `E_MITODOKE_` のコードで、つながりの欠けは `success` の item の `warnings` に `W_MITODOKE_` のコードで出る。`E_PRECONDITION` は出ず、`gap` の情報の一覧と到達率も出ない |
+| 前段の 2 つを除く 19 の契約の違反をすべて持つグラフ | exit code 1 で、19 の契約の item が契約の順に並ぶ。構造の契約は `failed` の item の `error` に `E_MITODOKE_` のコードで、つながりの欠けは `success` の item の `warnings` に `W_MITODOKE_` のコードで出る。`E_PRECONDITION` は出ず、`gap` の情報の一覧と到達率も出ない |
 | つながりの欠けの 8 つのそれぞれに 1 つだけ反するグラフ | exit code 0 で、その契約の `success` の item が 1 つだけ出る |
-| 15 の契約の違反を持つグラフと、前段の 2 つの違反を持つグラフで、契約 1 つだけの強さを既定と逆にした設定 | その契約の item だけの `status` が変わり、`kind` と `label` と並びは変わらない |
-| 17 の契約をすべて報告にした設定 | `check` は exit code 0 で終わり、すべての item が `success` になる。同じ設定で、`gap` は「`sara check`」の項目の違反で exit code 2、つながりの欠けだけのグラフで exit code 1、`index --check` と `model --check` は差分で exit code 1 のままになる |
-| 知らない名前と、`unreadable_file` と、`check` がまだ持たない構造の契約の 10 個の名前の強さを書いた設定 | どれも exit code 2 で `results[]` が空になり、`E_INPUT` の誤りが設定ファイルのパスとその名前を名指す |
-| 15 の契約の違反と ID の重複を持つグラフの、2 つのファイルを読めなくしたもの（必須の `level` の欠け、一覧に無い `status`）。強さは既定と、すべて報告 | どちらの強さでも exit code 1 で、読み飛ばした 2 つのファイルの `failed` の item だけがパスの順に出る。文は `cannot be read: ` で始まり、理由を持つ。`contracts_not_run` は 17 の契約の名前を item の並びの順に持ち、text 出力の行も同じ名前を並べる |
-| 15 の契約の違反を持つグラフに、ID の重複（同じ ID の 2 つの risk が別々の requirement を覆う）か、空の `stale_after` のどちらかを加えたもの。前段の契約の強さは失敗と報告 | 前段の契約の item だけが出て、`contracts_not_run` は、text 出力の行でも、残りの 15 の名前になる。exit code は、失敗なら 1、報告なら 0 になる |
+| 19 の契約の違反を持つグラフと、前段の 2 つの違反を持つグラフで、契約 1 つだけの強さを既定と逆にした設定 | その契約の item だけの `status` が変わり、`kind` と `label` と並びは変わらない |
+| 21 の契約をすべて報告にした設定 | `check` は exit code 0 で終わり、すべての item が `success` になる。同じ設定で、`gap` は「`sara check`」の項目の違反で exit code 2、つながりの欠けだけのグラフで exit code 1、`index --check` と `model --check` は差分で exit code 1 のままになる |
+| 知らない名前と、`unreadable_file` と、`check` がまだ持たない構造の契約の 6 個の名前の強さを書いた設定 | どれも exit code 2 で `results[]` が空になり、`E_INPUT` の誤りが設定ファイルのパスとその名前を名指す |
+| 19 の契約の違反と ID の重複を持つグラフの、2 つのファイルを読めなくしたもの（必須の `level` の欠け、一覧に無い `status`）。強さは既定と、すべて報告 | どちらの強さでも exit code 1 で、読み飛ばした 2 つのファイルの `failed` の item がパスの順に出て、続けて frontmatter の 4 つの契約の item だけが設定の強さで出る。文は `cannot be read: ` で始まり、理由を持つ。`contracts_not_run` は、その 4 つを除く 17 の名前を item の並びの順に持ち、text 出力の行も同じ名前を並べる |
+| 19 の契約の違反を持つグラフに、ID の重複（同じ ID の 2 つの risk が別々の requirement を覆う）か、空の `stale_after` のどちらかを加えたもの。前段の契約の強さと frontmatter の 4 つの契約の強さは、片方だけが失敗と、両方が報告 | 前段の契約と frontmatter の 4 つの契約の item だけが出て、`contracts_not_run` は、text 出力の行でも、残りの 15 の名前になる。exit code は、どちらかが失敗なら 1、両方が報告なら 0 になる |
 | 壊れた参照、不正な relation、両側に書いた辺、書式に合わない ID | 壊れた参照と不正な relation は relation を張る側の文書、両側に書いた辺は逆向きの名前で書いた側の文書、書式に合わない ID はその文書の item が 1 つだけ出る |
 | 無い requirement 2 つを、文の順と逆の順で指す文書 | 1 つの item にまとまり、文が張る側の ID と先の ID を持ち、文の順に `error` と `error.detail.additional` に並ぶ |
 | 3 つの requirement の循環 | 3 つの文書の item が ID の順に 1 つずつ出る |
 | 1 つの契約の違反を 2 つ以上持つグラフ（2 つの接続漏れ、2 つの `index.md` の差分、3 つの品質特性） | 接続漏れは ID の順、`index.md` はパスの順、品質特性はモデルの enum の順に並ぶ |
 | 同じ ID の 2 つの solution の、両方か片方の `stale_after` が空のグラフ | ID の重複と必須の値の欠けが、どちらもファイルごとの item になる。片方だけが空なら、必須の値の欠けはそのファイルだけに出る |
 | `stale_after` が空の solution 1 つ | その文書の item が出て、`label` は文書の name、`info.file` は相対パスになる |
+| 文字列でない `risk_exempt`、宣言の無いキー、現在時刻より先の `generated.at`、空の `generated.by` のどれか 1 つを持つ requirement | その契約の `failed` の item が 1 つだけ出て、決めた文を持つ |
+| 実行を始めた時刻と同じ秒の `generated.at` と `verified` の `at` | exit code 0 で item が無い |
+| 同じ ID の 2 つの requirement の、片方だけが宣言の無いキーを持つグラフ | ID の重複がファイルごとに、宣言の無いキーがそのキーを持つファイルだけに出る |
 | 無い `index.md`、内容の違う `index.md`、生成の対象に無い `index.md` | `failed` の item がパスの順に並び、文が `does not exist`・`differs from the generated content`・`is not a generated file` になる |
 | `index.md` の場所にディレクトリがあり、読めない | exit code 2 で `results[]` が空になり、`E_IO` の診断がそのパスを名指す |
 | コミットした model.yaml が型を持たず、sara.toml が別のディレクトリを走査する fixture で、exit code が 0 と 1 になる実行 | 独自の型の item を読み、その壊れた参照を報告する。どちらの実行も、ファイルを作らず書き換えない |
@@ -77,13 +83,14 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 
 ## 範囲
 
-この test_case が確かめるのは、`check` が今持つ 17 の契約だけである。同じ test_condition の次の水準は確かめていない。
+この test_case が確かめるのは、`check` が今持つ 21 の契約だけである。同じ test_condition の次の水準は確かめていない。
 
-- 構造の契約のうち、frontmatter の形、ID の置き場所、risk の `level` の導出、`supersedes` の先、test_case の `covers` と `follows`、
-  宣言の無い frontmatter のキー、OKF のキーの形と値、OKF に重ねる制約、型と置き場所の一致、テスト設計の対の JSON のクラスと、
-  違反でないと定めた形のクラス。これらの契約の強さの設定も含む
-- 欠けたグラフで、item 1 つで判定できる契約の指摘が出ること
-- ID が重複した文書の、前段の契約のほかの違反と、test_condition の無い対の JSON のファイルを表す item
+- 構造の契約のうち、ID の置き場所、risk の `level` の導出、`supersedes` の先、test_case の `covers` と `follows`、
+  型と置き場所の一致、テスト設計の対の JSON のクラスと、違反でないと定めた形のクラス。これらの契約の強さの設定も含む
+- 欠けたグラフで、ID の置き場所、risk の `level` の導出、型と置き場所の一致の指摘が出ること
+- test_condition の無い対の JSON のファイルを表す item
+- 現在時刻と完全に同じ時刻と、その直後の時刻の境界。バイナリは実際の時計で動くので、同じ秒の時刻だけを確かめる
+- 時刻の書式のクラスのうち、UTC オフセット付きで秒までの形のほか。`stale_after` の時刻の書式も確かめない
 - test_case とテスト資産の 1:1 と、テスト資産の重複のクラス
 - 見直しの義務の強さ、単体の `fresh` が強さの設定に従わないこと、`verify` が「`sara check`」の項目の違反で止まること
 - 1 つの組が失敗と報告の両方の指摘を持つ規則。強さは契約名ごとに 1 つなので、`check` では起きない
@@ -92,7 +99,8 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 - 読み飛ばしの原因のうち、`level` の欠けと一覧に無い `status` のほか
 - 環境変数と ref を名指す診断。`check` はどちらも入力に取らない
 
-つながりの欠けの該当の条件の細部は
+frontmatter の 4 つの契約の違反の種類ごとの判定と、現在時刻との境界は
+[frontmatter の契約のモジュールの単体のテスト](frontmatter-contract-module-unit-tests.md) が、つながりの欠けの該当の条件の細部は
 [つながりの欠けの契約のモジュールの単体のテスト](connection-contract-module-unit-tests.md) が、`index.md` の内容は `index` の受け入れテストが持つ。
 テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
