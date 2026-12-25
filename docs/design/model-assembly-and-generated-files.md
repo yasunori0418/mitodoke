@@ -77,7 +77,7 @@ verified:
 | `TYPES` | 12 型の `TypeDef`。フィールドと relation の名前と品質特性の値は、上の定数があればそれを使う |
 | `RELATIONS` | 11 の `RelationDef`。relation の名前は、上の定数があればそれを使う |
 | `DEFAULT_RISK_MATRIX` | 既定の導出表の 9 行 |
-| `STRUCTURAL_CONTRACTS` | `&[&str]`。強さを設定できる構造の契約の名前。先頭に「`sara check`」の項目の 8 つを置き、ほかを要件の列挙の順に続ける |
+| `STRUCTURAL_CONTRACTS` | `&[&str]`。強さを設定できる構造の契約の名前。先頭に「`sara check`」の項目の 8 つを `duplicate_identifier`・`invalid_metadata`・`broken_reference`・`circular_reference`・`invalid_relationship`・`redundant_relationship`・`orphan_item`・`invalid_id` の順に置き、ほかを要件の列挙の順に続ける |
 | `CONNECTION_CONTRACTS` | `&[&str]`。つながりの欠けの契約の名前。`gap` の節の順に並べる |
 | `inspections` | `impl Iterator<Item = &'static str>`。上の 2 つの列をこの順につないだもの。`check` の item の並びの順になる |
 | `type_def` | 型の名前から `Option<&'static TypeDef>` |

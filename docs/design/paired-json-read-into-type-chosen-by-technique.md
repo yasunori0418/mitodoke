@@ -57,15 +57,18 @@ generated:
 
 どの構造体も、宣言の無いキーと、`guard` のほかのキーの欠けを拒む。値の型は次のとおりにする。
 
-| 型 | 受け付ける値 |
-|---|---|
-| `Name` | 空でない文字列 |
-| `NonEmpty<T>` | 要素が 1 つ以上の列。`constraints` のほかの列に使う |
-| `Strength` | 2 以上の整数。整数の書き方だけを受け付ける |
-| `Answer` | `Y`・`N`・`-` の文字列 |
-| `Kind` | `valid`・`invalid`・`other` の文字列 |
-| `Conditions` | 条件の名前から `Answer` への対応 |
-| `Object<T>` | JSON のオブジェクトだけから読んだ `T` |
+| 型 | 受け付ける値 | 使うキー |
+|---|---|---|
+| `Name` | 空でない文字列 | `name`・`initial`・`from`・`event`・`to`・`effect`・`cause`・`class` と、`conditions`・`actions`・`then`・`states`・`events`・`levels` の要素 |
+| `NonEmpty<T>` | 要素が 1 つ以上の列 | `constraints` のほかの列 |
+| `Strength` | 2 以上の整数。整数の書き方だけを受け付ける | `strength` |
+| `Answer` | `Y`・`N`・`-` の文字列 | `when` の値 |
+| `Kind` | `valid`・`invalid`・`other` の文字列 | `kind` |
+| `Conditions` | 条件の名前から `Answer` への対応。空の対応と空の名前も受け付ける | `when` |
+| `Object<T>` | JSON のオブジェクトだけから読んだ `T` | 全体と、列の要素の構造体 |
+| `f64` | 数値 | `min`・`max` |
+| `bool` | 真偽値 | `valid` |
+| `String` | 文字列。空でもよい | `guard`・`coverage` と、`constraints` の要素 |
 
 ### derive だけでは受け付ける形
 
@@ -104,8 +107,16 @@ serde の derive だけでは、Schema が拒む形か、Schema より厳しく�
 ### 単体のテスト
 
 単体のテストは `src/test_design.rs` に置き、`parse` に JSON の文字列を渡して確かめる。6 つの技法の正しい JSON を読めること、塞いだ形と
-Schema が拒む形が `Shape` になり、`technique` の文字列を返すこと、構文の誤りが `NotJson` になることを見る。`read` は `check` の
-受け入れテストで確かめる。
+Schema が拒む形が `Shape` になり、`technique` の文字列を返すこと、構文の誤りが `NotJson` になることを見る。
+
+`read` の探す範囲も、一時ディレクトリに置いた JSON で同じ単体のテストが確かめる。次の 4 つを見る。
+
+- 区分のディレクトリの外にある test_condition の、隣の JSON を拾う
+- 区分のディレクトリの下の、test_condition の無いサブディレクトリにある JSON を拾わない
+- 無い区分のディレクトリを飛ばす
+- 区分のディレクトリと test_condition のあるディレクトリが同じとき、JSON を 1 度だけ返す
+
+入出力の失敗で exit code 2 になることは、`check` の受け入れテストで確かめる。
 
 ## 出典
 

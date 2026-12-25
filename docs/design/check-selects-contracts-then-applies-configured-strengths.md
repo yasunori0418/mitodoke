@@ -35,7 +35,7 @@ generated:
 
 ### 処理の順
 
-`run` は次の順に進める。2・7・8 番目の誤りでは、item を出さずに exit code 2 で終える。
+`check` の実行は次の順に進め、2 番目からを `run` が持つ。1・2・7・8 番目の誤りでは、item を出さずに exit code 2 で終える。
 
 | 順 | 処理 | 使う関数 |
 |---|---|---|
@@ -78,13 +78,14 @@ sara-core の指摘は、種類ごとに次の対象の違反にする。指摘�
 | 契約名 | 対象 |
 |---|---|
 | `duplicate_identifier` | 重複した ID を持つファイルごと |
-| `invalid_metadata` | 指摘の文書。1 つに絞れなければ、`Finding` のファイル（走査の根からの絶対パス） |
+| `invalid_metadata` | `Finding` のファイルの文書。文書を 1 つに絞れなければ、そのファイル（走査の根からの絶対パス） |
 | `broken_reference`・`invalid_relationship` | relation を張る側の文書 |
 | `redundant_relationship` | 逆向きの名前で書いた側の文書 |
 | `circular_reference` | 循環に入る文書ごと |
 | `orphan_item`・`invalid_id` | 指摘の文書 |
 
 - ID を 2 つ持つ 3 種類の対象は、どれも `Finding` の 1 つ目の ID の文書である
+- `invalid_metadata` の文書は、ID でなくファイルで決める。ID が重複したグラフでも、違反の無いほうのファイルを対象にしない
 - 同じ ID を 2 つ以上のファイルが持つとき、その文書の違反は、どの契約でもファイルの対象に替える。この置き換えは、違反を item に
   する前の 1 か所で行う
 - 読み飛ばしの item は、契約名 `unreadable_file`、読み飛ばしたファイルの対象、`cannot be read: <読み飛ばした理由>` の文で作る
@@ -93,6 +94,9 @@ sara-core の指摘は、種類ごとに次の対象の違反にする。指摘�
 
 読み飛ばしの item を先頭に置き、続く item を、組み込みの定義の `inspections` が返す契約名の順に並べる。同じ契約の中は `key` の順に
 並べる。品質特性の item だけは、つながりの欠けの契約が返した順を保つ。契約の関数を呼ぶ順は、並びに影響しない。
+
+1 つの item の中の指摘は、sara-core の指摘なら文の順に、ほかの契約の指摘なら契約の関数が返した順にする。sara-core の検証は指摘の
+並びを決めないので、`check` が並べ替える。
 
 `inspections` に無い契約名の違反は、プログラムの誤りとして止める。契約を実装するときは、契約名を `STRUCTURAL_CONTRACTS` の、要件の
 列挙の順に当たる位置に入れる。

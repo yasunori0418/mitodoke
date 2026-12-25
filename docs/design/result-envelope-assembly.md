@@ -66,8 +66,9 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 | 報告の指摘だけを持つ | `success` | `warnings` に `W_MITODOKE_<契約名>` |
 | 成り立った | item にしない | なし |
 
-- 文書 1 つに結びにくい `check` の指摘は、ファイルを表す item か、別に決めた文書の item にする。対象は
-  [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ
+- 文書 1 つに結びにくい `check` の指摘は、ファイルを表す item か、別に決めた文書の item にする。sara-core の指摘と
+  ID が重複した文書の対象は [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が、`supersedes` の先と対の JSON の
+  違反の対象は [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が持つ
 - 単体の `gap` と `fresh` では、該当した組はすべて失敗で、該当した組があれば exit 1 で終える
 - `check` は強さの設定に従う。報告の指摘だけなら exit 0 で、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、

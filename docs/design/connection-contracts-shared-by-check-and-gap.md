@@ -117,7 +117,7 @@ verified:
 
 `violations` と `summary` は、辺を ID の組の列にしてから非公開の関数に渡すだけにする。単体のテストは
 `src/contract/connection.rs` に置き、手で組み立てた `LoadedDoc` と辺の列を非公開の関数に渡して、モデルを install せずに確かめる。
-`into_item` と `file_of` は `gap` の受け入れテストで確かめる。
+`into_item` と `file_of` は `gap` の受け入れテストで確かめる。`into_item` の `File` の分は `check` の受け入れテストで確かめる。
 
 ## 出典
 

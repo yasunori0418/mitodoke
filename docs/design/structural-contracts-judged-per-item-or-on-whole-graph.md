@@ -56,7 +56,8 @@ generated:
 ### 契約の関数
 
 - 入力が同じ契約を 1 つのファイルにまとめる。契約 1 つを非公開の関数 1 つで持ち、ファイルごとに公開の `violations` を 1 つ置く。
-  `violations` は契約ごとに、渡された文書の順で違反を返す。item の並びは呼ぶ側が決める
+  `violations` は契約ごとに、渡された文書の順で違反を返す。同じ文書の同じ契約の違反は、契約の節に順の定めが無ければ、指摘の文の表の
+  行の順に、同じ行の中はキーと要素を書かれた順に並べる。item の並びは呼ぶ側が決める
 - `outdated_file` は契約のモジュールに置かない。`index` のモジュールの `differences` が、`index --check` と同じ item を返す
 - 型とフィールドと relation の定義は、`ModelSchema` を引数で受ける。契約の関数は、モデルの install に依らない
 - 違反 1 か所を `Violation` 1 つにする。同じ文書の同じ契約の違反は、outturn のモジュールが 1 つの item にまとめる
@@ -107,7 +108,7 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
 
 | 違反 | 指摘の文 |
 |---|---|
-| フル ID を、書いてよい値の外に書いた | `has the full ID <ID> outside id and the relations` |
+| フル ID を、書いてよい値の外に書いた | `has the full ID <ID> outside id, the relations and the item_ref fields` |
 | 8 文字の省略形を書いた | `has the short ID <ID>` |
 
 拾う形と書いてよい値は [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md) が定める。判定は次の順に行う。
@@ -204,6 +205,8 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
 
 単体のテストは、契約のファイルごとに置く。`src/testutil.rs` の `loaded` で作った文書と、`model_schema_from` で作った型の定義を
 渡して、モデルを install せずに確かめる。`src/contract/link.rs` は、辺を ID の組の列で受ける非公開の関数で確かめる。
+組の向きは `DocGraph::links` が揃えるので、反対の側に書いた `superseded_by`・`is_covered_by`・`is_followed_by` を数えることは、`check` の
+受け入れテストで確かめる。
 `src/contract/test_design.rs` は、手で組み立てた `DesignFile` の列で確かめる。
 
 ## 出典
