@@ -30,7 +30,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-26T01:23:16+09:00"
+  at: "2026-12-26T01:28:02+09:00"
 ---
 
 # check の受け入れテスト
@@ -56,7 +56,7 @@ generated:
 - [既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る](../foundation/text-output-in-english.md)
 - [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](../foundation/unreadable-input-stops-processing.md) の、読み飛ばしで `check` が強さの設定に依らず失敗することと、「`sara check`」の項目の違反を `check` が item で報告し、報告に下げても `gap` が止まること
 - [時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified\[\].at を違反にする](../foundation/timestamp-accepted-formats.md) の、`generated.at` と `verified` の `at` が現在時刻と同じクラスと、`generated.at` が現在時刻より前と先のクラス
-- [組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く](../config-model/contract-scope-for-custom-types.md)
+- [組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く](../config-model/contract-scope-for-custom-types.md) の、範囲の節に挙げる水準のほか
 - [check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる](structural-contracts-apply-to-deprecated-items.md) の、`index.md` の差分を除く構造の契約 18 個の代表の違反
 - [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](../config-model/section-values-follow-test-categories.md) の、`check` で読む規則と、`gap` が読み飛ばしで止まること
 - [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](inspection-time-scales-linearly-with-graph.md) の、人が見る所要時間の記録
@@ -93,7 +93,7 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 | 対の JSON の場所にディレクトリがあり、読めない。それに、読み飛ばすファイルを 1 つ加えたもの | exit code 2 で `results[]` が空になり、`E_IO` の診断がそのパスを名指す。読み飛ばしがあれば対の JSON を読まず、読み飛ばしの item だけを出して exit code 1 で終わる |
 | 置き場所を設定に持たない独自の型 2 つの item を、どの置き場所でもないディレクトリに置いたグラフ。UUIDv7 の ID を持つ item と、連番の ID を持ち、`item_ref` とそのリストのフィールドにフル ID を書き、本文に連番の ID を書いた item | exit code 0 で item が無い |
 | 上のグラフの、UUIDv7 の ID を持つ item の本文に自身のフル ID と省略形を書き、連番の ID を持つ item を requirement の置き場所の下に移したもの | 前の item に `misplaced_id` が出て、文がフル ID、省略形の順に並ぶ。後の item に `misplaced_item` が出る |
-| 組み込みの名前を条件に持たない 8 つの契約（`orphan_item`・`malformed_frontmatter`・`misplaced_id`・`outdated_file`・`undeclared_frontmatter_key`・`invalid_okf_key`・`okf_constraint_violation`・`misplaced_item`）に、独自の型の item か、その置き場所の `index.md` が 1 つずつ反するグラフ | 8 つの契約の `failed` の item が契約の順に 1 つずつ出る |
+| 組み込みの名前を条件に持たない契約のうちの 8 つ（`orphan_item`・`malformed_frontmatter`・`misplaced_id`・`outdated_file`・`undeclared_frontmatter_key`・`invalid_okf_key`・`okf_constraint_violation`・`misplaced_item`）に、独自の型の item か、その置き場所の `index.md` が 1 つずつ反するグラフ | 8 つの契約の `failed` の item が契約の順に 1 つずつ出る |
 | `likelihood`・`impact`・`level`・`technique` と同じ名前のフィールドと、`supersedes` を持つ独自の型の item。`level` は導出表と合わず、`technique` に対の JSON が無く、`supersedes` の先は `deprecated` でなく、`covers` があって `follows` が無い | exit code 0 で item が無い |
 | 前段の 2 つを除く構造の契約の違反と、対の JSON の無い `technique` を持つグラフと、前段の 2 つの違反を持つグラフの、違反のある文書をすべて `deprecated` にしたもの | 構造の契約の `failed` の item が、`deprecated` にする前と同じになる |
 | 区分の一覧に無い `section` を持つ risk。その値を区分の一覧に加えたもの | 前は、risk のファイルの `unreadable_file` の `failed` の item だけが出て exit code 1 になり、文がその値を名指す。同じグラフで `gap` は exit code 2 になる。後は exit code 0 で item が無い |
@@ -103,7 +103,7 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 | `covers` の無い test_case、宣言の無いキー、日付でない `stale_after`、文字列の `verified`、数値の `generated` を 1 つずつ持つグラフ | 順に `test_case_without_covers_or_follows`・`undeclared_frontmatter_key`・`invalid_okf_key`・`okf_constraint_violation`・`malformed_frontmatter` の item が 1 つだけ出る |
 | 逆向きの `is_mitigated_by` だけを持つ risk、逆向きの `is_covered_by` だけを持つ test_condition、`covers` と `follows` の両方を反対の側にだけ書いた test_case を持つグラフ | 3 つの `orphan_item` だけが出る。辺の契約とつながりの欠けの違反にはならない |
 | 相互に `references` を張る 2 つの ADR | 2 つの `circular_reference` だけが出る |
-| 走査の範囲に置いた、frontmatter の無い文書と、本文にだけ `type:` を書いた文書。宣言の無いキーと省略形の ID を本文に持つ | exit code 0 で item が無い |
+| 走査の範囲に置いた、frontmatter の無い文書と、本文にだけ `type:` を書いた文書 2 つ（地の文に書いたものと、H1 の後ろの `---` の間に書いたもの）。後の 2 つは、宣言の無いキーと省略形の ID も本文に持つ | exit code 0 で item が無い |
 | 上のグラフに `.git` を置いてリポジトリの形にし、宣言の無いキーを持つ item を `.gitignore` に一致させたもの | その item の `undeclared_frontmatter_key` だけが出る |
 | fixture に加える item を 10 件と 1000 件にしたグラフ。requirement と、それを覆い軽減される risk を半分ずつ加える | exit code 0 で item が無い。それぞれの所要時間を標準エラーに書き、合否に使わない |
 | 実行を始めた時刻と同じ秒の `generated.at` と `verified` の `at` | exit code 0 で item が無い |
@@ -126,6 +126,9 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 - 現在時刻と完全に同じ時刻と、その直後の時刻の境界。バイナリは実際の時計で動くので、同じ秒の時刻だけを確かめる
 - 時刻の書式のクラスのうち、UTC オフセット付きで秒までの形と、`stale_after` の受け付けない書式の代表 1 つのほか
 - test_case とテスト資産の 1:1 と、テスト資産の重複のクラス
+- 区切りが `-` でない UUID の ID の形の独自の型と、置き場所を設定に持たない独自の型の item を `docs/test/` の下に置いたもの。
+  どちらも [item 単体の契約のモジュールの単体のテスト](item-contract-module-unit-tests.md) が持つ
+- 独自の型の item が反する「`sara check`」の契約のうち、`orphan_item` と `broken_reference` のほか
 - git と設定のコマンドを呼ぶ回数と、`fresh --base` の所要時間。基準のリビジョンを受けない `check` は、どちらのコマンドも呼ばない
 - `.gitignore` に一致する item を git が追跡していること。テストは git を実行しない
 - 見直しの義務の強さ、単体の `fresh` が強さの設定に従わないこと、`verify` が「`sara check`」の項目の違反で止まること
