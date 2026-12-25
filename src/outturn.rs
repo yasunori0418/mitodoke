@@ -405,7 +405,7 @@ pub fn gap_report(run: &Run, items: Vec<ResultItem>, info: &GapInfo) -> Report {
 /// `check` の、item にしない情報。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckInfo {
-    /// ほかの item を読めないので働かせなかった契約の名前。空ならすべて働かせた。
+    /// 読み飛ばしか検証の前段の違反があるので働かせなかった契約の名前。空ならすべて働かせた。
     pub contracts_not_run: Vec<&'static str>,
 }
 

@@ -148,23 +148,25 @@ fn documents_of<'a>(
     docs: &'a [LoadedDoc],
     by_id: &ById<'a>,
 ) -> Vec<&'a LoadedDoc> {
-    let ids = match finding.kind {
+    let of_ids = |ids: &[String]| {
+        let docs = ids.iter().filter_map(|id| by_id.get(id.as_str()));
+        docs.flatten().copied().collect()
+    };
+    match finding.kind {
+        // ID を持たない指摘は、文書を 1 つに絞れていない。
+        SaraKind::InvalidMetadata if finding.ids.is_empty() => Vec::new(),
         SaraKind::InvalidMetadata => {
             let path_of = |doc: &LoadedDoc| doc.doc.root.join(&doc.doc.path);
             let same = |doc: &&LoadedDoc| finding.file.as_ref() == Some(&path_of(doc));
-            // ID を持たない指摘は、文書を 1 つに絞れていない。
-            let named = !finding.ids.is_empty();
-            return docs.iter().filter(|doc| named && same(doc)).collect();
+            docs.iter().filter(same).collect()
         }
-        SaraKind::DuplicateIdentifier | SaraKind::CircularReference => finding.ids.as_slice(),
+        SaraKind::DuplicateIdentifier | SaraKind::CircularReference => of_ids(&finding.ids),
         SaraKind::BrokenReference
         | SaraKind::InvalidRelationship
         | SaraKind::RedundantRelationship
         | SaraKind::OrphanItem
-        | SaraKind::InvalidId => finding.ids.get(..1).unwrap_or_default(),
-    };
-    let docs = ids.iter().filter_map(|id| by_id.get(id.as_str()));
-    docs.flatten().copied().collect()
+        | SaraKind::InvalidId => of_ids(finding.ids.get(..1).unwrap_or_default()),
+    }
 }
 
 fn order_of(contract: &str) -> usize {
