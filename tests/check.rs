@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 8 つ、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 24] = [
+/// 構造の契約のほかの 10 個、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 26] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -25,7 +25,9 @@ const CONTRACTS: [&str; 24] = [
     "malformed_frontmatter",
     "misplaced_id",
     "mismatched_risk_level",
+    "supersedes_non_deprecated_adr",
     "outdated_file",
+    "test_case_without_covers_or_follows",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
@@ -41,7 +43,7 @@ const CONTRACTS: [&str; 24] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 16;
+const CONNECTION: usize = 18;
 /// item 1 つで判定できる契約。
 const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
@@ -89,6 +91,7 @@ fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
         "CASE" => ("test/general", "test_case", "resource: \"tests/y.rs\"\n"),
         "TP" => ("test-plan", "test_plan", ""),
         "QA" => ("quality", "quality", ""),
+        "ADR" => ("adr", "adr", ""),
         "SPEC" => ("specs", "spec", ""),
         _ => panic!("{prefix}"),
     };
@@ -234,6 +237,8 @@ fn graph_violating_every_later_contract() -> TempDir {
     for (n, contract) in (70..).zip(SINGLE_ITEM) {
         break_single_item(path, contract, n);
     }
+    add_undeprecated_superseded_adr(path);
+    add(path, "CASE", 82, &relation("covers", "TC", 7));
     let exempt = exempt_requirement();
     add(
         path,
@@ -252,6 +257,14 @@ fn graph_violating_every_later_contract() -> TempDir {
     index(path);
     fs::remove_file(path.join(ADR_INDEX)).unwrap();
     dir
+}
+
+/// 番号 81 の ADR が置き換えた番号 80 の ADR を、deprecated にせずに加える。relation は古い ADR の側に書く。
+fn add_undeprecated_superseded_adr(dir: &Path) {
+    let justifies = relation("justifies", "REQ", 3);
+    let superseded = relation("superseded_by", "ADR", 81);
+    add(dir, "ADR", 80, &(superseded + &justifies));
+    add(dir, "ADR", 81, &justifies);
 }
 
 /// 3 つの requirement の循環を加える。
@@ -462,13 +475,7 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 
 #[test]
 fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
-    for name in [
-        "nosuch",
-        "supersedes_non_deprecated_adr",
-        "test_case_without_covers_or_follows",
-        "inconsistent_test_design_json",
-        "unreadable_file",
-    ] {
+    for name in ["nosuch", "inconsistent_test_design_json", "unreadable_file"] {
         let dir = fixture("check");
         set_strengths(dir.path(), &[(name, "report")]);
 

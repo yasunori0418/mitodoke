@@ -4,7 +4,6 @@
 pub mod connection;
 pub mod frontmatter;
 pub mod item;
-#[expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")]
 pub mod link;
 
 use std::path::PathBuf;

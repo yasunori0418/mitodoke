@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::builtin;
 use crate::config::ConfigFile;
-use crate::contract::{Subject, Violation, connection, frontmatter, item};
+use crate::contract::{Subject, Violation, connection, frontmatter, item, link};
 use crate::generate::{self, GenerateError};
 use crate::index::{self, IndexError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
@@ -61,6 +61,7 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
     if loaded.skipped.is_empty() {
         violations.extend(sara_violations(&loaded.findings, file, docs, &by_id));
         if let Some(graph) = &loaded.graph {
+            violations.extend(link::violations(docs, graph));
             violations.extend(connection::violations(config, docs, graph));
             let strength = config.strength_of(OUTDATED_FILE);
             found.extend(index::differences(file, config, docs, strength)?);
