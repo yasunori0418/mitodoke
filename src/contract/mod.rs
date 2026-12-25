@@ -55,7 +55,7 @@ impl Violation<'_> {
 
 /// 文書ごとの指摘の文を、契約の違反にして文書の順に返す。frontmatter を読めなかった文書は、
 /// 読み飛ばしとして報告されるので調べない。
-fn document_violations<'a>(
+fn readable_document_violations<'a>(
     contract: &'static str,
     docs: &'a [LoadedDoc],
     messages: impl Fn(&'a LoadedDoc, &'a Frontmatter) -> Vec<String>,

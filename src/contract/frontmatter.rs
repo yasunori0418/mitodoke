@@ -3,7 +3,7 @@
 
 use serde_yaml::{Mapping, Value};
 
-use super::{Violation, document_violations};
+use super::{Violation, readable_document_violations};
 use crate::builtin::{OKF_KEYS, SARA_KEYS, STALE_AFTER};
 use crate::frontmatter::{self, Frontmatter};
 use crate::load::LoadedDoc;
@@ -66,7 +66,7 @@ fn provenance(fm: &Frontmatter) -> Vec<(String, &Mapping)> {
 }
 
 fn malformed_frontmatter<'a>(model: &ModelSchema, docs: &'a [LoadedDoc]) -> Vec<Violation<'a>> {
-    document_violations("malformed_frontmatter", docs, |doc, fm| {
+    readable_document_violations("malformed_frontmatter", docs, |doc, fm| {
         let mut messages = Vec::new();
         if given(fm.generated.as_ref()).is_some_and(|v| !v.is_mapping()) {
             messages.push("has a generated that is not a mapping".to_string());
@@ -125,7 +125,7 @@ fn undeclared_frontmatter_key<'a>(
     model: &ModelSchema,
     docs: &'a [LoadedDoc],
 ) -> Vec<Violation<'a>> {
-    document_violations("undeclared_frontmatter_key", docs, |doc, fm| {
+    readable_document_violations("undeclared_frontmatter_key", docs, |doc, fm| {
         let item_type = type_of(model, doc);
         let declared = |key: &str| {
             SARA_KEYS.contains(&key)
@@ -133,9 +133,10 @@ fn undeclared_frontmatter_key<'a>(
                 || item_type.fields.iter().any(|f| f.name == key)
                 || item_type.accepted_relations.contains(key)
         };
-        let keys = fm.entries.iter().map(|(key, _)| key);
-        keys.filter(|key| !declared(key))
-            .map(|key| format!("has the undeclared key {key}"))
+        let entries = fm.entries.iter().filter(|(_, value)| !value.is_null());
+        entries
+            .filter(|(key, _)| !declared(key))
+            .map(|(key, _)| format!("has the undeclared key {key}"))
             .collect()
     })
 }
@@ -145,7 +146,7 @@ fn invalid_okf_key<'a>(
     now: &Timestamp,
     docs: &'a [LoadedDoc],
 ) -> Vec<Violation<'a>> {
-    document_violations("invalid_okf_key", docs, |doc, fm| {
+    readable_document_violations("invalid_okf_key", docs, |doc, fm| {
         let (mut unread, mut later) = (Vec::new(), Vec::new());
         for (place, record) in provenance(fm) {
             match record.get("at").and_then(Value::as_str).map(time::parse) {
@@ -162,13 +163,13 @@ fn invalid_okf_key<'a>(
                 messages.push(format!("has an empty {place}.by"));
             }
         }
-        messages.extend(stale_after(type_of(model, doc), fm));
-        messages.extend(sources(fm));
+        messages.extend(invalid_stale_after(type_of(model, doc), fm));
+        messages.extend(invalid_sources(fm));
         messages
     })
 }
 
-fn stale_after(item_type: &ModelType, fm: &Frontmatter) -> Option<String> {
+fn invalid_stale_after(item_type: &ModelType, fm: &Frontmatter) -> Option<String> {
     let value = given(fm.stale_after.as_ref())?;
     let Some(text) = value.as_str() else {
         return Some("has a stale_after that is not a string".to_string());
@@ -182,7 +183,7 @@ fn stale_after(item_type: &ModelType, fm: &Frontmatter) -> Option<String> {
     Some(format!("has a stale_after that is {reason}"))
 }
 
-fn sources(fm: &Frontmatter) -> Vec<String> {
+fn invalid_sources(fm: &Frontmatter) -> Vec<String> {
     let Some(sources) = given(fm.sources.as_ref()) else {
         return Vec::new();
     };
@@ -233,7 +234,7 @@ fn source_times(source: &Mapping) -> Vec<(String, &Value)> {
 }
 
 fn okf_constraint_violation(docs: &[LoadedDoc]) -> Vec<Violation<'_>> {
-    document_violations("okf_constraint_violation", docs, |_, fm| {
+    readable_document_violations("okf_constraint_violation", docs, |_, fm| {
         let missing = |place: &str, record: &Value| {
             let keys = ["by", "at"].into_iter();
             keys.filter(|key| record.is_mapping() && given(record.get(key)).is_none())
@@ -327,11 +328,11 @@ mod tests {
     fn allowed_forms_are_not_violations() {
         let model = model();
         for (type_id, lines) in [
-            ("requirement", ""),
-            // null は、任意のキーなら無いのと同じになる。
+            ("requirement", "description: d"),
+            // null は、必須でないキーなら、宣言の無いキーでも無いのと同じになる。
             (
                 "requirement",
-                "verified: ~\nsources: ~\nstale_after: ~\nrisk_exempt: ~\nderives_from: ~",
+                "verified: ~\nsources: ~\nstale_after: ~\nrisk_exempt: ~\nderives_from: ~\nfoo: ~",
             ),
             ("requirement", "verified: []\nsources: []\nderives_from: []"),
             // 宣言した relation と、張り先に宣言された relation の逆向きの名前。文字列 1 つでも列でもよい。
@@ -343,10 +344,10 @@ mod tests {
                 "ubiquitous_term",
                 "avoid: [a]\nstale_after: \"2026-12-01T00:00:00.5+09:00\"",
             ),
-            // 現在時刻と同じ時刻、generated.at より前の時刻、小数の秒、定義に無いキー。
+            // 現在時刻と同じ時刻、generated.at より前の時刻、小数の秒、定義に無いキー、generated.by だけが拒む文字。
             (
                 "requirement",
-                "verified:\n  - {by: b, at: \"2026-12-10T09:00:00+09:00\", note: 1}\n  - {by: b, at: \"2026-11-01T00:00:00.25Z\"}",
+                "verified:\n  - {by: 'b\"\\', at: \"2026-12-10T09:00:00+09:00\", note: 1}\n  - {by: b, at: \"2026-11-01T00:00:00.25Z\"}",
             ),
             (
                 "requirement",
@@ -466,7 +467,7 @@ mod tests {
         assert_each_added(
             "undeclared_frontmatter_key",
             &[
-                ("requirement", "foo: ~", "has the undeclared key foo"),
+                ("requirement", "foo: x", "has the undeclared key foo"),
                 ("requirement", "7: x", "has the undeclared key 7"),
                 // ほかの型だけで宣言されたフィールドと relation。
                 (
