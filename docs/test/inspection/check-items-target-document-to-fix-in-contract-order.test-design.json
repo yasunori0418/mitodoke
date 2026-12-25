@@ -54,7 +54,11 @@
           "valid": true
         },
         {
-          "name": "sara check の項目、構造の契約のほかの項目、つながりの欠けの違反",
+          "name": "検証の前段の 2 つの契約と、item 1 つで判定できる契約の違反",
+          "valid": true
+        },
+        {
+          "name": "sara check の項目の後段の契約、構造の契約のほかの項目、つながりの欠けの違反",
           "valid": true
         },
         {

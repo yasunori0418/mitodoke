@@ -25,7 +25,7 @@ verified:
 [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../../requirements/json-outturn-envelope.md)
 と [check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md) は、文書を表す
 item の `label` を文書の `name` にし、読み飛ばされたファイル、書いたファイル、ID が重複したファイル、同じ slug の
-test_condition の無い対の JSON のファイルのような、文書の ID を持たない item の
+test_condition の無い対の JSON のファイル、必須のフィールドの空の値の指摘で文書を 1 つに絞れないファイルのような、文書の ID を持たない item の
 `key` と `label` を、設定ファイルのあるディレクトリからの相対パスにすることを定める。
 後者はさらに、文書を表す item に、どのサブコマンドでも、文書のファイルの、設定ファイルのあるディレクトリからの
 相対パスを添えることと、有効な risk を持たない品質特性を表す item の `key` と `label` を品質特性の値にすることを
