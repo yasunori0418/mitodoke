@@ -655,6 +655,87 @@ fn documents_with_the_same_id_are_reported_per_file() {
 }
 
 #[test]
+fn each_single_item_contract_fails_on_its_own_violation() {
+    let status = "status: stable\n";
+    let at = "\"2026-12-01T00:00:00+09:00\"";
+    for (contract, from, to, message) in [
+        (
+            "malformed_frontmatter",
+            status,
+            "status: stable\nrisk_exempt: 5\n",
+            "has a risk_exempt that is not a string",
+        ),
+        (
+            "undeclared_frontmatter_key",
+            status,
+            "status: stable\nfoo: x\n",
+            "has the undeclared key foo",
+        ),
+        (
+            "invalid_okf_key",
+            at,
+            "\"2999-01-01T00:00:00Z\"",
+            "has a generated.at later than the current time",
+        ),
+        (
+            "okf_constraint_violation",
+            "\"human:a\"",
+            "\"\"",
+            "has a generated.by that is empty",
+        ),
+    ] {
+        let dir = fixture("check");
+        replace(dir.path(), REQ, from, to);
+
+        let v = check(dir.path(), 1);
+
+        assert_eq!(found(&v), [(contract, "要件", "failed")]);
+        assert_eq!(items(&v)[0]["error"]["message"], message);
+        assert_eq!(items(&v)[0]["info"]["file"], REQ);
+    }
+}
+
+#[test]
+fn time_in_the_second_of_the_run_is_not_later_than_now() {
+    let dir = fixture("check");
+    let mut written = "2026-12-01T00:00:00+09:00".to_string();
+    // 書いた時刻と同じ秒に始まった実行になるまで繰り返す。
+    for _ in 0..20 {
+        let v = check(dir.path(), 0);
+        assert_eq!(found(&v), []);
+        let started = v["startedAt"].as_str().unwrap();
+        if started == written {
+            return;
+        }
+        let verified = format!("verified:\n  - {{by: \"human:a\", at: \"{started}\"}}\n");
+        let original = fixture("check");
+        fs::copy(original.path().join(REQ), dir.path().join(REQ)).unwrap();
+        add_lines(dir.path(), REQ, &verified);
+        replace(dir.path(), REQ, "2026-12-01T00:00:00+09:00", started);
+        written = started.to_string();
+    }
+    panic!("書いた時刻と同じ秒に始まった実行が無い");
+}
+
+#[test]
+fn single_item_violation_of_a_duplicated_id_is_reported_on_the_file() {
+    let dir = fixture("check");
+    let copied = copy(dir.path(), REQ);
+    add_lines(dir.path(), &copied, "foo: x\n");
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(
+        found(&v),
+        [
+            ("duplicate_identifier", copied.as_str(), "failed"),
+            ("duplicate_identifier", REQ, "failed"),
+            ("undeclared_frontmatter_key", &copied, "failed"),
+        ]
+    );
+}
+
+#[test]
 fn empty_required_value_is_reported_on_the_document() {
     let dir = fixture("check");
     replace(dir.path(), SOL, STALE_AFTER, "\"\"");
