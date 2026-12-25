@@ -50,7 +50,7 @@ mitodoke は、`.gitignore` で item を外す規則を足さない。
 ### frontmatter を読む層
 
 frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF のキー（`generated`・`verified`・
-`stale_after`・`sources`）と宣言の無いキーを、型を問わずに読む。これらは sara-core が返す item に入らない
+`stale_after`・`sources`）と宣言の無いキーを含むすべてのキーの値と、区切りの間の文字列を、型を問わずに読む。これらは sara-core が返す item に入らない
 ので、この層の結果を合わせて、構造の契約の検査に渡す。
 
 この層が読むのは、sara-core が item として返したファイルと、sara-core が読み飛ばしたファイルだけである。
@@ -66,10 +66,15 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 | 起きたこと | `check` | ドキュメントグラフを読み込むほかのサブコマンド |
 |---|---|---|
 | ファイルを読み飛ばした | 読み飛ばしたファイルを、専用のコードを付けた `failed` の item で表し、exit 1 で終える | `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` は、処理を始めずに入力の誤りとして exit 2 で終える。`new` と `verify` は書き込みを拒む。`index` は `--check` でも止まる。誤りは読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、すべてを並べる |
+| 「`sara check`」の項目に違反した | 違反を、構造の契約の違反として、強さの設定に従って item で報告する | `gap`・`fresh`・`verify` は、処理を始めずに入力の誤りとして exit 2 で終える。違反 1 つを `E_INPUT` の誤り 1 つにし、すべてを並べる。`new`・`index`・`matrix`・`export` は、この違反では止めない |
 | モデルを読めない、またはモデルの install が失敗した | exit 2 で終える | exit 2 で終える |
 
 - 読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも入れない。読み飛ばしにも契約名を
   1 つ割り当て、その item の `kind` とコードをこの契約名から導く
+- 「`sara check`」の項目の違反は、`check` では検査の結果で、`gap`・`fresh`・`verify` では読み込みの前提である。この 3 つは、強さの設定に
+  依らず、`status` が `deprecated` の item の違反でも止まる
+- 読み飛ばしか、検証の前段の違反（ID の重複と、必須のフィールドの空の値）があるグラフで、`check` がどの契約を働かせるかは
+  [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ
 - モデルを読めないときは、組み込みの型へ戻らない
 - `init` と `model` はドキュメントグラフを読まないので、この扱いの対象にしない
 - install するモデルは、組み込みの定義と設定から組み立てたものにし、コミットした model.yaml は読まない。組み立てた
@@ -99,6 +104,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
+- [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
