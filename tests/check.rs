@@ -1019,41 +1019,41 @@ fn custom_types_follow_their_id_format_item_ref_fields_and_location() {
     );
 }
 
-/// 独自の型の宣言のうち、フィールドの列と、張れる relation の先頭の行。
-const SPEC_FIELDS: &str = "      fields: []\n";
-const SPEC_TARGET: &str = "        - {relation: derives_from, targets: [use_case]}\n";
-
 #[test]
 fn contracts_without_builtin_names_apply_to_custom_types() {
     let dir = fixture("check");
     let path = dir.path();
     let parent = relation("derives_from", "UC", 2);
-    let mut expected = Vec::new();
-    for (n, contract, lines) in [
-        (20, "malformed_frontmatter", "covers: 5\n"),
-        (21, "misplaced_id", &format!("# {}\n", short("SPEC"))),
-        (22, "undeclared_frontmatter_key", "risk_exempt: x\n"),
-        (23, "invalid_okf_key", "stale_after: x\n"),
-        (24, "okf_constraint_violation", "verified: {}\n"),
-        (25, "misplaced_item", ""),
+    for (n, lines) in [
+        (20, "covers: 5\n"),
+        (21, &format!("# {}\n", short("SPEC"))),
+        (22, "risk_exempt: x\n"),
+        (23, "stale_after: x\n"),
+        (24, "verified: {}\n"),
     ] {
-        let item = add(path, "SPEC", n, &(lines.to_string() + &parent));
-        if contract == "misplaced_item" {
-            move_to_sub(path, &item);
-        }
-        expected.push((contract, name("SPEC", n)));
+        add(path, "SPEC", n, &(lines.to_string() + &parent));
     }
+    let misplaced = add(path, "SPEC", 25, &parent);
+    move_to_sub(path, &misplaced);
     add(path, "SPEC", 26, "");
-    expected.insert(0, ("orphan_item", name("SPEC", 26)));
     index(path);
     let spec_index = "docs/specs/index.md";
     fs::remove_file(path.join(spec_index)).unwrap();
-    expected.insert(3, ("outdated_file", spec_index.to_string()));
 
     let v = check(path, 1);
 
-    let expected = expected.iter().map(|(c, l)| (*c, l.as_str(), "failed"));
-    assert_eq!(found(&v), expected.collect::<Vec<_>>());
+    let labels = [20, 21, 22, 23, 24, 25, 26].map(|n| name("SPEC", n));
+    let expected = [
+        ("orphan_item", labels[6].as_str()),
+        ("malformed_frontmatter", &labels[0]),
+        ("misplaced_id", &labels[1]),
+        ("outdated_file", spec_index),
+        ("undeclared_frontmatter_key", &labels[2]),
+        ("invalid_okf_key", &labels[3]),
+        ("okf_constraint_violation", &labels[4]),
+        ("misplaced_item", &labels[5]),
+    ];
+    assert_eq!(found(&v), expected.map(|(c, l)| (c, l, "failed")));
 }
 
 #[test]
@@ -1066,10 +1066,11 @@ fn contracts_with_builtin_names_do_not_apply_to_custom_types() {
     };
     let fields = ["likelihood", "impact", "level", "technique"].map(field);
     let fields = format!("      fields:\n{}", fields.concat());
-    replace(path, "mitodoke.yaml", SPEC_FIELDS, &fields);
-    let target = "        - {relation: supersedes, targets: [spec]}\n";
-    let targets = format!("{SPEC_TARGET}{target}");
-    replace(path, "mitodoke.yaml", SPEC_TARGET, &targets);
+    replace(path, "mitodoke.yaml", "      fields: []\n", &fields);
+    let derives = "        - {relation: derives_from, targets: [use_case]}\n";
+    let supersedes = "        - {relation: supersedes, targets: [spec]}\n";
+    let targets = format!("{derives}{supersedes}");
+    replace(path, "mitodoke.yaml", derives, &targets);
     // risk なら level の導出、test_condition なら対の JSON、ADR なら supersedes の先、
     // test_case なら follows の無いことが違反になる。
     let lines = [
@@ -1084,47 +1085,47 @@ fn contracts_with_builtin_names_do_not_apply_to_custom_types() {
     assert_eq!(found(&check(path, 0)), []);
 }
 
-/// 構造の契約の指摘の item だけを残す。
-fn structural(v: &Value) -> Vec<(&str, &str, &str)> {
+/// つながりの欠けを除く、構造の契約の item。
+fn structural(v: &Value) -> Vec<&Value> {
     let connection = &CONTRACTS[CONNECTION..];
-    let found = found(v).into_iter();
-    found.filter(|i| !connection.contains(&i.0)).collect()
-}
-
-/// 構造の契約に反する文書をすべて deprecated にし、同じ指摘が出ることを確かめる。
-/// `contracts` は、文書の指摘が出るはずの契約である。
-fn assert_same_findings_when_deprecated(dir: &Path, contracts: &[&str]) {
-    let before = check(dir, 1);
-    let structural_items = items(&before)
-        .iter()
-        .filter(|i| !CONTRACTS[CONNECTION..].contains(&i["kind"].as_str().unwrap()));
-    let documents: Vec<_> = structural_items
-        .filter_map(|i| Some((i["kind"].as_str()?, i["info"]["file"].as_str()?)))
-        .collect();
-    let mut kinds: Vec<_> = documents.iter().map(|d| d.0).collect();
-    kinds.dedup();
-    assert_eq!(kinds, contracts);
-    let files: BTreeSet<_> = documents.iter().map(|d| d.1).collect();
-    for file in files {
-        replace(dir, file, "status: stable", "status: deprecated");
-    }
-    index(dir);
-    fs::remove_file(dir.join(ADR_INDEX)).unwrap();
-
-    assert_eq!(structural(&check(dir, 1)), structural(&before));
+    let is_structural = |i: &&Value| !connection.contains(&i["kind"].as_str().unwrap());
+    items(v).iter().filter(is_structural).collect()
 }
 
 #[test]
 fn structural_contracts_apply_to_deprecated_items() {
     let later = graph_violating_every_later_contract();
+    let path = later.path();
     let lines = "technique: cfd\n".to_string() + &relation("mitigates", "RISK", 6);
-    add(later.path(), "TC", 90, &lines);
-    index(later.path());
-    fs::remove_file(later.path().join(ADR_INDEX)).unwrap();
-    // index.md の差分は文書の指摘でない。
-    let contracts = CONTRACTS[EARLY..CONNECTION].iter().copied();
-    let contracts: Vec<_> = contracts.filter(|c| *c != "outdated_file").collect();
-    assert_same_findings_when_deprecated(later.path(), &contracts);
+    add(path, "TC", 90, &lines);
+    // 生成し直した index.md のうち 1 つを消し、差分の違反を保つ。
+    let index_without_adr = || {
+        index(path);
+        fs::remove_file(path.join(ADR_INDEX)).unwrap();
+    };
+    index_without_adr();
+    let before = check(path, 1);
+    let before = structural(&before);
+    // 文書を対象にする item だけが info を持つ。
+    let documents = before.iter().filter(|i| i.get("info").is_some());
+    let mut kinds: Vec<_> = documents.clone().map(|i| &i["kind"]).collect();
+    kinds.dedup();
+    let expected = CONTRACTS[EARLY..CONNECTION].iter();
+    let expected: Vec<_> = expected.filter(|c| **c != "outdated_file").collect();
+    assert_eq!(kinds, expected);
+    let files: BTreeSet<_> = documents
+        .map(|i| i["info"]["file"].as_str().unwrap())
+        .collect();
+    for file in files {
+        replace(path, file, "status: stable", "status: deprecated");
+    }
+    index_without_adr();
+
+    let after = check(path, 1);
+
+    let summary = |i: &&Value| ["kind", "label", "status"].map(|key| i[key].clone());
+    let summaries = |found: &[&Value]| found.iter().map(summary).collect::<Vec<_>>();
+    assert_eq!(summaries(&structural(&after)), summaries(&before));
 
     let early = fixture("check");
     replace(early.path(), SOL, STALE_AFTER, "\"\"");
@@ -1222,16 +1223,21 @@ fn assert_failed(dir: &Path, expected: &[(&str, &str)]) {
     assert_eq!(found(&v), expected.collect::<Vec<_>>());
 }
 
+// 次の 4 つは、sara の挙動を確かめた入力で、check の結果を固定する。
+
 #[test]
-fn results_for_inputs_that_depend_on_sara_are_fixed() {
-    // sara の検証は、covers の無い test_case と、宣言の無いキーと、OKF のキーの値を違反にしない。
-    let uncovering = fixture("check");
-    add(uncovering.path(), "CASE", 20, &relation("follows", "TP", 9));
-    index(uncovering.path());
+fn test_case_without_covers_fails_though_sara_accepts_it() {
+    let dir = fixture("check");
+    add(dir.path(), "CASE", 20, &relation("follows", "TP", 9));
+    index(dir.path());
+
     let case = name("CASE", 20);
     let contract = "test_case_without_covers_or_follows";
-    assert_failed(uncovering.path(), &[(contract, &case)]);
+    assert_failed(dir.path(), &[(contract, &case)]);
+}
 
+#[test]
+fn undeclared_keys_and_malformed_okf_values_fail_though_sara_accepts_them() {
     for (from, to, contract) in [
         (
             "status: stable\n",
@@ -1254,37 +1260,43 @@ fn results_for_inputs_that_depend_on_sara_are_fixed() {
         replace(dir.path(), REQ, from, to);
         assert_failed(dir.path(), &[(contract, "要件")]);
     }
+}
 
+#[test]
+fn items_with_only_inverse_relations_are_orphans_but_not_unconnected() {
     // sara の接続漏れは、張り先の側に書いた逆向きの relation を数えない。辺の契約とつながりの欠けは数える。
-    let reversed = fixture("check");
-    let path = reversed.path();
+    let dir = fixture("check");
+    let path = dir.path();
     add(path, "RISK", 20, &relation("is_mitigated_by", "TC", 21));
     add(path, "TC", 21, &relation("is_covered_by", "CASE", 20));
     add(path, "CASE", 20, "");
     let plan = "docs/test-plan/tp.md";
     add_lines(path, plan, &relation("is_followed_by", "CASE", 20));
     index(path);
-    let (risk, condition) = (name("RISK", 20), name("TC", 21));
-    let labels = [&case, &risk, &condition];
-    assert_failed(path, &labels.map(|label| ("orphan_item", label.as_str())));
 
-    // 相互の references は循環になる。
-    let mutual = fixture("check");
+    let labels = [name("CASE", 20), name("RISK", 20), name("TC", 21)];
+    let expected = labels.each_ref().map(|l| ("orphan_item", l.as_str()));
+    assert_failed(path, &expected);
+}
+
+#[test]
+fn mutual_references_are_a_cycle() {
+    let dir = fixture("check");
     for (n, to) in [(20, 21), (21, 20)] {
         let lines = relation("justifies", "REQ", 3) + &relation("references", "ADR", to);
-        add(mutual.path(), "ADR", n, &lines);
+        add(dir.path(), "ADR", n, &lines);
     }
-    index(mutual.path());
+    index(dir.path());
     let adrs = [20, 21].map(|n| name("ADR", n));
     let expected = adrs.each_ref().map(|a| ("circular_reference", a.as_str()));
-    assert_failed(mutual.path(), &expected);
+    assert_failed(dir.path(), &expected);
 }
 
 #[test]
 fn only_files_returned_by_the_loader_are_items() {
     let dir = fixture("check");
     let path = dir.path();
-    // どちらも item として数えれば、宣言の無いキーと ID の置き場所の違反になる。
+    // body.md と fence.md は、item として数えれば宣言の無いキーと ID の置き場所の違反になる。
     let lines = format!("type: requirement\nfoo: x\n{}\n", short("REQ"));
     for (file, content) in [
         ("plain.md", "# frontmatter の無い文書\n".to_string()),
