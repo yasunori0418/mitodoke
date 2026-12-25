@@ -41,7 +41,8 @@ mitodoke は、適用先の製品の model.yaml と sara.toml を、設定ファ
 - 生成した model.yaml を指す `model_schema`
 - mitodoke の走査の範囲を持つ `repositories.paths`。走査の範囲は、設定ファイルが持つ型ごとの置き場所と
   テストの置き場所 `docs/test/` のすべてを含む最も深いディレクトリ 1 つである
-- `sara check` の合否が、`check` の構造の契約「`sara check`」の合否と同じになる `validation` の設定
+- 既定の強さのもとで、`sara check` の合否が、`check` の構造の契約「`sara check`」の合否と同じになる `validation` の設定。
+  `strict_mode` は強さの設定に依らず `true` にする。設定で強さを変えたときに、2 つの合否が揃うことは求めない
 
 ## 出典
 

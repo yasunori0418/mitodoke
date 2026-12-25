@@ -36,8 +36,24 @@ verified:
 - 有効な risk を持たない品質特性を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、
   品質特性の値（モデルの enum の値）にする
 - `gap` と `fresh` の文書を表す item は、節ごとに、文書の ID の順に並べる
+- `check` の item は、契約の順に並べる。順は、読み飛ばし、構造の契約の「`sara check`」の項目の契約、構造の契約のほかの
+  項目（要件の列挙の順）、つながりの欠け（`gap` の節の順）とする。同じ契約の中は `key` の順に並べ、有効な risk を
+  持たない品質特性だけは、`gap` と同じくモデルの enum の順に並べる
 - item は、`subject.name` が `documents` の、`results[]` のただ 1 つの要素に置く。`check`・`gap`・
   `fresh` は読むだけのサブコマンドなので、`dryRun` を `true` にし、`changes[]` を出さない
+
+`check` は、文書 1 つに結びにくい指摘を、次の対象の item にする。
+
+- ID を 2 つ持つ sara の指摘（壊れた参照、不正な relation、冗長な relation）は、relation を張る側の文書
+- 循環は、循環に入る文書ごと
+- ID の重複は、同じ ID を持つファイルごと。文書を表す item にせず、ファイルを表す item にする
+- 必須のフィールドの空の値の指摘で文書を 1 つに絞れないときは、sara-core が返したパスのファイル
+- `supersedes` の先が `deprecated` でない違反は、`supersedes` を張る側の ADR
+- テスト設計の対の JSON の違反は、同じ slug の test_condition があれば `technique` の有無に依らずその文書、無ければ JSON の
+  ファイル
+- ID が重複した文書の違反は、どの契約でも、そのファイル
+
+ファイルを表す item は、文書の ID を持たない item の規則に従う。
 
 その実行で指摘に働く強さは、その指摘がその実行の exit code を 0 でなくするかどうかで決まる。0 でなく
 するなら失敗、しないなら報告である。
@@ -49,7 +65,10 @@ verified:
 - `check` は強さの設定に従う。報告の指摘だけなら exit code 0 で終わり、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず、`result.info` に置く。一覧の
-  行が持つ文書のファイルのパスも、設定ファイルのあるディレクトリからの相対パスにする
+  行が持つ文書のファイルのパスも、設定ファイルのあるディレクトリからの相対パスにする。`check` は、これらの一覧と
+  到達率を、`result.info` にも text 出力にも出さない
+- `check` が欠けたグラフで働かせなかった契約の名前は、item にせず、結果の情報に 1 つのキーで記録する。値は契約名の列で、
+  item の並びと同じ順にする。すべて働かせた実行では、キーを出さない。text 出力は、同じ結果から 1 行を出す
 - 基準のリビジョンを渡さない `check` と `fresh` で、generated の更新漏れを検査しなかったことは、item に
   せず、`result.info` のキー 1 つで記録する。text 出力は、同じ結果から 1 行を出す
 
@@ -67,5 +86,10 @@ verified:
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
 - [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](../adr/gap-and-fresh-items-ordered-by-id.md)
+- [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-then-key.md)
+- [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](../adr/sara-findings-placed-on-declaring-document-cycle-members-and-files.md)
+- [ID が重複した文書の違反は、どの契約でもファイルを表す item にする](../adr/violations-of-documents-with-duplicate-ids-keyed-by-file-path.md)
+- [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](../adr/paired-json-violations-placed-on-same-slug-test-condition.md)
+- [check は、gap の情報の一覧と到達率を結果に出さない](../adr/check-leaves-out-gap-info-sections-and-reach.md)
 - [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
 - [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](../adr/quality-characteristic-items-keyed-by-enum-value.md)
