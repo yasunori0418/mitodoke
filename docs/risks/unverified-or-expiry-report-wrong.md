@@ -40,7 +40,7 @@ verified:
 - `deprecated` の item を報告するか、間隔を設定していない型を検査する
 - 有効な item が判定に使う時刻を読めないときに止まらず、その item を判定から黙って外し、欠けた報告を出す
 
-[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
+[OKF の定義に重ねて 5 つの制約を持つ](../requirements/constraints-on-top-of-okf.md)
 への辺は、人の確認として数えるのは `at` が `generated.at` 以降の `verified` の要素だけで、それより前の要素は
 違反にしないという数え方の規則を指す。この規則を違反の条件と取り違えると、前の要素を持つ item を `check` が
 失敗にする。

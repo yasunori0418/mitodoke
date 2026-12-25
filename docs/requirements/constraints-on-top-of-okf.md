@@ -1,7 +1,7 @@
 ---
 id: "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
 type: requirement
-name: "OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する"
+name: "OKF の定義に重ねて 5 つの制約を持つ"
 description: "OKF v0.2 の定義に重ねた 5 つの制約を持ち、verified の形・generated・status を構造の契約として検査し、description の欠けは mitodoke new が起票で拒み、人の確認は generated.at 以降の verified だけを数える。"
 section: inspection
 status: stable
@@ -16,7 +16,7 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:28:03+09:00"
 ---
-# OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する
+# OKF の定義に重ねて 5 つの制約を持つ
 
 ## 仕様
 

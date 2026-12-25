@@ -50,7 +50,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - テスト資産の重複
 - テスト設計の対の JSON
 
-「OKF に重ねる制約のうち構造の契約として検査するもの」の項目には、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](constraints-on-top-of-okf.md)
+「OKF に重ねる制約のうち構造の契約として検査するもの」の項目には、[OKF の定義に重ねて 5 つの制約を持つ](constraints-on-top-of-okf.md)
 の制約に加えて、[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](generated-by-format.md)
 が拒む `generated.by` の値も数える。
 
@@ -210,7 +210,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](test-case-link-contract.md)
 - [宣言の無い frontmatter のキーは構造の契約の違反とする](undeclared-frontmatter-keys.md)
 - [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](okf-key-inspection.md)
-- [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](constraints-on-top-of-okf.md)
+- [OKF の定義に重ねて 5 つの制約を持つ](constraints-on-top-of-okf.md)
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](type-locations-in-config.md)
 - [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](test-asset-inventory-sources.md)
 - [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](test-design-json-pair.md)

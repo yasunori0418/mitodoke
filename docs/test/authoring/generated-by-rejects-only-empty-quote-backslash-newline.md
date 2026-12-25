@@ -30,7 +30,7 @@ verified:
 だけで、空白だけの値は受け付ける。改行は LF と CR の両方を指し、タブなどのほかの制御文字は受け付けて、二重引用符の中で
 エスケープして書く。拒む値と 2 か所の判定は
 [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../../requirements/generated-by-format.md) が定める。`generated.by` が null の item とキーが欠けた item は、空の値に数えず、
-[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md)
+[OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md)
 の違反として数えるので、この条件では扱わない。`new` が受け付けた値は、`generated.at` の値とともに二重引用符で
 囲んで書くことも確かめる。書き方は [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](../../requirements/generated-by-source.md) が定める。
 

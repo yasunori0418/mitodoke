@@ -73,7 +73,7 @@ verified:
 - OKF のキーの形と値: [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md)
   に反し、OKF のキーの形と値の違反と、未来の時刻を通す
 - OKF に重ねる制約のうち構造の契約として検査するもの:
-  [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
+  [OKF の定義に重ねて 5 つの制約を持つ](../requirements/constraints-on-top-of-okf.md)
   に反し、1 つの mapping の `verified`、`generated` と `status` の欠け、`generated.by` が null かキーが欠けた
   item を通す。この項目に数える
   [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](../requirements/generated-by-format.md)

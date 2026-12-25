@@ -25,7 +25,7 @@ verified:
 
 `new` が、型ごとの置き場所と合い、`description` を持つ起票だけを受け付けることを確かめる。置き場所の照合は
 [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) が、`description` の必須は
-[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が定める。test_condition と
+[OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md) が定める。test_condition と
 test_case では、置き場所が `docs/test/<区分>/` の形であり、その区分が設定にあることも条件になる。照合を通った置き場所の
 ディレクトリが無ければ、ディレクトリを作って起票することも確かめる。拒んだ起票ではディレクトリを作らない。置き場所は設定ファイルの
 あるディレクトリからの相対パスとして読み、畳んだ形を型ごとの置き場所と要素ごとに比べる。設定に置き場所を持たない独自の型の
@@ -40,7 +40,7 @@ test_case では、置き場所が `docs/test/<区分>/` の形であり、そ�
 ## テスト設計
 
 規則は条件の組み合わせで起票するか拒むかが決まるので、decision_table を選んだ。条件は
-[new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) の置き場所の照合と区分の照合、[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md) が `new` に課す `description` の必須から取った。
+[new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](../../requirements/new-location-check.md) の置き場所の照合と区分の照合、[OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md) が `new` に課す `description` の必須から取った。
 区分の 2 つの条件は、型が test_condition か test_case のときだけ働く。そのためほかの型の規則では「-」にする。
 置き場所のディレクトリがあるかの条件は、拒む規則のうち、置き場所が合わない規則と、照合を通ったあとに `description` で
 拒む規則でディレクトリが無い場合を選ぶ。後者は区分の照合が働かないテスト系でない型の規則にして、拒む理由を
