@@ -5,7 +5,9 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::{self, Write as _};
 use std::path::Path;
+use std::time::Instant;
 
 use common::{Run, fixture, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
@@ -1308,6 +1310,29 @@ fn only_files_returned_by_the_loader_are_items() {
 
     let label = name("REQ", 20);
     assert_failed(path, &[("undeclared_frontmatter_key", &label)]);
+}
+
+/// 所要時間は合否に使わず、伸び方を人が見て判断する。成功したテストの出力を隠されないよう、標準エラーに直接書く。
+#[test]
+fn elapsed_time_is_recorded_for_two_graph_sizes() {
+    for count in [10, 1000] {
+        let dir = fixture("check");
+        // 辺の突き合わせも伸びるよう、requirement と、それを覆い軽減される risk を半分ずつ加える。
+        for n in 100..100 + count / 2 {
+            add(dir.path(), "REQ", n, &relation("derives_from", "UC", 2));
+            let threatens = relation("threatens", "REQ", n);
+            let mitigated = relation("is_mitigated_by", "TC", 7);
+            add(dir.path(), "RISK", n, &(threatens + &mitigated));
+        }
+        index(dir.path());
+
+        let started = Instant::now();
+        let v = check(dir.path(), 0);
+        let elapsed = started.elapsed().as_millis();
+
+        assert_eq!(found(&v), []);
+        writeln!(io::stderr(), "check with {count} added items: {elapsed} ms").unwrap();
+    }
 }
 
 #[test]
