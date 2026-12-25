@@ -189,7 +189,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
-- [ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める](../adr/id-placement-check-covers-all-type-prefixes-and-short-form.md)
+- [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](../adr/id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)

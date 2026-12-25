@@ -29,4 +29,4 @@ item の frontmatter で受け付けるキーは、sara の組み込みのキー
 
 根拠の決定は次の ADR が持つ。
 
-- [宣言の無い frontmatter のキーを違反にし、宣言はその item の型のものに限る](../adr/undeclared-frontmatter-keys-per-type.md)
+- [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](../adr/undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)
