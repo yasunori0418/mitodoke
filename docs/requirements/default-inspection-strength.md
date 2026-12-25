@@ -50,7 +50,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - テスト資産の重複
 - テスト設計の対の JSON
 
-「frontmatter の形」の項目は、次の 2 つを確かめる。OKF のキーのほかの誤りをどの項目に数えるかは
+「frontmatter の形」の項目は、次の 2 つを確かめる。OKF のキーの誤りのうち、次の 1 つ目に当たらないものを数える項目は、
 [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](okf-key-inspection.md) が定める。
 
 - `generated` と `verified` の要素が mapping であり、その `by` と `at` が文字列であること
@@ -171,8 +171,9 @@ item の `kind` と同じ名前である。「`sara check`」の項目は、sara
 sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
 読み込みの前提として扱う。前提は強さの設定の対象にしない。
 
-- 必須のキー（`status`、`solution` の `stale_after`、risk の `level`、test_case の `resource` など）が無いファイルと、`status` の値が
-  空の文字列か一覧に無い値のファイルは、読み飛ばされる
+- 必須のフィールド（`status`、`solution` の `stale_after`、risk の `level`、test_case の `resource` など）のキーが無いか、値が null か、
+  宣言の型と合わないファイルは、読み飛ばされる。`status` のような enum のフィールドの値が空の文字列か一覧に無いファイルも、
+  必須かどうかに依らず読み飛ばされる。これらの誤りは、「frontmatter の形」の項目に届かない
 - ファイルが読み飛ばされたとき、`check` は、読み飛ばされたファイルを専用のコードを付けた `failed` の
   item で表し、exit code 1 で終わる。読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも
   入れない

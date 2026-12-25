@@ -54,18 +54,26 @@ OKF のキーの中の定義に無いキーなどである。
 次の形は、クラスにせずに、当たるクラスの展開で選ぶ。
 
 - 「OKF のキーの形の違反」では、`sources` の要素の `resource` の欠けを選ぶ
+- 「generated か generated.at の欠け」と「by か at が欠けた verified の要素」では、キーの欠けに加えて、値が null のものを選ぶ
 - 「OKF のキーの値の違反」では、`verified` の要素の空の `by` と、`sources` の時刻の書式の誤りを選ぶ
 - 「宣言の型と合わないフィールドか relation の値」では、列の中の null を選ぶ
+- 「ほかの型だけで宣言されたフィールドか relation」では、`requirement` に書いた `supersedes` のように、sara-core が受け付けて辺を
+  作る relation も選ぶ。`requirement` に書いた `covers` も選び、宣言の無いキーと不正な relation の両方の契約に違反が出ることを確かめる
+- 「型ごとの置き場所の直下に無い item」では、置き場所の下のサブディレクトリにある item を選ぶ
 - 「deprecated でない supersedes の先」では、古い ADR の側に `superseded_by` で書いた辺を選ぶ
 - 「frontmatter の id と relation と item_ref のフィールドの値の外に書いたフル ID」では、前に文字が続くフル ID を選ぶ
+- 「8 文字の省略形」では、relation の値と `item_ref` のフィールドの値の中に書いたものも選ぶ
 - 「対が揃い、Schema に合って重なるキーの無い JSON」では、区分の外に置いた test_condition と隣の JSON を選ぶ
 - 「Schema に合わない JSON」では、オブジェクトを配列で書いた JSON、`guard` の null、選択肢の値を対応で書いた JSON と、
   `technique` の不一致も持つ JSON を選び、当たる違反がすべて出ることを確かめる
 - 同じキーが 2 回ある JSON は、規則の条件の中に重なりがあるものも選ぶ
 
-先の item が存在しない `covers` だけを持つ test_case は、壊れた参照の違反だけが出て、`covers` の欠けが出ないことを確かめる。
+`covers` と `follows` の両方を持ち、`covers` の先の item がどれも存在しない test_case は、壊れた参照の違反だけが出て、`covers` の欠けが
+出ないことを確かめる。`follows` の先の item がどれも存在しない test_case も、同じように選ぶ。
 OKF のキーの誤りのクラスでは、「frontmatter の形」「OKF のキーの形と値」「OKF に重ねる制約」のうち、要件が割り当てた 1 つの項目
 だけに違反が出ることを確かめる。`solution` の空の文字列の `stale_after` は、「`sara check`」の項目だけに出る。
 
 `generated.by` が null かキーが欠けた item のクラスは、[OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md) の「`generated` は `by` と `at` を持つ」から
 取り、この要件の違反として 1 件だけ数える。
+
+`index.md` か対の JSON を、権限が無いなどの入出力の失敗で読めないときは、違反にせず exit code 2 で終わることも確かめる。
