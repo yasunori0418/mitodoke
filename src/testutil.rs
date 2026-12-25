@@ -80,7 +80,8 @@ pub fn prepared() -> Prepared {
     generate::prepare(&file).expect("初期の設定は検証に通る")
 }
 
-/// 文書の文字列を、`/p/docs` を走査の根にした読み込み済みの item にする。文字列の値だけをフィールドに入れる。
+/// 文書の文字列を、`/p/docs` を走査の根にした読み込み済みの item にする。モデルを見ないので、
+/// `fields` には宣言に依らず文字列の値をすべて入れ、`description` と `relations` は空にする。
 pub fn loaded(type_id: &str, path: &str, content: &str) -> LoadedDoc {
     let fm = frontmatter::read(content).expect("frontmatter を読める");
     let text = |key: &str| {

@@ -476,6 +476,7 @@ fn unreadable_files_fail_and_stop_contracts_that_need_other_items() {
         } else {
             "success"
         };
+        // 54 は不正な relation の covers を持ち、requirement では宣言の無いキーにも当たる。
         let labels = [70, 54, 71, 72, 73].map(|n| name("REQ", n));
         assert_eq!(
             found(&v),
@@ -698,21 +699,23 @@ fn each_single_item_contract_fails_on_its_own_violation() {
 #[test]
 fn time_in_the_second_of_the_run_is_not_later_than_now() {
     let dir = fixture("check");
-    let mut written = "2026-12-01T00:00:00+09:00".to_string();
-    // 書いた時刻と同じ秒に始まった実行になるまで繰り返す。
+    let original = fs::read_to_string(dir.path().join(REQ)).unwrap();
+    let started = |v: &Value| v["startedAt"].as_str().unwrap().to_string();
+    let mut now = started(&check(dir.path(), 0));
+    // 前の実行の開始時刻を書き、同じ秒に始まった実行になるまで繰り返す。
     for _ in 0..20 {
+        let content = original.replace("2026-12-01T00:00:00+09:00", &now);
+        fs::write(dir.path().join(REQ), content).unwrap();
+        let verified = format!("verified:\n  - {{by: \"human:a\", at: \"{now}\"}}\n");
+        add_lines(dir.path(), REQ, &verified);
+
         let v = check(dir.path(), 0);
+
         assert_eq!(found(&v), []);
-        let started = v["startedAt"].as_str().unwrap();
-        if started == written {
+        if started(&v) == now {
             return;
         }
-        let verified = format!("verified:\n  - {{by: \"human:a\", at: \"{started}\"}}\n");
-        let original = fixture("check");
-        fs::copy(original.path().join(REQ), dir.path().join(REQ)).unwrap();
-        add_lines(dir.path(), REQ, &verified);
-        replace(dir.path(), REQ, "2026-12-01T00:00:00+09:00", started);
-        written = started.to_string();
+        now = started(&v);
     }
     panic!("書いた時刻と同じ秒に始まった実行が無い");
 }
