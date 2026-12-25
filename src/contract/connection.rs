@@ -403,7 +403,7 @@ mod tests {
             .into_iter()
             .map(|v| match v.subject {
                 Subject::Document(doc) => (v.contract, doc.doc.id.clone()),
-                Subject::Value(value) => panic!("対象外の品質特性が出た: {value}"),
+                other => panic!("文書でない対象が出た: {other:?}"),
             })
             .collect()
     }
@@ -417,7 +417,7 @@ mod tests {
             .filter(|v| v.contract == "quality_characteristic_without_risk")
             .map(|v| match v.subject {
                 Subject::Value(value) => value,
-                Subject::Document(doc) => panic!("文書が出た: {}", doc.doc.id),
+                other => panic!("品質特性でない対象が出た: {other:?}"),
             })
             .collect()
     }
@@ -468,6 +468,7 @@ mod tests {
                 let subject = match v.subject {
                     Subject::Document(doc) => doc.doc.id.as_str(),
                     Subject::Value(value) => value,
+                    Subject::File(ref path) => panic!("ファイルが出た: {path:?}"),
                 };
                 (v.contract, subject, v.message.as_str())
             })
