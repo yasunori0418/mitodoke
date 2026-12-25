@@ -65,8 +65,27 @@ pub const FOLLOWS: &str = "follows";
 
 /// 強さを設定できる契約の名前。`check` の結果の item を並べる順に置き、実装した契約だけを入れる。
 /// 構造の契約は既定で失敗、つながりの欠けの契約は既定で報告にする。
-pub const STRUCTURAL_CONTRACTS: &[&str] = &[];
-pub const CONNECTION_CONTRACTS: &[&str] = &[];
+pub const STRUCTURAL_CONTRACTS: &[&str] = &[
+    "duplicate_identifier",
+    "invalid_metadata",
+    "broken_reference",
+    "circular_reference",
+    "invalid_relationship",
+    "redundant_relationship",
+    "orphan_item",
+    "invalid_id",
+    "outdated_file",
+];
+pub const CONNECTION_CONTRACTS: &[&str] = &[
+    "uncovered_test_condition",
+    "unmitigated_risk",
+    "unthreatened_requirement",
+    "unsatisfied_quality",
+    "use_case_without_requirement",
+    "requirement_under_deprecated_use_case",
+    "test_case_under_deprecated_test_plan",
+    "quality_characteristic_without_risk",
+];
 
 /// どの型の item も frontmatter に持てる OKF のキーと sara のキー。フィールドの名前に使えない。
 pub const OKF_KEYS: [&str; 4] = ["generated", "verified", "sources", "stale_after"];
