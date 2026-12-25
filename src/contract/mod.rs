@@ -2,10 +2,6 @@
 //! 強さは呼ぶ側が決め、違反を結果の item にするときに渡す。
 
 pub mod connection;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")
-)]
 pub mod frontmatter;
 
 use std::path::PathBuf;

@@ -5,12 +5,13 @@ use std::collections::BTreeMap;
 
 use crate::builtin;
 use crate::config::ConfigFile;
-use crate::contract::{Subject, Violation, connection};
+use crate::contract::{Subject, Violation, connection, frontmatter};
 use crate::generate::{self, GenerateError};
 use crate::index::{self, IndexError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
 use crate::outturn::{CheckInfo, OUTDATED_FILE, ResultItem, Strength, Target};
-use crate::sara::{Finding, SaraKind, Skipped};
+use crate::sara::{self, Finding, SaraKind, Skipped};
+use crate::time::Timestamp;
 
 /// 設定かモデルを読めないか、比べるファイルを読めない。
 #[derive(Debug, thiserror::Error)]
@@ -30,18 +31,27 @@ pub struct Checked {
     pub info: CheckInfo,
 }
 
+/// item 1 つで判定できる契約。読み飛ばしか検証の前段の違反があっても働かせる。
+const SINGLE_ITEM_CONTRACTS: [&str; 4] = [
+    "malformed_frontmatter",
+    "undeclared_frontmatter_key",
+    "invalid_okf_key",
+    "okf_constraint_violation",
+];
+
 /// 検証の前段が見つける違反の種類。1 つでもあると、読み込みの結果はグラフを持たない。
 const EARLY_KINDS: [SaraKind; 2] = [SaraKind::DuplicateIdentifier, SaraKind::InvalidMetadata];
 
 /// 設定から組み立てたモデルで item を読み、働かせられる契約をすべて調べる。
-pub fn run(file: &ConfigFile) -> Result<Checked, CheckError> {
+/// `now` より後の `generated.at` と `verified` の `at` を違反にする。
+pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
     let prepared = generate::prepare(file)?;
     let config = &prepared.config;
     let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
     let docs = loaded.docs.as_slice();
     let by_id = by_id(docs);
 
-    let mut violations = Vec::new();
+    let mut violations = frontmatter::violations(&sara::model_schema(), now, docs);
     let mut found = Vec::new();
     if loaded.skipped.is_empty() {
         violations.extend(sara_violations(&loaded.findings, file, docs, &by_id));
@@ -93,7 +103,7 @@ fn contracts_not_run(loaded: &Loaded) -> Vec<&'static str> {
     let readable = loaded.skipped.is_empty();
     let runs = |name: &str| {
         let early = EARLY_KINDS.iter().any(|k| k.contract_name() == name);
-        readable && (early || loaded.graph.is_some())
+        SINGLE_ITEM_CONTRACTS.contains(&name) || readable && (early || loaded.graph.is_some())
     };
     builtin::inspections().filter(|name| !runs(name)).collect()
 }

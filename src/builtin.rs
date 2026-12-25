@@ -74,7 +74,11 @@ pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "redundant_relationship",
     "orphan_item",
     "invalid_id",
+    "malformed_frontmatter",
     "outdated_file",
+    "undeclared_frontmatter_key",
+    "invalid_okf_key",
+    "okf_constraint_violation",
 ];
 pub const CONNECTION_CONTRACTS: &[&str] = &[
     "uncovered_test_condition",
