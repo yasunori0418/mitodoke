@@ -11,7 +11,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-26T01:00:07+09:00"
+  at: "2026-12-26T01:07:35+09:00"
 ---
 
 # 対の JSON の契約のモジュールの単体のテスト
@@ -31,6 +31,7 @@ generated:
 | Schema に合わず、`technique` が文字列でない JSON と、`technique` を持つ test_condition の組 | `technique` を比べず、Schema の違反だけになる |
 | JSON として読めないファイル。同じ slug の test_condition が、`technique` を持つもの・持たないもの・無いもの | 読めない違反だけになる。test_condition があれば文書、無ければ JSON のファイルの違反になる |
 | 同じ slug の item が、別のディレクトリの test_condition と、同じディレクトリの test_case だけの JSON | JSON のファイルの違反になる。Schema にも合わなければ、その違反も続く |
+| frontmatter を読めなかった test_condition。隣に JSON があるものと無いもの | 違反が無い。隣の JSON も、test_condition の無い JSON に数えない |
 | 文書の違反 2 つと、ファイルの違反 1 つ | 渡した文書の順に並び、ファイルの違反が続く。ファイルの違反どうしはパスの順に並ぶ |
 
 入力はテストのコードの中の文字列と、手で組み立てた読み取りの結果から作る。モデルの install も、ファイルの読み書きもしない。
