@@ -185,10 +185,6 @@ impl Config {
     }
 
     /// 働く導出表。設定に無ければ既定の表を返す。
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")
-    )]
     pub fn risk_matrix_or_default(&self) -> RiskMatrix {
         self.risk_matrix.clone().unwrap_or_else(|| RiskMatrix {
             axes: [builtin::LIKELIHOOD, builtin::IMPACT]

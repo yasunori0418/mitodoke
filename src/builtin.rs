@@ -75,10 +75,13 @@ pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "orphan_item",
     "invalid_id",
     "malformed_frontmatter",
+    "misplaced_id",
+    "mismatched_risk_level",
     "outdated_file",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
+    "misplaced_item",
 ];
 pub const CONNECTION_CONTRACTS: &[&str] = &[
     "uncovered_test_condition",

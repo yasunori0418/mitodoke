@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 5 つ、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 21] = [
+/// 構造の契約のほかの 8 つ、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 24] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -23,10 +23,13 @@ const CONTRACTS: [&str; 21] = [
     "orphan_item",
     "invalid_id",
     "malformed_frontmatter",
+    "misplaced_id",
+    "mismatched_risk_level",
     "outdated_file",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
+    "misplaced_item",
     "uncovered_test_condition",
     "unmitigated_risk",
     "unthreatened_requirement",
@@ -38,13 +41,16 @@ const CONTRACTS: [&str; 21] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 13;
+const CONNECTION: usize = 16;
 /// item 1 つで判定できる契約。
-const SINGLE_ITEM: [&str; 4] = [
+const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
+    "misplaced_id",
+    "mismatched_risk_level",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
+    "misplaced_item",
 ];
 
 const SOL: &str = "docs/solution/sol.md";
@@ -176,16 +182,40 @@ fn break_connection(dir: &Path, contract: &str, n: u32) {
     add(dir, prefix, n, &lines);
 }
 
-/// item 1 つで判定できる契約 1 つだけに反する requirement を加える。
+/// 8 文字の省略形。
+fn short(prefix: &str) -> String {
+    format!("{prefix}-abcdef01")
+}
+
+/// item を同じディレクトリの `sub` に移し、移した先の相対パスを返す。
+fn move_to_sub(dir: &Path, path: &str) -> String {
+    let path = Path::new(path);
+    let sub = path.with_file_name("sub");
+    let target = sub.join(path.file_name().unwrap());
+    fs::create_dir_all(dir.join(sub)).unwrap();
+    fs::rename(dir.join(path), dir.join(&target)).unwrap();
+    target.display().to_string()
+}
+
+/// item 1 つで判定できる契約 1 つだけに反する item を加える。level の導出は risk、ほかは requirement にする。
 fn break_single_item(dir: &Path, contract: &str, n: u32) {
     let lines = match contract {
         "malformed_frontmatter" => "depends_on: 5\n",
+        "misplaced_id" => &format!("# {}\n", short("REQ")),
+        "mismatched_risk_level" => {
+            let path = add(dir, "RISK", n, &relation("threatens", "REQ", 3));
+            return replace(dir, &path, "level: low", "level: high");
+        }
         "undeclared_frontmatter_key" => "foo: x\n",
         "invalid_okf_key" => "stale_after: x\n",
         "okf_constraint_violation" => "verified: {}\n",
+        "misplaced_item" => "",
         _ => panic!("{contract}"),
     };
-    add(dir, "REQ", n, &(lines.to_string() + &exempt_requirement()));
+    let path = add(dir, "REQ", n, &(lines.to_string() + &exempt_requirement()));
+    if contract == "misplaced_item" {
+        move_to_sub(dir, &path);
+    }
 }
 
 /// 契約のうち、欠けたグラフで働かせないもの。
@@ -434,11 +464,8 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
     for name in [
         "nosuch",
-        "misplaced_id",
-        "mismatched_risk_level",
         "supersedes_non_deprecated_adr",
         "test_case_without_covers_or_follows",
-        "misplaced_item",
         "inconsistent_test_design_json",
         "unreadable_file",
     ] {
@@ -477,17 +504,21 @@ fn unreadable_files_fail_and_stop_contracts_that_need_other_items() {
             "success"
         };
         // 54 は不正な relation の covers を持ち、requirement では宣言の無いキーにも当たる。
-        let labels = [70, 54, 71, 72, 73].map(|n| name("REQ", n));
+        let labels = [70, 71, 54, 73, 74, 75, 76].map(|n| name("REQ", n));
+        let risk = name("RISK", 72);
         assert_eq!(
             found(&v),
             [
                 ("unreadable_file", RISK, "failed"),
                 ("unreadable_file", TC, "failed"),
                 ("malformed_frontmatter", &labels[0], status),
-                ("undeclared_frontmatter_key", &labels[1], status),
+                ("misplaced_id", &labels[1], status),
+                ("mismatched_risk_level", &risk, status),
                 ("undeclared_frontmatter_key", &labels[2], status),
-                ("invalid_okf_key", &labels[3], status),
-                ("okf_constraint_violation", &labels[4], status),
+                ("undeclared_frontmatter_key", &labels[3], status),
+                ("invalid_okf_key", &labels[4], status),
+                ("okf_constraint_violation", &labels[5], status),
+                ("misplaced_item", &labels[6], status),
             ]
         );
         for (item, cause) in items(&v).iter().zip(["level", "bogus"]) {
