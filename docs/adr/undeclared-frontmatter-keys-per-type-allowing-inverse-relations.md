@@ -18,7 +18,7 @@ references:
   - "ADR-e0faef6d-5dd6-46a9-a8d8-42d63003ce99"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T20:59:50+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # 宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける
 

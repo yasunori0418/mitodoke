@@ -16,7 +16,7 @@ references:
   - "ADR-ec05800c-d80c-44c2-821b-95b55b8b29ff"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:01:46+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # 読めない対の JSON はその違反だけを、読める対の JSON は当たる違反をすべて報告する
 

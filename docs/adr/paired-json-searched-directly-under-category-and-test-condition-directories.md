@@ -15,7 +15,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:01:45+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # 対の JSON は、区分のディレクトリと test_condition のあるディレクトリの直下だけで探す
 

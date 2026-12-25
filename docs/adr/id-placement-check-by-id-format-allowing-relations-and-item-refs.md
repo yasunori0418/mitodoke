@@ -19,7 +19,7 @@ references:
   - "ADR-a777cb18-5b0e-4c55-af79-28772e1528cf"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T20:59:52+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す
 

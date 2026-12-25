@@ -22,7 +22,7 @@
 
 ## 検査
 
-* [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](./constraints-on-top-of-okf.md) - OKF v0.2 の定義に重ねた 5 つの制約を持ち、verified の形・generated・status を構造の契約として検査し、description の欠けは mitodoke new が起票で拒み、人の確認は generated.at 以降の verified だけを数える。
+* [OKF の定義に重ねて 5 つの制約を持つ](./constraints-on-top-of-okf.md) - OKF v0.2 の定義に重ねた 5 つの制約を持ち、verified の形と generated を構造の契約として検査し、status の欠けは読み飛ばしとして check が常に失敗にし、description の欠けは mitodoke new が起票で拒み、人の確認は generated.at 以降の verified だけを数える。
 * [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](./default-inspection-strength.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は報告とし、どの検査の強さも設定で変えられるようにする。
 * [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](./fresh-reports-unverified-validation-and-expiry.md) - mitodoke fresh は人の確認の無い有効な solution と use_case、stale_after の期限切れ、stale_after の間隔の超過を見直しの義務として報告する。
 * [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](./gap-reports-upstream-and-quality-characteristic-gaps.md) - mitodoke gap はつながりの欠けの 8 項目を報告する。そのうち、有効な requirement を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たず対象外にもしていない品質特性、follows の先の test_plan がすべて deprecated の有効な test_case の 4 項目の細目を定める。human_judgement を持つ有効な test_condition、infrastructure_exempt を持つ有効な quality、risk_exempt を持つ有効な requirement の一覧と到達率を情報として出す。infrastructure_exempt を持つ quality は satisfies されない quality として、risk_exempt を持つ requirement は threatens されない requirement として報告しない。
@@ -31,7 +31,7 @@
 * [用語の一覧と avoid を JSON で出力する](./terms-and-avoid-exported-as-json.md) - 用語の一覧と各用語の avoid を JSON で出力し、避ける綴りの検査そのものは mitodoke に持たない。
 * [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](./test-case-link-contract.md) - test_case が covers と follows をそれぞれ 1 本以上持つことを構造の契約とし、どちらかが欠けた test_case を違反とする。
 * [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](./test-design-json-pair.md) - technique を持つ test_condition と同じ slug の対の JSON について、孤立した JSON、JSON の欠け、technique の不一致、JSON として読めないこと、Schema に合わないことを構造の契約の違反とする。
-* [宣言の無い frontmatter のキーは構造の契約の違反とする](./undeclared-frontmatter-keys.md) - sara の組み込みのキー、OKF の 4 つのキー、その item の型で宣言されたフィールドと relation のどれでもない frontmatter のキーを構造の契約の違反とする。
+* [宣言の無い frontmatter のキーは構造の契約の違反とする](./undeclared-frontmatter-keys.md) - sara の組み込みのキー、OKF の 4 つのキー、その item の型で宣言されたフィールドと relation、その型を張り先に宣言した relation の逆向きの名前のどれでもない frontmatter のキーを構造の契約の違反とする。
 
 ## コマンド
 

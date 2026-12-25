@@ -20,8 +20,8 @@ threatens:
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:42:18+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:04:52+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:59+09:00"

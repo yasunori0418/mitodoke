@@ -13,8 +13,8 @@ threatens:
   - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
   - "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:39:39+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:04:52+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:49:56+09:00"

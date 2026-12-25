@@ -15,7 +15,7 @@ references:
   - "ADR-869eb0c8-d2a2-4e2f-9016-2e9a0c55e627"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:01:43+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # 先の item が無い covers と follows も、test_case が持つものとして数える
 

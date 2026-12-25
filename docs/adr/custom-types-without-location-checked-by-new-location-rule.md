@@ -16,7 +16,7 @@ references:
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:01:44+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # 置き場所を設定に持たない独自の型の item は、new が拒む場所にあるときだけ置き場所の違反にする
 

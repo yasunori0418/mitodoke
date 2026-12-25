@@ -16,7 +16,7 @@ references:
   - "ADR-08cb2042-fac3-4f07-a767-b86971a28d09"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:00:49+09:00"
+  at: "2026-12-25T21:04:47+09:00"
 ---
 # sources の要素は、resource があることと時刻の書式だけを確かめる
 
