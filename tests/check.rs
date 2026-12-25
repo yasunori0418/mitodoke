@@ -97,7 +97,7 @@ fn exempt_requirement() -> String {
 
 fn replace(dir: &Path, path: &str, from: &str, to: &str) {
     let content = fs::read_to_string(dir.join(path)).unwrap();
-    assert!(content.contains(from), "{path} に {from} が無い");
+    assert!(content.contains(from), "{path} does not contain {from}");
     fs::write(dir.join(path), content.replace(from, to)).unwrap();
 }
 
@@ -201,7 +201,7 @@ fn add_cycle(dir: &Path) {
 }
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 /// `check --json` を実行し、exit code を確かめてエンベロープを返す。

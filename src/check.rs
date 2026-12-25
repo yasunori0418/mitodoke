@@ -172,7 +172,7 @@ fn documents_of<'a>(
 fn order_of(contract: &str) -> usize {
     builtin::inspections()
         .position(|name| name == contract)
-        .expect("契約名は強さを設定できる契約の一覧にある")
+        .expect("contract name is in the list of configurable contracts")
 }
 
 /// 契約の中の並びの値。品質特性は渡された順を保つために、どれも同じ値にする。
