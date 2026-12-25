@@ -728,6 +728,120 @@ fn each_single_item_contract_fails_on_its_own_violation() {
 }
 
 #[test]
+fn misplaced_id_level_and_location_fail_on_the_document() {
+    let dir = fixture("check");
+    let uc = id("UC", 2);
+    replace(dir.path(), REQ, "# 要件", &format!("# 要件 {uc}"));
+    replace(dir.path(), RISK, "level: low", "level: high");
+    let moved = move_to_sub(dir.path(), "docs/requirements/exempt.md");
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    let misplaced =
+        format!("has the full ID {uc} outside id, the relations and the item_ref fields");
+    let level = "has level high, but the risk matrix gives low for likelihood low and impact low";
+    let location = "is not directly under docs/requirements, the location of its type";
+    let expected = [
+        ("misplaced_id", "要件", misplaced.as_str(), REQ),
+        ("mismatched_risk_level", "リスク", level, RISK),
+        ("misplaced_item", "免除の要件", location, &moved),
+    ];
+    let expected_items = expected.map(|(kind, label, ..)| (kind, label, "failed"));
+    assert_eq!(found(&v), expected_items);
+    for (item, (_, _, message, file)) in items(&v).iter().zip(expected) {
+        assert_eq!(item["error"]["message"], message);
+        assert_eq!(item["info"]["file"], file);
+    }
+}
+
+/// 置き場所を設定に持たない独自の型を 2 つ加える。`event` の ID は UUIDv7、`memo` の ID は連番の形にし、
+/// `memo` は `item_ref` のフィールドと、そのリストのフィールドを持つ。
+fn add_types_without_location(dir: &Path) {
+    let types = r"    - id: event
+      display_name: Event
+      prefix: EVT
+      id_format: '{prefix}-{uuid7}'
+      fields: []
+      allowed_targets:
+        - {relation: derives_from, targets: [use_case]}
+    - id: memo
+      display_name: Memo
+      prefix: MEMO
+      id_format: '{prefix}-{seq:08}'
+      fields:
+        - {name: about, display_name: About, field_type: item_ref, required: false}
+        - {name: refs, display_name: Refs, field_type: !list item_ref, required: false}
+      allowed_targets:
+        - {relation: derives_from, targets: [use_case]}
+";
+    let spec = "    - id: spec\n";
+    replace(dir, "mitodoke.yaml", spec, &format!("{types}{spec}"));
+}
+
+#[test]
+fn custom_types_follow_their_id_format_item_ref_fields_and_location() {
+    let dir = fixture("check");
+    add_types_without_location(dir.path());
+    let event = id("EVT", 1).replace("-4000-", "-7000-");
+    let memo = format!("MEMO-{:08}", 1);
+    let refs = format!("about: {event}\nrefs: [{}, {event}]\n", id("REQ", 3));
+    let write = |path: &str, item_id: &str, type_id: &str, lines: &str, body: &str| {
+        let parent = relation("derives_from", "UC", 2);
+        let content = format!(
+            "---\nid: {item_id}\ntype: {type_id}\nname: {type_id}\nstatus: stable\n{GENERATED}{parent}{lines}---\n{body}\n"
+        );
+        let path = dir.path().join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    };
+    // 連番の ID は、本文に書いても ID の置き場所の違反にならない。
+    write(
+        "docs/notes/event.md",
+        &event,
+        "event",
+        "",
+        &format!("# {memo}"),
+    );
+    write(
+        "docs/notes/memo.md",
+        &memo,
+        "memo",
+        &refs,
+        &format!("# {memo}"),
+    );
+
+    assert_eq!(found(&check(dir.path(), 0)), []);
+
+    let body = format!("{event} {}", short("EVT"));
+    write("docs/notes/event.md", &event, "event", "", &body);
+    fs::remove_file(dir.path().join("docs/notes/memo.md")).unwrap();
+    write("docs/requirements/sub/memo.md", &memo, "memo", &refs, "");
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(
+        found(&v),
+        [
+            ("misplaced_id", "event", "failed"),
+            ("misplaced_item", "memo", "failed"),
+        ]
+    );
+    let error = &items(&v)[0]["error"];
+    let full = format!("has the full ID {event} outside id, the relations and the item_ref fields");
+    assert_eq!(error["message"], full);
+    let short = format!("has the short ID {}", short("EVT"));
+    assert!(
+        error["detail"]["additional"].to_string().contains(&short),
+        "{v}"
+    );
+    assert_eq!(
+        items(&v)[1]["error"]["message"],
+        "is under the location of requirement"
+    );
+}
+
+#[test]
 fn time_in_the_second_of_the_run_is_not_later_than_now() {
     let dir = fixture("check");
     let original = fs::read_to_string(dir.path().join(REQ)).unwrap();
