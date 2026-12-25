@@ -1,0 +1,798 @@
+//! サブコマンド `check` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
+
+#[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
+mod common;
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+use common::{Run, fixture, mitodoke, mitodoke_env};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+/// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、index.md の差分、
+/// つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 17] = [
+    "duplicate_identifier",
+    "invalid_metadata",
+    "broken_reference",
+    "circular_reference",
+    "invalid_relationship",
+    "redundant_relationship",
+    "orphan_item",
+    "invalid_id",
+    "outdated_file",
+    "uncovered_test_condition",
+    "unmitigated_risk",
+    "unthreatened_requirement",
+    "unsatisfied_quality",
+    "use_case_without_requirement",
+    "requirement_under_deprecated_use_case",
+    "test_case_under_deprecated_test_plan",
+    "quality_characteristic_without_risk",
+];
+/// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
+const EARLY: usize = 2;
+const CONNECTION: usize = 9;
+
+const SOL: &str = "docs/solution/sol.md";
+const UC: &str = "docs/use-cases/uc.md";
+const REQ: &str = "docs/requirements/req.md";
+const RISK: &str = "docs/risks/risk.md";
+const TC: &str = "docs/test/general/tc.md";
+const ADR_INDEX: &str = "docs/adr/index.md";
+const STALE_AFTER: &str = "\"2099-01-01T00:00:00+09:00\"";
+
+fn id(prefix: &str, n: u32) -> String {
+    format!("{prefix}-00000000-0000-4000-8000-{n:012}")
+}
+
+/// `add` で加えた item の name。
+fn name(prefix: &str, n: u32) -> String {
+    format!("追加 {prefix} {n}")
+}
+
+/// frontmatter の relation 1 つ。
+fn relation(name: &str, prefix: &str, n: u32) -> String {
+    format!("{name}:\n  - \"{}\"\n", id(prefix, n))
+}
+
+/// item を加え、相対パスを返す。ファイル名は番号の大きいものほど前に並ぶ名前にして、ID の順と食い違わせる。
+fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
+    let (location, type_id, fields) = match prefix {
+        "UC" => ("use-cases", "use_case", ""),
+        "REQ" => ("requirements", "requirement", ""),
+        "RISK" => (
+            "risks",
+            "risk",
+            "section: general\nlikelihood: low\nimpact: low\nlevel: low\nquality_characteristic: reliability\n",
+        ),
+        "TC" => ("test/general", "test_condition", ""),
+        "CASE" => ("test/general", "test_case", "resource: \"tests/y.rs\"\n"),
+        "TP" => ("test-plan", "test_plan", ""),
+        "QA" => ("quality", "quality", ""),
+        "SPEC" => ("specs", "spec", ""),
+        _ => panic!("{prefix}"),
+    };
+    let path = format!("docs/{location}/{:03}.md", 999 - n);
+    let content = format!(
+        "---\nid: \"{}\"\ntype: {type_id}\nname: \"{}\"\nstatus: stable\n{GENERATED}{fields}{lines}---\n",
+        id(prefix, n),
+        name(prefix, n)
+    );
+    fs::write(dir.join(&path), content).unwrap();
+    path
+}
+
+const GENERATED: &str = "generated:\n  by: \"human:a\"\n  at: \"2026-12-01T00:00:00+09:00\"\n";
+
+/// どの契約にも反しない requirement の relation とフィールド。
+fn exempt_requirement() -> String {
+    format!(
+        "risk_exempt: \"理由\"\n{}",
+        relation("derives_from", "UC", 2)
+    )
+}
+
+fn replace(dir: &Path, path: &str, from: &str, to: &str) {
+    let content = fs::read_to_string(dir.join(path)).unwrap();
+    assert!(content.contains(from), "{path} に {from} が無い");
+    fs::write(dir.join(path), content.replace(from, to)).unwrap();
+}
+
+/// frontmatter の status の後ろに行を足す。
+fn add_lines(dir: &Path, path: &str, lines: &str) {
+    let status = "status: stable\n";
+    replace(dir, path, status, &format!("{status}{lines}"));
+}
+
+/// `path` の写しを同じディレクトリの `copy.md` に置き、相対パスを返す。
+fn copy(dir: &Path, path: &str) -> String {
+    let target = Path::new(path).with_file_name("copy.md");
+    fs::copy(dir.join(path), dir.join(&target)).unwrap();
+    target.display().to_string()
+}
+
+/// 設定に強さを書く。前に書いた強さは消す。
+fn set_strengths(dir: &Path, strengths: &[(&str, &str)]) {
+    let path = dir.join("mitodoke.yaml");
+    let config = fs::read_to_string(&path).unwrap();
+    let head = config.split("inspection_strengths:").next().unwrap();
+    let entries: Vec<_> = strengths.iter().map(|(k, v)| format!("{k}: {v}")).collect();
+    let line = format!("inspection_strengths: {{{}}}\n", entries.join(", "));
+    fs::write(path, format!("{head}{line}")).unwrap();
+}
+
+fn all_reported() -> Vec<(&'static str, &'static str)> {
+    CONTRACTS.map(|c| (c, "report")).to_vec()
+}
+
+/// item を加えたあとの index.md を生成し直す。
+fn index(dir: &Path) {
+    let run = mitodoke(dir, &["index"]);
+    assert_eq!(run.code, Some(0), "{run:?}");
+}
+
+/// つながりの欠けの契約 1 つだけに反するグラフにする。番号は `n` と `n + 1` を使う。
+fn break_connection(dir: &Path, contract: &str, n: u32) {
+    let deprecated = |prefix, relation: String| {
+        let path = add(dir, prefix, n + 1, &relation);
+        replace(dir, &path, "status: stable", "status: deprecated");
+    };
+    let (prefix, lines) = match contract {
+        "uncovered_test_condition" => ("TC", relation("mitigates", "RISK", 6)),
+        "unmitigated_risk" => ("RISK", relation("threatens", "REQ", 3)),
+        "unthreatened_requirement" => ("REQ", relation("derives_from", "UC", 2)),
+        "unsatisfied_quality" => ("QA", relation("derives_from", "SOL", 1)),
+        "use_case_without_requirement" => ("UC", relation("refines", "SOL", 1)),
+        "requirement_under_deprecated_use_case" => {
+            deprecated("UC", relation("refines", "SOL", 1));
+            let parent = relation("derives_from", "UC", n + 1);
+            ("REQ", format!("risk_exempt: \"理由\"\n{parent}"))
+        }
+        "test_case_under_deprecated_test_plan" => {
+            deprecated("TP", relation("derives_from", "SOL", 1));
+            let plan = relation("follows", "TP", n + 1);
+            ("CASE", relation("covers", "TC", 7) + &plan)
+        }
+        "quality_characteristic_without_risk" => {
+            let line = "  - {quality_characteristic: safety, reason: 理由}\n";
+            return replace(dir, "mitodoke.yaml", line, "");
+        }
+        _ => panic!("{contract}"),
+    };
+    add(dir, prefix, n, &lines);
+}
+
+/// 検証の前段の 2 つを除くすべての契約の違反を持つグラフ。
+fn graph_violating_every_later_contract() -> TempDir {
+    let dir = fixture("check");
+    let path = dir.path();
+    for (n, contract) in (30..).step_by(2).zip(&CONTRACTS[CONNECTION..]) {
+        break_connection(path, contract, n);
+    }
+    let exempt = exempt_requirement();
+    add(
+        path,
+        "REQ",
+        50,
+        &(relation("depends_on", "REQ", 99) + &exempt),
+    );
+    add_cycle(path);
+    add(path, "REQ", 54, &(relation("covers", "TC", 7) + &exempt));
+    add_lines(path, UC, &relation("derives", "REQ", 3));
+    for n in [55, 56] {
+        add(path, "RISK", n, "");
+    }
+    let wrong = add(path, "REQ", 57, &exempt);
+    replace(path, &wrong, &id("REQ", 57), "REQ-57");
+    index(path);
+    fs::remove_file(path.join(ADR_INDEX)).unwrap();
+    dir
+}
+
+/// 3 つの requirement の循環を加える。
+fn add_cycle(dir: &Path) {
+    for (n, to) in [(51, 52), (52, 53), (53, 51)] {
+        let lines = relation("depends_on", "REQ", to) + &exempt_requirement();
+        add(dir, "REQ", n, &lines);
+    }
+}
+
+fn envelope(run: &Run) -> Value {
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+}
+
+/// `check --json` を実行し、exit code を確かめてエンベロープを返す。
+fn check(dir: &Path, code: i32) -> Value {
+    let run = mitodoke(dir, &["--json", "check"]);
+    assert_eq!(run.code, Some(code), "{run:?}");
+    envelope(&run)
+}
+
+fn items(v: &Value) -> &Vec<Value> {
+    v["results"][0]["result"]["items"].as_array().unwrap()
+}
+
+/// item の `kind`・`label`・`status` の組。
+fn found(v: &Value) -> Vec<(&str, &str, &str)> {
+    items(v)
+        .iter()
+        .map(|i| {
+            (
+                i["kind"].as_str().unwrap(),
+                i["label"].as_str().unwrap(),
+                i["status"].as_str().unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn info(v: &Value) -> &Value {
+    &v["results"][0]["result"]["info"]
+}
+
+/// text 出力の指摘の行の、契約名・`key`・`file` の組。
+fn rows(dir: &Path) -> Vec<(String, String, String)> {
+    let run = mitodoke(dir, &["check"]);
+    let mut kind = "";
+    let mut rows = Vec::new();
+    for line in run.stdout.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        if let Some(heading) = line.strip_prefix("## ") {
+            kind = heading;
+        } else if let [key, _, file, _, _] = columns[..] {
+            rows.push((kind.to_string(), key.to_string(), file.to_string()));
+        }
+    }
+    rows
+}
+
+/// 契約 1 つの指摘の行の `key` の列。
+fn keys(dir: &Path, contract: &str) -> Vec<String> {
+    let rows = rows(dir).into_iter().filter(|(kind, ..)| kind == contract);
+    rows.map(|(_, key, _)| key).collect()
+}
+
+/// 実行した mitodoke が名指す絶対パス。作業ディレクトリのシンボリックリンクは解決された形になる。
+fn absolute(dir: &Path, name: &str) -> String {
+    format!("{}/{name}", dir.canonicalize().unwrap().display())
+}
+
+/// ディレクトリの下のファイルのすべての、相対パスと中身。
+fn snapshot(dir: &Path) -> BTreeMap<String, String> {
+    fn walk(base: &Path, dir: &Path, found: &mut BTreeMap<String, String>) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(base, &path, found);
+            } else {
+                let name = path.strip_prefix(base).unwrap().display().to_string();
+                found.insert(name, fs::read_to_string(&path).unwrap());
+            }
+        }
+    }
+    let mut found = BTreeMap::new();
+    walk(dir, dir, &mut found);
+    found
+}
+
+#[test]
+fn conforming_graph_exits_zero_and_records_the_skipped_update_check() {
+    let dir = fixture("check");
+
+    let v = check(dir.path(), 0);
+
+    assert_eq!(v["command"], "check");
+    assert_eq!(v["dryRun"], true);
+    assert_eq!(v["status"], "success");
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    assert_eq!(v["results"].as_array().unwrap().len(), 1);
+    assert_eq!(v["results"][0]["subject"]["name"], "documents");
+    assert!(v["results"][0]["result"].get("changes").is_none(), "{v}");
+    assert_eq!(found(&v), []);
+    assert_eq!(*info(&v), json!({"generated_update_check_skipped": true}));
+    let text = mitodoke(dir.path(), &["check"]);
+    assert_eq!(text.code, Some(0), "{text:?}");
+    assert_eq!(
+        text.stdout,
+        "No findings.\ngenerated_update_check_skipped: true\n"
+    );
+}
+
+#[test]
+fn structural_violations_fail_and_missing_connections_are_reported_by_default() {
+    let dir = graph_violating_every_later_contract();
+
+    let v = check(dir.path(), 1);
+
+    let mut kinds: Vec<_> = found(&v).iter().map(|i| i.0).collect();
+    kinds.dedup();
+    assert_eq!(kinds, CONTRACTS[EARLY..]);
+    assert_eq!(*info(&v), json!({"generated_update_check_skipped": true}));
+    assert!(!v.to_string().contains("E_PRECONDITION"), "{v}");
+    for item in items(&v) {
+        let kind = item["kind"].as_str().unwrap();
+        let code = kind.to_uppercase();
+        if CONTRACTS[CONNECTION..].contains(&kind) {
+            assert_eq!(item["status"], "success", "{item}");
+            assert!(item.get("error").is_none(), "{item}");
+            let warning = &item["warnings"][0];
+            assert_eq!(warning["code"], format!("W_MITODOKE_{code}"));
+        } else {
+            assert_eq!(item["status"], "failed", "{item}");
+            assert_eq!(item["error"]["code"], format!("E_MITODOKE_{code}"));
+            assert!(item.get("warnings").is_none(), "{item}");
+        }
+    }
+}
+
+#[test]
+fn missing_connections_alone_exit_zero() {
+    for contract in &CONTRACTS[CONNECTION..] {
+        let dir = fixture("check");
+        break_connection(dir.path(), contract, 20);
+        index(dir.path());
+
+        let v = check(dir.path(), 0);
+
+        let found = found(&v);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!((found[0].0, found[0].2), (*contract, "success"));
+    }
+}
+
+/// 契約ごとに、強さを既定と逆にした設定で、その契約の item だけの `status` が変わることを確かめる。
+fn assert_each_strength_changes_only_its_contract(dir: &Path, contracts: &[&str]) {
+    let default = check(dir, 1);
+    for contract in contracts {
+        let connection = CONTRACTS[CONNECTION..].contains(contract);
+        let (strength, status) = if connection {
+            ("failure", "failed")
+        } else {
+            ("report", "success")
+        };
+        set_strengths(dir, &[(contract, strength)]);
+
+        let v = check(dir, 1);
+
+        let changed = found(&default)
+            .into_iter()
+            .map(|(k, l, s)| (k, l, if k == *contract { status } else { s }));
+        assert_eq!(found(&v), changed.collect::<Vec<_>>(), "{contract}");
+        assert_ne!(found(&v), found(&default), "{contract}");
+    }
+}
+
+#[test]
+fn strength_setting_changes_only_the_named_inspection() {
+    let later = graph_violating_every_later_contract();
+    assert_each_strength_changes_only_its_contract(later.path(), &CONTRACTS[EARLY..]);
+
+    let early = fixture("check");
+    replace(early.path(), SOL, STALE_AFTER, "\"\"");
+    copy(early.path(), REQ);
+    assert_each_strength_changes_only_its_contract(early.path(), &CONTRACTS[..EARLY]);
+}
+
+#[test]
+fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
+    let dir = graph_violating_every_later_contract();
+    set_strengths(dir.path(), &all_reported());
+
+    let v = check(dir.path(), 0);
+
+    assert_eq!(v["status"], "success");
+    assert!(found(&v).iter().all(|i| i.2 == "success"), "{v}");
+    assert_eq!(mitodoke(dir.path(), &["gap"]).code, Some(2));
+    for command in ["index", "model"] {
+        let run = mitodoke(dir.path(), &[command, "--check"]);
+        assert_eq!(run.code, Some(1), "{run:?}");
+    }
+
+    let gaps = fixture("check");
+    break_connection(gaps.path(), "unmitigated_risk", 20);
+    set_strengths(gaps.path(), &all_reported());
+    assert_eq!(mitodoke(gaps.path(), &["gap"]).code, Some(1));
+}
+
+#[test]
+fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
+    for name in [
+        "malformed_frontmatter",
+        "misplaced_id",
+        "mismatched_risk_level",
+        "supersedes_non_deprecated_adr",
+        "test_case_without_covers_or_follows",
+        "undeclared_frontmatter_key",
+        "invalid_okf_key",
+        "okf_constraint_violation",
+        "misplaced_item",
+        "inconsistent_test_design_json",
+        "unreadable_file",
+    ] {
+        let dir = fixture("check");
+        set_strengths(dir.path(), &[(name, "report")]);
+
+        let v = check(dir.path(), 2);
+
+        assert_eq!(v["results"], json!([]), "{v}");
+        assert_eq!(v["errors"][0]["code"], "E_INPUT", "{v}");
+        let message = v["errors"][0]["message"].as_str().unwrap();
+        let config = absolute(dir.path(), "mitodoke.yaml");
+        assert!(message.contains(&config), "{message}");
+        assert!(message.contains(name), "{message}");
+    }
+}
+
+#[test]
+fn unreadable_files_fail_and_stop_contracts_that_need_other_items() {
+    let dir = graph_violating_every_later_contract();
+    // 前段の違反。読み飛ばしがあるあいだは出ない。
+    copy(dir.path(), REQ);
+    replace(dir.path(), TC, "status: stable", "status: bogus");
+    replace(dir.path(), RISK, "level: low\n", "");
+
+    for strengths in [vec![], all_reported()] {
+        set_strengths(dir.path(), &strengths);
+
+        let v = check(dir.path(), 1);
+
+        assert_eq!(
+            found(&v),
+            [
+                ("unreadable_file", RISK, "failed"),
+                ("unreadable_file", TC, "failed")
+            ]
+        );
+        for (item, cause) in items(&v).iter().zip(["level", "bogus"]) {
+            assert_eq!(item["error"]["code"], "E_MITODOKE_UNREADABLE_FILE");
+            let message = item["error"]["message"].as_str().unwrap();
+            assert!(message.starts_with("cannot be read: "), "{message}");
+            assert!(message.contains(cause), "{message}");
+            assert!(item.get("info").is_none(), "{item}");
+        }
+        assert_eq!(
+            *info(&v),
+            json!({"contracts_not_run": CONTRACTS, "generated_update_check_skipped": true})
+        );
+        let text = mitodoke(dir.path(), &["check"]).stdout;
+        let expected = format!(
+            "\ncontracts_not_run: {}\ngenerated_update_check_skipped: true\n",
+            CONTRACTS.join(", ")
+        );
+        assert!(text.ends_with(&expected), "{text}");
+    }
+}
+
+#[test]
+fn prevalidation_violations_stop_contracts_that_need_the_graph() {
+    for early in &CONTRACTS[..EARLY] {
+        let dir = graph_violating_every_later_contract();
+        if *early == "invalid_metadata" {
+            replace(dir.path(), SOL, STALE_AFTER, "\"\"");
+        } else {
+            copy(dir.path(), RISK);
+        }
+
+        for (strength, code) in [("failure", 1), ("report", 0)] {
+            set_strengths(dir.path(), &[(early, strength)]);
+
+            let v = check(dir.path(), code);
+
+            let found = found(&v);
+            assert!(!found.is_empty(), "{early}");
+            assert!(found.iter().all(|i| i.0 == *early), "{found:?}");
+            assert_eq!(info(&v)["contracts_not_run"], json!(CONTRACTS[EARLY..]));
+        }
+    }
+}
+
+#[test]
+fn relation_findings_target_the_document_that_declares_the_relation() {
+    let dir = graph_violating_every_later_contract();
+
+    let rows = rows(dir.path());
+
+    let expected = |contract: &str, key: String, file: &str| {
+        let row = (contract.to_string(), key, file.to_string());
+        let same: Vec<_> = rows.iter().filter(|r| r.0 == contract).collect();
+        assert_eq!(same, [&row]);
+    };
+    let added = |n: u32| format!("docs/requirements/{:03}.md", 999 - n);
+    expected("broken_reference", id("REQ", 50), &added(50));
+    expected("invalid_relationship", id("REQ", 54), &added(54));
+    // 逆向きの名前で書いた側の文書になる。
+    expected("redundant_relationship", id("UC", 2), UC);
+    expected("invalid_id", "REQ-57".to_string(), &added(57));
+}
+
+#[test]
+fn cycle_is_reported_for_each_document_in_key_order() {
+    let dir = fixture("check");
+    add_cycle(dir.path());
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    let labels = [51, 52, 53].map(|n| name("REQ", n));
+    let expected = labels
+        .iter()
+        .map(|l| ("circular_reference", l.as_str(), "failed"));
+    assert_eq!(found(&v), expected.collect::<Vec<_>>());
+    let expected = [51, 52, 53].map(|n| id("REQ", n));
+    assert_eq!(keys(dir.path(), "circular_reference"), expected);
+}
+
+#[test]
+fn items_are_ordered_by_key_within_a_contract() {
+    let dir = graph_violating_every_later_contract();
+    let config = "  - {quality_characteristic: compatibility, reason: 理由}\n";
+    replace(dir.path(), "mitodoke.yaml", config, "");
+    let config = "  - {quality_characteristic: functional_suitability, reason: 理由}\n";
+    replace(dir.path(), "mitodoke.yaml", config, "");
+    replace(dir.path(), "docs/requirements/index.md", "# ", "## ");
+
+    let orphans = [55, 56].map(|n| id("RISK", n));
+    assert_eq!(keys(dir.path(), "orphan_item"), orphans);
+    assert_eq!(
+        keys(dir.path(), "outdated_file"),
+        [ADR_INDEX, "docs/requirements/index.md"]
+    );
+    // 品質特性は名前の順でなく、モデルの enum の順に並ぶ。
+    assert_eq!(
+        keys(dir.path(), "quality_characteristic_without_risk"),
+        ["functional_suitability", "compatibility", "safety"]
+    );
+}
+
+#[test]
+fn documents_with_the_same_id_are_reported_per_file() {
+    let dir = fixture("check");
+    replace(dir.path(), SOL, STALE_AFTER, "\"\"");
+    let copied = copy(dir.path(), SOL);
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(
+        found(&v),
+        [
+            ("duplicate_identifier", copied.as_str(), "failed"),
+            ("duplicate_identifier", SOL, "failed"),
+            ("invalid_metadata", &copied, "failed"),
+            ("invalid_metadata", SOL, "failed"),
+        ]
+    );
+    assert!(items(&v).iter().all(|i| i.get("info").is_none()), "{v}");
+
+    // 違反の無いほうのファイルは invalid_metadata の対象にならない。
+    replace(dir.path(), SOL, "\"\"", STALE_AFTER);
+    assert_eq!(keys(dir.path(), "invalid_metadata"), [copied]);
+}
+
+#[test]
+fn empty_required_value_is_reported_on_the_document() {
+    let dir = fixture("check");
+    replace(dir.path(), SOL, STALE_AFTER, "\"\"");
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(found(&v), [("invalid_metadata", "解決策", "failed")]);
+    assert_eq!(items(&v)[0]["info"]["file"], SOL);
+}
+
+#[test]
+fn index_differences_are_failed_items() {
+    let dir = fixture("check");
+    fs::remove_file(dir.path().join(ADR_INDEX)).unwrap();
+    fs::write(dir.path().join("docs/design/index.md"), "# x\n").unwrap();
+    let leftover = "docs/test/old/index.md";
+    fs::create_dir(dir.path().join("docs/test/old")).unwrap();
+    fs::write(dir.path().join(leftover), "# old\n").unwrap();
+
+    let v = check(dir.path(), 1);
+
+    let messages: Vec<_> = items(&v)
+        .iter()
+        .map(|i| (i["label"].as_str().unwrap(), &i["error"]["message"]))
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            (ADR_INDEX, &json!("does not exist")),
+            (
+                "docs/design/index.md",
+                &json!("differs from the generated content")
+            ),
+            (leftover, &json!("is not a generated file")),
+        ]
+    );
+}
+
+#[test]
+fn index_that_cannot_be_read_exits_two() {
+    let dir = fixture("check");
+    fs::remove_file(dir.path().join(ADR_INDEX)).unwrap();
+    fs::create_dir(dir.path().join(ADR_INDEX)).unwrap();
+
+    let v = check(dir.path(), 2);
+
+    assert_eq!(v["results"], json!([]), "{v}");
+    assert_eq!(v["dryRun"], true);
+    assert_eq!(v["errors"][0]["code"], "E_IO", "{v}");
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    let text = mitodoke(dir.path(), &["check"]);
+    assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+    let index = absolute(dir.path(), ADR_INDEX);
+    assert!(text.stderr.contains(&index), "{text:?}");
+}
+
+#[test]
+fn check_reads_model_built_from_config_and_writes_nothing() {
+    let complete = fixture("check");
+    // コミットした model.yaml を読めば、独自の型の item は違反でなく読み飛ばしになる。
+    let violated = fixture("check");
+    let broken = relation("derives_from", "UC", 99);
+    add(violated.path(), "SPEC", 20, &broken);
+    index(violated.path());
+
+    for (dir, code) in [(&complete, 0), (&violated, 1)] {
+        let before = snapshot(dir.path());
+        check(dir.path(), code);
+        assert_eq!(snapshot(dir.path()), before);
+    }
+    let label = name("SPEC", 20);
+    let v = check(violated.path(), 1);
+    assert_eq!(found(&v), [("broken_reference", label.as_str(), "failed")]);
+}
+
+#[test]
+fn graph_without_items_exits_zero() {
+    let dir = fixture("check");
+    fs::remove_dir_all(dir.path().join("docs")).unwrap();
+    index(dir.path());
+
+    let v = check(dir.path(), 0);
+
+    let kind = "quality_characteristic_without_risk";
+    assert_eq!(found(&v), [(kind, "reliability", "success")]);
+}
+
+#[test]
+fn config_option_resolves_paths_from_config_directory() {
+    let dir = fixture("check");
+    replace(dir.path(), REQ, &id("UC", 2), &id("UC", 99));
+    fs::remove_file(dir.path().join(ADR_INDEX)).unwrap();
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    // 作業ディレクトリの設定を読めば誤りになる。
+    fs::write(work.join("mitodoke.yaml"), "unknown: 1\n").unwrap();
+
+    let run = mitodoke(&work, &["--json", "--config", "../mitodoke.yaml", "check"]);
+
+    assert_eq!(run.code, Some(1), "{run:?}");
+    let v = envelope(&run);
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    let failed: Vec<_> = items(&v)
+        .iter()
+        .filter(|i| i["status"] == "failed")
+        .collect();
+    assert_eq!(failed.len(), 2, "{v}");
+    assert_eq!(failed[0]["label"], "要件");
+    assert_eq!(failed[0]["info"]["file"], REQ);
+    assert_eq!(failed[1]["label"], ADR_INDEX);
+
+    let own = mitodoke(&work, &["--json", "check"]);
+
+    assert_eq!(own.code, Some(2), "{own:?}");
+    let config = absolute(&work, "mitodoke.yaml");
+    assert_eq!(envelope(&own)["info"]["configFile"], config);
+}
+
+#[test]
+fn missing_config_exits_two_and_parent_is_not_read() {
+    let dir = fixture("check");
+    let empty = tempfile::tempdir().unwrap();
+    let sub = dir.path().join("docs");
+    for (dir, args, path) in [
+        (sub.as_path(), &["check"][..], "mitodoke.yaml"),
+        (empty.path(), &["check"], "mitodoke.yaml"),
+        (
+            dir.path(),
+            &["--config", "other.yaml", "check"],
+            "other.yaml",
+        ),
+    ] {
+        let text = mitodoke(dir, args);
+        let json = mitodoke(dir, &[args, &["--json"]].concat());
+
+        assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+        assert!(text.stderr.contains(&absolute(dir, path)), "{text:?}");
+        assert_eq!(json.code, Some(2), "{json:?}");
+        let v = envelope(&json);
+        assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
+        assert_eq!(v["results"], json!([]));
+        assert!(v.get("info").is_none(), "{v}");
+    }
+}
+
+#[test]
+fn help_and_argument_errors() {
+    let empty = tempfile::tempdir().unwrap();
+    for args in [
+        &["check", "--help"][..],
+        &["check", "-h"],
+        &["--json", "check", "--help"],
+        &["check", "--help", "--nope"],
+        &["--json", "check", "--help", "--nope"],
+    ] {
+        let run = mitodoke(empty.path(), args);
+
+        assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
+        assert!(run.stdout.contains("Usage: mitodoke check"), "{run:?}");
+        assert!(!run.stdout.contains("specVersion"), "{run:?}");
+        assert!(run.stderr.is_empty(), "{run:?}");
+        assert!(
+            run.stdout.replace('\n', " ").contains(
+                "Check the items, their connections and the generated index.md files against every contract"
+            ),
+            "{run:?}"
+        );
+    }
+
+    let dir = fixture("check");
+    for (args, cause) in [
+        (&["check", "--nope"][..], "--nope"),
+        (&["check", "--nope", "--help"], "--nope"),
+        (&["check", "extra"], "extra"),
+        (&["check", "--config"], "--config"),
+    ] {
+        let run = mitodoke(dir.path(), args);
+        let json = mitodoke(dir.path(), &[&["--json"], args].concat());
+
+        assert_eq!((run.code, run.stdout.as_str()), (Some(2), ""), "{args:?}");
+        let first = run.stderr.lines().next().unwrap();
+        assert!(first.contains(cause), "{args:?}: {run:?}");
+        assert_eq!(json.code, Some(2), "{args:?}: {json:?}");
+        let error = &envelope(&json)["errors"][0];
+        assert_eq!(error["code"], "E_INPUT", "{args:?}");
+        assert_eq!(error["detail"]["argument"], cause, "{args:?}");
+    }
+}
+
+#[test]
+fn text_output_and_diagnostics_stay_english_under_other_locales() {
+    let violated = graph_violating_every_later_contract();
+    let complete = fixture("check");
+    let skipped = fixture("check");
+    replace(skipped.path(), TC, "status: stable", "status: bogus");
+    let invalid = fixture("check");
+    set_strengths(invalid.path(), &[("nosuch", "report")]);
+    for (dir, args, code) in [
+        (&violated, &["check"][..], 1),
+        (&complete, &["check"], 0),
+        (&skipped, &["check"], 1),
+        (&invalid, &["check"], 2),
+        (&complete, &["check", "--help"], 0),
+    ] {
+        let run_in = |locale| {
+            let env = ["LC_ALL", "LANG", "LANGUAGE"].map(|key| (key, locale));
+            let run = mitodoke_env(dir.path(), args, &env);
+            (run.code, run.stdout, run.stderr)
+        };
+        let c = run_in("C");
+        let japanese = run_in("ja_JP.UTF-8");
+        // sara-core は循環の ID を並べる順を決めないので、行の集まりで比べる。
+        assert_eq!((c.0, japanese.0), (Some(code), Some(code)), "{args:?}");
+        assert_eq!(japanese.1.lines().count(), c.1.lines().count(), "{args:?}");
+        assert_eq!(japanese.2, c.2, "{args:?}");
+        for text in [c.1 + &c.2, japanese.1 + &japanese.2] {
+            let text = ["追加", "要求"].iter().fold(text, |t, n| t.replace(n, ""));
+            assert!(text.is_ascii(), "{args:?}: {text}");
+        }
+    }
+}
