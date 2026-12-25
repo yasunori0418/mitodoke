@@ -17,7 +17,7 @@ depends_on:
   - "DSG-db8bc56e-f98f-41c5-94f7-1eaeebdbc55b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:30:55+09:00"
+  at: "2026-12-25T21:33:16+09:00"
 ---
 # check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする
 

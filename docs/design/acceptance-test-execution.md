@@ -11,8 +11,8 @@ satisfies:
   - "TP-cefb0111-5c50-4f89-8955-b63b3c5904c8"
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T21:38:37+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:33:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:32+09:00"

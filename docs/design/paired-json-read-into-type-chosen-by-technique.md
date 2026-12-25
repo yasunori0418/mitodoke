@@ -11,7 +11,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:30:55+09:00"
+  at: "2026-12-25T21:33:16+09:00"
 ---
 # 対の JSON は、technique の値で選んだ型に読み、読めないことと Schema に合わないことを区別して返す
 

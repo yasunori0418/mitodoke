@@ -18,8 +18,8 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:33:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:13+09:00"
