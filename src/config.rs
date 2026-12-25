@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_yaml::Value;
 
 use crate::builtin;
+use crate::outturn::Strength;
 
 /// `--config` を省いたときに作業ディレクトリで読む設定ファイルの名前。
 pub const FILE_NAME: &str = "mitodoke.yaml";
@@ -167,6 +168,8 @@ pub struct Config {
     pub human_id_command: Vec<CommandStage>,
     /// 対象外にした品質特性の宣言。空なら対象外の特性は無い。
     pub quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>,
+    /// 契約名から、設定に書いた強さ。書いていない契約は持たない。
+    pub inspection_strengths: BTreeMap<String, Strength>,
 }
 
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
@@ -217,6 +220,15 @@ struct RawConfig {
     custom: Option<RawCustom>,
     human_id_command: Option<Vec<RawCommandStage>>,
     quality_characteristic_exclusions: Option<Vec<QualityCharacteristicExclusion>>,
+    inspection_strengths: Option<BTreeMap<String, RawStrength>>,
+}
+
+/// 設定に書く強さの綴り。
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum RawStrength {
+    Failure,
+    Report,
 }
 
 /// `args` を省くか null にした段は、引数の無い段として読む。
@@ -265,13 +277,19 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_propagating_relations)
         .and_then(check_human_id_command)
         .and_then(check_quality_characteristic_exclusions)
+        .and_then(check_inspection_strengths)
 }
 
-/// 文字列の欄と、キーに書く型の名前を調べ、YAML が数値・真偽値・null として読む値を拒む。
+/// 文字列の欄と、キーに書く型の名前と契約名を調べ、YAML が数値・真偽値・null として読む値を拒む。
 /// 型つきの読み込みは引用符の無い数値を文字列として通すので、先に `Value` として読んで調べる。
 fn reject_non_strings(text: &str) -> Result<(), Problem> {
     let root: Value = serde_yaml::from_str(text).map_err(|e| Problem::Invalid(e.to_string()))?;
-    for key in ["locations", "sections", "stale_after_days"] {
+    for key in [
+        "locations",
+        "sections",
+        "stale_after_days",
+        "inspection_strengths",
+    ] {
         for (name, _) in entries_at(&root, key) {
             check_text(Some(name), || format!("a key of {key}"))?;
         }
@@ -306,6 +324,10 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
     {
         let at = format!("quality_characteristic_exclusions[{i}]");
         check_texts(exclusion, &["quality_characteristic", "reason"], &at)?;
+    }
+    for (name, strength) in entries_at(&root, "inspection_strengths") {
+        let name = name.as_str().unwrap_or_default();
+        check_text(Some(strength), || format!("inspection_strengths.{name}"))?;
     }
     root.get("custom").map_or(Ok(()), check_custom_texts)
 }
@@ -437,6 +459,19 @@ fn config_of(raw: RawConfig) -> Config {
         quality_characteristic_exclusions: raw
             .quality_characteristic_exclusions
             .unwrap_or_default(),
+        inspection_strengths: raw
+            .inspection_strengths
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(name, strength)| (name, strength_of(strength)))
+            .collect(),
+    }
+}
+
+fn strength_of(raw: RawStrength) -> Strength {
+    match raw {
+        RawStrength::Failure => Strength::Failure,
+        RawStrength::Report => Strength::Report,
     }
 }
 
@@ -1033,6 +1068,26 @@ fn check_quality_characteristic_exclusions(config: Config) -> Result<Config, Pro
     Ok(config)
 }
 
+/// 強さの設定が、強さを設定できる契約の名前だけを持つことを確かめる。
+fn check_inspection_strengths(config: Config) -> Result<Config, Problem> {
+    let known: Vec<&str> = builtin::inspections().collect();
+    match unknown_inspection(&config.inspection_strengths, &known) {
+        Some(name) => invalid(format!(
+            "inspection_strengths has `{name}`, which is not an inspection whose strength can be set"
+        )),
+        None => Ok(config),
+    }
+}
+
+/// 一覧に無い契約名のうち、名前の順で最初のもの。
+fn unknown_inspection<'a>(
+    strengths: &'a BTreeMap<String, Strength>,
+    known: &[&str],
+) -> Option<&'a str> {
+    let mut names = strengths.keys().map(String::as_str);
+    names.find(|name| !known.contains(name))
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1256,6 +1311,7 @@ test_categories: [general]
         assert_eq!(config.custom, Custom::default());
         assert!(config.human_id_command.is_empty());
         assert!(config.quality_characteristic_exclusions.is_empty());
+        assert!(config.inspection_strengths.is_empty());
     }
 
     #[test]
@@ -1345,6 +1401,8 @@ test_categories: [general]
             "human_id_command: []\n",
             "quality_characteristic_exclusions:\n",
             "quality_characteristic_exclusions: []\n",
+            "inspection_strengths:\n",
+            "inspection_strengths: {}\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1637,6 +1695,10 @@ test_categories: [general]
                 ),
                 "quality_characteristic_exclusions[0] has `nosuch`",
             ),
+            (
+                with("inspection_strengths: {nosuch: report}\n"),
+                "inspection_strengths has `nosuch`",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -1676,6 +1738,7 @@ test_categories: [general]
             with("stale_after_days:\n  solution: 90\n  solution: 30\n"),
             format!("{BASE}test_categories: [other]\n"),
             with("sections:\n  design:\n    - {value: a, value: b, heading: A}\n"),
+            with("inspection_strengths: {orphan_item: report, orphan_item: failure}\n"),
         ] {
             assert!(
                 matches!(reject_duplicate_keys(&text), Err(Problem::Invalid(m)) if m.contains("duplicate entry") && !m.contains("quotes")),
@@ -1740,6 +1803,19 @@ test_categories: [general]
                 with("quality_characteristic_exclusions: {safety: r}\n"),
                 "invalid type",
             ),
+            (
+                with("inspection_strengths: {orphan_item: off}\n"),
+                "inspection_strengths.orphan_item: unknown variant `off`, expected `failure` or `report` at line",
+            ),
+            (
+                with("inspection_strengths: {orphan_item: Report}\n"),
+                "unknown variant `Report`",
+            ),
+            (
+                with("inspection_strengths: [orphan_item]\n"),
+                "invalid type",
+            ),
+            (with("inspection_strengths: report\n"), "invalid type"),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1884,7 +1960,7 @@ test_categories: [general]
     }
 
     #[test]
-    fn type_names_written_as_keys_are_strings() {
+    fn names_written_as_keys_are_strings() {
         let location = |key: &str| {
             BASE.replace(
                 "locations:\n",
@@ -1893,11 +1969,13 @@ test_categories: [general]
         };
         let section = |key: &str| with(&format!("sections: {{{key}: []}}\n"));
         let days = |key: &str| with(&format!("stale_after_days: {{{key}: 5}}\n"));
+        let strength = |key: &str| with(&format!("inspection_strengths: {{{key}: report}}\n"));
         for (written, kind) in NOT_STRINGS.into_iter().chain(TAGGED_NOT_STRINGS) {
             for (at, text) in [
                 ("a key of locations", location(written)),
                 ("a key of sections", section(written)),
                 ("a key of stale_after_days", days(written)),
+                ("a key of inspection_strengths", strength(written)),
             ] {
                 assert_invalid(
                     parse(&text),
@@ -1918,6 +1996,8 @@ test_categories: [general]
                 draft(&days(&key)).stale_after_days.contains_key(name),
                 "{key}"
             );
+            let strengths = draft(&strength(&key)).inspection_strengths;
+            assert!(strengths.contains_key(name), "{key}");
         }
     }
 
@@ -2168,6 +2248,61 @@ test_categories: [general]
             ),
         ] {
             assert_eq!(check(declared), Err(Problem::Invalid(message.to_string())));
+        }
+    }
+
+    #[test]
+    fn inspection_strengths_are_failure_or_report_strings() {
+        let text = |value: &str| with(&format!("inspection_strengths: {{orphan_item: {value}}}\n"));
+
+        for (written, strength) in [
+            ("failure", Strength::Failure),
+            ("report", Strength::Report),
+            ("'report'", Strength::Report),
+        ] {
+            assert_eq!(
+                draft(&text(written)).inspection_strengths,
+                BTreeMap::from([("orphan_item".to_string(), strength)]),
+                "{written}"
+            );
+        }
+        for (written, kind) in NOT_STRINGS.into_iter().chain(TAGGED_NOT_STRINGS) {
+            assert_invalid(
+                parse(&text(written)),
+                &format!(
+                    "inspection_strengths.orphan_item: YAML reads this value as {kind}, not a string; enclose it in quotes"
+                ),
+            );
+        }
+    }
+
+    #[test]
+    fn inspection_strengths_name_only_known_inspections() {
+        let known = ["orphan_item", "unmitigated_risk"];
+        let unknown = |entries: &str| {
+            let config = draft(&with(&format!("inspection_strengths: {{{entries}}}\n")));
+            unknown_inspection(&config.inspection_strengths, &known).map(str::to_string)
+        };
+
+        assert_eq!(unknown(""), None);
+        assert_eq!(
+            unknown("unmitigated_risk: report, orphan_item: failure"),
+            None
+        );
+        for name in ["nosuch", "unreadable_file", "Orphan_item"] {
+            assert_eq!(
+                unknown(&format!("orphan_item: report, {name}: report")),
+                Some(name.to_string())
+            );
+        }
+        for name in ["nosuch", "unreadable_file"] {
+            let text = with(&format!("inspection_strengths: {{{name}: report}}\n"));
+            assert_eq!(
+                parse(&text),
+                Err(Problem::Invalid(format!(
+                    "inspection_strengths has `{name}`, which is not an inspection whose strength can be set"
+                )))
+            );
         }
     }
 
