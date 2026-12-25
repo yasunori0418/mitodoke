@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T23:34:22+09:00"
+  at: "2026-12-25T23:46:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -42,6 +42,7 @@ verified:
 | 起票した item の ID と書いたファイルを `created_report` に渡す | 結果の `info` が ID を持ち、item が書いたファイルの `file` の `success` になり、text 出力が `id:` と `file:` の 2 行になる |
 | `gap` の情報の一覧と到達率を `gap_report` に渡す | 結果の `info` が 3 つの一覧と `reach` を持ち、空の一覧は空の配列になり、比が丸めない浮動小数になる。exit code は 0 のままになる |
 | `gap_report` に item がある場合と無い場合 | text 出力が item の節か `No findings.` のあとに、空でない一覧の節と `reach` の行を続け、比の 1 を `1.0` と書く |
+| 働かせなかった契約の名前がある `check` の情報と、名前の無い情報を `check_report` に渡す | 結果の `info` が `generated_update_check_skipped` の真を持ち、`contracts_not_run` は名前があるときだけ渡した順の列になる。text 出力が item の節か `No findings.` のあとに同じキーの行を 1 行ずつ続け、報告の指摘だけなら exit code は 0 になる |
 | 読むだけの種類（`ReadOnly`）で、変更を持つ item を渡す | `dryRun` が真で、`changes[]` を出さない |
 | 入力や環境の誤りで exit code 2 で終わる | `results[]` が空になり、誤りがトップレベルの `errors[]` に共通コードで置かれる |
 | exit code 2 で、サブコマンドの種類が決まっている実行と決まる前の実行 | `command` と `dryRun` は、決まっていればそのサブコマンドの値、決まる前は `mitodoke` と真になる |
