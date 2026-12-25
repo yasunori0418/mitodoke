@@ -62,8 +62,8 @@ verified:
 | `FIXED_LOCATION_TYPES` | 置き場所を設定に書かない 2 型（test_condition・test_case） |
 | `TEST_ROOT` | `docs/test` |
 | `STATUS`・`STALE_AFTER`・`SECTION`・`LIKELIHOOD`・`IMPACT`・`LEVEL`・`TERM_NAME_PREFIX`・`ID_FORMAT` | `&str` |
-| `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC` | `&str`。契約が読むフィールドの名前 |
-| `DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS` | `&str`。契約が数える relation の名前 |
+| `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC`・`TECHNIQUE` | `&str`。契約が読むフィールドの名前 |
+| `DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS`・`SUPERSEDES` | `&str`。契約が数える relation の名前 |
 | `QUALITY_CHARACTERISTICS` | `[&str; 9]`。risk の品質特性の値を model.yaml の enum の順に並べたもの |
 | `SCORE_VALUES` | high・medium・low |
 | `OKF_KEYS`・`SARA_KEYS` | frontmatter で OKF と sara が読むキー |
@@ -77,8 +77,13 @@ verified:
 | `TYPES` | 12 型の `TypeDef`。フィールドと relation の名前と品質特性の値は、上の定数があればそれを使う |
 | `RELATIONS` | 11 の `RelationDef`。relation の名前は、上の定数があればそれを使う |
 | `DEFAULT_RISK_MATRIX` | 既定の導出表の 9 行 |
+| `STRUCTURAL_CONTRACTS` | `&[&str]`。強さを設定できる構造の契約の名前。先頭に「`sara check`」の項目の 8 つを置き、ほかを要件の列挙の順に続ける |
+| `CONNECTION_CONTRACTS` | `&[&str]`。つながりの欠けの契約の名前。`gap` の節の順に並べる |
+| `inspections` | `impl Iterator<Item = &'static str>`。上の 2 つの列をこの順につないだもの。`check` の item の並びの順になる |
 | `type_def` | 型の名前から `Option<&'static TypeDef>` |
 | `is_relation` | 組み込みの relation の名前か。逆の relation の名前も真にする |
+
+2 つの契約名の列には、実装した契約の名前だけを入れる。設定の検証は、この列に無い名前を拒む。
 
 ### モデルの組み立て
 
@@ -161,14 +166,14 @@ verified:
 | `src/generate.rs` | `prepare` | `file: &ConfigFile` | `Result<Prepared, GenerateError>` |
 | `src/generate.rs` | `generate` | `file: &ConfigFile` | `Result<Generated, GenerateError>` |
 | `src/generate.rs` | `GenerateError` | なし | `Config(ConfigError)`・`Custom { path, message }` |
-| `src/outturn.rs` | 定数 `OUTDATED_FILE`、`ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self` |
+| `src/outturn.rs` | 定数 `OUTDATED_FILE`、`ResultItem::outdated_file` | 差分のあるファイルのパス、`Change`、`Strength` | `Self` |
 | `src/model.rs` | `run` | `file: &ConfigFile`、`check: bool` | `Result<Vec<ResultItem>, ModelCommandError>` |
 | `src/model.rs` | `ModelCommandError` | なし | `Generate(GenerateError)`・`Read { path, source }`・`Write { path, source }` |
 | `src/init.rs` | 定数 `TEMPLATE` | なし | 雛形の文字列 |
 | `src/init.rs` | `run` | `working_dir: &Path`、`config: Option<&Path>` | `Result<Vec<ResultItem>, TemplateError>` |
 | `src/init.rs` | `TemplateError` | なし | `Exists { path }`・`Write { path, source }` |
 
-あとの機能の処理だけが使う関数（設定から独自の型の名前の一覧を返す関数、導出表が無いときに既定の表を返す関数など）は
+あとの機能の処理だけが使う関数（設定から独自の型の名前の一覧を返す関数など）は
 ここに入れず、使う機能を作るときに加える。
 
 ### 誤りの型と文と共通コード

@@ -66,6 +66,8 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 | 報告の指摘だけを持つ | `success` | `warnings` に `W_MITODOKE_<契約名>` |
 | 成り立った | item にしない | なし |
 
+- 文書 1 つに結びにくい `check` の指摘は、ファイルを表す item か、別に決めた文書の item にする。対象は
+  [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ
 - 単体の `gap` と `fresh` では、該当した組はすべて失敗で、該当した組があれば exit 1 で終える
 - `check` は強さの設定に従う。報告の指摘だけなら exit 0 で、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、
@@ -74,6 +76,8 @@ git のコミットで依存し、outturn にタグができたらタグに切�
   `result.info` のキー `generated_update_check_skipped` で記録する。値は真偽値で、検査しなかったときは `true`
   にする。基準のリビジョンを渡して検査した実行では、このキーを出さない。text 出力は、同じ結果から、検査
   しなかったことを述べる 1 行を出す
+- `check` は、欠けたグラフで働かせなかった契約の名前を、item にせず `result.info` のキー `contracts_not_run` で記録する。
+  値は契約名の列で、順は item の並びと同じにする。すべての契約を働かせた実行では、このキーを出さない
 
 ### kind とコードの書き方
 
@@ -105,7 +109,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
   トップレベルの `info` に記録する。`MITODOKE_GENERATED_BY` と `--by` の両方があるときは `--by` の値を使い、
   環境変数から値を取らないので、環境変数の値は `info` に記録しない
 - トップレベルの `info` に置くこれらのキーは、outturn のフィールドに合わせてキャメルケースにする。`result.info` のキーには
-  この規則を当てず、`gap` のキーはスネークケースにする
+  この規則を当てず、`gap` と `check` のキーはスネークケースにする
 
 ### text 出力の言語
 
@@ -115,6 +119,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 `gap` の text 出力は、`result.info` に置いた情報の一覧と到達率も、item の節のあとに出す。形は
 [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ。
 
+`check` の text 出力は、item のあとに `contracts_not_run: <契約名>, <契約名>` と `generated_update_check_skipped: true` を 1 行ずつ、
+この順に出す。`contracts_not_run` のキーを出さない実行では、その行も出さない。
+
 ## 出典
 
 根拠の決定は次の ADR が持つ。
@@ -123,6 +130,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
+- [check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる](../adr/contracts-not-run-recorded-in-result-info.md)
 - [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)

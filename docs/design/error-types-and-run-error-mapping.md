@@ -68,7 +68,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError` の `Vec<RunError>` への写しである。
+  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
@@ -123,6 +123,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `NewError::Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
 | `ViolationError`（「`sara check`」の項目の違反） | 違反ごとに `E_INPUT` |
 | `GapError::Generate`・`Load`・`Unreadable`・`Violation` | 入れ子の誤りの写しのとおり |
+| `CheckError::Generate`・`Load`・`Index` | 入れ子の誤りの写しのとおり |
+| `CheckError::TestDesign`（対の JSON のディレクトリかファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典

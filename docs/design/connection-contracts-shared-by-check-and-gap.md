@@ -35,6 +35,8 @@ verified:
 | 契約のモジュールに共通の型と関数 | `src/contract/mod.rs` |
 | つながりの欠けのモジュール | `src/contract/connection.rs` |
 
+構造の契約のファイルは [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が持つ。
+
 ### 契約の関数
 
 - 契約 1 つを、非公開の関数 1 つで持つ。公開の `violations` は、8 つの契約の関数の結果を下の表の順に並べて返す
@@ -99,9 +101,9 @@ verified:
 
 | ファイル | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|---|
-| `src/contract/mod.rs` | `Subject<'a>` | なし | 契約に反したもの。`Document(&'a LoadedDoc)` と `Value(&'static str)` |
+| `src/contract/mod.rs` | `Subject<'a>` | なし | 契約に反したもの。`Document(&'a LoadedDoc)`、`Value(&'static str)`、文書の ID で表せないファイルの `File(PathBuf)`（絶対パス） |
 | `src/contract/mod.rs` | `Violation<'a>` | なし | 指摘 1 つ。`contract: &'static str`、`subject: Subject<'a>`、`message: String` を持つ |
-| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>` |
+| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>`（`File` のパスは、設定ファイルのあるディレクトリからの相対パスにする。その外のファイルは絶対パスのまま） |
 | `src/contract/mod.rs` | `file_of` | `doc: &LoadedDoc`、`file: &ConfigFile` | `PathBuf`（設定ファイルのあるディレクトリからの相対パス。その外の文書は絶対パスのまま） |
 | `src/contract/connection.rs` | `violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<Violation<'a>>` |
 | `src/contract/connection.rs` | `summary` | `docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Summary<'a>` |
@@ -109,7 +111,7 @@ verified:
 | `src/contract/connection.rs` | `Reach` | なし | `total: usize`（分母）、`reached: usize`（分子） |
 | `src/contract/connection.rs` | `Reach::ratio` | `self` | `f64`（丸めない比。分母が 0 なら 1） |
 
-8 つの契約名の文字列は公開しない。
+8 つの契約名の一覧は、組み込みの定義のモジュールの `CONNECTION_CONTRACTS` が持つ。契約のモジュールは契約名を公開しない。
 
 ### 単体のテスト
 
