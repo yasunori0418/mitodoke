@@ -11,7 +11,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-26T01:07:35+09:00"
+  at: "2026-12-26T01:09:34+09:00"
 ---
 
 # 対の JSON の契約のモジュールの単体のテスト
@@ -25,6 +25,7 @@ generated:
 | 入力 | 結果 |
 |---|---|
 | `technique` が同じ test_condition と JSON の組、`technique` も JSON も持たない test_condition | 違反が無い |
+| ファイル名が UTF-8 でない test_condition と、同じ slug の JSON の組 | 違反が無い |
 | `technique` を持ち、JSON の無い test_condition | 文書の違反になり、文が JSON の名前と `technique` を持つ |
 | `technique` を持たない test_condition と JSON の組、`technique` の違う組、Schema に合わない JSON との組 | 文書の違反になり、文がその理由を持つ |
 | Schema に合わず、`technique` も違うか、test_condition が `technique` を持たない組 | 当たる 2 つの違反が、対の違反、Schema の違反の順に並ぶ |

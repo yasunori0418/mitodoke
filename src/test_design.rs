@@ -482,6 +482,21 @@ mod tests {
     fn shapes_the_schema_rejects_and_the_two_stricter_ones_are_shape_errors() {
         for (text, from, to) in [
             (EP, r#"{"name":"c","valid":true}"#, r#"["c",true]"#),
+            (
+                EP,
+                r#"{"name":"n","classes":[{"name":"c","valid":true}]}"#,
+                r#"["n",[{"name":"c","valid":true}]]"#,
+            ),
+            (
+                CFD,
+                r#"{"name":"n","classes":[{"name":"c","kind":"other"}]}"#,
+                r#"["n",[{"name":"c","kind":"other"}]]"#,
+            ),
+            (
+                CFD,
+                r#"{"path":[{"cause":"n","class":"c"}],"effect":"e"}"#,
+                r#"[[{"cause":"n","class":"c"}],"e"]"#,
+            ),
             (BVA, r#"{"name":"n","min":0,"max":1.5}"#, r#"["n",0,1.5]"#),
             (
                 DT,

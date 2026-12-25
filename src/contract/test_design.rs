@@ -93,6 +93,9 @@ fn problem_of(error: &TestDesignError) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
     use super::*;
     use crate::test_design;
     use crate::testutil::loaded;
@@ -155,6 +158,17 @@ mod tests {
     fn matching_pair_and_condition_without_technique_are_not_violations() {
         assert_eq!(paired(Some("decision_table"), Ok(TABLE)), [""; 0]);
         assert_eq!(found(&[item(TEST_CONDITION, "a", None)], &[]), []);
+    }
+
+    #[test]
+    fn file_names_that_are_not_utf8_are_paired() {
+        let mut doc = item(TEST_CONDITION, "a", Some("decision_table"));
+        doc.doc.path = PathBuf::from("test/general").join(OsStr::from_bytes(b"\xff.md"));
+        let mut json = design("a", Ok(TABLE));
+        let name = OsStr::from_bytes(b"\xff.test-design.json");
+        json.path.set_file_name(name);
+
+        assert_eq!(found(&[doc], &[json]), []);
     }
 
     #[test]
