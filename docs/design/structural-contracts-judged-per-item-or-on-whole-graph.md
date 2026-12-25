@@ -90,6 +90,7 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
 | | `sources` がリストでない | `has a sources that is not a list` |
 | | `sources` の要素が mapping でない | `has a sources[<n>] that is not a mapping` |
 | | `sources` の要素の `resource` のキーが無いか、null か、文字列でない | `has a sources[<n>] without a resource string` |
+| | `sources` の要素の時刻が文字列でない | `has a sources[<n>].last_modified that is not a string`、`has a sources[<n>].usage_window.<from か to> that is not a string` |
 | | `sources` の要素の時刻が、受け付けない書式か、存在しない日時 | `has a sources[<n>].last_modified that is <時刻の誤りの文>`、`has a sources[<n>].usage_window.<from か to> that is <時刻の誤りの文>` |
 | `okf_constraint_violation` | `generated` か、その `by` か `at` が無い | `has no generated`、`has no generated.<by か at>` |
 | | `verified` がリストでない | `has a verified that is not a list` |
@@ -100,6 +101,7 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
   `type`・`name`・`description` の値は見ない
 - 受け付ける relation のキーは、`ModelType::accepted_relations` にあるものとする。受け付けるキーは、組み込みの定義の `SARA_KEYS` と
   `OKF_KEYS`、その型のフィールド、受け付ける relation である。文字列でないキーは、YAML に書いた形の名前で照らす
+- `sources` の要素の mapping でない `usage_window` は、違反にせず、中も見ない
 - 必須の `stale_after` の空の文字列は、`invalid_metadata` だけに数えるので、`invalid_okf_key` では見ない
 - 時刻の誤りの文は `TimestampError` の文である。現在時刻は引数で受け、後かどうかは `Timestamp::is_after` で比べる
 - `generated.by` の拒む値は、`new` と同じ `check_generated_by` で判定し、文の `that` の後ろに `GeneratedByError` の文をつなぐ
