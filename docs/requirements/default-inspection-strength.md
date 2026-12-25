@@ -35,7 +35,7 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 
 構造の契約は次のものとする。
 
-- `sara check`（`solution` の `stale_after` の欠けを含む）
+- `sara check`（`solution` の `stale_after` が空の文字列であることを含む）
 - frontmatter の形
 - ID の置き場所
 - test_case とテスト資産の 1:1
@@ -50,16 +50,44 @@ mitodoke の検査は、構造の契約、つながりの欠け、見直しの�
 - テスト資産の重複
 - テスト設計の対の JSON
 
+「frontmatter の形」の項目は、次の 2 つを確かめる。OKF のキーのほかの誤りをどの項目に数えるかは
+[OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](okf-key-inspection.md) が定める。
+
+- `generated` と `verified` の要素が mapping であり、その `by` と `at` が文字列であること
+- その型が宣言したフィールドと、その型の item で受け付ける relation の値が、宣言の型と合うこと。relation の値は、文字列 1 つか
+  文字列の列とする。列の中の null は、宣言の型と合わない値とする。値が null のキーは、キーが無いのと同じに扱う。独自の date と
+  `item_ref` のフィールドは、値が文字列かだけを見て、書式は見ない
+
 「OKF に重ねる制約のうち構造の契約として検査するもの」の項目には、[OKF の定義に重ねて 5 つの制約を持つ](constraints-on-top-of-okf.md)
 の制約に加えて、[generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](generated-by-format.md)
 が拒む `generated.by` の値も数える。
 
-「ID の置き場所」の項目は、フル ID（`<接頭辞>-<フル UUIDv4>`）を frontmatter の `id` と relation のリストの外に書く
-ことと、8 文字の省略形を書くことを違反にする。H1 見出し、本文、frontmatter のほかのキー、リンク文字列、リンク先の
-パス、コードスパンとコードブロックの中も対象にする。検査するのは、読み込みが item として返したファイルだけである。
-接頭辞は、モデルが持つすべての型の接頭辞とする。8 文字の省略形は、英数字と `-` のどちらにも続かない接頭辞、`-`、
-小文字の 16 進の 8 桁が並び、そのあとに 16 進の文字も `-` も続かない文字列とする。大文字の 16 進は拾わない。
-独自の型が UUID でない ID の形を持つときの扱いは定めない。
+「ID の置き場所」の項目は、フル ID（`<接頭辞>-<フル UUIDv4>`）を次の値の外に書くことと、8 文字の省略形を書くことを違反にする。
+
+- frontmatter の `id` の値
+- モデルのすべての relation の名前（逆向きを含む）の値。列でも文字列 1 つでもよい
+- 型の宣言が `item_ref` かそのリストの、独自のフィールドの値
+
+H1 見出し、本文、frontmatter のほかのキーと YAML のコメント、リンク文字列、リンク先のパス、コードスパンとコードブロックの中も
+対象にする。検査するのは、読み込みが item として返したファイルだけである。拾う形は次のとおりとする。
+
+- 接頭辞は、モデルが持つすべての型の接頭辞とする。ただし、UUID を持たない ID の形（連番、日付）の型の接頭辞は拾わない
+- フル ID は、前後の文字を問わず、UUID の version と variant の桁まで見る
+- 8 文字の省略形は、英数字と `-` のどちらにも続かない接頭辞と区切り、小文字の 16 進の 8 桁が並び、そのあとに 16 進の文字も
+  `-` も続かない文字列とする。上の値の中にあっても違反にする
+- ID の形が UUIDv7 の型は、UUIDv7 の ID と省略形を、UUIDv4 の型と同じに検査する
+- 区切りが `-` でない UUID の形の型は、UUID の前が接頭辞と文字だけなら検査する
+- 大文字の 16 進は拾わない
+
+「`supersedes` の先」の項目は、古い ADR の側に `superseded_by` で書いた辺も調べる。`deprecated` の ADR が `supersedes` で
+指されているかは確かめない。棄却した提案の ADR も `deprecated` になるので、`deprecated` の ADR が必ず `supersedes` で指されるとは
+限らないためである。
+
+「`index.md` の差分」の項目で `index.md` を読むときの、権限が無いなどの入出力の失敗は、違反にせず、入力や環境の誤りとして
+exit code 2 で終わる。
+
+1 つの誤りが 2 つの契約に当たるときは、それぞれの契約が独立に数える。例外は OKF のキーの誤りと `solution` の空の文字列の
+`stale_after` で、数える項目を 1 つに決める。
 
 つながりの欠けは次のものとする。
 
@@ -143,6 +171,8 @@ item の `kind` と同じ名前である。「`sara check`」の項目は、sara
 sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
 読み込みの前提として扱う。前提は強さの設定の対象にしない。
 
+- 必須のキー（`status`、`solution` の `stale_after`、risk の `level`、test_case の `resource` など）が無いファイルと、`status` の値が
+  空の文字列か一覧に無い値のファイルは、読み飛ばされる
 - ファイルが読み飛ばされたとき、`check` は、読み飛ばされたファイルを専用のコードを付けた `failed` の
   item で表し、exit code 1 で終わる。読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも
   入れない
@@ -150,8 +180,8 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
   `fresh`・`matrix`・`verify`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
   `new` と `verify` も書き込みを拒む
 - ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify` は、処理を
-  始めずに、入力の誤りとして exit code 2 で終わる。壊れた参照のほか、接続漏れと `solution` の `stale_after` の
-  欠けでも止まる。この 3 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
+  始めずに、入力の誤りとして exit code 2 で終わる。壊れた参照のほか、接続漏れと、`solution` の
+  空の文字列の `stale_after` でも止まる。この 3 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
   `check` は、この違反を構造の契約の違反として、強さの設定に従って item で報告する。`new`・`index`・`matrix`・
   `export` は、この違反では止めない
 - モデルを読めないときと、モデルの install が失敗したときは、`check` とドキュメントグラフを読み込む
@@ -190,6 +220,10 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](../adr/id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+- [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](../adr/frontmatter-form-covers-provenance-shape-and-declared-value-types.md)
+- [1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる](../adr/violations-counted-per-contract-except-okf-key-shapes.md)
+- [check は、test_case と supersedes の契約で、どちらの側の item に書いた relation も同じに数える](../adr/check-counts-links-written-from-either-side.md)
+- [status を OKF の 3 値にし、deprecated でない item を有効な item とする](../adr/status-three-okf-values-with-draft-counted-as-active.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)

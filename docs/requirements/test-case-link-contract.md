@@ -27,8 +27,14 @@ test_case は、どの test_condition を確かめるか（`covers`）と、ど�
 sara の検査は、どちらか 1 本を持つ test_case を受け付けるので、この契約は mitodoke の検査が
 確かめる。
 
+`covers` と `follows` は、test_condition の `is_covered_by` と test_plan の `is_followed_by` のように、反対の側の item に書いた
+ものも、test_case が持つものとして数える。先の item が存在しない `covers` と `follows` も、持つものとして数える。この誤りは、
+構造の契約の「`sara check`」の項目が、壊れた参照として報告する。
+
 ## 出典
 
 根拠の決定は次の ADR が持つ。
 
 - [test_case は covers と follows をそれぞれ 1 本以上持つ](../adr/test-case-requires-covers-and-follows.md)
+- [check は、test_case と supersedes の契約で、どちらの側の item に書いた relation も同じに数える](../adr/check-counts-links-written-from-either-side.md)
+- [先の item が無い covers と follows も、test_case が持つものとして数える](../adr/links-to-missing-items-counted-as-declared-by-test-case.md)
