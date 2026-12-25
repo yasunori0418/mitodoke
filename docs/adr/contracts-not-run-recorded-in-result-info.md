@@ -18,7 +18,7 @@ references:
   - "ADR-626becd1-fffd-40a8-ade3-815d919fc39a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:33:18+09:00"
+  at: "2026-12-25T22:27:45+09:00"
 ---
 # check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる
 

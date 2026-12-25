@@ -26,7 +26,7 @@ depends_on:
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:33:16+09:00"
+  at: "2026-12-25T22:27:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:08+09:00"

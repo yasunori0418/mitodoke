@@ -16,7 +16,7 @@ references:
   - "ADR-cf26f12e-d5ef-4038-9b28-ddba40b2b375"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:33:18+09:00"
+  at: "2026-12-25T22:27:45+09:00"
 ---
 # 既定の強さでの sara check と check の合否の一致は、check のモジュールの単体のテストで確かめる
 
