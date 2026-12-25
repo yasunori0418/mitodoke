@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md), [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md), [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md), GitHub Issue #303
+- 関連: [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md), [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md), [写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [CLI の受け入れは、写した契約テストで確かめる](../test-plan/acceptance-by-copied-contract-tests.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。写した契約テストを CLI の受け入れテストにし、要件と食い違う期待はテスト計画に件ごとに挙げて読み替える ADR の「決定」節のうち、写した契約テストを受け入れテストにする決定を書き直した
 
 ## 背景
@@ -40,7 +40,7 @@ mitodoke のリポジトリには、文書を管理する shell script と、そ
 写した契約テストを CLI の受け入れテストにする。CLI のサブコマンドを、写した fixture と同じ期待で確かめる。
 
 どの種類の期待を引き継ぐかは、[写した契約テストから受け入れテストに引き継ぐ範囲を、行数を持たない期待の種類ごとに決める](acceptance-scope-inherited-by-expectation-kind.md)
-の表が持つ。exit code の意味は、[exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+の表が持つ。exit code の意味は、[exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
 が決める共通の規則に従う。
 
 ## 根拠

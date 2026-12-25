@@ -16,7 +16,7 @@ justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
   - "REQ-d97dc7f2-36d9-4677-ab39-5cae92843bc5"
 references:
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
   - "ADR-f27ed60d-f38b-4187-adb7-5d6a651a89a8"
   - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
@@ -32,7 +32,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #215
+- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景

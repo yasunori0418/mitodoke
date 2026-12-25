@@ -14,7 +14,7 @@ justifies:
 supersedes:
   - "ADR-f3d7ea3d-2959-41ec-8170-9678815196d0"
 references:
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T19:00:34+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [1 つの CLI が、サブコマンドごとに入力・出力・exit code を定める](../requirements/single-cli-subcommand-contracts.md), [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../requirements/json-outturn-envelope.md), GitHub Issue #303
+- 関連: [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](subcommands-held-inside-one-cli.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [1 つの CLI が、サブコマンドごとに入力・出力・exit code を定める](../requirements/single-cli-subcommand-contracts.md), [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../requirements/json-outturn-envelope.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。検査・起票・生成を 1 つの CLI のサブコマンドとして持つ ADR の「決定」節のうち、サブコマンドごとに入力・出力・exit code を定める決定を書き直した
 
 ## 背景
@@ -40,7 +40,7 @@ mitodoke は、検査・起票・生成を 1 つの CLI のサブコマンドと
 各サブコマンドは、受け取る入力・出す出力・exit code を定める。利用者と CI は、この取り決めを頼りにサブコマンドを外から
 組み合わせる。
 
-exit code の共通の規則は [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md) が、
+exit code の共通の規則は [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md) が、
 `--json` の出力の形は要件 [サブコマンドの --json は outturn のエンベロープを出し、既定の text 出力は変えない](../requirements/json-outturn-envelope.md) が持つ。
 
 ## 根拠

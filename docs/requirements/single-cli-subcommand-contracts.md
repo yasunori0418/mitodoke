@@ -91,7 +91,7 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](../adr/subcommands-held-inside-one-cli.md)
 - [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](../adr/subcommands-define-inputs-outputs-and-exit-codes.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
-- [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
+- [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](../adr/exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
 - [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
 - [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)

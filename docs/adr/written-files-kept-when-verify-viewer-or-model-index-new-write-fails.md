@@ -14,7 +14,7 @@ justifies:
 supersedes:
   - "ADR-1981bd28-c4da-4e4a-a508-83e41f4ca5c1"
 references:
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
   - "ADR-5bebc025-b9e6-4ae3-a8ed-7319168c1923"
   - "ADR-c1464f38-4961-49e2-bb86-d14a47c8b1df"
   - "ADR-b296ce96-ec43-4144-8769-5ca3eee41058"
@@ -30,7 +30,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-19
-- 関連: [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](interrupt-keeps-records-and-exits-as-interrupted.md), [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](model-writes-only-differing-files-and-reports-outdated-file.md), [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](index-writes-only-differing-files.md), [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](new-writes-item-through-sara-core-init-with-runtime-template.md), GitHub Issue #216
+- 関連: [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](interrupt-keeps-records-and-exits-as-interrupted.md), [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](model-writes-only-differing-files-and-reports-outdated-file.md), [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](index-writes-only-differing-files.md), [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](new-writes-item-through-sara-core-init-with-runtime-template.md), GitHub Issue #216
 - 起点: issue #216 の設計の文書のレビュー（2026-12-19）で、index と new の書き込みの途中の失敗を例外に加えると決め、確定。verify のビューアの失敗と model の書き込みの失敗の 2 つを例外にした ADR を書き直した
 
 ## 背景

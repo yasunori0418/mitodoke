@@ -4,7 +4,7 @@ type: adr
 name: "exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う"
 description: "exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置き、0 の意味に使い方の表示を含めて、どのサブコマンドも --help で使い方を出して exit code 0 で終わるようにする。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -28,7 +28,18 @@ verified:
 ---
 # exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - exit code の全体の規則を、要件 1 本に、すべてのサブコマンドに共通の規則として書く → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - 0・1・2 の意味と、1 を返す 3 つの場合と、1 を返さないサブコマンド → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - どのサブコマンドも `--help` を受け付け、使い方を出して 0 で終わる → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - ほかの要件が「拒む」「エラーで終わる」と書く終わり方は 2 である → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - `check` のほかのサブコマンドが item か対の JSON を読めないときは 2 で終わる → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - `check` は、読み飛ばされた item を専用のコードの failed の item で報告し、1 で終わる → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - `check` は、読めない対の JSON を構造の契約の違反として報告し、1 で終わる → 既定の強さでは 1 とし、強さの設定に従わせる決定に変えて [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+> - 2 に当たる誤りは種類だけを並べ、「拒む」とだけ書いた要件は編集しない → [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする](exit-codes-shared-by-all-subcommands.md), [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](subcommands-define-inputs-outputs-and-exit-codes.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする ADR を書き直した
