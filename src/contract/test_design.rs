@@ -1,49 +1,55 @@
 //! テスト設計の対の JSON の契約。test_condition と、同じディレクトリの同じ slug の JSON を突き合わせる。
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
-use super::{Subject, Violation};
+use super::{Subject, Violation, readable_document_violations};
 use crate::builtin::{TECHNIQUE, TEST_CONDITION};
 use crate::load::LoadedDoc;
 use crate::test_design::{DesignFile, SUFFIX, TestDesignError};
 
+const CONTRACT: &str = "inconsistent_test_design_json";
+
 /// 違反を、test_condition は文書の順に、続けて対の無い JSON はパスの順に返す。
 /// 同じ slug の test_condition があればその文書、無ければ JSON のファイルの違反にする。
 pub fn violations<'a>(docs: &'a [LoadedDoc], designs: &[DesignFile]) -> Vec<Violation<'a>> {
-    let designs = designs.iter().map(|d| (d.path.clone(), d));
-    let mut unpaired: BTreeMap<PathBuf, &DesignFile> = designs.collect();
-    let mut found = Vec::new();
-    for doc in docs.iter().filter(|d| d.doc.type_id == TEST_CONDITION) {
-        let path = doc.doc.root.join(&doc.doc.path);
-        let slug = path.file_stem().unwrap_or_default().to_string_lossy();
-        let name = format!("{slug}{SUFFIX}");
-        let design = unpaired.remove(&path.with_file_name(&name));
+    let designs = designs.iter().map(|d| (d.path.as_path(), d));
+    let designs: BTreeMap<&Path, &DesignFile> = designs.collect();
+    let mut found = readable_document_violations(CONTRACT, docs, |doc, _| {
+        if doc.doc.type_id != TEST_CONDITION {
+            return Vec::new();
+        }
+        let path = paired_path(doc);
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
         let technique = doc.doc.fields.get(TECHNIQUE).map(String::as_str);
-        let messages = match design {
+        match designs.get(path.as_path()) {
             Some(design) => paired_messages(technique, &name, design),
             None => Vec::from_iter(
                 technique.map(|t| format!("has no paired {name} for its technique {t}")),
             ),
-        };
-        found.extend(violations_of(&Subject::Document(doc), messages));
-    }
-    for (path, design) in unpaired {
-        found.extend(violations_of(
-            &Subject::File(path),
-            unpaired_messages(design),
-        ));
-    }
+        }
+    });
+    let conditions = docs.iter().filter(|d| d.doc.type_id == TEST_CONDITION);
+    let paired: BTreeSet<PathBuf> = conditions.map(paired_path).collect();
+    let unpaired = designs.iter().filter(|(path, _)| !paired.contains(**path));
+    found.extend(unpaired.flat_map(|(path, design)| {
+        unpaired_messages(design)
+            .into_iter()
+            .map(|message| Violation {
+                contract: CONTRACT,
+                subject: Subject::File(path.to_path_buf()),
+                message,
+            })
+    }));
     found
 }
 
-fn violations_of<'a>(subject: &Subject<'a>, messages: Vec<String>) -> Vec<Violation<'a>> {
-    let violation = |message| Violation {
-        contract: "inconsistent_test_design_json",
-        subject: subject.clone(),
-        message,
-    };
-    messages.into_iter().map(violation).collect()
+/// test_condition と同じディレクトリの、同じ slug の JSON のパス。
+fn paired_path(doc: &LoadedDoc) -> PathBuf {
+    let path = doc.doc.root.join(&doc.doc.path);
+    let mut name = path.file_stem().unwrap_or_default().to_os_string();
+    name.push(SUFFIX);
+    path.with_file_name(name)
 }
 
 /// 同じ slug の test_condition がある JSON の違反の文。JSON として読めなければ、その違反だけにする。
@@ -209,6 +215,15 @@ mod tests {
             (path, message.to_string())
         });
         assert_eq!(found, expected);
+    }
+
+    #[test]
+    fn condition_whose_frontmatter_was_not_read_is_not_checked_but_keeps_its_pair() {
+        let mut unread = item(TEST_CONDITION, "a", Some("cfd"));
+        unread.frontmatter = None;
+        let docs = [unread];
+        assert_eq!(found(&docs, &[design("a", Ok(TABLE))]), []);
+        assert_eq!(found(&docs, &[]), []);
     }
 
     #[test]
