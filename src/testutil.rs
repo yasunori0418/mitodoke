@@ -74,16 +74,16 @@ relations:
 
 /// 初期の設定から組み立てた、検証した設定とモデル。モデルは install しない。
 pub fn prepared() -> Prepared {
-    let dir = tempfile::tempdir().expect("一時ディレクトリを作れる");
-    init::run(dir.path(), None).expect("初期の設定を書ける");
-    let file = config::locate(dir.path(), None).expect("書いた設定がある");
-    generate::prepare(&file).expect("初期の設定は検証に通る")
+    let dir = tempfile::tempdir().expect("create temporary directory");
+    init::run(dir.path(), None).expect("write initial config");
+    let file = config::locate(dir.path(), None).expect("written config exists");
+    generate::prepare(&file).expect("initial config is valid")
 }
 
 /// 文書の文字列を、`/p/docs` を走査の根にした読み込み済みの item にする。モデルを見ないので、
 /// `fields` には宣言に依らず文字列の値をすべて入れ、`description` と `relations` は空にする。
 pub fn loaded(type_id: &str, path: &str, content: &str) -> LoadedDoc {
-    let fm = frontmatter::read(content).expect("frontmatter を読める");
+    let fm = frontmatter::read(content).expect("readable frontmatter");
     let text = |key: &str| {
         let entry = fm.entries.iter().find(|(k, _)| k == key);
         entry.and_then(|(_, v)| v.as_str()).map(str::to_string)

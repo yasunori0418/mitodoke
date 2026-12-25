@@ -28,7 +28,7 @@ pub fn violations<'a>(
 fn type_of<'a>(model: &'a ModelSchema, doc: &LoadedDoc) -> &'a ModelType {
     model
         .of(&doc.doc.type_id)
-        .expect("読み込んだ item の型はモデルにある")
+        .expect("type of a loaded item is in the model")
 }
 
 /// 値が null でなければ返す。

@@ -717,7 +717,7 @@ fn time_in_the_second_of_the_run_is_not_later_than_now() {
         }
         now = started(&v);
     }
-    panic!("書いた時刻と同じ秒に始まった実行が無い");
+    panic!("no run started in the same second as the written timestamp");
 }
 
 #[test]
