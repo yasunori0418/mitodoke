@@ -68,7 +68,7 @@ generated:
 | `Object<T>` | JSON のオブジェクトだけから読んだ `T` | 全体と、列の要素の構造体 |
 | `f64` | 数値 | `min`・`max` |
 | `bool` | 真偽値 | `valid` |
-| `String` | 文字列。空でもよい | `guard`・`coverage` と、`constraints` の要素 |
+| `String` | 文字列。空でもよい | `technique`・`guard`・`coverage` と、`constraints` の要素 |
 
 ### derive だけでは受け付ける形
 
