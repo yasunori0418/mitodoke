@@ -273,24 +273,17 @@ mod tests {
         let (config, sara_toml) = generated("");
         let lenient = sara_toml.replace("strict_mode = true", "strict_mode = false");
         assert_ne!(lenient, sara_toml);
-        // 集合が破る契約、集合、sara check の合否、strict でないときの合否。
         let conforming = vec![
             item("requirement", "REQ-001", ""),
             item("design", "DSG-001", "satisfies: [REQ-001]\n"),
         ];
-        let mut sets = vec![(None, conforming, true, true)];
-        sets.extend(
-            error_sets()
-                .into_iter()
-                .map(|(c, s)| (Some(c), s, false, false)),
-        );
-        sets.extend(
-            warning_sets()
-                .into_iter()
-                .map(|(c, s)| (Some(c), s, false, true)),
-        );
+        // 集合が破る契約、集合、strict でないときの sara check の合否。
+        let errors = error_sets().into_iter().map(|(c, s)| (Some(c), s, false));
+        let warnings = warning_sets().into_iter().map(|(c, s)| (Some(c), s, true));
+        let sets = [(None, conforming, true)].into_iter();
 
-        for (contract, items, passes, passes_leniently) in sets {
+        for (contract, items, passes_leniently) in sets.chain(errors).chain(warnings) {
+            let passes = contract.is_none();
             let scan = scan(&items);
             assert_eq!(scan.skipped, [], "{contract:?}");
             assert_eq!(scan.docs.len(), items.len(), "{contract:?}");
@@ -299,7 +292,7 @@ mod tests {
 
             let kinds: Vec<_> = findings.iter().map(|f| f.kind.contract_name()).collect();
             assert!(kinds.iter().all(|k| Some(*k) == contract), "{findings:?}");
-            assert_eq!(kinds.is_empty(), contract.is_none(), "{contract:?}");
+            assert_eq!(kinds.is_empty(), passes, "{contract:?}");
             let fails = |k: &&str| config.strength_of(k) == Strength::Failure;
             assert_eq!(!kinds.iter().any(fails), passes, "{contract:?}");
             let sara_passes = |toml: &str| sara::passes_under_sara_toml(toml, &scan);
