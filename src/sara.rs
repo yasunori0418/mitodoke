@@ -768,12 +768,12 @@ pub fn frontmatter_block(content: &str) -> Result<Option<String>, BlockError> {
 /// 読み飛ばしは検証に渡らないので、合否に入らない。
 #[cfg(test)]
 pub fn passes_under_sara_toml(sara_toml: &str, scan: &Scan) -> bool {
-    let dir = tempfile::tempdir().expect("一時ディレクトリを作れる");
+    let dir = tempfile::tempdir().expect("create temporary directory");
     let path = dir.path().join("sara.toml");
-    std::fs::write(&path, sara_toml).expect("sara.toml を書ける");
-    let config = sara_core::config::load_config(&path).expect("sara-core が sara.toml を読める");
+    std::fs::write(&path, sara_toml).expect("write sara.toml");
+    let config = sara_core::config::load_config(&path).expect("sara-core reads sara.toml");
     check_items(scan.items.clone(), config.validation.strict_mode)
-        .expect("検証できる")
+        .expect("validation runs")
         .report
         .is_valid()
 }
