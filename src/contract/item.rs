@@ -384,7 +384,8 @@ mod tests {
         let model = model();
         let req = short("REQ");
         for (lines, body) in [
-            (String::new(), format!("本文の{req}を見る")),
+            // UUID の長さで切った終わりが、文字の途中になる文が続く。
+            (String::new(), format!("本文の{req}を見て、続きの文を読む")),
             (String::new(), format!("[{req}_x](a.md)")),
             (String::new(), format!("{req}g")),
             (format!("id: {req}"), String::new()),
