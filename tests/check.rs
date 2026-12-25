@@ -260,11 +260,12 @@ fn graph_violating_every_later_contract() -> TempDir {
 }
 
 /// 番号 81 の ADR が置き換えた番号 80 の ADR を、deprecated にせずに加える。relation は古い ADR の側に書く。
-fn add_undeprecated_superseded_adr(dir: &Path) {
+/// 古い ADR と新しい ADR の相対パスを返す。
+fn add_undeprecated_superseded_adr(dir: &Path) -> [String; 2] {
     let justifies = relation("justifies", "REQ", 3);
     let superseded = relation("superseded_by", "ADR", 81);
-    add(dir, "ADR", 80, &(superseded + &justifies));
-    add(dir, "ADR", 81, &justifies);
+    let old = add(dir, "ADR", 80, &(superseded + &justifies));
+    [old, add(dir, "ADR", 81, &justifies)]
 }
 
 /// 3 つの requirement の循環を加える。
@@ -765,7 +766,7 @@ fn misplaced_id_level_and_location_fail_on_the_document() {
 #[test]
 fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
     let dir = fixture("check");
-    add_undeprecated_superseded_adr(dir.path());
+    let [old_file, new_file] = add_undeprecated_superseded_adr(dir.path());
     let case = add(dir.path(), "CASE", 82, &relation("covers", "TC", 7));
     index(dir.path());
 
@@ -782,22 +783,27 @@ fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
     );
     let old = id("ADR", 80);
     let message = format!("supersedes {old}, whose status is stable, not deprecated");
-    let adr_file = "docs/adr/918.md";
-    for (item, (message, file)) in items(&v)
-        .iter()
-        .zip([(message.as_str(), adr_file), ("has no follows", &case)])
-    {
+    for (item, (message, file)) in items(&v).iter().zip([
+        (message.as_str(), new_file.as_str()),
+        ("has no follows", &case),
+    ]) {
         assert_eq!(item["error"]["message"], message);
         assert_eq!(item["info"]["file"], file);
     }
 
     replace(
         dir.path(),
-        "docs/adr/919.md",
+        &old_file,
         "status: stable",
         "status: deprecated",
     );
     add_lines(dir.path(), &case, &relation("follows", "TP", 9));
+    // 2 つの relation の片方を、反対の側にだけ書く。両方をそう書くと、接続漏れの違反になる。
+    add(dir.path(), "CASE", 83, &relation("follows", "TP", 9));
+    add_lines(dir.path(), TC, &relation("is_covered_by", "CASE", 83));
+    add(dir.path(), "CASE", 84, &relation("covers", "TC", 7));
+    let plan = "docs/test-plan/tp.md";
+    add_lines(dir.path(), plan, &relation("is_followed_by", "CASE", 84));
     index(dir.path());
 
     assert_eq!(found(&check(dir.path(), 0)), []);
