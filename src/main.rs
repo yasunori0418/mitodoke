@@ -7,6 +7,7 @@
     allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
 )]
 mod builtin;
+mod check;
 mod cli;
 mod config;
 mod contract;

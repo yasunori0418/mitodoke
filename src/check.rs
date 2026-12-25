@@ -1,0 +1,183 @@
+//! サブコマンド `check`。構造の契約とつながりの欠けをまとめて調べ、契約ごとの強さの指摘にする。
+//! 読み飛ばしか検証の前段の違反があるグラフでは、ほかの item が要る契約を働かせず、その名前を記録する。
+
+use std::collections::BTreeMap;
+
+use crate::builtin;
+use crate::config::ConfigFile;
+use crate::contract::{Subject, Violation, connection};
+use crate::generate::{self, GenerateError};
+use crate::index::{self, IndexError};
+use crate::load::{self, LoadError, Loaded, LoadedDoc};
+use crate::outturn::{CheckInfo, OUTDATED_FILE, ResultItem, Strength, Target};
+use crate::sara::{Finding, SaraKind, Skipped};
+
+/// 設定かモデルを読めないか、比べるファイルを読めない。
+#[derive(Debug, thiserror::Error)]
+pub enum CheckError {
+    #[error(transparent)]
+    Generate(#[from] GenerateError),
+    #[error(transparent)]
+    Load(#[from] LoadError),
+    #[error(transparent)]
+    Index(#[from] IndexError),
+}
+
+/// 違反の item と、働かせなかった契約の記録。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Checked {
+    pub items: Vec<ResultItem>,
+    pub info: CheckInfo,
+}
+
+/// 検証の前段が見つける違反の種類。1 つでもあると、読み込みの結果はグラフを持たない。
+const EARLY_KINDS: [SaraKind; 2] = [SaraKind::DuplicateIdentifier, SaraKind::InvalidMetadata];
+
+/// 設定から組み立てたモデルで item を読み、働かせられる契約をすべて調べる。
+pub fn run(file: &ConfigFile) -> Result<Checked, CheckError> {
+    let prepared = generate::prepare(file)?;
+    let config = &prepared.config;
+    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
+    let docs = loaded.docs.as_slice();
+    let by_id = by_id(docs);
+
+    let mut violations = Vec::new();
+    let mut found = Vec::new();
+    if loaded.skipped.is_empty() {
+        violations.extend(sara_violations(&loaded.findings, file, docs, &by_id));
+        if let Some(graph) = &loaded.graph {
+            violations.extend(connection::violations(config, docs, graph));
+            let strength = config.strength_of(OUTDATED_FILE);
+            found.extend(index::differences(file, config, docs, strength)?);
+        }
+    }
+    found.extend(violations.into_iter().filter_map(|mut violation| {
+        if let Subject::Document(doc) = violation.subject {
+            violation.subject = subject_of(doc, &by_id);
+        }
+        let strength = config.strength_of(violation.contract);
+        violation.into_item(file, strength)
+    }));
+    found.sort_by_cached_key(|item| (order_of(&item.kind), key_of(item)));
+
+    let mut items = unreadable(&loaded.skipped, file);
+    items.extend(found);
+    let contracts_not_run = contracts_not_run(&loaded);
+    Ok(Checked {
+        items,
+        info: CheckInfo { contracts_not_run },
+    })
+}
+
+type ById<'a> = BTreeMap<&'a str, Vec<&'a LoadedDoc>>;
+
+fn by_id(docs: &[LoadedDoc]) -> ById<'_> {
+    let mut found = ById::new();
+    for doc in docs {
+        found.entry(doc.doc.id.as_str()).or_default().push(doc);
+    }
+    found
+}
+
+/// 文書を表す対象。同じ ID のファイルが 2 つ以上あれば、ID で区別できないのでファイルにする。
+fn subject_of<'a>(doc: &'a LoadedDoc, by_id: &ById) -> Subject<'a> {
+    if by_id.get(doc.doc.id.as_str()).is_some_and(|d| d.len() > 1) {
+        Subject::File(doc.doc.root.join(&doc.doc.path))
+    } else {
+        Subject::Document(doc)
+    }
+}
+
+/// 働かせなかった契約の名前を、結果の item を並べる順に返す。
+fn contracts_not_run(loaded: &Loaded) -> Vec<&'static str> {
+    let readable = loaded.skipped.is_empty();
+    let runs = |name: &str| {
+        let early = EARLY_KINDS.iter().any(|k| k.contract_name() == name);
+        readable && (early || loaded.graph.is_some())
+    };
+    builtin::inspections().filter(|name| !runs(name)).collect()
+}
+
+/// 読み飛ばしたファイルの item を `key` の順に返す。強さの設定に依らず失敗にする。
+fn unreadable(skipped: &[Skipped], file: &ConfigFile) -> Vec<ResultItem> {
+    let item = |skip: &Skipped| {
+        let violation = Violation {
+            contract: skip.contract_name(),
+            subject: Subject::File(skip.path.clone()),
+            message: format!("cannot be read: {}", skip.reason),
+        };
+        violation.into_item(file, Strength::Failure)
+    };
+    let mut items: Vec<_> = skipped.iter().filter_map(item).collect();
+    items.sort_by_cached_key(key_of);
+    items
+}
+
+/// 検証の指摘を、直す文書の違反にして文の順に返す。文書が見つからない指摘は、分かるファイルの違反にする。
+fn sara_violations<'a>(
+    findings: &[Finding],
+    file: &ConfigFile,
+    docs: &'a [LoadedDoc],
+    by_id: &ById<'a>,
+) -> Vec<Violation<'a>> {
+    let mut findings: Vec<_> = findings.iter().collect();
+    findings.sort_by_key(|finding| &finding.message);
+    let violations_of = |finding: &Finding| {
+        let mut subjects: Vec<_> = documents_of(finding, docs, by_id)
+            .into_iter()
+            .map(Subject::Document)
+            .collect();
+        if subjects.is_empty() {
+            let path = finding.file.as_ref().unwrap_or(&file.path);
+            subjects.push(Subject::File(path.clone()));
+        }
+        let violation = |subject| Violation {
+            contract: finding.kind.contract_name(),
+            subject,
+            message: finding.message.clone(),
+        };
+        subjects.into_iter().map(violation).collect::<Vec<_>>()
+    };
+    findings.into_iter().flat_map(violations_of).collect()
+}
+
+/// 指摘を直す文書。ID の重複は ID を持つすべての文書、循環は循環に入るすべての文書、
+/// 必須の値の欠けは指摘のファイルの文書、ほかは 1 つ目の ID の文書にする。
+fn documents_of<'a>(
+    finding: &Finding,
+    docs: &'a [LoadedDoc],
+    by_id: &ById<'a>,
+) -> Vec<&'a LoadedDoc> {
+    let ids = match finding.kind {
+        SaraKind::InvalidMetadata => {
+            let path_of = |doc: &LoadedDoc| doc.doc.root.join(&doc.doc.path);
+            let same = |doc: &&LoadedDoc| finding.file.as_ref() == Some(&path_of(doc));
+            // ID を持たない指摘は、文書を 1 つに絞れていない。
+            let named = !finding.ids.is_empty();
+            return docs.iter().filter(|doc| named && same(doc)).collect();
+        }
+        SaraKind::DuplicateIdentifier | SaraKind::CircularReference => finding.ids.as_slice(),
+        SaraKind::BrokenReference
+        | SaraKind::InvalidRelationship
+        | SaraKind::RedundantRelationship
+        | SaraKind::OrphanItem
+        | SaraKind::InvalidId => finding.ids.get(..1).unwrap_or_default(),
+    };
+    let docs = ids.iter().filter_map(|id| by_id.get(id.as_str()));
+    docs.flatten().copied().collect()
+}
+
+fn order_of(contract: &str) -> usize {
+    builtin::inspections()
+        .position(|name| name == contract)
+        .expect("契約名は強さを設定できる契約の一覧にある")
+}
+
+/// 契約の中の並びの値。品質特性は渡された順を保つために、どれも同じ値にする。
+fn key_of(item: &ResultItem) -> String {
+    match &item.target {
+        Target::Document { id, .. } => id.clone(),
+        Target::File { path } => path.to_string_lossy().into_owned(),
+        Target::Value { .. } => String::new(),
+    }
+}
