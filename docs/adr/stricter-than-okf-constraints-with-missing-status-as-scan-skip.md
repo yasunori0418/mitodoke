@@ -48,7 +48,8 @@ mitodoke は、OKF v0.2 の frontmatter に次の 5 つの必須化と制約を�
 5 つの制約をすべて引き継ぐ。
 
 - `verified` はリストに限る。1 つの mapping は構造の契約の違反にする
-- `generated` はすべての item で必須にし、`generated.at` の未来の時刻を禁じる。構造の契約として検査する
+- `generated` はすべての item で必須にし、`generated.at` の未来の時刻を禁じる。構造の契約として検査する。どの項目の
+  違反に数えるかは [1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる](violations-counted-per-contract-except-okf-key-shapes.md) が決める
 - `description` の欠けは、`mitodoke new` が `description` の無い起票を拒むことで検査する。`mitodoke check` は、既存の item の
   `description` の欠けを違反にしない
 - `status` はすべての型で必須にする。`status` の欠けは構造の契約で検査せず、読み飛ばしとして `check` が常に失敗にする。
