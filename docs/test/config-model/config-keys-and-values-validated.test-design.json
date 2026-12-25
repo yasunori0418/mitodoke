@@ -302,6 +302,39 @@
           "valid": false
         }
       ]
+    },
+    {
+      "name": "inspection_strengths",
+      "classes": [
+        {
+          "name": "構造の契約とつながりの欠けの契約名に強さを書く（既定と同じ強さを含む）",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の対応か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "強さを設定できる契約名に無い名前",
+          "valid": false
+        },
+        {
+          "name": "読み飛ばしの契約名 unreadable_file",
+          "valid": false
+        },
+        {
+          "name": "まだ実装していない検査の名前",
+          "valid": false
+        },
+        {
+          "name": "failure と report のほかの強さ",
+          "valid": false
+        },
+        {
+          "name": "対応でない値",
+          "valid": false
+        }
+      ]
     }
   ]
 }

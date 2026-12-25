@@ -7,6 +7,8 @@
         { "name": "文書", "valid": true },
         { "name": "読み飛ばされたファイル", "valid": true },
         { "name": "書いたファイル", "valid": true },
+        { "name": "ID が重複したファイル", "valid": true },
+        { "name": "同じ slug の test_condition の無い対の JSON のファイル", "valid": true },
         { "name": "有効な risk を持たない品質特性", "valid": true }
       ]
     },
