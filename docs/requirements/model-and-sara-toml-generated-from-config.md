@@ -51,7 +51,7 @@ mitodoke は、適用先の製品の model.yaml と sara.toml を、設定ファ
 - [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](../adr/config-file-mitodoke-yaml.md)
 - [model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする](../adr/generated-model-files-written-beside-config.md)
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
-- [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](../adr/sara-toml-holds-model-scan-scope-and-validation.md)
+- [生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](../adr/sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md)
 - [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](../adr/scan-scope-is-common-parent-of-type-locations-and-test-root.md)
 - [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](../adr/section-field-generated-only-for-types-with-values.md)
 - [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](../adr/type-locations-required-without-defaults-and-not-nested.md)

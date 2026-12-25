@@ -4,7 +4,7 @@ type: adr
 name: "生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ"
 description: "生成する sara.toml は、生成した model.yaml を指す model_schema、走査の範囲と同じ repositories.paths、sara check の合否を check の構造の契約に揃える validation の設定の 3 つだけを持つ。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -24,7 +24,12 @@ verified:
 ---
 # 生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `model_schema` と `repositories.paths` を持ち、3 つのほかの設定を持たない → [生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md)
+> - `sara check` の合否が `check` の構造の契約「`sara check`」の合否と同じになる `validation` の設定を持つ → 合否が揃う範囲を既定の強さに限る決定に変えて [生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), [model.yaml を設定ファイルから生成してコミットし、差分が無いことを確かめる](model-generated-from-config.md), [走査の範囲は、型ごとの置き場所とテストの置き場所のすべてを含む最も深いディレクトリ 1 つにする](scan-scope-is-common-parent-of-type-locations-and-test-root.md), GitHub Issue #160
 - 起点: 2026-12-04 の grilling（issue #160 の項目 5）で確定
