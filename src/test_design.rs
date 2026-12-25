@@ -331,18 +331,20 @@ pub fn parse(content: &[u8]) -> Result<TestDesign, TestDesignError> {
         message,
     };
     // 同じキーの重なりを見るため、Value からでなくもとの中身から読む。
-    fn read<'de, T: Deserialize<'de>>(content: &'de [u8]) -> Result<T, String> {
+    fn read_as<'de, T: Deserialize<'de>>(content: &'de [u8]) -> Result<T, String> {
         serde_json::from_slice::<Object<T>>(content)
             .map(|Object(design)| design)
             .map_err(|e| e.to_string())
     }
     match technique.as_deref() {
-        Some("equivalence_partitioning") => read(content).map(TestDesign::EquivalencePartitioning),
-        Some("boundary_value_analysis") => read(content).map(TestDesign::BoundaryValueAnalysis),
-        Some("decision_table") => read(content).map(TestDesign::DecisionTable),
-        Some("state_transition") => read(content).map(TestDesign::StateTransition),
-        Some("combinatorial") => read(content).map(TestDesign::Combinatorial),
-        Some("cfd") => read(content).map(TestDesign::Cfd),
+        Some("equivalence_partitioning") => {
+            read_as(content).map(TestDesign::EquivalencePartitioning)
+        }
+        Some("boundary_value_analysis") => read_as(content).map(TestDesign::BoundaryValueAnalysis),
+        Some("decision_table") => read_as(content).map(TestDesign::DecisionTable),
+        Some("state_transition") => read_as(content).map(TestDesign::StateTransition),
+        Some("combinatorial") => read_as(content).map(TestDesign::Combinatorial),
+        Some("cfd") => read_as(content).map(TestDesign::Cfd),
         Some(other) => Err(format!("unknown technique `{other}`")),
         None => Err("no technique".to_string()),
     }
@@ -461,10 +463,13 @@ mod tests {
         ] {
             assert_eq!(parse(text.as_bytes()).unwrap().technique(), technique);
         }
-        // 省ける guard と、空でもよい when と条件の名前。
+        // 省ける guard、空でもよい when と条件の名前、選択肢のほかの値。
         for (text, from, to) in [
             (ST, r#","guard":"g""#, ""),
             (DT, r#"{"a":"Y"}"#, "{}"),
+            (DT, r#""Y""#, r#""N""#),
+            (CFD, r#""other""#, r#""valid""#),
+            (CFD, r#""other""#, r#""invalid""#),
             (DT, r#"{"a":"Y"}"#, r#"{"":"-"}"#),
         ] {
             let changed = text.replacen(from, to, 1);
@@ -477,6 +482,22 @@ mod tests {
     fn shapes_the_schema_rejects_and_the_two_stricter_ones_are_shape_errors() {
         for (text, from, to) in [
             (EP, r#"{"name":"c","valid":true}"#, r#"["c",true]"#),
+            (BVA, r#"{"name":"n","min":0,"max":1.5}"#, r#"["n",0,1.5]"#),
+            (
+                DT,
+                r#"{"when":{"a":"Y"},"then":["x"]}"#,
+                r#"[{"a":"Y"},["x"]]"#,
+            ),
+            (
+                ST,
+                r#"{"from":"a","event":"e","to":"a","guard":"g"}"#,
+                r#"["a","e","a","g"]"#,
+            ),
+            (COMB, r#"{"name":"n","levels":["l"]}"#, r#"["n",["l"]]"#),
+            (CFD, r#"{"name":"c","kind":"other"}"#, r#"["c","other"]"#),
+            (CFD, r#"{"name":"e","valid":true}"#, r#"["e",true]"#),
+            (CFD, r#"{"cause":"n","class":"c"}"#, r#"["n","c"]"#),
+            (EP, r#""valid":true"#, r#""valid":true,"note":1"#),
             (EP, r#""name":"n","#, ""),
             (EP, r#""name":"n""#, r#""name":"""#),
             (BVA, r#""min":0"#, r#""min":"0""#),
@@ -575,5 +596,23 @@ mod tests {
         ];
         assert_eq!(paths, expected.map(|path| dir.path().join(path)));
         assert!(found.iter().all(|d| d.design.is_ok()), "{found:?}");
+    }
+
+    #[test]
+    fn directory_that_cannot_be_read_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = ConfigFile {
+            path: dir.path().join("mitodoke.yaml"),
+            dir: dir.path().to_path_buf(),
+        };
+        let mut config = prepared().config;
+        config.test_categories = vec!["general".to_string()];
+        let category = dir.path().join("docs/test/general");
+        std::fs::create_dir_all(category.parent().unwrap()).unwrap();
+        std::fs::write(&category, "").unwrap();
+
+        let error = read(&file, &config, &[]).unwrap_err();
+
+        assert_eq!(error.path, category);
     }
 }
