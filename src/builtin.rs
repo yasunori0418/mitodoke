@@ -62,6 +62,7 @@ pub const THREATENS: &str = "threatens";
 pub const MITIGATES: &str = "mitigates";
 pub const COVERS: &str = "covers";
 pub const FOLLOWS: &str = "follows";
+pub const SUPERSEDES: &str = "supersedes";
 
 /// 強さを設定できる契約の名前。`check` の結果の item を並べる順に置き、実装した契約だけを入れる。
 /// 構造の契約は既定で失敗、つながりの欠けの契約は既定で報告にする。
@@ -286,7 +287,7 @@ pub const TYPES: [TypeDef; 12] = [
                 "justifies",
                 &[REQUIREMENT, DESIGN, INFRASTRUCTURE, QUALITY, TEST_PLAN],
             ),
-            ("supersedes", &[ADR]),
+            (SUPERSEDES, &[ADR]),
             ("references", &[ADR]),
         ],
         stale_after_required: false,
@@ -406,7 +407,7 @@ pub const RELATIONS: [RelationDef; 11] = [
         direction: Direction::Upstream,
     },
     RelationDef {
-        id: "supersedes",
+        id: SUPERSEDES,
         display_name: "Supersedes",
         inverse: "superseded_by",
         inverse_display_name: "Superseded by",
