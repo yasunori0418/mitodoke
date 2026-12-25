@@ -17,7 +17,7 @@ references:
   - "ADR-95e53e2e-cfdb-49db-be14-a67590f55df7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:11:35+09:00"
+  at: "2026-12-25T18:15:10+09:00"
 ---
 # 検査の強さは、設定のキー inspection_strengths に契約名から failure か report への対応で書く
 

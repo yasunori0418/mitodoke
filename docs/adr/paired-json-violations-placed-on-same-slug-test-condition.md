@@ -17,7 +17,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:11:43+09:00"
+  at: "2026-12-25T18:15:10+09:00"
 ---
 # 対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする
 

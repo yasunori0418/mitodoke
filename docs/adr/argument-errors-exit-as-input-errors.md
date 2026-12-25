@@ -14,8 +14,8 @@ justifies:
 references:
   - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:36:57+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T18:15:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:12:44+09:00"

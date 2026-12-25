@@ -10,8 +10,8 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:00:34+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T18:15:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"

@@ -18,8 +18,8 @@ references:
   - "ADR-715b563f-eedd-48d0-b456-0b5d6af65647"
   - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:28+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T18:15:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:34+09:00"

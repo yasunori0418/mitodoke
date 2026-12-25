@@ -16,8 +16,8 @@ threatens:
   - "REQ-ade865fa-90ea-43c3-b504-4566bb9582ae"
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:29+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T18:15:13+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:58:28+09:00"

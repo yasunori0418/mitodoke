@@ -20,8 +20,8 @@ references:
   - "ADR-f27ed60d-f38b-4187-adb7-5d6a651a89a8"
   - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:32+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T18:15:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:30+09:00"

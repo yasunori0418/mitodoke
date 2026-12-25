@@ -9,7 +9,7 @@ mitigates:
   - "RISK-aef109fb-1e12-4363-948f-c67492e957f5"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:14:17+09:00"
+  at: "2026-12-25T18:15:15+09:00"
 ---
 
 # check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ

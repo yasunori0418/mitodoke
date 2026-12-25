@@ -15,7 +15,7 @@ references:
   - "ADR-480f0022-6e15-47fe-a4a6-ecfbb264f488"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:11:41+09:00"
+  at: "2026-12-25T18:15:10+09:00"
 ---
 # check は、gap の情報の一覧と到達率を結果に出さない
 

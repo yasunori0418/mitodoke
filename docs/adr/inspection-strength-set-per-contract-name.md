@@ -17,7 +17,7 @@ references:
   - "ADR-8ecff574-4751-4b2d-a008-1899bc17a096"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:11:33+09:00"
+  at: "2026-12-25T18:15:10+09:00"
 ---
 # 検査の強さは、契約名を単位に設定する
 
