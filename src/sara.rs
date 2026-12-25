@@ -170,7 +170,7 @@ pub fn model_schema() -> ModelSchema {
 /// 文字列のモデルの定義を、install せずに契約が要る形にして返す。
 #[cfg(test)]
 pub fn model_schema_from(yaml: &str) -> ModelSchema {
-    model_schema_of(&Schema::from_yaml_str(yaml, Path::new(MODEL_SOURCE)).expect("モデルを読める"))
+    model_schema_of(&Schema::from_yaml_str(yaml, Path::new(MODEL_SOURCE)).expect("valid model"))
 }
 
 fn model_schema_of(model: &Schema) -> ModelSchema {
