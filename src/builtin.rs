@@ -97,6 +97,9 @@ pub const CONNECTION_CONTRACTS: &[&str] = &[
     "quality_characteristic_without_risk",
 ];
 
+/// テスト設計の技法を書くフィールドの名前。
+pub const TECHNIQUE: &str = "technique";
+
 /// どの型の item も frontmatter に持てる OKF のキーと sara のキー。フィールドの名前に使えない。
 pub const OKF_KEYS: [&str; 4] = ["generated", "verified", "sources", "stale_after"];
 pub const SARA_KEYS: [&str; 4] = ["id", "type", "name", "description"];
@@ -337,7 +340,7 @@ pub const TYPES: [TypeDef; 12] = [
         fields: &[
             text(HUMAN_JUDGEMENT, "Human Judgement"),
             FieldDef {
-                name: "technique",
+                name: TECHNIQUE,
                 display_name: "Technique",
                 field_type: FieldType::Enum(&[
                     "equivalence_partitioning",

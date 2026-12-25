@@ -5,6 +5,11 @@ pub mod connection;
 pub mod frontmatter;
 pub mod item;
 pub mod link;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")
+)]
+pub mod test_design;
 
 use std::path::PathBuf;
 
