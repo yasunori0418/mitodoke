@@ -1331,7 +1331,7 @@ fn written_items_conform_to_the_frontmatter_contracts_of_check() {
     for file in &files {
         assert_eq!(violated(file), [""; 0], "{file}");
     }
-    // 3 つの契約が働いた実行であることを、generated を持たない既存の item の違反で確かめる。
+    // item を調べた実行であることを、generated を持たない既存の item の違反で確かめる。
     let existing = "docs/requirements/existing.md";
     assert_eq!(violated(existing), ["okf_constraint_violation"]);
     assert!(!v.to_string().contains("unreadable_file"), "{v}");
