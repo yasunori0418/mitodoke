@@ -41,6 +41,8 @@ decision_table を選んだ。条件は [検査の既定の強さは、構造の
 
 - 同じ分類の別の契約に強さの設定を置いた fixture
 - 構造の契約の「`sara check`」の項目の 8 つの契約のうち、1 つだけを報告に下げ、下げた契約とほかの契約の違反を持つ fixture
+- 対の JSON の契約を報告に下げ、JSON として読めない対の JSON だけを違反に持つ fixture。`check` は、違反を報告にして
+  exit code 0 で終わる
 - `index.md` の差分の契約を報告に下げた fixture。`check` は、差分を報告にして exit code 0 で終わる
 
 最後の fixture では、`index --check` と、生成物に差分を置いた `model --check` も同じ設定で実行し、どちらも差分を失敗にして
