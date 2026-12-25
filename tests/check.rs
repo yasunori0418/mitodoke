@@ -762,6 +762,47 @@ fn misplaced_id_level_and_location_fail_on_the_document() {
     }
 }
 
+#[test]
+fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
+    let dir = fixture("check");
+    add_undeprecated_superseded_adr(dir.path());
+    let case = add(dir.path(), "CASE", 82, &relation("covers", "TC", 7));
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    // relation は番号 80 の ADR に書いてあり、違反は張る側の番号 81 の ADR に出る。
+    let (adr, case_name) = (name("ADR", 81), name("CASE", 82));
+    assert_eq!(
+        found(&v),
+        [
+            ("supersedes_non_deprecated_adr", adr.as_str(), "failed"),
+            ("test_case_without_covers_or_follows", &case_name, "failed"),
+        ]
+    );
+    let old = id("ADR", 80);
+    let message = format!("supersedes {old}, whose status is stable, not deprecated");
+    let adr_file = "docs/adr/918.md";
+    for (item, (message, file)) in items(&v)
+        .iter()
+        .zip([(message.as_str(), adr_file), ("has no follows", &case)])
+    {
+        assert_eq!(item["error"]["message"], message);
+        assert_eq!(item["info"]["file"], file);
+    }
+
+    replace(
+        dir.path(),
+        "docs/adr/919.md",
+        "status: stable",
+        "status: deprecated",
+    );
+    add_lines(dir.path(), &case, &relation("follows", "TP", 9));
+    index(dir.path());
+
+    assert_eq!(found(&check(dir.path(), 0)), []);
+}
+
 /// 置き場所を設定に持たない独自の型を 2 つ加える。`event` の ID は UUIDv7、`memo` の ID は連番の形にし、
 /// `memo` は `item_ref` のフィールドと、そのリストのフィールドを持つ。
 fn add_types_without_location(dir: &Path) {
