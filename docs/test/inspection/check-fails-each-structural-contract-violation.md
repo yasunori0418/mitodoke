@@ -68,7 +68,7 @@ OKF のキーの中の定義に無いキーなどである。
 - 「frontmatter の id と relation と item_ref のフィールドの値の外に書いたフル ID」では、前に文字が続くフル ID を選ぶ
 - 「8 文字の省略形」では、relation の値と `item_ref` のフィールドの値の中に書いたものも選ぶ
 - 「対が揃い、Schema に合って重なるキーの無い JSON」では、区分の外に置いた test_condition と隣の JSON を選ぶ。区分の
-  ディレクトリの下のサブディレクトリにあり、隣に test_condition の無い JSON が、違反にならないことも確かめる
+  ディレクトリの下の、test_condition が 1 つも無いサブディレクトリに置いた JSON が、違反にならないことも確かめる
 - 「JSON として読めないファイル」では、同じ slug の test_condition が無いファイルも選び、読めないことの違反だけが出ることを確かめる
 - 「Schema に合わない JSON」では、オブジェクトを配列で書いた JSON、`guard` の null、選択肢の値を対応で書いた JSON と、
   `technique` の不一致も持つ JSON を選び、当たる違反がすべて出ることを確かめる
