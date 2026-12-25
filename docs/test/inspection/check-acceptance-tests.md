@@ -23,7 +23,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-26T00:42:26+09:00"
+  at: "2026-12-26T00:49:05+09:00"
 ---
 
 # check の受け入れテスト
@@ -71,7 +71,7 @@ fixture は、どの契約の違反も無いグラフである。各テストは
 | `stale_after` が空の solution 1 つ | その文書の item が出て、`label` は文書の name、`info.file` は相対パスになる |
 | 文字列でない `risk_exempt`、宣言の無いキー、現在時刻より先の `generated.at`、空の `generated.by` のどれか 1 つを持つ requirement | その契約の `failed` の item が 1 つだけ出て、決めた文を持つ |
 | H1 にフル ID を持つ requirement、導出表と合わない `level` を持つ risk、置き場所の下のサブディレクトリにある requirement を 1 つずつ持つグラフ | 3 つの契約の `failed` の item が契約の順に 1 つずつ出て、決めた文と、直す文書の相対パスを持つ |
-| `deprecated` でない ADR に、別の ADR を先にした `superseded_by` を書いたものと、`follows` の無い test_case を持つグラフ。それを、古い ADR を `deprecated` にし、test_case に `follows` を足して直したもの | 2 つの契約の `failed` の item が契約の順に 1 つずつ出て、決めた文と、直す文書の相対パスを持つ。`supersedes` の違反は、張る側の新しい ADR に出る。直したグラフは exit code 0 で item が無い |
+| `deprecated` でない ADR に、別の ADR を先にした `superseded_by` を書いたものと、`follows` の無い test_case を持つグラフ。それを、古い ADR を `deprecated` にし、test_case に `follows` を足して直し、`covers` か `follows` の片方を `is_covered_by` か `is_followed_by` で反対の側にだけ書いた test_case を 1 つずつ足したもの | 2 つの契約の `failed` の item が契約の順に 1 つずつ出て、決めた文と、直す文書の相対パスを持つ。`supersedes` の違反は、張る側の新しい ADR に出る。直したグラフは exit code 0 で item が無い |
 | 置き場所を設定に持たない独自の型 2 つの item を、どの置き場所でもないディレクトリに置いたグラフ。UUIDv7 の ID を持つ item と、連番の ID を持ち、`item_ref` とそのリストのフィールドにフル ID を書き、本文に連番の ID を書いた item | exit code 0 で item が無い |
 | 上のグラフの、UUIDv7 の ID を持つ item の本文に自身のフル ID と省略形を書き、連番の ID を持つ item を requirement の置き場所の下に移したもの | 前の item に `misplaced_id` が出て、文がフル ID、省略形の順に並ぶ。後の item に `misplaced_item` が出る |
 | 実行を始めた時刻と同じ秒の `generated.at` と `verified` の `at` | exit code 0 で item が無い |
