@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::builtin;
 use crate::config::{self, Config, ConfigFile};
-use crate::frontmatter;
+use crate::frontmatter::{self, GeneratedByError};
 use crate::generate::{self, GenerateError};
 use crate::human_id::{self, HumanIdError};
 use crate::index::INDEX_FILE;
@@ -591,13 +591,11 @@ fn explicit_by(
         ),
         (None, None) => return Ok(None),
     };
-    if value.is_empty() {
-        return Err(RejectionError::EmptyBy { source_name });
+    match frontmatter::check_generated_by(&value) {
+        Ok(()) => Ok(Some(value)),
+        Err(GeneratedByError::Empty) => Err(RejectionError::EmptyBy { source_name }),
+        Err(GeneratedByError::Forbidden) => Err(RejectionError::InvalidBy { source_name }),
     }
-    if value.chars().any(|c| matches!(c, '"' | '\\' | '\n' | '\r')) {
-        return Err(RejectionError::InvalidBy { source_name });
-    }
-    Ok(Some(value))
 }
 
 /// 型の文書の雛形の frontmatter。値は sara-core が渡す値を二重引用符で囲む。sara-core は選択肢と時刻の値を
