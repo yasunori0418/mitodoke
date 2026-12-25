@@ -5,7 +5,11 @@
       "name": "指摘の種類",
       "classes": [
         {
-          "name": "ID を 2 つ持つ sara の指摘（壊れた参照、不正な relation、冗長な relation）",
+          "name": "壊れた参照と不正な relation",
+          "valid": true
+        },
+        {
+          "name": "冗長な relation",
           "valid": true
         },
         {

@@ -2,7 +2,7 @@
 id: "ADR-20444d65-9264-4095-b9a8-bebbf337e9c1"
 type: adr
 name: "check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする"
-description: "check は、ID を 2 つ持つ sara の指摘を relation を張る側の文書の item、循環を循環に入る文書ごとの item、ID の重複を同じ ID を持つファイルごとの item、文書を 1 つに絞れない指摘をファイルの item にする。"
+description: "check は、壊れた参照と不正な relation を relation を張る側の文書の item、冗長な relation を逆向きの名前で書いた側の文書の item、循環を循環に入る文書ごとの item、ID の重複を同じ ID を持つファイルごとの item、文書を 1 つに絞れない指摘をファイルの item にする。"
 section: json-output
 status: stable
 sources:
@@ -29,12 +29,14 @@ generated:
 ## 背景
 
 `check` の item は、契約と文書の組を単位とする。sara-core の指摘には、文書 1 つに結べないものがある。壊れた参照・不正な
-relation・冗長な relation は ID を 2 つ持ち、循環は 2 つ以上の文書にまたがる。ID の重複は、1 つの ID を 2 つ以上のファイルが
+relation・冗長な relation は ID を 2 つ持ち、循環は 2 つ以上の文書にまたがる。冗長な relation は、同じ辺を両側の文書に
+書いたときに出るので、2 つの文書がどちらも relation を書いている。ID の重複は、1 つの ID を 2 つ以上のファイルが
 持つ。必須のフィールドの空の値の指摘は、文書を 1 つに絞れないことがある。
 
 ## 決定
 
-- 壊れた参照・不正な relation・冗長な relation は、relation を張る側の文書の item にする
+- 壊れた参照と不正な relation は、relation を張る側の文書の item にする
+- 冗長な relation は、逆向きの名前（`is_covered_by` など）で書いた側の文書の item にする
 - 循環は、循環に入る文書ごとに item を 1 つ作る
 - ID の重複は、同じ ID を持つファイルごとに、ファイルを表す item を 1 つ作る
 - 必須のフィールドの空の値の指摘で、文書を 1 つに絞れないときは、sara-core が返したパスのファイルを表す item にする
@@ -44,6 +46,9 @@ relation・冗長な relation は ID を 2 つ持ち、循環は 2 つ以上の�
 
 直すのは relation を書いた側のファイルなので、張る側の文書を指せば、直す文書が item から分かる。
 
+冗長な relation で逆向きの名前を書いた文書は、sara-core が返す 1 つ目の ID と一致し、指摘に添えるファイルとも同じになる。どちらの
+文書が返るかは relation の種類で決まり、走査の順に左右されない。
+
 ID の重複を文書の item にすると、`key` が同じ ID になる。2 つのファイルが 1 つの item にまとまり、片方のパスしか出ない。
 
 ## 棄却した代替案
@@ -51,6 +56,10 @@ ID の重複を文書の item にすると、`key` が同じ ID になる。2 �
 ### ID を 2 つ持つ指摘を、両方の文書の item にする
 
 1 つの違反が 2 つの item になり、件数が違反の数と合わない。直すのは relation を書いた側だけである。
+
+### 冗長な relation を、主の向きの名前を書いた文書の item にする
+
+`covers` などを書いた文書を対象にする案。sara-core が返す ID を入れ替える実装が要り、`gap` が指摘に添えるファイルと食い違う。
 
 ### 循環と ID の重複を、最初の ID の文書 1 つの item にまとめる
 
