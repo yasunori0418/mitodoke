@@ -704,8 +704,8 @@ fn time_in_the_second_of_the_run_is_not_later_than_now() {
     let mut now = started(&check(dir.path(), 0));
     // 前の実行の開始時刻を書き、同じ秒に始まった実行になるまで繰り返す。
     for _ in 0..20 {
-        let content = original.replace("2026-12-01T00:00:00+09:00", &now);
-        fs::write(dir.path().join(REQ), content).unwrap();
+        fs::write(dir.path().join(REQ), &original).unwrap();
+        replace(dir.path(), REQ, "2026-12-01T00:00:00+09:00", &now);
         let verified = format!("verified:\n  - {{by: \"human:a\", at: \"{now}\"}}\n");
         add_lines(dir.path(), REQ, &verified);
 
