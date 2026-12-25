@@ -15,7 +15,7 @@ references:
   - "ADR-19c08c83-6f43-476e-a051-b551b05d727b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # generated・verified・sources の中の、OKF の定義に無いキーを違反にしない
 

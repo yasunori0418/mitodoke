@@ -16,7 +16,7 @@ references:
   - "ADR-19c08c83-6f43-476e-a051-b551b05d727b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる
 

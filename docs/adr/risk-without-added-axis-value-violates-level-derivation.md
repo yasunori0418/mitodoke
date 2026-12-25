@@ -17,7 +17,7 @@ references:
   - "ADR-29119264-b765-43b9-a0c5-795f20092b84"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # 追加した採点の軸の値を持たない risk を、level の導出の違反にする
 

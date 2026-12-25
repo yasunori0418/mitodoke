@@ -17,7 +17,7 @@ references:
   - "ADR-91cef39a-0cad-42a3-81f6-3c89ed0d0f9d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # frontmatter の値が null のキーは、キーが無いのと同じに扱う
 

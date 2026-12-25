@@ -16,7 +16,7 @@ threatens:
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:52+09:00"
+  at: "2026-12-25T21:21:14+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:03+09:00"

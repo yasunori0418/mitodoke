@@ -15,7 +15,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # 対の JSON が Schema に合うかは、JSON を Rust の型で読んで確かめる
 

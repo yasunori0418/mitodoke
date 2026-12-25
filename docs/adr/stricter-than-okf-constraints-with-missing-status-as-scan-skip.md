@@ -19,7 +19,7 @@ references:
   - "ADR-8d944bb2-632e-471c-9cf0-f1b7e8e1f679"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:04:47+09:00"
+  at: "2026-12-25T21:21:09+09:00"
 ---
 # OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う
 
