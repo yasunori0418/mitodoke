@@ -15,7 +15,7 @@ supersedes:
   - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:10+09:00"
+  at: "2026-12-25T20:50:54+09:00"
 ---
 # exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる
 

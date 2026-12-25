@@ -15,7 +15,7 @@ supersedes:
   - "ADR-7d849821-e40a-40f1-a0c4-39382e8e03c6"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:10+09:00"
+  at: "2026-12-25T20:50:54+09:00"
 ---
 # 生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ
 

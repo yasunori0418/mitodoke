@@ -21,7 +21,7 @@ references:
   - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:10+09:00"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:30+09:00"

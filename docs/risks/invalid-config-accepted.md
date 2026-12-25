@@ -23,7 +23,7 @@ threatens:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:13+09:00"
+  at: "2026-12-25T20:50:57+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"

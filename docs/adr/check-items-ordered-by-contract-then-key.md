@@ -16,7 +16,7 @@ references:
   - "ADR-c5b0d324-1077-4401-a881-482b82222147"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:10+09:00"
+  at: "2026-12-25T20:50:54+09:00"
 ---
 # check の item は、契約の順に並べ、同じ契約の中は key の順に並べる
 

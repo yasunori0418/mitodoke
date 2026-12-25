@@ -17,7 +17,7 @@ references:
   - "ADR-2b4bb97f-93d4-4e99-b715-552d32a99c43"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T18:15:10+09:00"
+  at: "2026-12-25T20:50:54+09:00"
 ---
 # check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする
 
