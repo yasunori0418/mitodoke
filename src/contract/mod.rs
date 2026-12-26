@@ -3,6 +3,7 @@
 
 pub mod connection;
 pub mod frontmatter;
+pub mod item;
 
 use std::path::PathBuf;
 

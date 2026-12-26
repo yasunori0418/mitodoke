@@ -183,6 +183,19 @@ impl Config {
         let set = self.inspection_strengths.get(inspection).copied();
         set.unwrap_or(default)
     }
+
+    /// 働く導出表。設定に無ければ既定の表を返す。
+    pub fn risk_matrix_or_default(&self) -> RiskMatrix {
+        self.risk_matrix.clone().unwrap_or_else(|| RiskMatrix {
+            axes: [builtin::LIKELIHOOD, builtin::IMPACT]
+                .map(str::to_string)
+                .to_vec(),
+            rows: builtin::DEFAULT_RISK_MATRIX
+                .iter()
+                .map(|row| row.map(str::to_string).to_vec())
+                .collect(),
+        })
+    }
 }
 
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
@@ -2659,6 +2672,20 @@ test_categories: [general]
             .is_ok()
         );
         assert!(check_risk_matrix(matrix("", "impact, likelihood", &full_rows(2))).is_ok());
+    }
+
+    #[test]
+    fn risk_matrix_or_default_prefers_the_configured_table() {
+        let default = parse(BASE).unwrap().risk_matrix_or_default();
+
+        assert_eq!(default.axes, ["likelihood", "impact"]);
+        assert_eq!(default.rows, builtin::DEFAULT_RISK_MATRIX);
+
+        let configured = matrix("", "impact, likelihood", &full_rows(2));
+        assert_eq!(
+            Some(configured.risk_matrix_or_default()),
+            configured.risk_matrix
+        );
     }
 
     #[test]

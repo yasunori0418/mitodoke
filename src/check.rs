@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::builtin;
 use crate::config::ConfigFile;
-use crate::contract::{Subject, Violation, connection, frontmatter};
+use crate::contract::{Subject, Violation, connection, frontmatter, item};
 use crate::generate::{self, GenerateError};
 use crate::index::{self, IndexError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
@@ -32,11 +32,14 @@ pub struct Checked {
 }
 
 /// item 1 つで判定できる契約。読み飛ばしか検証の前段の違反があっても働かせる。
-const SINGLE_ITEM_CONTRACTS: [&str; 4] = [
+const SINGLE_ITEM_CONTRACTS: [&str; 7] = [
     "malformed_frontmatter",
+    "misplaced_id",
+    "mismatched_risk_level",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
+    "misplaced_item",
 ];
 
 /// 検証の前段が見つける違反の種類。1 つでもあると、読み込みの結果はグラフを持たない。
@@ -51,7 +54,9 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
     let docs = loaded.docs.as_slice();
     let by_id = by_id(docs);
 
-    let mut violations = frontmatter::violations(&sara::model_schema(), now, docs);
+    let model = sara::model_schema();
+    let mut violations = frontmatter::violations(&model, now, docs);
+    violations.extend(item::violations(file, config, &model, docs));
     let mut found = Vec::new();
     if loaded.skipped.is_empty() {
         violations.extend(sara_violations(&loaded.findings, file, docs, &by_id));
