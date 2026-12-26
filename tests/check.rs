@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 8 つ、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 24] = [
+/// 構造の契約のほかの 10 個、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 26] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -25,7 +25,9 @@ const CONTRACTS: [&str; 24] = [
     "malformed_frontmatter",
     "misplaced_id",
     "mismatched_risk_level",
+    "supersedes_non_deprecated_adr",
     "outdated_file",
+    "test_case_without_covers_or_follows",
     "undeclared_frontmatter_key",
     "invalid_okf_key",
     "okf_constraint_violation",
@@ -41,7 +43,7 @@ const CONTRACTS: [&str; 24] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 16;
+const CONNECTION: usize = 18;
 /// item 1 つで判定できる契約。
 const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
@@ -89,6 +91,7 @@ fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
         "CASE" => ("test/general", "test_case", "resource: \"tests/y.rs\"\n"),
         "TP" => ("test-plan", "test_plan", ""),
         "QA" => ("quality", "quality", ""),
+        "ADR" => ("adr", "adr", ""),
         "SPEC" => ("specs", "spec", ""),
         _ => panic!("{prefix}"),
     };
@@ -234,6 +237,8 @@ fn graph_violating_every_later_contract() -> TempDir {
     for (n, contract) in (70..).zip(SINGLE_ITEM) {
         break_single_item(path, contract, n);
     }
+    add_undeprecated_superseded_adr(path);
+    add(path, "CASE", 82, &relation("covers", "TC", 7));
     let exempt = exempt_requirement();
     add(
         path,
@@ -252,6 +257,15 @@ fn graph_violating_every_later_contract() -> TempDir {
     index(path);
     fs::remove_file(path.join(ADR_INDEX)).unwrap();
     dir
+}
+
+/// 番号 81 の ADR が置き換えた番号 80 の ADR を、deprecated にせずに加える。relation は古い ADR の側に書く。
+/// 古い ADR と新しい ADR の相対パスを返す。
+fn add_undeprecated_superseded_adr(dir: &Path) -> [String; 2] {
+    let justifies = relation("justifies", "REQ", 3);
+    let superseded = relation("superseded_by", "ADR", 81);
+    let old = add(dir, "ADR", 80, &(superseded + &justifies));
+    [old, add(dir, "ADR", 81, &justifies)]
 }
 
 /// 3 つの requirement の循環を加える。
@@ -462,13 +476,7 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 
 #[test]
 fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
-    for name in [
-        "nosuch",
-        "supersedes_non_deprecated_adr",
-        "test_case_without_covers_or_follows",
-        "inconsistent_test_design_json",
-        "unreadable_file",
-    ] {
+    for name in ["nosuch", "inconsistent_test_design_json", "unreadable_file"] {
         let dir = fixture("check");
         set_strengths(dir.path(), &[(name, "report")]);
 
@@ -753,6 +761,52 @@ fn misplaced_id_level_and_location_fail_on_the_document() {
         assert_eq!(item["error"]["message"], message);
         assert_eq!(item["info"]["file"], file);
     }
+}
+
+#[test]
+fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
+    let dir = fixture("check");
+    let [old_file, new_file] = add_undeprecated_superseded_adr(dir.path());
+    let case = add(dir.path(), "CASE", 82, &relation("covers", "TC", 7));
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    // relation は番号 80 の ADR に書いてあり、違反は張る側の番号 81 の ADR に出る。
+    let (adr, case_name) = (name("ADR", 81), name("CASE", 82));
+    assert_eq!(
+        found(&v),
+        [
+            ("supersedes_non_deprecated_adr", adr.as_str(), "failed"),
+            ("test_case_without_covers_or_follows", &case_name, "failed"),
+        ]
+    );
+    let old = id("ADR", 80);
+    let message = format!("supersedes {old}, whose status is stable, not deprecated");
+    for (item, (message, file)) in items(&v).iter().zip([
+        (message.as_str(), new_file.as_str()),
+        ("has no follows", &case),
+    ]) {
+        assert_eq!(item["error"]["message"], message);
+        assert_eq!(item["info"]["file"], file);
+    }
+
+    replace(
+        dir.path(),
+        &old_file,
+        "status: stable",
+        "status: deprecated",
+    );
+    add_lines(dir.path(), &case, &relation("follows", "TP", 9));
+    // 2 つの relation の片方を、反対の側にだけ書く。両方をそう書くと、接続漏れの違反になる。
+    add(dir.path(), "CASE", 83, &relation("follows", "TP", 9));
+    add_lines(dir.path(), TC, &relation("is_covered_by", "CASE", 83));
+    add(dir.path(), "CASE", 84, &relation("covers", "TC", 7));
+    let plan = "docs/test-plan/tp.md";
+    add_lines(dir.path(), plan, &relation("is_followed_by", "CASE", 84));
+    index(dir.path());
+
+    assert_eq!(found(&check(dir.path(), 0)), []);
 }
 
 /// 置き場所を設定に持たない独自の型を 2 つ加える。`event` の ID は UUIDv7、`memo` の ID は連番の形にし、
