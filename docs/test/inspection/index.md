@@ -26,3 +26,5 @@
 * [gap の受け入れテスト](./gap-acceptance-tests.md) - gap がつながりの欠けの 8 節を失敗の item にして exit code 1 で終わり、免除の一覧と到達率を exit code を変えない情報として出し、読み飛ばしか sara check の項目の違反があるグラフと不正な設定では結果を出さずに exit code 2 で終わり、コミットした model.yaml を読まず、引数と出力が共通の規則と実行環境の言語に依らない英語に従うことを、ビルドしたバイナリを実行する受け入れテストで確かめる
 * [item 単体の契約のモジュールの単体のテスト](./item-contract-module-unit-tests.md) - ID の置き場所、risk の level の導出、型と置き場所の一致の 3 つの契約が、item 1 つと設定と型の定義から違反を決め、決めた文と並びで返すことを単体のテストで確かめる
 * [辺の契約のモジュールの単体のテスト](./link-contract-module-unit-tests.md) - supersedes の先と、test_case の covers と follows の 2 つの契約が、item の列と辺から違反を決め、決めた文と並びで返すことを単体のテストで確かめる
+* [対の JSON の契約のモジュールの単体のテスト](./test-design-contract-module-unit-tests.md) - テスト設計の対の JSON の契約が、test_condition の列と読んだ JSON の列から 5 つの違反を決め、文書か JSON のファイルを対象に、決めた文と並びで返すことを単体のテストで確かめる
+* [対の JSON を読むモジュールの単体のテスト](./test-design-module-unit-tests.md) - テスト設計の対の JSON を決めたディレクトリの直下だけで探し、6 つの技法の型に読み、JSON として読めないことと Schema に合わないことを区別して返すことを単体のテストで確かめる

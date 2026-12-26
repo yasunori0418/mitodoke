@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 10 個、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 26] = [
+/// 構造の契約のほかの 11 個、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 27] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -32,6 +32,7 @@ const CONTRACTS: [&str; 26] = [
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "inconsistent_test_design_json",
     "uncovered_test_condition",
     "unmitigated_risk",
     "unthreatened_requirement",
@@ -43,7 +44,7 @@ const CONTRACTS: [&str; 26] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 18;
+const CONNECTION: usize = 19;
 /// item 1 つで判定できる契約。
 const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
@@ -60,8 +61,11 @@ const UC: &str = "docs/use-cases/uc.md";
 const REQ: &str = "docs/requirements/req.md";
 const RISK: &str = "docs/risks/risk.md";
 const TC: &str = "docs/test/general/tc.md";
+/// 条件の item の対の JSON。
+const TC_DESIGN: &str = "docs/test/general/tc.test-design.json";
 const ADR_INDEX: &str = "docs/adr/index.md";
 const STALE_AFTER: &str = "\"2099-01-01T00:00:00+09:00\"";
+const DECISION_TABLE: &str = r#"{"technique":"decision_table","conditions":["a"],"actions":["x"],"rules":[{"when":{"a":"Y"},"then":["x"]}]}"#;
 
 fn id(prefix: &str, n: u32) -> String {
     format!("{prefix}-00000000-0000-4000-8000-{n:012}")
@@ -239,6 +243,8 @@ fn graph_violating_every_later_contract() -> TempDir {
     }
     add_undeprecated_superseded_adr(path);
     add(path, "CASE", 82, &relation("covers", "TC", 7));
+    let unpaired = "docs/test/general/unpaired.test-design.json";
+    fs::write(path.join(unpaired), DECISION_TABLE).unwrap();
     let exempt = exempt_requirement();
     add(
         path,
@@ -475,8 +481,8 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 }
 
 #[test]
-fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
-    for name in ["nosuch", "inconsistent_test_design_json", "unreadable_file"] {
+fn strengths_of_unknown_and_unconfigurable_inspections_are_rejected() {
+    for name in ["nosuch", "unreadable_file"] {
         let dir = fixture("check");
         set_strengths(dir.path(), &[(name, "report")]);
 
@@ -807,6 +813,122 @@ fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
     index(dir.path());
 
     assert_eq!(found(&check(dir.path(), 0)), []);
+}
+
+/// 条件の item に technique を足す。
+fn add_technique(dir: &Path, technique: &str) {
+    add_lines(dir, TC, &format!("technique: {technique}\n"));
+}
+
+#[test]
+fn paired_design_of_the_same_technique_is_not_a_violation() {
+    let dir = fixture("check");
+    add_technique(dir.path(), "decision_table");
+    fs::write(dir.path().join(TC_DESIGN), DECISION_TABLE).unwrap();
+    // 区分の下の、test_condition の無いサブディレクトリは探さない。
+    fs::create_dir(dir.path().join("docs/test/general/sub")).unwrap();
+    let unsearched = "docs/test/general/sub/x.test-design.json";
+    fs::write(dir.path().join(unsearched), DECISION_TABLE).unwrap();
+
+    assert_eq!(found(&check(dir.path(), 0)), []);
+
+    // 区分の直下に無い test_condition も、隣の JSON と対になる。
+    move_to_sub(dir.path(), TC);
+    move_to_sub(dir.path(), TC_DESIGN);
+    fs::remove_file(dir.path().join(unsearched)).unwrap();
+    index(dir.path());
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(found(&v), [("misplaced_item", "条件", "failed")]);
+}
+
+#[test]
+fn paired_design_violations_fail_on_the_test_condition() {
+    let repeated = DECISION_TABLE.replace(r#""a":"Y""#, r#""a":"Y","a":"N""#);
+    let no_technique = "has a paired tc.test-design.json but no technique";
+    let mismatch = "has technique cfd, but tc.test-design.json has decision_table";
+    let not_json = "has a paired tc.test-design.json that is not JSON: ";
+    let schema = "has a paired tc.test-design.json that does not match the schema: ";
+    for (technique, content, expected) in [
+        (
+            Some("cfd"),
+            None,
+            &["has no paired tc.test-design.json for its technique cfd"][..],
+        ),
+        (None, Some(DECISION_TABLE), &[no_technique]),
+        (Some("cfd"), Some(DECISION_TABLE), &[mismatch]),
+        (Some("cfd"), Some("{"), &[not_json]),
+        (Some("decision_table"), Some(&repeated), &[schema]),
+        (Some("cfd"), Some(&repeated), &[mismatch, schema]),
+    ] {
+        let dir = fixture("check");
+        if let Some(technique) = technique {
+            add_technique(dir.path(), technique);
+        }
+        if let Some(content) = content {
+            fs::write(dir.path().join(TC_DESIGN), content).unwrap();
+        }
+
+        let v = check(dir.path(), 1);
+
+        let kind = "inconsistent_test_design_json";
+        assert_eq!(found(&v), [(kind, "条件", "failed")], "{expected:?}");
+        assert_eq!(items(&v)[0]["info"]["file"], TC);
+        let error = &items(&v)[0]["error"];
+        let additional = error["detail"]["additional"].as_array();
+        let messages: Vec<_> = [&error["message"]]
+            .into_iter()
+            .chain(additional.into_iter().flatten())
+            .map(|m| m.as_str().unwrap())
+            .collect();
+        assert_eq!(messages.len(), expected.len(), "{messages:?}");
+        for (message, start) in messages.iter().zip(expected) {
+            assert!(message.starts_with(start), "{message}");
+        }
+    }
+}
+
+#[test]
+fn design_without_a_test_condition_fails_on_its_file() {
+    let dir = fixture("check");
+    let [orphan, broken] = ["y", "x"].map(|n| format!("docs/test/general/{n}.test-design.json"));
+    fs::write(dir.path().join(&orphan), DECISION_TABLE).unwrap();
+    fs::write(dir.path().join(&broken), "").unwrap();
+
+    let v = check(dir.path(), 1);
+
+    let kind = "inconsistent_test_design_json";
+    let expected = [&broken, &orphan].map(|path| (kind, path.as_str(), "failed"));
+    assert_eq!(found(&v), expected);
+    assert!(items(&v).iter().all(|i| i.get("info").is_none()), "{v}");
+    let message = |n: usize| items(&v)[n]["error"]["message"].as_str().unwrap();
+    assert!(message(0).starts_with("is not JSON: "), "{v}");
+    assert_eq!(
+        message(1),
+        "has no test_condition of the same slug in its directory"
+    );
+}
+
+#[test]
+fn design_that_cannot_be_read_exits_two_only_when_the_contract_runs() {
+    let dir = fixture("check");
+    fs::create_dir(dir.path().join(TC_DESIGN)).unwrap();
+
+    let v = check(dir.path(), 2);
+
+    assert_eq!(v["results"], json!([]), "{v}");
+    assert_eq!(v["errors"][0]["code"], "E_IO", "{v}");
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    let text = mitodoke(dir.path(), &["check"]);
+    assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+    let design = absolute(dir.path(), TC_DESIGN);
+    assert!(text.stderr.contains(&design), "{text:?}");
+
+    replace(dir.path(), RISK, "level: low\n", "");
+    let v = check(dir.path(), 1);
+    assert_eq!(found(&v), [("unreadable_file", RISK, "failed")]);
 }
 
 /// 置き場所を設定に持たない独自の型を 2 つ加える。`event` の ID は UUIDv7、`memo` の ID は連番の形にし、

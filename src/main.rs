@@ -32,6 +32,7 @@ mod placement;
 )]
 mod sara;
 mod terminal;
+mod test_design;
 #[cfg(test)]
 mod testutil;
 #[cfg_attr(

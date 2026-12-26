@@ -5,6 +5,7 @@ pub mod connection;
 pub mod frontmatter;
 pub mod item;
 pub mod link;
+pub mod test_design;
 
 use std::path::PathBuf;
 
