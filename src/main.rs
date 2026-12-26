@@ -28,6 +28,7 @@ mod load;
 mod model;
 mod new;
 mod outturn;
+mod placement;
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")

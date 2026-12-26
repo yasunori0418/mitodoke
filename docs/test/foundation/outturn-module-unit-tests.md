@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T02:07:07+09:00"
+  at: "2026-12-25T23:34:22+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -36,8 +36,9 @@ verified:
 |---|---|
 | ファイルを書く種類（`Writes`）で、書いたファイルの item を渡す | `results[]` が `subject.name` が `documents` の 1 要素になり、`dryRun` が偽で、`changes[]` に `add` と `modify` が item の id を指して並ぶ |
 | `--check` を付けた生成（`WritesChecked`）で、差分のあるファイルを失敗の item で渡す | `dryRun` が真で、`changes[]` に書くはずだった変更が並び、item が `failed` になる |
-| `--check` の差分のファイルを `ResultItem::outdated_file` で作り、内容の違うファイルと無いファイルを渡す | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE`、指摘の文が `differs from the generated content` と `does not exist` になり、`changes[]` に `modify` と `add` が並ぶ |
-| 生成の対象に無い残ったファイルを `ResultItem::leftover_file` で作る | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE` の `failed` になり、指摘の文が `is not a generated file` で、`changes[]` に並ばない |
+| `--check` の差分のファイルを、失敗の強さを渡した `ResultItem::outdated_file` で作り、内容の違うファイルと無いファイルを渡す | item の `kind` が `outdated_file` の `failed` になり、コードが `E_MITODOKE_OUTDATED_FILE`、指摘の文が `differs from the generated content` と `does not exist` になり、`changes[]` に `modify` と `add` が並ぶ |
+| 生成の対象に無い残ったファイルを、失敗の強さを渡した `ResultItem::leftover_file` で作る | item の `kind` が `outdated_file`、コードが `E_MITODOKE_OUTDATED_FILE` の `failed` になり、指摘の文が `is not a generated file` で、`changes[]` に並ばない |
+| 内容の違うファイルと残ったファイルの item を、報告の強さを渡して作る | どちらの item も `kind` が `outdated_file` の `success` になり、同じ指摘の文が `warnings` に `W_MITODOKE_OUTDATED_FILE` のコードで置かれ、exit code が 0 になる |
 | 起票した item の ID と書いたファイルを `created_report` に渡す | 結果の `info` が ID を持ち、item が書いたファイルの `file` の `success` になり、text 出力が `id:` と `file:` の 2 行になる |
 | `gap` の情報の一覧と到達率を `gap_report` に渡す | 結果の `info` が 3 つの一覧と `reach` を持ち、空の一覧は空の配列になり、比が丸めない浮動小数になる。exit code は 0 のままになる |
 | `gap_report` に item がある場合と無い場合 | text 出力が item の節か `No findings.` のあとに、空でない一覧の節と `reach` の行を続け、比の 1 を `1.0` と書く |

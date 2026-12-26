@@ -113,16 +113,7 @@ pub fn type_schema(type_id: &str) -> Option<TypeSchema> {
     let def = schema::active().item_type(type_id)?;
     Some(TypeSchema {
         id: def.id.clone(),
-        fields: def
-            .fields
-            .iter()
-            .map(|f| FieldSchema {
-                name: f.name.clone(),
-                required: f.required,
-                kind: field_kind(&f.field_type),
-                placeholder: f.placeholder.clone(),
-            })
-            .collect(),
+        fields: def.fields.iter().map(field_schema).collect(),
         relations: def
             .allowed_targets
             .iter()
@@ -134,6 +125,100 @@ pub fn type_schema(type_id: &str) -> Option<TypeSchema> {
             .map(|t| t.relation.clone())
             .collect(),
     })
+}
+
+/// install したモデルの定義のうち、契約が要る値。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ModelSchema {
+    pub types: Vec<ModelType>,
+    /// モデルが持つすべての relation の名前。逆向きの名前を含む。
+    pub relations: BTreeSet<String>,
+}
+
+impl ModelSchema {
+    /// 型の定義を返す。
+    pub fn of(&self, type_id: &str) -> Option<&ModelType> {
+        self.types.iter().find(|t| t.id == type_id)
+    }
+}
+
+/// 契約が要る、モデルの型 1 つの定義。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelType {
+    pub id: String,
+    pub fields: Vec<FieldSchema>,
+    /// 型が宣言した relation と、型を張り先に宣言した relation の逆の名前。
+    pub accepted_relations: BTreeSet<String>,
+    /// 接頭辞と文字だけのあとが UUID で終わる ID の書式の型だけが持つ。
+    pub uuid_id: Option<UuidId>,
+}
+
+/// UUID を持つ ID の形。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UuidId {
+    /// ID のうち UUID の前の部分。接頭辞と区切りからなる。
+    pub head: String,
+    /// UUID の version の桁。
+    pub version: char,
+}
+
+/// install したモデルの定義を、契約が要る形にして返す。読み込みの後にだけ呼ぶ。
+pub fn model_schema() -> ModelSchema {
+    model_schema_of(schema::active())
+}
+
+/// 文字列のモデルの定義を、install せずに契約が要る形にして返す。
+#[cfg(test)]
+pub fn model_schema_from(yaml: &str) -> ModelSchema {
+    model_schema_of(&Schema::from_yaml_str(yaml, Path::new(MODEL_SOURCE)).expect("valid model"))
+}
+
+fn model_schema_of(model: &Schema) -> ModelSchema {
+    ModelSchema {
+        types: model
+            .item_types
+            .iter()
+            .map(|def| ModelType {
+                id: def.id.clone(),
+                fields: def.fields.iter().map(field_schema).collect(),
+                accepted_relations: accepted_relations(model, &def.id),
+                uuid_id: uuid_id(def),
+            })
+            .collect(),
+        relations: model.relations.iter().map(|r| r.id.clone()).collect(),
+    }
+}
+
+fn accepted_relations(model: &Schema, type_id: &str) -> BTreeSet<String> {
+    let declared = model.item_type(type_id).into_iter();
+    let declared = declared.flat_map(|def| def.allowed_targets.iter().map(|t| &t.relation));
+    let pointed = model
+        .item_types
+        .iter()
+        .flat_map(|def| &def.allowed_targets)
+        .filter(|t| t.targets.iter().any(|target| target == type_id))
+        .filter_map(|t| model.relation(&t.relation).map(|r| &r.inverse));
+    declared.chain(pointed).cloned().collect()
+}
+
+/// 接頭辞と文字だけのあとが UUID で終わる書式から、UUID の前の部分と version を取る。
+fn uuid_id(def: &schema::ItemTypeDef) -> Option<UuidId> {
+    [("{uuid4}", '4'), ("{uuid7}", '7')]
+        .into_iter()
+        .find_map(|(token, version)| {
+            let head = def.id_format.strip_suffix(token)?;
+            let head = head.replace("{prefix}", &def.prefix);
+            (!head.contains('{')).then_some(UuidId { head, version })
+        })
+}
+
+fn field_schema(field: &schema::FieldDef) -> FieldSchema {
+    FieldSchema {
+        name: field.name.clone(),
+        required: field.required,
+        kind: field_kind(&field.field_type),
+        placeholder: field.placeholder.clone(),
+    }
 }
 
 fn field_kind(field_type: &schema::FieldType) -> FieldKind {
@@ -1025,6 +1110,87 @@ mod tests {
             Vec::<String>::new()
         );
         assert!(graph.upstream("REQ-999", None).is_none());
+    }
+
+    /// `spec` が `note` へ `describes` を張り、`note` が何も宣言しないモデル。
+    const ONE_WAY_MODEL: &str = "item_types:
+  - id: spec
+    display_name: Spec
+    prefix: SPEC
+    id_format: '{prefix}-{uuid4}'
+    fields:
+      - {name: due, display_name: Due, field_type: date, required: true}
+    allowed_targets:
+      - {relation: describes, targets: [note]}
+  - id: note
+    display_name: Note
+    prefix: NOTE
+    id_format: '{prefix}-{seq:03}'
+relations:
+  - {id: describes, display_name: D, inverse: is_described_by, direction: upstream, primary: true}
+  - {id: is_described_by, display_name: I, inverse: describes, direction: downstream, primary: false}
+";
+
+    fn names(relations: &BTreeSet<String>) -> Vec<&str> {
+        relations.iter().map(String::as_str).collect()
+    }
+
+    #[test]
+    fn model_schema_accepts_inverse_names_only_on_the_target_type() {
+        let model = model_schema_from(ONE_WAY_MODEL);
+
+        let accepted = |id: &str| names(&model.of(id).unwrap().accepted_relations);
+        assert_eq!(accepted("spec"), ["describes"]);
+        assert_eq!(accepted("note"), ["is_described_by"]);
+        assert_eq!(names(&model.relations), ["describes", "is_described_by"]);
+    }
+
+    #[test]
+    fn model_schema_returns_fields_of_each_type() {
+        let model = model_schema_from(ONE_WAY_MODEL);
+
+        assert_eq!(
+            model.of("spec").unwrap().fields,
+            [FieldSchema {
+                name: "due".to_string(),
+                required: true,
+                kind: FieldKind::Date,
+                placeholder: None,
+            }]
+        );
+        assert_eq!(model.of("nosuch"), None);
+    }
+
+    #[test]
+    fn model_schema_reads_the_installed_model() {
+        install_test_model();
+
+        let model = model_schema();
+
+        let ids: Vec<_> = model.types.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(ids, ["requirement", "design", "note", "use_case"]);
+        assert_eq!(names(&model.relations), ["is_satisfied_by", "satisfies"]);
+    }
+
+    #[test]
+    fn uuid_id_is_kept_only_for_formats_ending_with_a_uuid_after_plain_text() {
+        let uuid_id_of = |format: &str| {
+            let yaml = ONE_WAY_MODEL.replace("{prefix}-{uuid4}", format);
+            model_schema_from(&yaml).of("spec").unwrap().uuid_id.clone()
+        };
+        let uuid_id = |head: &str, version| {
+            Some(UuidId {
+                head: head.to_string(),
+                version,
+            })
+        };
+
+        assert_eq!(uuid_id_of("{prefix}-{uuid4}"), uuid_id("SPEC-", '4'));
+        assert_eq!(uuid_id_of("{prefix}-{uuid7}"), uuid_id("SPEC-", '7'));
+        assert_eq!(uuid_id_of("{prefix}_x.{uuid4}"), uuid_id("SPEC_x.", '4'));
+        assert_eq!(uuid_id_of("{prefix}-{uuid4}-x"), None);
+        assert_eq!(uuid_id_of("{prefix}-{seq}-{uuid4}"), None);
+        assert_eq!(uuid_id_of("{prefix}-{seq:03}"), None);
     }
 
     #[test]

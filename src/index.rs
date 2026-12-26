@@ -10,7 +10,7 @@ use crate::builtin;
 use crate::config::{Config, ConfigFile};
 use crate::generate::{self, GenerateError, Prepared};
 use crate::load::{self, LoadError, LoadedDoc, UnreadableError};
-use crate::outturn::{Change, ResultItem};
+use crate::outturn::{Change, ResultItem, Strength};
 
 /// 生成する index.md の名前。
 pub const INDEX_FILE: &str = "index.md";
@@ -61,14 +61,29 @@ struct Planned {
 /// 生成し、`check` が偽なら違うファイルだけを書く。書いたファイルか差分のあるファイルを item にして返す。
 pub fn run(file: &ConfigFile, check: bool) -> Result<Vec<ResultItem>, IndexError> {
     let (config, docs) = read_docs(file, generate::prepare(file)?)?;
-    let generated = render_all(file, &config, &docs);
-    let targets: BTreeSet<PathBuf> = generated.iter().map(|g| g.path.clone()).collect();
-    let mut items = apply(file, plan(generated)?, check)?;
     if check {
-        let leftovers = leftovers(file, &config, &targets)?;
-        items.extend(leftovers.into_iter().map(ResultItem::leftover_file));
+        differences(file, &config, &docs, Strength::Failure)
+    } else {
+        write(file, plan(render_all(file, &config, &docs))?)
     }
-    Ok(items)
+}
+
+/// 読み込み済みの item から生成した内容と違うファイル・無いファイル・生成の対象に無いのに残っているファイルを、
+/// 渡された強さの item にして返す。ファイルは書かない。
+pub fn differences(
+    file: &ConfigFile,
+    config: &Config,
+    docs: &[LoadedDoc],
+    strength: Strength,
+) -> Result<Vec<ResultItem>, IndexError> {
+    let generated = render_all(file, config, docs);
+    let targets: BTreeSet<PathBuf> = generated.iter().map(|g| g.path.clone()).collect();
+    let outdated = plan(generated)?
+        .into_iter()
+        .map(|p| ResultItem::outdated_file(relative(file, &p.generated.path), p.change, strength));
+    let leftovers = leftovers(file, config, &targets)?.into_iter();
+    let leftovers = leftovers.map(|path| ResultItem::leftover_file(path, strength));
+    Ok(outdated.chain(leftovers).collect())
 }
 
 /// 組み立てたモデルで item を読み、読み飛ばしがあれば止める。
@@ -377,19 +392,12 @@ fn plan(generated: Vec<GeneratedIndex>) -> Result<Vec<Planned>, IndexError> {
     Ok(planned)
 }
 
-/// `check` なら差分の item にし、そうでなければ親のディレクトリを作って書き、書いたファイルの item にする。
-fn apply(
-    file: &ConfigFile,
-    planned: Vec<Planned>,
-    check: bool,
-) -> Result<Vec<ResultItem>, IndexError> {
+/// 親のディレクトリを作って書き、書いたファイルの item にする。
+fn write(file: &ConfigFile, planned: Vec<Planned>) -> Result<Vec<ResultItem>, IndexError> {
     planned
         .into_iter()
         .map(|p| {
             let name = relative(file, &p.generated.path);
-            if check {
-                return Ok(ResultItem::outdated_file(name, p.change));
-            }
             let path = p.generated.path;
             path.parent()
                 .map_or(Ok(()), std::fs::create_dir_all)

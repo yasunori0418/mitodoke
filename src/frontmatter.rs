@@ -1,7 +1,7 @@
-//! frontmatter の層。frontmatter を YAML として読んで OKF のキーとすべてのキーの名前を返し、
+//! frontmatter の層。frontmatter を YAML として読んで OKF のキーと、すべてのキーの名前と値を返し、
 //! `generated` と `verified` の entry の文字列を作る。区切りの切り出しは sara-core を呼ぶモジュールに任せる。
 
-use serde_yaml::Value;
+use serde_yaml::{Mapping, Value};
 
 use crate::sara::{self, BlockError};
 
@@ -12,8 +12,10 @@ pub struct Frontmatter {
     pub verified: Option<Value>,
     pub stale_after: Option<Value>,
     pub sources: Option<Value>,
-    /// frontmatter のすべてのキーの名前。書かれた順に並ぶ。
-    pub keys: Vec<String>,
+    /// frontmatter のすべてのキーの名前と値。書かれた順に並ぶ。
+    pub entries: Vec<(String, Value)>,
+    /// 区切りの間の文字列。YAML のコメントを含む。
+    pub raw: String,
 }
 
 /// frontmatter を読めなかった理由。
@@ -40,21 +42,24 @@ pub fn read(content: &str) -> Result<Frontmatter, FrontmatterError> {
         message: e.to_string(),
     })?;
     let mapping = match value {
-        Value::Null => return Ok(Frontmatter::default()),
+        Value::Null => Mapping::new(),
         Value::Mapping(mapping) => mapping,
         _ => return Err(FrontmatterError::NotMapping),
     };
-    let mut fm = Frontmatter::default();
+    let mut fm = Frontmatter {
+        raw: yaml,
+        ..Frontmatter::default()
+    };
     for (key, value) in mapping {
         let name = key_name(&key);
         match name.as_str() {
-            "generated" => fm.generated = Some(value),
-            "verified" => fm.verified = Some(value),
-            "stale_after" => fm.stale_after = Some(value),
-            "sources" => fm.sources = Some(value),
+            "generated" => fm.generated = Some(value.clone()),
+            "verified" => fm.verified = Some(value.clone()),
+            "stale_after" => fm.stale_after = Some(value.clone()),
+            "sources" => fm.sources = Some(value.clone()),
             _ => {}
         }
-        fm.keys.push(name);
+        fm.entries.push((name, value));
     }
     Ok(fm)
 }
@@ -66,6 +71,26 @@ fn key_name(key: &Value) -> String {
         other => serde_yaml::to_string(other)
             .map(|s| s.trim_end().to_string())
             .unwrap_or_default(),
+    }
+}
+
+/// `generated.by` に使えない値。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum GeneratedByError {
+    #[error("is empty")]
+    Empty,
+    #[error("has a double quote, a backslash or a line break")]
+    Forbidden,
+}
+
+/// `generated.by` に使える値かを確かめる。空の値と、二重引用符・バックスラッシュ・改行を含む値だけを拒む。
+pub fn check_generated_by(by: &str) -> Result<(), GeneratedByError> {
+    if by.is_empty() {
+        Err(GeneratedByError::Empty)
+    } else if by.contains(['"', '\\', '\n', '\r']) {
+        Err(GeneratedByError::Forbidden)
+    } else {
+        Ok(())
     }
 }
 
@@ -123,6 +148,18 @@ mod tests {
     const SPACED: &str = "  ---\t\nid: \"REQ-001\"\n --- \n# 本文\n";
     const LEADING_BLANK: &str = "\n---\nid: \"REQ-001\"\n---\n";
 
+    fn keys(fm: &Frontmatter) -> Vec<&str> {
+        fm.entries.iter().map(|(k, _)| k.as_str()).collect()
+    }
+
+    #[test]
+    fn read_keeps_every_value_and_the_raw_block_with_comments() {
+        let fm = read("---\nid: x # REQ-1\ncovers: [a]\n---\n").unwrap();
+
+        assert_eq!(fm.raw, "id: x # REQ-1\ncovers: [a]");
+        assert_eq!(fm.entries[1].1, Value::Sequence(vec![Value::from("a")]));
+    }
+
     #[test]
     fn read_distinguishes_misplaced_opening_and_unclosed() {
         assert_eq!(read(UNCLOSED), Err(BlockError::Unclosed.into()));
@@ -130,7 +167,7 @@ mod tests {
             read(LEADING_BLANK),
             Err(BlockError::MisplacedOpening.into())
         );
-        assert_eq!(read(SPACED).unwrap().keys, ["id"]);
+        assert_eq!(keys(&read(SPACED).unwrap()), ["id"]);
     }
 
     #[test]
@@ -147,7 +184,7 @@ mod tests {
         let fm = read(content).unwrap();
 
         assert_eq!(
-            fm.keys,
+            keys(&fm),
             [
                 "id",
                 "generated",
@@ -222,6 +259,21 @@ mod tests {
     }
 
     #[test]
+    fn check_generated_by_rejects_only_empty_quote_backslash_and_line_breaks() {
+        assert_eq!(check_generated_by(""), Err(GeneratedByError::Empty));
+        for by in ["a\"b", "a\\b", "a\nb", "a\rb"] {
+            assert_eq!(
+                check_generated_by(by),
+                Err(GeneratedByError::Forbidden),
+                "{by:?}"
+            );
+        }
+        for by in ["claude-code/x", " ", "a\tb", "human:a # b", "a'b"] {
+            assert_eq!(check_generated_by(by), Ok(()), "{by:?}");
+        }
+    }
+
+    #[test]
     fn generated_entry_writes_by_and_at() {
         assert_eq!(
             generated_entry("claude-code/x", "2026-12-12T09:00:00+09:00"),
@@ -286,7 +338,7 @@ mod tests {
             serde_yaml::from_str("- by: \"human:a\"\n  at: \"2026-12-12T10:00:00+09:00\"").unwrap();
         assert_eq!(fm.generated, Some(generated));
         assert_eq!(fm.verified, Some(verified));
-        assert_eq!(fm.keys, ["id", "type", "generated", "status", "verified"]);
+        assert_eq!(keys(&fm), ["id", "type", "generated", "status", "verified"]);
         assert!(patched.contains("id: \"REQ-001\"  # 行末のコメント\n"));
         assert!(patched.contains("\n# 列 0 のコメント\n"));
         assert!(patched.ends_with("---\n# 本文\n"));

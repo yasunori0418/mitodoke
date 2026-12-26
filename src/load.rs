@@ -218,7 +218,7 @@ mod tests {
         let req = loaded.docs.iter().find(|d| d.doc.id == "REQ-001").unwrap();
         let frontmatter = req.frontmatter.as_ref().unwrap();
         assert!(frontmatter.generated.is_some());
-        assert!(frontmatter.keys.contains(&"status".to_string()));
+        assert!(frontmatter.entries.iter().any(|(k, _)| k == "status"));
         assert_eq!(req.body.as_deref(), Some("# 要件"));
         assert!(loaded.skipped.is_empty());
         assert!(loaded.findings.is_empty(), "{:?}", loaded.findings);

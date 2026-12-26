@@ -124,9 +124,9 @@ impl ResultItem {
         })
     }
 
-    /// `--check` で、生成した内容と違うか無いファイルの `failed` の item を作る。`change` は書くはずだった変更で、
+    /// 生成した内容と違うか無いファイルの item を、渡された強さの指摘で作る。`change` は書くはずだった変更で、
     /// `Add` なら無いこと、`Modify` なら内容が違うことを指摘にする。
-    pub fn outdated_file(path: PathBuf, change: Change) -> Self {
+    pub fn outdated_file(path: PathBuf, change: Change, strength: Strength) -> Self {
         let message = match change {
             Change::Add => "does not exist",
             Change::Modify => "differs from the generated content",
@@ -135,20 +135,20 @@ impl ResultItem {
             kind: kind_of(OUTDATED_FILE),
             target: Target::File { path },
             findings: vec![Finding {
-                strength: Strength::Failure,
+                strength,
                 message: message.to_string(),
             }],
             change: Some(change),
         }
     }
 
-    /// `--check` で、生成の対象に無いのに残っているファイルの `failed` の item を作る。`changes[]` には並べない。
-    pub fn leftover_file(path: PathBuf) -> Self {
+    /// 生成の対象に無いのに残っているファイルの item を、渡された強さの指摘で作る。`changes[]` には並べない。
+    pub fn leftover_file(path: PathBuf, strength: Strength) -> Self {
         Self {
             kind: kind_of(OUTDATED_FILE),
             target: Target::File { path },
             findings: vec![Finding {
-                strength: Strength::Failure,
+                strength,
                 message: "is not a generated file".to_string(),
             }],
             change: None,
@@ -1510,8 +1510,12 @@ mod tests {
     #[test]
     fn leftover_file_is_failed_item_without_change() {
         let items = vec![
-            ResultItem::outdated_file(PathBuf::from("docs/a/index.md"), Change::Modify),
-            ResultItem::leftover_file(PathBuf::from("docs/b/index.md")),
+            ResultItem::outdated_file(
+                PathBuf::from("docs/a/index.md"),
+                Change::Modify,
+                Strength::Failure,
+            ),
+            ResultItem::leftover_file(PathBuf::from("docs/b/index.md"), Strength::Failure),
         ];
 
         let report = report(&run("index"), CommandKind::WritesChecked, items, None);
@@ -1530,10 +1534,42 @@ mod tests {
     }
 
     #[test]
+    fn reported_file_differences_are_warnings_of_successful_items() {
+        let items = vec![
+            ResultItem::outdated_file(
+                PathBuf::from("docs/a/index.md"),
+                Change::Modify,
+                Strength::Report,
+            ),
+            ResultItem::leftover_file(PathBuf::from("docs/b/index.md"), Strength::Report),
+        ];
+
+        let report = report(&run("check"), CommandKind::ReadOnly, items, None);
+        let v = json(&report);
+
+        assert_eq!(report.exit_code(), 0);
+        let messages = [
+            "differs from the generated content",
+            "is not a generated file",
+        ];
+        assert_eq!(items_of(&v).len(), messages.len());
+        for (item, message) in items_of(&v).iter().zip(messages) {
+            assert_eq!(item["kind"], "outdated_file");
+            assert_eq!(item["status"], "success");
+            assert_eq!(item["warnings"][0]["code"], "W_MITODOKE_OUTDATED_FILE");
+            assert_eq!(item["warnings"][0]["message"], message);
+        }
+    }
+
+    #[test]
     fn outdated_file_is_failed_item_with_planned_change() {
         let items = vec![
-            ResultItem::outdated_file(PathBuf::from("model.yaml"), Change::Modify),
-            ResultItem::outdated_file(PathBuf::from("sara.toml"), Change::Add),
+            ResultItem::outdated_file(
+                PathBuf::from("model.yaml"),
+                Change::Modify,
+                Strength::Failure,
+            ),
+            ResultItem::outdated_file(PathBuf::from("sara.toml"), Change::Add, Strength::Failure),
         ];
 
         let report = report(&run("model"), CommandKind::WritesChecked, items, None);

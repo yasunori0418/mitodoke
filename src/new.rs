@@ -9,11 +9,12 @@ use std::path::{Path, PathBuf};
 
 use crate::builtin;
 use crate::config::{self, Config, ConfigFile};
-use crate::frontmatter;
+use crate::frontmatter::{self, GeneratedByError};
 use crate::generate::{self, GenerateError};
 use crate::human_id::{self, HumanIdError};
 use crate::index::INDEX_FILE;
 use crate::load::{self, LoadError, UnreadableError};
+use crate::placement::{self, PlacementError};
 use crate::sara::{self, DocGraph, FieldKind, FieldSchema, TemplateInstalledError, TypeSchema};
 use crate::time;
 
@@ -195,9 +196,8 @@ pub fn run(
         .scan_root
         .strip_prefix(&file.dir)
         .unwrap_or(&prepared.scan_root);
-    let place = place_of(config, scan_root, &schema.id);
     check_slug(request.slug)?;
-    let location = matched_location(config, &place, &schema.id, request.location)?;
+    let location = matched_location(config, scan_root, &schema.id, request.location)?;
     let options = read_options(&schema, request.options)?;
     let values = values_of(&schema, &options)?;
     let description = options
@@ -250,23 +250,6 @@ pub fn run(
     })
 }
 
-/// 型の置き場所。テストの型は区分のディレクトリに、置き場所を設定に持たない型は走査の範囲の中に置く。
-enum Place {
-    Location(PathBuf),
-    Category,
-    Scanned(PathBuf),
-}
-
-fn place_of(config: &Config, scan_root: &Path, type_id: &str) -> Place {
-    if builtin::FIXED_LOCATION_TYPES.contains(&type_id) {
-        return Place::Category;
-    }
-    config.locations.get(type_id).map_or_else(
-        || Place::Scanned(scan_root.to_path_buf()),
-        |l| Place::Location(l.path.clone()),
-    )
-}
-
 /// slug は英小文字・数字・ハイフンだけの空でない文字列で、ハイフンで始まらず、`index` ではない。
 fn check_slug(slug: &str) -> Result<(), RejectionError> {
     let valid = !slug.is_empty()
@@ -285,11 +268,10 @@ fn check_slug(slug: &str) -> Result<(), RejectionError> {
     Ok(())
 }
 
-/// 引数の置き場所を畳み、型の置き場所に合えば畳んだ形を返す。置き場所を設定に持たない型では、
-/// 走査の範囲の中で、ほかの型の置き場所とテストの置き場所の外にあれば合う。
+/// 引数の置き場所を畳み、型の item を置ける場所なら畳んだ形を返す。
 fn matched_location(
     config: &Config,
-    place: &Place,
+    scan_root: &Path,
     type_id: &str,
     location: &str,
 ) -> Result<PathBuf, RejectionError> {
@@ -299,47 +281,25 @@ fn matched_location(
             location: arg.clone(),
         }
     })?;
-    match place {
-        Place::Location(path) if &folded == path => Ok(folded),
-        Place::Location(path) => Err(RejectionError::Mismatch {
-            location: arg,
-            type_id: type_id.to_string(),
-            expected: path.display().to_string(),
+    match placement::check_placement(config, scan_root, type_id, &folded) {
+        Ok(()) => Ok(folded),
+        Err(error) => Err(match error {
+            PlacementError::Mismatch { expected } => RejectionError::Mismatch {
+                location: arg,
+                type_id: type_id.to_string(),
+                expected: expected.display().to_string(),
+            },
+            PlacementError::NotCategory => RejectionError::NotCategory { location: arg },
+            PlacementError::OutsideScanRoot { scan_root } => RejectionError::OutsideScanRoot {
+                location: arg,
+                scan_root: scan_root.display().to_string(),
+            },
+            PlacementError::OtherLocation { type_id } => RejectionError::OtherLocation {
+                location: arg,
+                type_id,
+            },
+            PlacementError::TestRoot => RejectionError::TestRoot { location: arg },
         }),
-        Place::Category => {
-            let in_category = folded.parent() == Some(Path::new(builtin::TEST_ROOT))
-                && folded
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .is_some_and(|c| config.test_categories.iter().any(|t| t == c));
-            if in_category {
-                Ok(folded)
-            } else {
-                Err(RejectionError::NotCategory { location: arg })
-            }
-        }
-        Place::Scanned(root) => {
-            if !folded.starts_with(root) {
-                return Err(RejectionError::OutsideScanRoot {
-                    location: arg,
-                    scan_root: root.display().to_string(),
-                });
-            }
-            if folded.starts_with(builtin::TEST_ROOT) {
-                return Err(RejectionError::TestRoot { location: arg });
-            }
-            match config
-                .locations
-                .iter()
-                .find(|(_, l)| folded.starts_with(&l.path))
-            {
-                Some((other, _)) => Err(RejectionError::OtherLocation {
-                    location: arg,
-                    type_id: other.clone(),
-                }),
-                None => Ok(folded),
-            }
-        }
     }
 }
 
@@ -591,13 +551,11 @@ fn explicit_by(
         ),
         (None, None) => return Ok(None),
     };
-    if value.is_empty() {
-        return Err(RejectionError::EmptyBy { source_name });
+    match frontmatter::check_generated_by(&value) {
+        Ok(()) => Ok(Some(value)),
+        Err(GeneratedByError::Empty) => Err(RejectionError::EmptyBy { source_name }),
+        Err(GeneratedByError::Forbidden) => Err(RejectionError::InvalidBy { source_name }),
     }
-    if value.chars().any(|c| matches!(c, '"' | '\\' | '\n' | '\r')) {
-        return Err(RejectionError::InvalidBy { source_name });
-    }
-    Ok(Some(value))
 }
 
 /// 型の文書の雛形の frontmatter。値は sara-core が渡す値を二重引用符で囲む。sara-core は選択肢と時刻の値を

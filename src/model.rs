@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::config::ConfigFile;
 use crate::generate::{self, GenerateError, Generated, MODEL_FILE, SARA_TOML_FILE};
-use crate::outturn::{Change, ResultItem};
+use crate::outturn::{Change, ResultItem, Strength};
 
 /// 生成できないか、生成物のファイルを読み書きできない。パスは絶対パスである。
 #[derive(Debug, thiserror::Error)]
@@ -82,7 +82,11 @@ fn apply(planned: Vec<Planned>, check: bool) -> Result<Vec<ResultItem>, ModelCom
         .into_iter()
         .map(|p| {
             if check {
-                return Ok(ResultItem::outdated_file(p.name, p.change));
+                return Ok(ResultItem::outdated_file(
+                    p.name,
+                    p.change,
+                    Strength::Failure,
+                ));
             }
             std::fs::write(&p.path, &p.content)
                 .map(|()| ResultItem::file(p.name, p.change))

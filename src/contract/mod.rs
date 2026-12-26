@@ -13,6 +13,9 @@ use crate::outturn::{Finding, ResultItem, Strength, Target};
 #[derive(Debug, Clone, PartialEq)]
 pub enum Subject<'a> {
     Document(&'a LoadedDoc),
+    /// 文書の ID で表せないファイルの絶対パス。
+    #[expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")]
+    File(PathBuf),
     /// 文書の ID を持たない値。
     Value(&'static str),
 }
@@ -33,6 +36,9 @@ impl Violation<'_> {
                 id: doc.doc.id.clone(),
                 name: doc.doc.name.clone(),
                 file: file_of(doc, file),
+            },
+            Subject::File(path) => Target::File {
+                path: file.relative(&path).unwrap_or(path),
             },
             Subject::Value(value) => Target::Value {
                 value: value.to_string(),
