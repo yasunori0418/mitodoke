@@ -3,9 +3,11 @@
 #[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
 mod common;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::{self, Write as _};
 use std::path::Path;
+use std::time::Instant;
 
 use common::{Run, fixture, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
@@ -1015,6 +1017,334 @@ fn custom_types_follow_their_id_format_item_ref_fields_and_location() {
         items(&v)[1]["error"]["message"],
         "is under the location of requirement"
     );
+}
+
+#[test]
+fn contracts_without_builtin_names_apply_to_custom_types() {
+    let dir = fixture("check");
+    let path = dir.path();
+    let parent = relation("derives_from", "UC", 2);
+    for (n, lines) in [
+        (20, "covers: 5\n"),
+        (21, &format!("# {}\n", short("SPEC"))),
+        (22, "risk_exempt: x\n"),
+        (23, "stale_after: x\n"),
+        (24, "verified: {}\n"),
+    ] {
+        add(path, "SPEC", n, &(lines.to_string() + &parent));
+    }
+    let misplaced = add(path, "SPEC", 25, &parent);
+    move_to_sub(path, &misplaced);
+    add(path, "SPEC", 26, "");
+    index(path);
+    let spec_index = "docs/specs/index.md";
+    fs::remove_file(path.join(spec_index)).unwrap();
+
+    let v = check(path, 1);
+
+    let labels = [20, 21, 22, 23, 24, 25, 26].map(|n| name("SPEC", n));
+    let expected = [
+        ("orphan_item", labels[6].as_str()),
+        ("malformed_frontmatter", &labels[0]),
+        ("misplaced_id", &labels[1]),
+        ("outdated_file", spec_index),
+        ("undeclared_frontmatter_key", &labels[2]),
+        ("invalid_okf_key", &labels[3]),
+        ("okf_constraint_violation", &labels[4]),
+        ("misplaced_item", &labels[5]),
+    ];
+    assert_eq!(found(&v), expected.map(|(c, l)| (c, l, "failed")));
+}
+
+#[test]
+fn contracts_with_builtin_names_do_not_apply_to_custom_types() {
+    let dir = fixture("check");
+    let path = dir.path();
+    // 組み込みの型と同じ名前のフィールドと relation を、独自の型に持たせる。
+    let field = |name| {
+        format!("        - {{name: {name}, display_name: X, field_type: text, required: false}}\n")
+    };
+    let fields = ["likelihood", "impact", "level", "technique"].map(field);
+    let fields = format!("      fields:\n{}", fields.concat());
+    replace(path, "mitodoke.yaml", "      fields: []\n", &fields);
+    let derives = "        - {relation: derives_from, targets: [use_case]}\n";
+    let supersedes = "        - {relation: supersedes, targets: [spec]}\n";
+    let targets = format!("{derives}{supersedes}");
+    replace(path, "mitodoke.yaml", derives, &targets);
+    // risk なら level の導出、test_condition なら対の JSON、ADR なら supersedes の先、
+    // test_case なら follows の無いことが違反になる。
+    let lines = [
+        "likelihood: low\nimpact: low\nlevel: high\ntechnique: cfd\n".to_string(),
+        relation("supersedes", "SPEC", 13),
+        relation("covers", "TC", 7),
+        relation("derives_from", "UC", 2),
+    ];
+    add(path, "SPEC", 20, &lines.concat());
+    index(path);
+
+    assert_eq!(found(&check(path, 0)), []);
+}
+
+/// つながりの欠けを除く、構造の契約の item。
+fn structural(v: &Value) -> Vec<&Value> {
+    let connection = &CONTRACTS[CONNECTION..];
+    let is_structural = |i: &&Value| !connection.contains(&i["kind"].as_str().unwrap());
+    items(v).iter().filter(is_structural).collect()
+}
+
+#[test]
+fn structural_contracts_apply_to_deprecated_items() {
+    let later = graph_violating_every_later_contract();
+    let path = later.path();
+    let lines = "technique: cfd\n".to_string() + &relation("mitigates", "RISK", 6);
+    add(path, "TC", 90, &lines);
+    // 生成し直した index.md のうち 1 つを消し、差分の違反を保つ。
+    let index_without_adr = || {
+        index(path);
+        fs::remove_file(path.join(ADR_INDEX)).unwrap();
+    };
+    index_without_adr();
+    let before = check(path, 1);
+    let before = structural(&before);
+    // 文書を対象にする item だけが info を持つ。
+    let documents = before.iter().filter(|i| i.get("info").is_some());
+    let mut kinds: Vec<_> = documents.clone().map(|i| &i["kind"]).collect();
+    kinds.dedup();
+    let expected = CONTRACTS[EARLY..CONNECTION].iter();
+    let expected: Vec<_> = expected.filter(|c| **c != "outdated_file").collect();
+    assert_eq!(kinds, expected);
+    let files: BTreeSet<_> = documents
+        .map(|i| i["info"]["file"].as_str().unwrap())
+        .collect();
+    for file in files {
+        replace(path, file, "status: stable", "status: deprecated");
+    }
+    index_without_adr();
+
+    let after = check(path, 1);
+
+    let summary = |i: &&Value| ["kind", "label", "status"].map(|key| i[key].clone());
+    let summaries = |found: &[&Value]| found.iter().map(summary).collect::<Vec<_>>();
+    assert_eq!(summaries(&structural(&after)), summaries(&before));
+
+    let early = fixture("check");
+    replace(early.path(), SOL, STALE_AFTER, "\"\"");
+    let copied = copy(early.path(), REQ);
+    for file in [SOL, REQ, &copied] {
+        replace(early.path(), file, "status: stable", "status: deprecated");
+    }
+    assert_eq!(
+        found(&check(early.path(), 1)),
+        [
+            ("duplicate_identifier", copied.as_str(), "failed"),
+            ("duplicate_identifier", REQ, "failed"),
+            ("invalid_metadata", "解決策", "failed"),
+        ]
+    );
+}
+
+#[test]
+fn risk_section_is_checked_against_the_test_categories() {
+    let categories = "test_categories: [general]";
+    let dir = fixture("check");
+    let path = dir.path();
+    replace(path, RISK, "section: general", "section: extra");
+
+    let v = check(path, 1);
+
+    assert_eq!(found(&v), [("unreadable_file", RISK, "failed")]);
+    let error = &items(&v)[0]["error"];
+    assert_eq!(error["code"], "E_MITODOKE_UNREADABLE_FILE");
+    let message = error["message"].as_str().unwrap();
+    assert!(message.contains("extra"), "{message}");
+    assert_eq!(mitodoke(path, &["gap"]).code, Some(2));
+
+    let extended = "test_categories: [general, extra]";
+    replace(path, "mitodoke.yaml", categories, extended);
+    index(path);
+    assert_eq!(found(&check(path, 0)), []);
+
+    for broken in ["[]", "[general, general]", "[a/b]", "[.]", "[..]"] {
+        let dir = fixture("check");
+        let list = format!("test_categories: {broken}");
+        replace(dir.path(), "mitodoke.yaml", categories, &list);
+        let before = snapshot(dir.path());
+
+        let v = check(dir.path(), 2);
+
+        assert_eq!(v["results"], json!([]), "{broken}: {v}");
+        let message = v["errors"][0]["message"].as_str().unwrap();
+        assert!(message.contains("test_categories"), "{message}");
+        assert_eq!(snapshot(dir.path()), before, "{broken}");
+    }
+}
+
+#[test]
+fn generated_by_rejects_only_empty_quote_backslash_and_line_breaks() {
+    let forbidden = "has a double quote, a backslash or a line break";
+    // 値は、YAML の二重引用符の中の綴りで書く。
+    for (by, reason) in [
+        ("", Some("is empty")),
+        (r#"a\"b"#, Some(forbidden)),
+        (r"a\\b", Some(forbidden)),
+        (r"a\nb", Some(forbidden)),
+        (r"a\rb", Some(forbidden)),
+        ("human:alice", None),
+        ("claude-code/claude-opus-5-5", None),
+        ("a/b", None),
+        ("a b", None),
+        (" ", None),
+        (r"a\tb", None),
+        ("{{ x }} {% y %}", None),
+        ("なんでも 1.0", None),
+    ] {
+        let dir = fixture("check");
+        replace(dir.path(), REQ, "\"human:a\"", &format!("\"{by}\""));
+
+        let v = check(dir.path(), i32::from(reason.is_some()));
+
+        let Some(reason) = reason else {
+            assert_eq!(found(&v), [], "{by}");
+            continue;
+        };
+        let kind = "okf_constraint_violation";
+        assert_eq!(found(&v), [(kind, "要件", "failed")], "{by}");
+        let message = format!("has a generated.by that {reason}");
+        assert_eq!(items(&v)[0]["error"]["message"], message, "{by}");
+    }
+}
+
+/// `dir` の `check` が、契約名と `label` の組の列だけを失敗の item にすることを確かめる。
+fn assert_failed(dir: &Path, expected: &[(&str, &str)]) {
+    let v = check(dir, 1);
+    let expected = expected
+        .iter()
+        .map(|(kind, label)| (*kind, *label, "failed"));
+    assert_eq!(found(&v), expected.collect::<Vec<_>>());
+}
+
+// 次の 4 つは、sara の挙動を確かめた入力で、check の結果を固定する。
+
+#[test]
+fn test_case_without_covers_fails_though_sara_accepts_it() {
+    let dir = fixture("check");
+    add(dir.path(), "CASE", 20, &relation("follows", "TP", 9));
+    index(dir.path());
+
+    let case = name("CASE", 20);
+    let contract = "test_case_without_covers_or_follows";
+    assert_failed(dir.path(), &[(contract, &case)]);
+}
+
+#[test]
+fn undeclared_keys_and_malformed_okf_values_fail_though_sara_accepts_them() {
+    for (from, to, contract) in [
+        (
+            "status: stable\n",
+            "status: stable\nfoo_unknown: x\n",
+            "undeclared_frontmatter_key",
+        ),
+        (
+            "status: stable\n",
+            "status: stable\nstale_after: \"not-a-date\"\n",
+            "invalid_okf_key",
+        ),
+        (
+            "status: stable\n",
+            "status: stable\nverified: \"garbage\"\n",
+            "okf_constraint_violation",
+        ),
+        (GENERATED, "generated: 42\n", "malformed_frontmatter"),
+    ] {
+        let dir = fixture("check");
+        replace(dir.path(), REQ, from, to);
+        assert_failed(dir.path(), &[(contract, "要件")]);
+    }
+}
+
+#[test]
+fn items_with_only_inverse_relations_are_orphans_but_not_unconnected() {
+    // sara の接続漏れは、張り先の側に書いた逆向きの relation を数えない。辺の契約とつながりの欠けは数える。
+    let dir = fixture("check");
+    let path = dir.path();
+    add(path, "RISK", 20, &relation("is_mitigated_by", "TC", 21));
+    add(path, "TC", 21, &relation("is_covered_by", "CASE", 20));
+    add(path, "CASE", 20, "");
+    let plan = "docs/test-plan/tp.md";
+    add_lines(path, plan, &relation("is_followed_by", "CASE", 20));
+    index(path);
+
+    let labels = [name("CASE", 20), name("RISK", 20), name("TC", 21)];
+    let expected = labels.each_ref().map(|l| ("orphan_item", l.as_str()));
+    assert_failed(path, &expected);
+}
+
+#[test]
+fn mutual_references_are_a_cycle() {
+    let dir = fixture("check");
+    for (n, to) in [(20, 21), (21, 20)] {
+        let lines = relation("justifies", "REQ", 3) + &relation("references", "ADR", to);
+        add(dir.path(), "ADR", n, &lines);
+    }
+    index(dir.path());
+    let adrs = [20, 21].map(|n| name("ADR", n));
+    let expected = adrs.each_ref().map(|a| ("circular_reference", a.as_str()));
+    assert_failed(dir.path(), &expected);
+}
+
+#[test]
+fn only_files_returned_by_the_loader_are_items() {
+    let dir = fixture("check");
+    let path = dir.path();
+    // body.md と fence.md は、item として数えれば宣言の無いキーと ID の置き場所の違反になる。
+    let lines = format!("type: requirement\nfoo: x\n{}\n", short("REQ"));
+    for (file, content) in [
+        ("plain.md", "# frontmatter の無い文書\n".to_string()),
+        ("body.md", format!("# 本文だけの type\n\n{lines}")),
+        ("fence.md", format!("# 後ろの区切り\n\n---\n{lines}---\n")),
+    ] {
+        fs::write(path.join("docs/requirements").join(file), content).unwrap();
+    }
+    assert_eq!(found(&check(path, 0)), []);
+
+    // リポジトリの形にして、.gitignore が効く実装なら外れる item を置く。
+    let ignored = add(
+        path,
+        "REQ",
+        20,
+        &("foo: x\n".to_string() + &exempt_requirement()),
+    );
+    index(path);
+    fs::create_dir_all(path.join(".git/objects")).unwrap();
+    fs::create_dir_all(path.join(".git/refs")).unwrap();
+    fs::write(path.join(".git/HEAD"), "ref: refs/heads/main\n").unwrap();
+    fs::write(path.join(".gitignore"), format!("/{ignored}\n")).unwrap();
+
+    let label = name("REQ", 20);
+    assert_failed(path, &[("undeclared_frontmatter_key", &label)]);
+}
+
+/// 所要時間は合否に使わず、伸び方を人が見て判断する。成功したテストの出力を隠されないよう、標準エラーに直接書く。
+#[test]
+fn elapsed_time_is_recorded_for_two_graph_sizes() {
+    for count in [10, 1000] {
+        let dir = fixture("check");
+        // 辺の突き合わせも伸びるよう、requirement と、それを覆い軽減される risk を半分ずつ加える。
+        for n in 100..100 + count / 2 {
+            add(dir.path(), "REQ", n, &relation("derives_from", "UC", 2));
+            let threatens = relation("threatens", "REQ", n);
+            let mitigated = relation("is_mitigated_by", "TC", 7);
+            add(dir.path(), "RISK", n, &(threatens + &mitigated));
+        }
+        index(dir.path());
+
+        let started = Instant::now();
+        let v = check(dir.path(), 0);
+        let elapsed = started.elapsed().as_millis();
+
+        assert_eq!(found(&v), []);
+        writeln!(io::stderr(), "check with {count} added items: {elapsed} ms").unwrap();
+    }
 }
 
 #[test]

@@ -28,8 +28,8 @@ covers:
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-19T23:10:39+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-26T01:23:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:20:33+09:00"
@@ -85,6 +85,7 @@ verified:
 | `--by` と `MITODOKE_GENERATED_BY` の有無と空の値 | `--by` を環境変数より先に、環境変数を人の識別子より先に、指定があるかで選ぶ。選んだ出どころの値が空なら拒む。使った環境変数の値だけを `info.generatedByEnv` に記録する |
 | UTF-8 でない `--by` と、端末からの実行での UTF-8 でない `MITODOKE_GENERATED_BY` | `--by` は引数の誤り（`E_INPUT`）で、`--json` では `errors[0].detail.argument` が `by` になる。環境変数は `E_PRECONDITION` で拒む。次の出どころの値を使わず、何も書かない |
 | `--by` の値の種類 | 空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む。`human:` の値・スラッシュ・空白・空白だけ・日本語の値はそのまま書き、タブと U+0001 は escape して書く |
+| 型と `--by` の値を変えて起票した 7 つの item（組み込みの型 5 つと独自の型 2 つ）を、同じ写しで `check` に読ませた実行 | 起票した item は、どれも `malformed_frontmatter`・`invalid_okf_key`・`okf_constraint_violation` の違反にならない。`generated` を持たない既存の item だけが `okf_constraint_violation` になる |
 | 端末でない実行、標準入力か標準出力の片方だけが端末の実行（判定を外す環境変数を置いても） | `--by` も環境変数も無ければ拒み、何も書かない |
 | 端末からの実行で `--by` も環境変数も無い起票 | 設定の識別子のコマンドの出力から `human:<id>` を書き、`info.humanId` に記録する。環境変数があれば環境変数を選び、識別子を取らない |
 | 識別子のコマンドの出力を拒む場合、コマンドが失敗する場合、設定にコマンドが無い場合 | 何も書かず exit code 2 で、出力の誤りとコマンドが無いことは `E_PRECONDITION`、起動の誤りと失敗は `E_IO`。`info.humanId` を記録しない |
@@ -102,6 +103,7 @@ verified:
 
 引数と値の検査の細部と、雛形への埋め込みは [new のサブコマンドのモジュールの単体のテスト](new-module-unit-tests.md) が持つ。
 識別子のコマンドの出力のクラスは [識別子のコマンドを実行するモジュールの単体のテスト](../foundation/human-id-module-unit-tests.md) が持つ。
-`check` の経路で既存の item の `generated.by` を拒むことは、`check` を作る epic が確かめる。テストのレベルの分け方は
+`check` の経路で既存の item の `generated.by` を拒むことは、[check の受け入れテスト](../inspection/check-acceptance-tests.md) が確かめる。
+テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
 に従う。

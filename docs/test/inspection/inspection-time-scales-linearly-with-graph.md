@@ -4,13 +4,13 @@ type: test_condition
 name: "check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる"
 description: "check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる"
 technique: equivalence_partitioning
-human_judgement: "item の数の 2 乗で伸びる向きは機械の合否にせず、10 件と 1000 件の fixture の実行で記録した時間を人が見て判断する。"
+human_judgement: "item の数の 2 乗で伸びる向きは機械の合否にせず、fixture に加える item を 10 件と 1000 件にした実行で記録した時間を人が見て判断する。"
 status: stable
 mitigates:
   - "RISK-b1f3ca41-8969-4f20-94b7-dcbe4a4b2dec"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:59:06+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-26T01:29:17+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:41:05+09:00"
@@ -29,12 +29,12 @@ item の数の 2 乗で伸びる向きで、後者でこの risk は採点され
 辺を引ける形を持たないと、後者の向きになる。
 
 機械の合否は、テスト用に差し替えたコマンドが呼ばれた回数で決める。[mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
-に従い、受け入れテストで git と設定のコマンドを回数を数えるテスト用のコマンドに差し替え、item が 10 件の fixture と
-1000 件の fixture で `check` と `fresh --base` がコマンドを呼ぶ回数が等しければ合格とする。時間は記録に留め、合否に
+に従い、受け入れテストで git と設定のコマンドを回数を数えるテスト用のコマンドに差し替え、fixture に加える item を
+10 件と 1000 件にした 2 つの実行で `check` と `fresh --base` がコマンドを呼ぶ回数が等しければ合格とする。時間は記録に留め、合否に
 使わない。時間の比は CI の機械のばらつきで揺れるためである。2 乗で伸びる向きは、記録した時間を人が見て確かめる。
 
 ## テスト設計
 
-技法は `equivalence_partitioning` にした。合否は「サブコマンドと経路」の同値クラスごとに、2 つの fixture で呼ぶ
-回数を比べる 1 つの比較で決まるからである。10 件と 1000 件の組は 1 つの test_case の中の比較なので、因子にしない。
+技法は `equivalence_partitioning` にした。合否は「サブコマンドと経路」の同値クラスごとに、2 つの実行で呼ぶ
+回数を比べる 1 つの比較で決まるからである。加える item の 10 件と 1000 件の組は 1 つの test_case の中の比較なので、因子にしない。
 時間のしきい値を置かないので、境界値分析は当たらない。時間を見るのは `human_judgement` の側で、因子に入れない。

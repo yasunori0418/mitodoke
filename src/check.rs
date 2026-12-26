@@ -204,3 +204,118 @@ fn key_of(item: &ResultItem) -> String {
         Target::Value { .. } => String::new(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::testutil::install_test_model;
+    use crate::{config, init};
+
+    /// 初期の設定に `extra` を足した設定と、その設定から生成した sara.toml。
+    fn generated(extra: &str) -> (config::Config, String) {
+        let dir = tempfile::tempdir().unwrap();
+        init::run(dir.path(), None).unwrap();
+        let path = dir.path().join("mitodoke.yaml");
+        fs::write(&path, format!("{}{extra}", init::TEMPLATE)).unwrap();
+        let file = config::locate(dir.path(), None).unwrap();
+        let config = config::read(&file).unwrap();
+        (config, generate::generate(&file).unwrap().sara_toml)
+    }
+
+    fn item(type_id: &str, id: &str, lines: &str) -> String {
+        format!("---\nid: {id}\ntype: {type_id}\nname: n\n{lines}---\n")
+    }
+
+    /// 走査を直接呼ぶ。`load` は自分でモデルを install するので、同じプロセスのほかのテストと一緒には使えない。
+    fn scan(items: &[String]) -> sara::Scan {
+        install_test_model();
+        let dir = tempfile::tempdir().unwrap();
+        for (n, content) in items.iter().enumerate() {
+            fs::write(dir.path().join(format!("{n}.md")), content).unwrap();
+        }
+        sara::scan(&[dir.path().to_path_buf()])
+    }
+
+    /// 破る集合。検証が error にする 5 つの契約を 1 つずつ破る。
+    fn error_sets() -> Vec<(&'static str, Vec<String>)> {
+        let req = |lines| item("requirement", "REQ-001", lines);
+        let dsg = |id, to| item("design", id, &format!("satisfies: [{to}]\n"));
+        vec![
+            ("duplicate_identifier", vec![req(""), req("")]),
+            ("invalid_metadata", vec![req("specification: 曖昧な要件\n")]),
+            ("broken_reference", vec![dsg("DSG-001", "REQ-999")]),
+            (
+                "circular_reference",
+                vec![dsg("DSG-001", "DSG-002"), dsg("DSG-002", "DSG-001")],
+            ),
+            (
+                "invalid_relationship",
+                vec![dsg("DSG-001", "UC-001"), item("use_case", "UC-001", "")],
+            ),
+        ]
+    }
+
+    /// warning だけを持つ集合。検証が strict でないとき warning にする 3 つの契約を 1 つずつ破る。
+    fn warning_sets() -> Vec<(&'static str, Vec<String>)> {
+        let design = item("design", "DSG-001", "satisfies: [REQ-001]\n");
+        let inverse = item("requirement", "REQ-001", "is_satisfied_by: [DSG-001]\n");
+        vec![
+            ("redundant_relationship", vec![inverse, design]),
+            ("orphan_item", vec![item("design", "DSG-001", "")]),
+            ("invalid_id", vec![item("requirement", "XXX-001", "")]),
+        ]
+    }
+
+    #[test]
+    fn default_strengths_agree_with_sara_check_under_the_generated_sara_toml() {
+        let (config, sara_toml) = generated("");
+        let lenient = sara_toml.replace("strict_mode = true", "strict_mode = false");
+        assert_ne!(lenient, sara_toml);
+        let conforming = vec![
+            item("requirement", "REQ-001", ""),
+            item("design", "DSG-001", "satisfies: [REQ-001]\n"),
+        ];
+        // 集合が破る契約、集合、strict でないときの sara check の合否。
+        let errors = error_sets().into_iter().map(|(c, s)| (Some(c), s, false));
+        let warnings = warning_sets().into_iter().map(|(c, s)| (Some(c), s, true));
+        let sets = [(None, conforming, true)].into_iter();
+
+        for (contract, items, passes_leniently) in sets.chain(errors).chain(warnings) {
+            let passes = contract.is_none();
+            let scan = scan(&items);
+            assert_eq!(scan.skipped, [], "{contract:?}");
+            assert_eq!(scan.docs.len(), items.len(), "{contract:?}");
+
+            let findings = sara::check(&scan).unwrap().findings;
+
+            let kinds: Vec<_> = findings.iter().map(|f| f.kind.contract_name()).collect();
+            assert!(kinds.iter().all(|k| Some(*k) == contract), "{findings:?}");
+            assert_eq!(kinds.is_empty(), passes, "{contract:?}");
+            let fails = |k: &&str| config.strength_of(k) == Strength::Failure;
+            assert_eq!(!kinds.iter().any(fails), passes, "{contract:?}");
+            let sara_passes = |toml: &str| sara::passes_under_sara_toml(toml, &scan);
+            assert_eq!(sara_passes(&sara_toml), passes, "{contract:?}");
+            // warning だけを持つ集合であることを、strict でない検証の合否で確かめる。
+            assert_eq!(sara_passes(&lenient), passes_leniently, "{contract:?}");
+        }
+    }
+
+    #[test]
+    fn sara_toml_stays_strict_when_every_sara_contract_is_reported() {
+        let sets = [error_sets(), warning_sets()].concat();
+        let strengths: String = sets
+            .iter()
+            .map(|(c, _)| format!("  {c}: report\n"))
+            .collect();
+
+        let (config, sara_toml) = generated(&format!("inspection_strengths:\n{strengths}"));
+
+        assert_eq!(sets.len(), 8);
+        let reported = |c: &str| config.strength_of(c) == Strength::Report;
+        assert!(sets.iter().all(|(c, _)| reported(c)));
+        assert_eq!(sara_toml, generated("").1);
+        assert!(sara_toml.contains("strict_mode = true"), "{sara_toml}");
+    }
+}

@@ -15,8 +15,8 @@ covers:
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:29:20+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-26T01:23:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:53:48+09:00"
@@ -51,6 +51,6 @@ verified:
 ## 範囲
 
 この test_case が確かめるのは、生成物の内容までである。ファイルへの書き込み、`--check`、exit code は `model` の受け入れテストが持つ。
-`sara check` と `check` の合否が揃うことは、`check` を作る epic が確かめる。テストのレベルの分け方は
+`sara check` と `check` の合否が揃うことは、[check のモジュールの単体のテスト](check-module-unit-tests.md) が確かめる。テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
 に従う。

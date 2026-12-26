@@ -1267,6 +1267,77 @@ fn json_argument_errors_name_the_argument_in_detail() {
 }
 
 #[test]
+fn written_items_conform_to_the_frontmatter_contracts_of_check() {
+    let contracts = [
+        "malformed_frontmatter",
+        "invalid_okf_key",
+        "okf_constraint_violation",
+    ];
+    let dir = fixture(FIXTURE);
+    let mut files = Vec::new();
+    for (type_id, location, by, extra) in [
+        (
+            "requirement",
+            "docs/requirements",
+            "me",
+            &[
+                "--section",
+                "scope",
+                "--owner",
+                "a: b",
+                "--tier",
+                "gold",
+                "--tags",
+                "x",
+                "y",
+                "--derives-from",
+                "UC-00000000-0000-4000-8000-000000000001",
+            ][..],
+        ),
+        (
+            "solution",
+            "docs/solution",
+            "human:alice",
+            &["--stale-after", "2027-01-01T00:00:00Z"],
+        ),
+        (
+            "risk",
+            "docs/risks",
+            "a\tb",
+            &["--section", "cli", "--quality-characteristic", "security"],
+        ),
+        ("test_case", "docs/test/cli", " ", &[]),
+        ("adr", "docs/adr", "{{ x }}", &[]),
+        ("spec", "docs/specs", "a b", &["--reviewer", "r"]),
+        ("memo", "docs/memos", "なんでも 1.0", &[]),
+    ] {
+        let mut args = vec![
+            "new", type_id, "item", location, "--by", by, "--", "-d", "x",
+        ];
+        args.extend_from_slice(extra);
+        files.push(printed(&mitodoke(dir.path(), &args)).1);
+    }
+
+    let run = mitodoke(dir.path(), &["--json", "check"]);
+
+    assert_eq!(run.code, Some(1), "{run:?}");
+    let v = envelope(&run);
+    let items = v["results"][0]["result"]["items"].as_array().unwrap();
+    let violated = |file: &str| -> Vec<&str> {
+        let of_file = items.iter().filter(|i| i["info"]["file"] == file);
+        let kinds = of_file.map(|i| i["kind"].as_str().unwrap());
+        kinds.filter(|kind| contracts.contains(kind)).collect()
+    };
+    for file in &files {
+        assert_eq!(violated(file), [""; 0], "{file}");
+    }
+    // item を調べた実行であることを、generated を持たない既存の item の違反で確かめる。
+    let existing = "docs/requirements/existing.md";
+    assert_eq!(violated(existing), ["okf_constraint_violation"]);
+    assert!(!v.to_string().contains("unreadable_file"), "{v}");
+}
+
+#[test]
 fn generated_by_source_is_chosen_by_presence_in_order() {
     let dir = fixture(FIXTURE);
     let args = |slug: &'static str, flag: Option<&'static str>| {

@@ -764,6 +764,20 @@ pub fn frontmatter_block(content: &str) -> Result<Option<String>, BlockError> {
         })
 }
 
+/// 生成した sara.toml を sara-core の設定の読み取りで読み、その `strict_mode` で走査の結果を検証した合否を返す。
+/// 読み飛ばしは検証に渡らないので、合否に入らない。
+#[cfg(test)]
+pub fn passes_under_sara_toml(sara_toml: &str, scan: &Scan) -> bool {
+    let dir = tempfile::tempdir().expect("create temporary directory");
+    let path = dir.path().join("sara.toml");
+    std::fs::write(&path, sara_toml).expect("write sara.toml");
+    let config = sara_core::config::load_config(&path).expect("sara-core reads sara.toml");
+    check_items(scan.items.clone(), config.validation.strict_mode)
+        .expect("validation runs")
+        .report
+        .is_valid()
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
