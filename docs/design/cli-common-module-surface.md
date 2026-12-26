@@ -20,7 +20,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:36+09:00"
+  at: "2026-12-25T22:27:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -49,6 +49,7 @@ derive、誤りの文面は、実装のときに決める。
 | 共通のモジュール（時刻の読み書きと比較） | `src/time.rs` |
 | 共通のモジュール（端末からの実行の判定） | `src/terminal.rs` |
 | 共通のモジュール（識別子のコマンドの実行） | `src/human_id.rs` |
+| 置き場所の判定のモジュール | `src/placement.rs` |
 | サブコマンドのモジュールのうち、どのサブコマンドにも共通の部分 | `src/cli.rs` |
 | 受け入れテストの補助 | `tests/common/mod.rs` |
 
@@ -64,7 +65,7 @@ derive、誤りの文面は、実装のときに決める。
 | chrono | `src/time.rs` の中だけ |
 | outturn | `src/outturn.rs` の中だけ。`serde_json` の `Map` と `Value` は `report` の引数に出してよい |
 | usage-rs | `src/cli.rs` の中だけ |
-| serde_yaml | `serde_yaml` の `Value` は、独自の定義を渡す `src/config.rs` と `src/generate.rs` の間でだけ出してよい |
+| serde_yaml | `serde_yaml` の `Value` は、独自の定義を渡す `src/config.rs` と `src/generate.rs` の間と、frontmatter の値を渡す `src/frontmatter.rs` と契約のモジュールの間でだけ出してよい |
 
 `src/outturn.rs` は `src/time.rs` を使わず、実行の開始と終了の時刻を文字列で受ける。
 
@@ -78,7 +79,9 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths` を持つ |
+| `Config::strength_of` | `&self`、契約名 `&str` | `Strength`（`check` でその契約の指摘に働く強さ） |
+| `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ既定の表） |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
 | `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
 | `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
@@ -129,6 +132,17 @@ derive、誤りの文面は、実装のときに決める。
 
 判定を外す環境変数は持たない。
 
+### `src/placement.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `check_placement` | `config: &Config`、`scan_root: &Path`、`type_id: &str`、`dir: &Path` | `Result<(), PlacementError>`（型の item を、そのディレクトリの直下に置けるか） |
+| `PlacementError` | なし | variant は `Mismatch { expected: PathBuf }`・`NotCategory`・`OutsideScanRoot { scan_root: PathBuf }`・`OtherLocation { type_id: String }`・`TestRoot` |
+
+`scan_root` と `dir` は、設定ファイルのあるディレクトリからの相対パスで、畳んだ形を渡す。規則は
+[new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く](new-item-written-through-sara-core-init-with-runtime-template.md) の「置き場所の照合」と同じである。`OutsideScanRoot` のほかの
+variant の文は [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) の `misplaced_item` の表が持つ。
+
 ### `src/outturn.rs` の関数と型
 
 | 項目 | 引数 | 戻り値・中身 |
@@ -146,8 +160,8 @@ derive、誤りの文面は、実装のときに決める。
 | `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
 | `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
 | `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
-| `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change` | `Self`（`kind` が `outdated_file` の `failed` の item） |
-| `ResultItem::leftover_file` | 生成の対象に無いのに残っているファイルのパス | `Self`（`kind` が `outdated_file` の `failed` の item。指摘の文は `is not a generated file` で、`changes[]` に並べない） |
+| `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change`、`Strength` | `Self`（`kind` が `outdated_file` で、渡した強さの指摘を持つ item） |
+| `ResultItem::leftover_file` | 生成の対象に無いのに残っているファイルのパス、`Strength` | `Self`（`kind` が `outdated_file` で、渡した強さの指摘を持つ item。指摘の文は `is not a generated file` で、`changes[]` に並べない） |
 | `CommandKind` | なし | `ReadOnly`・`Writes`・`WritesChecked` |
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
@@ -161,6 +175,8 @@ derive、誤りの文面は、実装のときに決める。
 | `ReachRate` | なし | 到達率 1 つ。`type_id: &'static str`、`total: usize`、`reached: usize`、`ratio: f64` を持つ |
 | `GapInfo` | なし | `gap` の情報の一覧と到達率。`exempt`・`exempt_quality`・`human_judgement`（`Vec<ListedDocument>`）と `reach`（`Vec<ReachRate>`）を持つ |
 | `gap_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &GapInfo` | `Report`（`gap` の結果。`GapInfo` を `result.info` に置き、text では item の節のあとに出す） |
+| `CheckInfo` | なし | `check` の、item にしない情報。`contracts_not_run: Vec<&'static str>`（働かせなかった契約の名前。空ならすべて働かせた）を持つ |
+| `check_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &CheckInfo` | `Report`（`check` の結果。`CheckInfo` と、更新漏れを検査しなかったことを `result.info` に置き、text では item のあとに 1 行ずつ出す） |
 | `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
 | `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
 
@@ -171,7 +187,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、読めない item か対の JSON | `E_INPUT` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする） | `E_INPUT` |
 | 読むべき設定ファイルやモデルのファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
@@ -210,7 +226,8 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
   `key`・`label`・`file` までを書く。warnings が複数ある item は warning ごとに 1 行にする
 - `changes[]` は `## changes` の見出しと、`add\t<パス>`・`modify\t<パス>` の行で書く
 - item も changes も無い結果は `No findings.` の 1 行にする
-- `result.info` の中身は出さない。`gap` だけは `gap_report` が情報の一覧と到達率の節を続ける。節の順と行は
+- `result.info` の中身は出さない。例外は `gap` と `check` である。`check` は `check_report` が 2 行までを続け、行の形は
+  [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。`gap` は `gap_report` が情報の一覧と到達率の節を続け、節の順と行は
   [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
 
 exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し、標準出力には何も出さない。
@@ -232,10 +249,11 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 | `From<ViolationError> for Vec<RunError>` | `ViolationError` | `Vec<RunError>`（「`sara check`」の項目の違反の写し。違反 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 | `From<GapError> for Vec<RunError>` | `GapError` | `Vec<RunError>`（`gap` の誤りの写し。読み飛ばしはファイルごとに、違反は違反ごとに 1 つ） |
+| `From<CheckError> for Vec<RunError>` | `CheckError` | `Vec<RunError>`（`check` の誤りの写し） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`check` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
@@ -288,7 +306,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 ### サブコマンドが加えるもの
 
 - サブコマンドの登録と、サブコマンドごとの引数の型
-- `check`・`fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
+- `fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
   加える）
 
 ## 出典

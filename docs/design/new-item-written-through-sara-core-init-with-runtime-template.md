@@ -25,8 +25,8 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
   - "DSG-efb1072b-3421-4784-b4b5-8fd77bfd606b"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:04:27+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T22:27:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:08+09:00"
@@ -97,6 +97,8 @@ ID の形と重複は 14 番目の sara-core の起票が確かめるので、`-
 - 置き場所の引数は、設定ファイルのあるディレクトリからの相対パスとして読む
 - 引数は `.` の要素と重なった `/` と末尾の `/` を除いた形に畳み、型の置き場所と要素ごとに同じときだけ「合う」とする。
   畳むと空になる `.` は合わない
+- 畳んだ形が型の置き場所に合うかの判定は、置き場所の判定のモジュールの `check_placement` で行い、`check` と同じ規則にする。`new` は
+  `PlacementError` の variant を、同じ名前の `RejectionError` に写す
 - 絶対パスと `..` を含むパスは、相対パスでない置き場所として拒む。型の置き場所の下のサブディレクトリも合わない
 - シンボリックリンクは解決しない。大文字と小文字は区別する
 - test_condition と test_case は、畳んだ形が `docs/test/<区分>` で、区分が設定の区分の一覧にあるときだけ合う
@@ -151,7 +153,8 @@ relation は、型が張れる relation の順に、渡した値の列を渡す�
 
 - `--by` があればその値を、無ければ環境変数 `MITODOKE_GENERATED_BY` があればその値を使う。出どころは指定があるかで
   選び、選んだ値が空なら次の出どころへ移らずに拒む
-- 選んだ値が `"`・`\`・LF・CR のどれかを含めば拒む。ほかの制御文字は受け付け、書くときにエスケープする
+- 選んだ値が `"`・`\`・LF・CR のどれかを含めば拒む。ほかの制御文字は受け付け、書くときにエスケープする。
+  空の値とこの値の判定は、frontmatter の層の `check_generated_by` で行い、`check` と同じ規則にする
 - 環境変数の値が UTF-8 でなければ拒む。UTF-8 でない `--by` は、引数を読む段で引数の誤り（`E_INPUT`）になる
 - どちらも無ければ、標準入力と標準出力の両方が端末のときだけ、設定の識別子のコマンドの出力から `human:<id>` を作る。
   端末でなければ拒む。端末で、設定に識別子のコマンドが無ければ拒む
@@ -240,7 +243,8 @@ generated:
 
 型の名前の解決と型の定義、ID の形の判定、雛形の差し替え、起票、検証しないグラフは
 [sara-core を呼ぶモジュールが包む関数と外へ渡す型](sara-core-module-surface.md) が持つ。`generated` の entry は frontmatter の層の
-`generated_entry`、置き場所の畳み方は設定のモジュールの `relative_location` を使う。
+`generated_entry`、`generated.by` の値の判定は同じ層の `check_generated_by`、置き場所の畳み方は設定のモジュールの `relative_location`、
+置き場所の照合は [サブコマンドが共通に使うモジュールが外へ公開する関数と型](cli-common-module-surface.md) の `check_placement` を使う。
 
 ### 誤りの型と文と共通コード
 

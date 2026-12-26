@@ -18,8 +18,8 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:27+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T22:27:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:13+09:00"
@@ -153,7 +153,11 @@ and the items`、`--check` を `Report index.md files that differ from the gener
 |---|---|---|
 | 定数 `INDEX_FILE` | なし | `index.md` |
 | `run` | `file: &ConfigFile`、`check: bool` | `Result<Vec<ResultItem>, IndexError>` |
+| `differences` | `file: &ConfigFile`、`config: &Config`、`docs: &[LoadedDoc]`、`strength: Strength` | `Result<Vec<ResultItem>, IndexError>`（差分と残ったファイルの item。ファイルは書かない） |
 | `IndexError` | なし | 下の表の 5 つの variant |
+
+`--check` の実行は、`differences` に失敗の強さを渡した結果をそのまま返す。`check` は、読み込み済みの item と、`outdated_file` に設定した
+強さを渡して同じ関数を呼ぶ。`index --check` の差分は、強さの設定に依らず失敗のままにする。
 
 段落の取り出し、本文の組み立て、比べ方、残ったファイルの探し方は非公開の関数にする。
 
@@ -174,6 +178,7 @@ and the items`、`--check` を `Report index.md files that differ from the gener
 根拠の決定は次の ADR が持つ。
 
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
+- [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](../adr/index-writes-only-differing-files.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
 - [index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる](../adr/index-line-marks-blank-lines-and-empty-values-follow-generation-script.md)

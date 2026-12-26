@@ -13,7 +13,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:36+09:00"
+  at: "2026-12-25T22:27:43+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:43:03+09:00"
@@ -61,6 +61,8 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `check` | `&Scan` | `Result<CheckReport, GraphError>` | `service::check_items`（strict を無効にする） |
 | `build_graph` | `&Scan` | `Result<DocGraph, GraphError>` | `KnowledgeGraphBuilder`（検証しない） |
 | `type_schema` | 型の id | `Option<TypeSchema>`（install したモデルの型の定義。フィールドはモデルの宣言の順。型が無ければ `None`） | `schema::active` |
+| `model_schema` | なし | `ModelSchema`（install したモデルの定義のうち、契約が要る値） | `schema::active` |
+| `ModelSchema::of` | 型の id | `Option<&ModelType>` | なし |
 | `init_item` | `NewItem`、作れたときは `&DocGraph` | `Result<Created, InitError>` | `service::InitService::init` |
 | `resolve_type` | 利用者が書いた型の名前 | `Option<String>`（型の id。id、id の `_` を `-` にした綴り、接頭辞の小文字の順に探す。無ければ `None`） | `ItemType::all` |
 | `is_item_id` | 値の文字列 | `bool`（sara-core が item の ID として受ける形か） | `ItemId::new` |
@@ -69,6 +71,8 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `entry_of` | 文書の文字列、キー | `Option<String>`（そのキーの entry） | `parser::frontmatter_entry` |
 | `has_frontmatter` | 文書の文字列 | `bool` | `parser::has_frontmatter` |
 | `frontmatter_block` | 文書の文字列 | `Result<Option<String>, BlockError>`（区切りの間の YAML の部分。`has_frontmatter` が偽なら `None`） | `parser::extract_frontmatter`、`parser::has_frontmatter` |
+| `model_schema_from`（テスト用） | モデルの YAML の文字列 | `ModelSchema`（install せずに読んだもの） | `Schema::from_yaml_str` |
+| `passes_under_sara_toml`（テスト用） | `sara_toml: &str`、`scan: &Scan` | `bool`（生成した sara.toml を読み、その `strict_mode` で走査の結果を検証した合否。読み飛ばしは合否に入らない） | `config::load_config`、`service::check_items` |
 | `DocGraph::upstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_upstream` |
 | `DocGraph::downstream` | 起点の ID、深さの上限 | `Option<Vec<String>>`（届いた item の ID。起点は含まない。複数の経路で届いた ID は 1 度だけ返す。起点が無ければ `None`） | `graph::traverse_downstream` |
 | `DocGraph::links` | `relation: &str` | `Vec<(String, String)>`（その relation を張る側と張り先の ID の組。逆の relation で書いた辺も同じ向きに揃え、重複を除いて ID の順に返す） | `KnowledgeGraph::relationships` |
@@ -80,7 +84,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `Doc` | sara-core が item として返したファイル 1 つ。ID、型の id、`name`、`description`、走査の根と根からの相対パス、`status`、モデルが型に宣言したフィールドのうち値が 1 つの文字列のもの（名前から値）、relation（relation の id と先の ID の組）を持つ |
 | `Skipped` | 読み飛ばしたファイル 1 つ。パスと、読み飛ばした理由の文字列を持つ |
 | `Scan` | 走査の結果。`Doc` の列と `Skipped` の列を持ち、検証に渡す sara-core の item をモジュールの中だけで持つ |
-| `Finding` | 検証の指摘 1 つ。`SaraKind`、メッセージ、関わる item の ID、分かるときはファイルを持つ |
+| `Finding` | 検証の指摘 1 つ。`SaraKind`、メッセージ、関わる item の ID、分かるときはファイルを持つ。`InvalidMetadata` で文書を 1 つに絞れないときは、ID を持たず、ファイルに走査の根からの絶対パスを持つ |
 | `SaraKind` | 検証の指摘の種類。sara-core の検証の 8 つの種類と 1 対 1 に対応し、契約名を返す |
 | `CheckReport` | 検証の結果。`Finding` の列と、作れたときは `DocGraph` を持つ |
 | `DocGraph` | ドキュメントグラフ。sara-core のグラフをモジュールの中だけで持ち、mitodoke の ID で受けて mitodoke の型で返す |
@@ -88,6 +92,9 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 | `TypeSchema` | 型の定義。型の id、`FieldSchema` の列、張れる relation の id の列（下流の向きの relation を除く）を持つ |
 | `FieldSchema` | フィールドの定義。名前、必須かどうか、`FieldKind`、モデルの仮の値（無ければ無し）を持つ |
 | `FieldKind` | フィールドの値の種類。`Text`・`Date`・`ItemRef`・`Enum`（選択肢の列を持つ）・`List`（要素の種類を持つ） |
+| `ModelSchema` | 契約が要るモデルの定義。`types: Vec<ModelType>` と、モデルのすべての relation の名前（逆向きを含む）の `relations: BTreeSet<String>` を持つ |
+| `ModelType` | 契約が要る型 1 つの定義。`id: String`、`fields: Vec<FieldSchema>`、`accepted_relations: BTreeSet<String>`（その型が宣言した relation と、その型を張り先に宣言した relation の逆向きの名前）、`uuid_id: Option<UuidId>` を持つ |
+| `UuidId` | UUID を持つ ID の形。UUID の前の部分の `head: String`（接頭辞と区切り）と、UUID の version の桁の `version: char` を持つ。UUIDv4 か UUIDv7 を持ち、UUID の前が接頭辞と文字だけで、UUID で終わる ID の形の型だけが持つ |
 | `TemplateInstalledError` | 雛形の 2 度目の差し替え。型の id を持つ |
 | `NewItem` | 起票の入力。型の id、ファイル、ID、`name`、`description`、フィールド、relation を持つ |
 | `Created` | 起票の結果。ID、型の id、ファイルを持つ |
@@ -103,7 +110,7 @@ sara-core の型が変わったときに直すのは、この写しの 1 か所�
 モデルは 1 つのプロセスで 1 度だけ、走査の前に install する。sara-core は型と relation の解決に install した
 モデルを使い、install の前に走査すると組み込みのモデルで固定されるためである。2 度目の install は
 `ModelError::InstallFailed` で返す。モデルは、設定から組み立てた文字列を `install_model_str` で install し、モデルの
-ファイルは読まない。`type_schema`・`resolve_type`・
+ファイルは読まない。`type_schema`・`model_schema`・`resolve_type`・
 `init_item` は install した型の定義を引くので、読み込みの後にだけ呼ぶ。install の前に呼ぶと、sara-core が組み込みの
 モデルで固定され、そのあとの install が失敗する。`install_template` は 1 つのプロセスで 1 度だけ、最初の起票より前に呼ぶ。
 sara-core は最初の描画で雛形を固め、2 度目の差し替えは `TemplateInstalledError` で返す。`render_model` は、組み立てたモデルを sara-core に読ませて検証し、
@@ -160,11 +167,13 @@ frontmatter の層は sara-core を直接使わず、`frontmatter_block` が返�
 |---|---|---|---|
 | `read` | 文書の文字列 | `Result<Frontmatter, FrontmatterError>` | なし（`src/sara.rs` の `frontmatter_block` を呼ぶ） |
 | `generated_entry` | `by` と `at` の文字列 | `String`（`generated` の entry） | なし |
+| `check_generated_by` | `by: &str` | `Result<(), GeneratedByError>`（空の値と、二重引用符・バックスラッシュ・LF・CR を含む値を拒む） | なし |
 | `verified_entry` | `verified` の要素（`by` と `at` の組）の列 | `String`（`verified` の entry） | なし |
 
 | 型 | 表すもの |
 |---|---|
-| `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前を持つ |
+| `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前と値を書かれた順に並べた `entries: Vec<(String, Value)>`、YAML のコメントを含む区切りの間の文字列の `raw: String` を持つ |
+| `GeneratedByError` | `generated.by` に使えない値。空の値（`Empty`。文は `is empty`）と、使えない文字を含む値（`Forbidden`。文は `has a double quote, a backslash or a line break`）を区別する |
 | `FrontmatterError` | frontmatter を読めなかった理由。区切りの切り出しの失敗（`Block`。`BlockError` を入れ子で持つ）、YAML として読めないこと（`Yaml`。メッセージを持つ）、YAML としては読めたがトップレベルが mapping でないこと（`NotMapping`）を区別する |
 
 frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`read` は `frontmatter_block` を呼び、返った文字列を
@@ -240,5 +249,8 @@ frontmatter 無しで残し、同じパスを読み飛ばしにも加える。it
 - [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 - [model.yaml は組み立てたモデルを sara-core で検証して書き出し、生成のコメント 1 行だけを先頭に置く](../adr/model-yaml-serialized-by-sara-core-with-one-comment.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
+- [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](../adr/undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)
+- [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](../adr/id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+- [既定の強さでの sara check と check の合否の一致は、check のモジュールの単体のテストで確かめる](../adr/sara-check-parity-verified-by-check-module-unit-test.md)
 - [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](../adr/own-error-types-nested-in-upper-layer-errors.md)
 - [外の crate の誤りは包むモジュールの境界で文字列にし、std の誤りは型のまま持つ](../adr/foreign-crate-errors-stringified-at-wrapping-module-boundary.md)
