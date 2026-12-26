@@ -2,10 +2,12 @@
 //! 強さは呼ぶ側が決め、違反を結果の item にするときに渡す。
 
 pub mod connection;
+pub mod frontmatter;
 
 use std::path::PathBuf;
 
 use crate::config::ConfigFile;
+use crate::frontmatter::Frontmatter;
 use crate::load::LoadedDoc;
 use crate::outturn::{Finding, ResultItem, Strength, Target};
 
@@ -49,6 +51,25 @@ impl Violation<'_> {
         };
         ResultItem::contract(self.contract, target, vec![finding])
     }
+}
+
+/// 文書ごとの指摘の文を、契約の違反にして文書の順に返す。frontmatter を読めなかった文書は、
+/// 読み飛ばしとして報告されるので調べない。
+fn readable_document_violations<'a>(
+    contract: &'static str,
+    docs: &'a [LoadedDoc],
+    messages: impl Fn(&'a LoadedDoc, &'a Frontmatter) -> Vec<String>,
+) -> Vec<Violation<'a>> {
+    docs.iter()
+        .filter_map(|doc| Some((doc, doc.frontmatter.as_ref()?)))
+        .flat_map(|(doc, fm)| {
+            messages(doc, fm).into_iter().map(move |message| Violation {
+                contract,
+                subject: Subject::Document(doc),
+                message,
+            })
+        })
+        .collect()
 }
 
 /// 文書のファイルの、設定ファイルのあるディレクトリからの相対パス。その外の文書は絶対パスのままにする。

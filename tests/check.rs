@@ -11,9 +11,9 @@ use common::{Run, fixture, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-/// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、index.md の差分、
-/// つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 17] = [
+/// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
+/// 構造の契約のほかの 5 つ、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 21] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -22,7 +22,11 @@ const CONTRACTS: [&str; 17] = [
     "redundant_relationship",
     "orphan_item",
     "invalid_id",
+    "malformed_frontmatter",
     "outdated_file",
+    "undeclared_frontmatter_key",
+    "invalid_okf_key",
+    "okf_constraint_violation",
     "uncovered_test_condition",
     "unmitigated_risk",
     "unthreatened_requirement",
@@ -34,7 +38,14 @@ const CONTRACTS: [&str; 17] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 9;
+const CONNECTION: usize = 13;
+/// item 1 つで判定できる契約。
+const SINGLE_ITEM: [&str; 4] = [
+    "malformed_frontmatter",
+    "undeclared_frontmatter_key",
+    "invalid_okf_key",
+    "okf_constraint_violation",
+];
 
 const SOL: &str = "docs/solution/sol.md";
 const UC: &str = "docs/use-cases/uc.md";
@@ -165,12 +176,33 @@ fn break_connection(dir: &Path, contract: &str, n: u32) {
     add(dir, prefix, n, &lines);
 }
 
+/// item 1 つで判定できる契約 1 つだけに反する requirement を加える。
+fn break_single_item(dir: &Path, contract: &str, n: u32) {
+    let lines = match contract {
+        "malformed_frontmatter" => "depends_on: 5\n",
+        "undeclared_frontmatter_key" => "foo: x\n",
+        "invalid_okf_key" => "stale_after: x\n",
+        "okf_constraint_violation" => "verified: {}\n",
+        _ => panic!("{contract}"),
+    };
+    add(dir, "REQ", n, &(lines.to_string() + &exempt_requirement()));
+}
+
+/// 契約のうち、欠けたグラフで働かせないもの。
+fn without_single_item(contracts: &[&'static str]) -> Vec<&'static str> {
+    let contracts = contracts.iter().copied();
+    contracts.filter(|c| !SINGLE_ITEM.contains(c)).collect()
+}
+
 /// 検証の前段の 2 つを除くすべての契約の違反を持つグラフ。
 fn graph_violating_every_later_contract() -> TempDir {
     let dir = fixture("check");
     let path = dir.path();
     for (n, contract) in (30..).step_by(2).zip(&CONTRACTS[CONNECTION..]) {
         break_connection(path, contract, n);
+    }
+    for (n, contract) in (70..).zip(SINGLE_ITEM) {
+        break_single_item(path, contract, n);
     }
     let exempt = exempt_requirement();
     add(
@@ -402,14 +434,10 @@ fn reported_violations_exit_zero_in_check_and_still_stop_other_subcommands() {
 fn strengths_of_unknown_and_unimplemented_inspections_are_rejected() {
     for name in [
         "nosuch",
-        "malformed_frontmatter",
         "misplaced_id",
         "mismatched_risk_level",
         "supersedes_non_deprecated_adr",
         "test_case_without_covers_or_follows",
-        "undeclared_frontmatter_key",
-        "invalid_okf_key",
-        "okf_constraint_violation",
         "misplaced_item",
         "inconsistent_test_design_json",
         "unreadable_file",
@@ -436,16 +464,30 @@ fn unreadable_files_fail_and_stop_contracts_that_need_other_items() {
     replace(dir.path(), TC, "status: stable", "status: bogus");
     replace(dir.path(), RISK, "level: low\n", "");
 
+    let not_run = without_single_item(&CONTRACTS);
     for strengths in [vec![], all_reported()] {
         set_strengths(dir.path(), &strengths);
 
         let v = check(dir.path(), 1);
 
+        // ほかの item が要る契約の違反は出ず、item 1 つで判定できる契約の違反は出る。
+        let status = if strengths.is_empty() {
+            "failed"
+        } else {
+            "success"
+        };
+        // 54 は不正な relation の covers を持ち、requirement では宣言の無いキーにも当たる。
+        let labels = [70, 54, 71, 72, 73].map(|n| name("REQ", n));
         assert_eq!(
             found(&v),
             [
                 ("unreadable_file", RISK, "failed"),
-                ("unreadable_file", TC, "failed")
+                ("unreadable_file", TC, "failed"),
+                ("malformed_frontmatter", &labels[0], status),
+                ("undeclared_frontmatter_key", &labels[1], status),
+                ("undeclared_frontmatter_key", &labels[2], status),
+                ("invalid_okf_key", &labels[3], status),
+                ("okf_constraint_violation", &labels[4], status),
             ]
         );
         for (item, cause) in items(&v).iter().zip(["level", "bogus"]) {
@@ -457,12 +499,12 @@ fn unreadable_files_fail_and_stop_contracts_that_need_other_items() {
         }
         assert_eq!(
             *info(&v),
-            json!({"contracts_not_run": CONTRACTS, "generated_update_check_skipped": true})
+            json!({"contracts_not_run": not_run, "generated_update_check_skipped": true})
         );
         let text = mitodoke(dir.path(), &["check"]).stdout;
         let expected = format!(
             "\ncontracts_not_run: {}\ngenerated_update_check_skipped: true\n",
-            CONTRACTS.join(", ")
+            not_run.join(", ")
         );
         assert!(text.ends_with(&expected), "{text}");
     }
@@ -482,17 +524,25 @@ fn prevalidation_violations_stop_contracts_that_need_the_graph() {
             replace(dir.path(), &copied, &id("REQ", 3), &id("REQ", 60));
         }
 
-        for (strength, code) in [("failure", 1), ("report", 0)] {
-            set_strengths(dir.path(), &[(early, strength)]);
+        // 前段の契約の強さと、item 1 つで判定できる契約の強さ。
+        let not_run = without_single_item(&CONTRACTS[EARLY..]);
+        for (strength, single, code) in [
+            ("failure", "report", 1),
+            ("report", "failure", 1),
+            ("report", "report", 0),
+        ] {
+            let mut strengths = SINGLE_ITEM.map(|c| (c, single)).to_vec();
+            strengths.push((early, strength));
+            set_strengths(dir.path(), &strengths);
 
             let v = check(dir.path(), code);
 
-            let found = found(&v);
-            assert!(!found.is_empty(), "{early}");
-            assert!(found.iter().all(|i| i.0 == *early), "{found:?}");
-            assert_eq!(info(&v)["contracts_not_run"], json!(CONTRACTS[EARLY..]));
+            let mut kinds: Vec<_> = found(&v).iter().map(|i| i.0).collect();
+            kinds.dedup();
+            assert_eq!(kinds, [&[*early][..], &SINGLE_ITEM].concat());
+            assert_eq!(info(&v)["contracts_not_run"], json!(not_run));
             let text = mitodoke(dir.path(), &["check"]).stdout;
-            let names = CONTRACTS[EARLY..].join(", ");
+            let names = not_run.join(", ");
             assert!(
                 text.contains(&format!("\ncontracts_not_run: {names}\n")),
                 "{text}"
@@ -603,6 +653,89 @@ fn documents_with_the_same_id_are_reported_per_file() {
     // 違反の無いほうのファイルは invalid_metadata の対象にならない。
     replace(dir.path(), SOL, "\"\"", STALE_AFTER);
     assert_eq!(keys(dir.path(), "invalid_metadata"), [copied]);
+}
+
+#[test]
+fn each_single_item_contract_fails_on_its_own_violation() {
+    let status = "status: stable\n";
+    let at = "\"2026-12-01T00:00:00+09:00\"";
+    for (contract, from, to, message) in [
+        (
+            "malformed_frontmatter",
+            status,
+            "status: stable\nrisk_exempt: 5\n",
+            "has a risk_exempt that is not a string",
+        ),
+        (
+            "undeclared_frontmatter_key",
+            status,
+            "status: stable\nfoo: x\n",
+            "has the undeclared key foo",
+        ),
+        (
+            "invalid_okf_key",
+            at,
+            "\"2999-01-01T00:00:00Z\"",
+            "has a generated.at later than the current time",
+        ),
+        (
+            "okf_constraint_violation",
+            "\"human:a\"",
+            "\"\"",
+            "has a generated.by that is empty",
+        ),
+    ] {
+        let dir = fixture("check");
+        replace(dir.path(), REQ, from, to);
+
+        let v = check(dir.path(), 1);
+
+        assert_eq!(found(&v), [(contract, "要件", "failed")]);
+        assert_eq!(items(&v)[0]["error"]["message"], message);
+        assert_eq!(items(&v)[0]["info"]["file"], REQ);
+    }
+}
+
+#[test]
+fn time_in_the_second_of_the_run_is_not_later_than_now() {
+    let dir = fixture("check");
+    let original = fs::read_to_string(dir.path().join(REQ)).unwrap();
+    let started = |v: &Value| v["startedAt"].as_str().unwrap().to_string();
+    let mut now = started(&check(dir.path(), 0));
+    // 前の実行の開始時刻を書き、同じ秒に始まった実行になるまで繰り返す。
+    for _ in 0..20 {
+        fs::write(dir.path().join(REQ), &original).unwrap();
+        replace(dir.path(), REQ, "2026-12-01T00:00:00+09:00", &now);
+        let verified = format!("verified:\n  - {{by: \"human:a\", at: \"{now}\"}}\n");
+        add_lines(dir.path(), REQ, &verified);
+
+        let v = check(dir.path(), 0);
+
+        assert_eq!(found(&v), []);
+        if started(&v) == now {
+            return;
+        }
+        now = started(&v);
+    }
+    panic!("no run started in the same second as the written timestamp");
+}
+
+#[test]
+fn single_item_violation_of_a_duplicated_id_is_reported_on_the_file() {
+    let dir = fixture("check");
+    let copied = copy(dir.path(), REQ);
+    add_lines(dir.path(), &copied, "foo: x\n");
+
+    let v = check(dir.path(), 1);
+
+    assert_eq!(
+        found(&v),
+        [
+            ("duplicate_identifier", copied.as_str(), "failed"),
+            ("duplicate_identifier", REQ, "failed"),
+            ("undeclared_frontmatter_key", &copied, "failed"),
+        ]
+    );
 }
 
 #[test]

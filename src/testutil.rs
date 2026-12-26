@@ -1,7 +1,12 @@
-//! 単体のテストが共有するモデルを、1 つのプロセスで 1 度だけ install する。
+//! 単体のテストが共有する補助。モデルを 1 つのプロセスで 1 度だけ install し、設定と item の手本を作る。
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+
+use crate::generate::{self, Prepared};
+use crate::load::LoadedDoc;
+use crate::sara::{self, Doc};
+use crate::{config, frontmatter, init};
 
 /// 単体のテスト用のモデル。ID の書式を UUID に限らず、`REQ-001` の形を受ける。
 const TEST_MODEL: &str = r#"item_types:
@@ -66,6 +71,41 @@ relations:
     direction: downstream
     primary: false
 "#;
+
+/// 初期の設定から組み立てた、検証した設定とモデル。モデルは install しない。
+pub fn prepared() -> Prepared {
+    let dir = tempfile::tempdir().expect("create temporary directory");
+    init::run(dir.path(), None).expect("write initial config");
+    let file = config::locate(dir.path(), None).expect("written config exists");
+    generate::prepare(&file).expect("initial config is valid")
+}
+
+/// 文書の文字列を、`/p/docs` を走査の根にした読み込み済みの item にする。モデルを見ないので、
+/// `fields` には宣言に依らず文字列の値をすべて入れ、`description` と `relations` は空にする。
+pub fn loaded(type_id: &str, path: &str, content: &str) -> LoadedDoc {
+    let fm = frontmatter::read(content).expect("readable frontmatter");
+    let text = |key: &str| {
+        let entry = fm.entries.iter().find(|(k, _)| k == key);
+        entry.and_then(|(_, v)| v.as_str()).map(str::to_string)
+    };
+    let texts = fm.entries.iter();
+    let texts = texts.filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string())));
+    LoadedDoc {
+        doc: Doc {
+            id: text("id").unwrap_or_default(),
+            type_id: type_id.to_string(),
+            name: text("name").unwrap_or_default(),
+            description: None,
+            root: PathBuf::from("/p/docs"),
+            path: PathBuf::from(path),
+            status: text("status"),
+            fields: texts.collect(),
+            relations: Vec::new(),
+        },
+        body: Some(sara::body(content)),
+        frontmatter: Some(fm),
+    }
+}
 
 static MODEL_PATH: OnceLock<PathBuf> = OnceLock::new();
 
