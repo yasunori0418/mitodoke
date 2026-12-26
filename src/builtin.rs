@@ -63,6 +63,11 @@ pub const MITIGATES: &str = "mitigates";
 pub const COVERS: &str = "covers";
 pub const FOLLOWS: &str = "follows";
 
+/// 強さを設定できる契約の名前。`check` の結果の item を並べる順に置き、実装した契約だけを入れる。
+/// 構造の契約は既定で失敗、つながりの欠けの契約は既定で報告にする。
+pub const STRUCTURAL_CONTRACTS: &[&str] = &[];
+pub const CONNECTION_CONTRACTS: &[&str] = &[];
+
 /// どの型の item も frontmatter に持てる OKF のキーと sara のキー。フィールドの名前に使えない。
 pub const OKF_KEYS: [&str; 4] = ["generated", "verified", "sources", "stale_after"];
 pub const SARA_KEYS: [&str; 4] = ["id", "type", "name", "description"];
@@ -430,6 +435,14 @@ pub const DEFAULT_RISK_MATRIX: [[&str; 3]; 9] = [
     ["low", "medium", "low"],
     ["low", "low", "low"],
 ];
+
+/// 強さを設定できる契約の名前のすべてを、結果の item を並べる順に返す。
+pub fn inspections() -> impl Iterator<Item = &'static str> {
+    STRUCTURAL_CONTRACTS
+        .iter()
+        .chain(CONNECTION_CONTRACTS)
+        .copied()
+}
 
 /// 名前が組み込みの型ならその定義を返す。
 pub fn type_def(id: &str) -> Option<&'static TypeDef> {

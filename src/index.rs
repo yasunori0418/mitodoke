@@ -497,6 +497,7 @@ mod tests {
             custom: Custom::default(),
             human_id_command: Vec::new(),
             quality_characteristic_exclusions: Vec::new(),
+            inspection_strengths: BTreeMap::new(),
         }
     }
 
