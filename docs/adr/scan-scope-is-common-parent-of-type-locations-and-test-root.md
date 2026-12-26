@@ -16,10 +16,10 @@ supersedes:
   - "ADR-15d8ca44-09be-48e0-8e3f-6cebe4837843"
 references:
   - "ADR-f900c722-23d9-4dcb-8407-97b4eb98b92a"
-  - "ADR-7d849821-e40a-40f1-a0c4-39382e8e03c6"
+  - "ADR-8ccd8cb0-a889-4e9a-8d98-983ce02c0e65"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:13:48+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:09+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](type-locations-required-without-defaults-and-not-nested.md), [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md), GitHub Issue #303
+- 関連: [型と置き場所の一致を構造の契約にし、型ごとの置き場所を設定に持つ](type-location-match-is-structural-contract.md), [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](type-locations-required-without-defaults-and-not-nested.md), [生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。走査の範囲は、型ごとの置き場所のすべてを含む最も深いディレクトリ 1 つにする ADR を書き直した
 
 ## 背景
@@ -47,7 +47,7 @@ test_case の置き場所は設定に書かず、`docs/test` の下に固定し�
 ディレクトリ（共通の親）の 1 つにする。設定に、走査の範囲のための別の項目は設けない。
 
 生成する sara.toml の `repositories.paths` をこの範囲に揃えることは、
-[生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md) が決める。
+[生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md) が決める。
 
 ## 根拠
 

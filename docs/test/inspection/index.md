@@ -4,6 +4,8 @@
 
 * [check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする](./check-applies-strength-per-inspection.md) - check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする
 * [check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](./check-fails-each-structural-contract-violation.md) - check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない
+* [check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ](./check-items-target-document-to-fix-in-contract-order.md) - check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ
+* [check は、読み飛ばしたファイルか検証の前段の違反があるグラフで item 1 つで判定できる契約だけを働かせ、働かせなかった契約の名前を結果に記録する](./check-runs-single-item-contracts-on-partial-graph.md) - check は、読み飛ばしたファイルか検証の前段の違反があるグラフで item 1 つで判定できる契約だけを働かせ、働かせなかった契約の名前を結果に記録する
 * [gap はすべての節で有効な item と、両端が有効な辺だけを数える](./gap-counts-only-active-items-and-edges.md) - gap はすべての節で有効な item と、両端が有効な辺だけを数える
 * [gap は design を保証する連鎖の任意の中継点として扱い、risk を持たない design を報告しない](./gap-excludes-design-from-uncovered.md) - gap は design を保証する連鎖の任意の中継点として扱い、risk を持たない design を報告しない
 * [gap は risk_exempt と infrastructure_exempt を持つ item を欠けから外して一覧に出し、空の値の欄は持たないものとして扱う](./gap-leaves-out-exempt-items-and-ignores-empty-values.md) - gap は risk_exempt と infrastructure_exempt を持つ item を欠けから外して一覧に出し、空の値の欄は持たないものとして扱う

@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 references:
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:36:57+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:40+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), GitHub Issue #183
+- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景

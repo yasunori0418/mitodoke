@@ -14,8 +14,8 @@ threatens:
   - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
   - "DSG-b70a4bcf-fa63-4b19-a123-1076b32df625"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:40:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:57+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:12+09:00"
@@ -54,6 +54,12 @@ verified:
   設定ファイルのあるディレクトリからの相対パスでない。有効な risk を持たない品質特性を表す item の `key` と
   `label` が品質特性の値でない
 - `gap` と `fresh` の文書を表す item が、節ごとに文書の ID の順に並ばない
+- `check` の item が、直す文書を対象にしない。relation を張る側でない文書か、冗長な relation を逆向きの名前で書いた
+  側でない文書を指すか、循環に入る文書か ID が重複したファイルの
+  一部を落とすか、ID が重複した 2 つのファイルの違反が 1 つの item にまとまるか、対の JSON の違反を、同じ slug の
+  test_condition があるのに JSON のファイルで表す
+- `check` の item が、契約の順と、同じ契約の中の `key` の順（品質特性はモデルの enum の順）に並ばない
+- `check` が、`gap` の情報の一覧か到達率を、`result.info` か text 出力に出す
 
 どの向きも、エンベロープを読む外のツールが誤った結果を受け取る点で同じ重さである。outturn の仕様に適合
 しないエンベロープでも JSON としては読めるので、受け取る側が形を確かめない限り誤りは表に出ない。

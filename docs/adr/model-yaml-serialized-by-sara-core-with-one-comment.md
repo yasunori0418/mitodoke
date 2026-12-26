@@ -12,10 +12,10 @@ sources:
 justifies:
   - "DSG-ba614ade-8866-4b49-9568-02e476dd8c4b"
 references:
-  - "ADR-7d849821-e40a-40f1-a0c4-39382e8e03c6"
+  - "ADR-8ccd8cb0-a889-4e9a-8d98-983ce02c0e65"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T14:25:04+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:31+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [生成する sara.toml は、model.yaml の場所・走査の範囲・check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-model-scan-scope-and-validation.md), GitHub Issue #30
+- 関連: [生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ](sara-toml-holds-scan-scope-and-validation-matching-default-strengths.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

@@ -22,7 +22,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:36+09:00"
+  at: "2026-12-25T20:50:56+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:20+09:00"
@@ -60,6 +60,7 @@ verified:
 | `propagating_relations` | 省ける | 独自の relation の `id` の列 |
 | `human_id_command` | 省ける | 人の識別子を取るコマンドの段の列。段は `command`（文字列）と `args`（文字列の列。省ける）を持つ |
 | `quality_characteristic_exclusions` | 省ける | 対象外にする品質特性の宣言の列。宣言は `quality_characteristic`（品質特性の値）と `reason`（理由）の文字列を持ち、どちらも必須 |
+| `inspection_strengths` | 省ける | 契約名から強さへの対応。強さは `failure`（失敗）か `report`（報告） |
 
 - この表のほかのキーは、定めていないキーとして拒む
 - 省けるキーは、空の値を省いたときと同じに扱う。`sections` の中で値の列が空の型も、書いていない型と同じに扱う
@@ -85,6 +86,7 @@ verified:
 | `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
 | `human_id_command` | 段の列でない値、`command` と `args` のほかのキー（`type` を含む）を持つ段、`command` の無い段、空の `command`、列でない `args` | 不正な設定 |
 | `quality_characteristic_exclusions` | 宣言の列でない値、`quality_characteristic` と `reason` のほかのキーを持つ宣言、どちらかの無い宣言、9 つの品質特性に無い値、長さ 0 の `reason`、同じ品質特性の 2 つ以上の宣言 | 不正な設定 |
+| `inspection_strengths` | 対応でない値、強さを設定できる契約名でない名前（`unreadable_file` と、まだ実装していない検査の名前を含む）、`failure` と `report` のほかの値 | 不正な設定 |
 
 - `locations` のパスは、`.` の要素を畳み、末尾の `/` を無視して比べる。`docs/test` との比べ方は畳んだパスの要素の
   前方一致で、同じパスも入れ子と同じ文で拒む。`docs/testing` は受け付ける
@@ -92,6 +94,9 @@ verified:
 - `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
   ステップの誤りになる
 - `quality_characteristic_exclusions` の `reason` は、空白だけの値を受け付ける
+- `inspection_strengths` は、既定と同じ強さを受け付ける。同じ契約名の重なりは、YAML のキーの重なりとして拒む
+- 強さを設定できる契約名の一覧は、組み込みの定義のモジュールが、構造の契約とつながりの欠けに分けて持つ。契約を実装するときに、
+  その契約名を一覧に加える
 - `custom.relations` に無い relation を組み込みの型に加える定義は、設定のモジュールでは拒まず、sara-core の読み込みに任せる
 
 ### 文字列の欄の値の型
@@ -101,16 +106,16 @@ verified:
 
 | 場所 | 文字列の欄 |
 |---|---|
-| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`quality_characteristic_exclusions` の `quality_characteristic` と `reason`、`locations`・`sections`・`stale_after_days` のキーに書く型の名前 |
+| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`quality_characteristic_exclusions` の `quality_characteristic` と `reason`、`inspection_strengths` の強さ、`locations`・`sections`・`stale_after_days` のキーに書く型の名前、`inspection_strengths` のキーに書く契約名 |
 | `custom.item_types` の項目 | `id`・`display_name`・`prefix`・`id_format`、`parent_types` の値、`allowed_targets` の `relation` と `targets` の値、`fields` の `name`・`display_name`・`placeholder` と、`field_type` の `values` の値 |
 | `custom.relations` の項目 | `id`・`display_name`・`inverse` |
 
 誤りの文は `<欄の位置>: YAML reads this value as <種類>, not a string; enclose it in quotes` の形にする。種類は `a number`・
 `a boolean`・`null` のどれかにする。
 
-- 位置は、`locations.solution.title`・`test_categories[1]`・`risk_matrix.rows[0][0]`・`custom.item_types[0].fields[1].name` のように、
-  欄そのものを名指す。番号は 0 から数える
-- キーに書く型の名前の位置は、`a key of locations` のように、そのキーを持つトップレベルのキーを名指す
+- 位置は、`locations.solution.title`・`test_categories[1]`・`risk_matrix.rows[0][0]`・`custom.item_types[0].fields[1].name`・
+  `inspection_strengths.orphan_item` のように、欄そのものを名指す。番号は 0 から数える
+- キーに書く型の名前と契約名の位置は、`a key of locations` のように、そのキーを持つトップレベルのキーを名指す
 
 `custom` の中の次のものは確かめない。
 
@@ -147,8 +152,8 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 順 | ステップ | 確かめること |
 |---|---|---|
 | 1 | `reject_duplicate_keys` | YAML として読めること、YAML のキーの重なり、YAML のライブラリが値として読めない整数 |
-| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素と、`quality_characteristic_exclusions` の 2 つの欄を含む）と、キーに書く型の名前の値の型 |
-| 3 | `deserialize` | 定めていないキー、そのほかの値の型、必須のキー、中身が空のファイル |
+| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素と、`quality_characteristic_exclusions` の 2 つの欄と、`inspection_strengths` の強さを含む）と、キーに書く型の名前と契約名の値の型 |
+| 3 | `deserialize` | 定めていないキー、そのほかの値の型、`inspection_strengths` の 2 つの綴りのほかの強さ、必須のキー、中身が空のファイル |
 | 4 | `config_of`（`map`） | 読んだ値から `Config` を作る。組み込みの型と同じ `id` の項目を取り出す |
 | 5 | `check_custom_ids` | `custom` の `id` と `prefix` の重なり |
 | 6 | `check_builtin_attributes` | 組み込みの型への追加が `fields` と `allowed_targets` のほかを書かないこと |
@@ -167,6 +172,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 19 | `check_propagating_relations` | 伝播の宣言 |
 | 20 | `check_human_id_command` | 段の空の `command` |
 | 21 | `check_quality_characteristic_exclusions` | 宣言を先頭から順に、9 つの品質特性に無い値、空の理由、同じ品質特性の重なり |
+| 22 | `check_inspection_strengths` | 強さを設定できる契約名でない名前 |
 
 各ステップには単体のテストを書き、読み込みのステップだけを通した設定をそのステップに直接渡して確かめる。
 
@@ -182,7 +188,9 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
-| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（同じ） |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（同じ）、`inspection_strengths: BTreeMap<String, Strength>`（契約名から、設定に書いた強さ。省いたキーと空の対応と null は空の対応） |
+| `Config::strength_of` | `&self`、`inspection: &str`（契約名） | `Strength`（設定に書いた強さ。書いていなければ既定の強さで、構造の契約は失敗、つながりの欠けは報告） |
+| `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ組み込みの定義の既定の表） |
 | `Location` | なし | `path: PathBuf`、`title: String` |
 | `Section` | なし | `value: String`、`heading: String` |
 | `RiskMatrix` | なし | `axes: Vec<String>`、`rows: Vec<Vec<String>>` |
@@ -215,6 +223,13 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 同じ品質特性の 2 つ以上の宣言 | `` quality_characteristic_exclusions has `safety` more than once `` |
 | キーの無い宣言 | `` quality_characteristic_exclusions[0]: missing field `reason` at line <行> column <列> `` |
 
+`inspection_strengths` の誤りの `message` は次のとおりにする。
+
+| 拒む設定 | 文 |
+|---|---|
+| 強さを設定できる契約名でない名前 | `` inspection_strengths has `nosuch`, which is not an inspection whose strength can be set `` |
+| `failure` と `report` のほかの文字列 | `` inspection_strengths.orphan_item: unknown variant `off`, expected `failure` or `report` at line <行> column <列> `` |
+
 設定ファイルを開いて読めたら、中身が不正で exit code 2 で終わるときも
 `info` の `configFile` を記録する。`NotFound` と `Read` のときは記録しない。
 
@@ -232,6 +247,8 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 - [対象外の品質特性の宣言は、quality_characteristic と reason を持つ組の列で書く](../adr/quality-characteristic-exclusions-as-characteristic-and-reason-pairs.md)
 - [対象外の品質特性の宣言の空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける](../adr/quality-characteristic-exclusion-reason-empty-is-zero-length-only.md)
 - [値に無い特性名、理由の無い宣言、同じ特性を重ねた宣言を、不正な設定として拒む](../adr/invalid-quality-characteristic-exclusions-rejected.md)
+- [検査の強さは、設定のキー inspection_strengths に契約名から failure か report への対応で書く](../adr/inspection-strengths-key-maps-contract-names-to-failure-or-report.md)
+- [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [型ごとの置き場所は組み込みの 10 型に必須にして既定を持たず、テスト系の型の置き場所と規則に反するパスと入れ子を拒む](../adr/type-locations-required-without-defaults-and-not-nested.md)
 - [区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む](../adr/test-category-list-required.md)
 - [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](../adr/section-field-generated-only-for-types-with-values.md)

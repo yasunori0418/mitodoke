@@ -16,11 +16,11 @@ justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 references:
   - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
   - "ADR-f27ed60d-f38b-4187-adb7-5d6a651a89a8"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T18:45:02+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:12+09:00"
@@ -29,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
+- 関連: [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景

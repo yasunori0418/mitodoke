@@ -10,8 +10,8 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:00:34+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:41:11+09:00"
@@ -79,8 +79,10 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - ほかの要件が「拒む」「エラーで終わる」と書く終わり方は、どれも exit code 2 である
 - `--check` の無い `init`・`new`・`index`・`model`・`verify` と、`matrix`・`export` は 1 を返さない
 - `check` のほかのサブコマンドが item か対の JSON を読めないときは 2 で終わる。`check` では、読み飛ばされた
-  item を専用のコードの `status` が failed の item で、読めない対の JSON を構造の契約の違反として報告する
-  （どちらも 1）
+  item を専用のコードの `status` が failed の item で、読めない対の JSON を構造の契約の違反として報告する。
+  `check` の exit code は、次のとおりである
+  - 読み飛ばしは強さの設定に依らず 1
+  - 読めない対の JSON は既定の強さで 1。設定で報告に下げると、この違反だけでは 1 を返さない
 
 2 に当たる誤りの個別の規則は、その入力を定める要件が定める。
 
@@ -91,7 +93,7 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
 - [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](../adr/subcommands-held-inside-one-cli.md)
 - [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](../adr/subcommands-define-inputs-outputs-and-exit-codes.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
-- [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](../adr/exit-code-rule-shared-and-usage-display-succeeds.md)
+- [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](../adr/exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
 - [未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](../adr/argument-errors-exit-as-input-errors.md)
 - [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](../adr/input-error-diagnostics-name-the-cause.md)
 - [verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](../adr/written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md)

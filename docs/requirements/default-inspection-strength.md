@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:39:18+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -121,6 +121,23 @@ item は、sara-core の読み込みが item として返したファイルと�
 どの検査も、設定で強さを変えられる。強さの設定が働くのは `check` で、単体の `gap` と `fresh` は該当を
 すべて失敗にする。CI のどの job を必須にするかは、適用先の製品が決める。
 
+### 強さの設定
+
+強さを設定する単位は契約名とする。設定ファイルには、契約名から強さ（失敗か報告）への対応を書く。契約名は、`check` の
+item の `kind` と同じ名前である。「`sara check`」の項目は、sara の指摘の種類ごとに契約名を持つので、種類ごとに強さを
+変えられる。
+
+- 設定に書いていない契約は、既定の強さになる。既定と同じ強さを書いてもよい
+- 設定を省いたときと、対応が空のときは、同じに扱う
+- 検査を無効にする値は無い
+- `index` と `model` の `--check` が同じ契約名の item を出すときも、設定が変えるのは `check` の強さだけである
+
+次の設定は、不正な設定として拒む。
+
+- 強さを設定できる契約名でない名前。読み飛ばしの契約名と、まだ実装していない検査の名前を含む
+- 同じ名前の重なり
+- 失敗と報告の 2 つのほかの強さ
+
 ### 読めない入力
 
 sara-core の読み込みが読み飛ばしたファイル（scan warning）と、モデルを読めないことは、検査ではなく
@@ -142,16 +159,41 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - `init` と `model` はグラフを読まないので、これらの規則の対象にしない
 - item が 0 件であること自体は、誤りにも該当にもしない。item が 0 件であることだけを理由に、exit code を 0 以外にしない
 
+### 欠けたグラフで働かせる契約
+
+`check` は、次の 2 つの場合に、item 1 つで判定できる契約だけを働かせる。
+
+- ファイルが読み飛ばされたとき。読み飛ばしの item と、item 1 つで判定できる契約の指摘を出す。構造の契約の
+  「`sara check`」の項目は、下の前段の違反を含めて、どの契約も働かせない
+- 検証の前段の違反（ID の重複と、必須のフィールドの空の値）があるとき。前段の違反と、item 1 つで判定できる契約の
+  指摘を出す
+
+item 1 つで判定できる契約は、構造の契約の次の 7 項目とする。
+
+- frontmatter の形
+- ID の置き場所
+- risk の `level` の導出
+- 宣言の無い frontmatter のキー
+- OKF のキーの形と値
+- OKF に重ねる制約のうち構造の契約として検査するもの
+- 型と置き場所の一致
+
+構造の契約のほかの項目と、つながりの欠けは働かせない。働かせなかった契約の名前は、結果の情報に 1 つのキーで記録する。
+前段の違反の強さも設定で変えられるので、報告に下げた設定では、働かせなかった契約があっても exit code 0 で終わることがある。
+
 ## 出典
 
 根拠の決定は次の ADR が持つ。
 
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、follows の先がすべて deprecated の test_case を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-cases-under-deprecated-plans.md)
+- [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める](../adr/id-placement-check-covers-all-type-prefixes-and-short-form.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
+- [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)
+- [check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する](../adr/check-treats-prevalidation-violations-like-skipped-files.md)
 - [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)

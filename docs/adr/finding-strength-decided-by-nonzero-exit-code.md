@@ -16,10 +16,10 @@ supersedes:
   - "ADR-941d3900-029c-4806-bac8-79ae5e9df389"
 references:
   - "ADR-715b563f-eedd-48d0-b456-0b5d6af65647"
-  - "ADR-129503e0-8fb2-4f7b-a136-c608ee69f57a"
+  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:28+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T20:50:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:34+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](findings-as-failed-items-or-success-item-warnings-by-strength.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md), GitHub Issue #303
+- 関連: [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](findings-as-failed-items-or-success-item-warnings-by-strength.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。報告の指摘は success の item の警告で表し、働く強さは exit code で決める ADR の「決定」節のうち、指摘に働く強さの決め方の決定を書き直した
 
 ## 背景
@@ -47,7 +47,7 @@ verified:
 強さを exit code で定義すれば、同じ契約の指摘が、単体の `gap` や `fresh` では失敗、`check` では設定によって報告に
 なることを、1 つの規則で説明できる。
 
-どの指摘が exit code を 0 でなくするかは、[exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う](exit-code-rule-shared-and-usage-display-succeeds.md)
+どの指摘が exit code を 0 でなくするかは、[exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md)
 が決める。この規則では、単体の `gap` と `fresh` は該当があれば 1 を返すので、該当した組はすべて失敗になる。
 `check` は、失敗の強さの指摘か読み飛ばしがあるときだけ 1 を返すので、報告の指摘だけなら 0 で終わる。
 

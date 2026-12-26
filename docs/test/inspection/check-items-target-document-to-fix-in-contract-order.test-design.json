@@ -1,0 +1,92 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "指摘の種類",
+      "classes": [
+        {
+          "name": "壊れた参照と不正な relation",
+          "valid": true
+        },
+        {
+          "name": "冗長な relation",
+          "valid": true
+        },
+        {
+          "name": "循環",
+          "valid": true
+        },
+        {
+          "name": "ID の重複",
+          "valid": true
+        },
+        {
+          "name": "ID が重複した文書の、item 1 つで判定できる契約の違反",
+          "valid": true
+        },
+        {
+          "name": "文書を 1 つに絞れない、必須のフィールドの空の値",
+          "valid": true
+        },
+        {
+          "name": "文書 1 つの sara の指摘（接続漏れなど）",
+          "valid": true
+        },
+        {
+          "name": "supersedes の先が deprecated でない違反",
+          "valid": true
+        },
+        {
+          "name": "同じ slug の test_condition がある対の JSON の違反",
+          "valid": true
+        },
+        {
+          "name": "technique を持たない test_condition と対の JSON の組",
+          "valid": true
+        },
+        {
+          "name": "同じ slug の test_condition の無い対の JSON",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "item の並び",
+      "classes": [
+        {
+          "name": "読み飛ばしと、item 1 つで判定できる契約の違反",
+          "valid": true
+        },
+        {
+          "name": "検証の前段の 2 つの契約と、item 1 つで判定できる契約の違反",
+          "valid": true
+        },
+        {
+          "name": "sara check の項目の後段の契約、構造の契約のほかの項目、つながりの欠けの違反",
+          "valid": true
+        },
+        {
+          "name": "同じ契約に反する 2 つ以上の対象",
+          "valid": true
+        },
+        {
+          "name": "有効な risk を持たない 2 つ以上の品質特性",
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "gap の情報",
+      "classes": [
+        {
+          "name": "免除の一覧と人の判断の一覧が空でない",
+          "valid": true
+        },
+        {
+          "name": "到達率が 1 でない",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}
