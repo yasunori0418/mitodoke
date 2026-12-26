@@ -14,7 +14,6 @@ use crate::outturn::{Finding, ResultItem, Strength, Target};
 pub enum Subject<'a> {
     Document(&'a LoadedDoc),
     /// 文書の ID で表せないファイルの絶対パス。
-    #[expect(dead_code, reason = "check が使い始めるまで呼び出し元が無い")]
     File(PathBuf),
     /// 文書の ID を持たない値。
     Value(&'static str),

@@ -560,11 +560,15 @@ fn finding_of(error: &SaraError, scan: &Scan) -> Result<Finding, GraphError> {
     })
 }
 
-/// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID とファイルを返す。
+/// `InvalidMetadata` は走査の根からの相対パスを持つので、1 つの文書に絞れたときだけ ID を返す。
+/// 絞れないときは、そのパスの文書のうち走査で最初に見つけたものの絶対パスだけを返す。
 fn metadata_target(file: &str, scan: &Scan) -> (Vec<String>, Option<PathBuf>) {
-    match unique_doc(scan.docs.iter().filter(|d| d.path == Path::new(file))) {
-        Some(doc) => (vec![doc.id.clone()], Some(doc.root.join(&doc.path))),
-        None => (Vec::new(), None),
+    let same = |d: &&Doc| d.path.display().to_string() == file;
+    let docs: Vec<_> = scan.docs.iter().filter(same).collect();
+    let path = docs.first().map(|doc| doc.root.join(&doc.path));
+    match docs[..] {
+        [doc] => (vec![doc.id.clone()], path),
+        _ => (Vec::new(), path),
     }
 }
 
@@ -953,7 +957,7 @@ mod tests {
     }
 
     #[test]
-    fn check_leaves_metadata_file_unknown_when_path_is_ambiguous() {
+    fn check_returns_the_absolute_path_of_ambiguous_metadata_file() {
         let req_1 = REQ_001.replace("status: stable", VAGUE_SPEC);
         let req_2 = req_1.replace("REQ-001", "REQ-002");
         let (a, b) = (
@@ -966,7 +970,13 @@ mod tests {
 
         let invalid = findings_of(&report, SaraKind::InvalidMetadata);
         assert_eq!(invalid.len(), 2, "{report:?}");
-        assert!(invalid.iter().all(|f| f.ids.is_empty() && f.file.is_none()));
+        let file = a.path().join("req.md");
+        assert!(
+            invalid
+                .iter()
+                .all(|f| f.ids.is_empty() && f.file.as_ref() == Some(&file)),
+            "{invalid:?}"
+        );
     }
 
     #[test]

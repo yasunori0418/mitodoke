@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use usage_rs::help::Style;
 use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
+use crate::check::{self, CheckError};
 use crate::config::{self, ConfigError};
 use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
@@ -50,6 +51,7 @@ enum Command {
     Index(IndexArgs),
     New(NewArgs),
     Gap(GapArgs),
+    Check(CheckArgs),
 }
 
 /// Create the initial config file
@@ -95,6 +97,10 @@ struct NewArgs {
 /// Report missing connections between items and how far the items are connected
 #[derive(Debug, SubcommandArgs)]
 struct GapArgs;
+
+/// Check the items, their connections and the generated index.md files against every contract
+#[derive(Debug, SubcommandArgs)]
+struct CheckArgs;
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -150,6 +156,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     let mut info = RunInfo::default();
     let mut created = None;
     let mut gap_info = None;
+    let mut check_info = None;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -243,6 +250,21 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("gap", CommandKind::ReadOnly, result)
         }
+        Command::Check(CheckArgs) => {
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(|e| vec![e.into()])
+                .and_then(|file| {
+                    let result = check::run(&file);
+                    if check_read_config(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(Vec::from).map(|checked| {
+                        check_info = Some(checked.info);
+                        checked.items
+                    })
+                });
+            ("check", CommandKind::ReadOnly, result)
+        }
     };
     let (started, offset) = clock;
     let finished = time::read_clock().0;
@@ -253,8 +275,8 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
-    match (created, gap_info, result) {
-        (Some(item), _, Ok(_)) => {
+    match (created, gap_info, check_info, result) {
+        (Some(item), _, _, Ok(_)) => {
             let report = outturn::created_report(&run, &item.id, item.file);
             Output {
                 stdout: if args.json {
@@ -266,7 +288,19 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, Some(info), Ok(items)) => {
+        (_, _, Some(info), Ok(items)) => {
+            let report = outturn::check_report(&run, items, &info);
+            Output {
+                stdout: if args.json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        (_, Some(info), _, Ok(items)) => {
             let report = outturn::gap_report(&run, items, &info);
             Output {
                 stdout: if args.json {
@@ -278,7 +312,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, _, result) => output_of(&run, kind, result, args.json),
+        (_, _, _, result) => output_of(&run, kind, result, args.json),
     }
 }
 
@@ -330,6 +364,13 @@ fn gap_read_config<T>(result: &Result<T, GapError>) -> bool {
     match result {
         Err(GapError::Generate(error)) => generate_read_config(error),
         Ok(_) | Err(GapError::Load(_) | GapError::Unreadable(_) | GapError::Violation(_)) => true,
+    }
+}
+
+fn check_read_config<T>(result: &Result<T, CheckError>) -> bool {
+    match result {
+        Err(CheckError::Generate(error)) => generate_read_config(error),
+        Ok(_) | Err(CheckError::Load(_) | CheckError::Index(_)) => true,
     }
 }
 
@@ -573,6 +614,17 @@ impl From<ViolationError> for Vec<RunError> {
             }
         };
         error.findings.into_iter().map(run_error).collect()
+    }
+}
+
+/// check の誤り。入れ子の誤りと同じ誤りにする。
+impl From<CheckError> for Vec<RunError> {
+    fn from(error: CheckError) -> Self {
+        match error {
+            CheckError::Generate(error) => vec![error.into()],
+            CheckError::Load(error) => vec![error.into()],
+            CheckError::Index(error) => error.into(),
+        }
     }
 }
 
@@ -879,6 +931,30 @@ mod tests {
         assert_eq!(codes(&load), [CommonCode::Input]);
         assert_eq!(codes(&unreadable), [CommonCode::Input; 2]);
         assert_eq!(unreadable[1].message, "cannot read /work/b.md: x");
+    }
+
+    #[test]
+    fn check_errors_map_like_the_nested_errors() {
+        let config = Vec::from(CheckError::from(GenerateError::Config(
+            ConfigError::NotFound {
+                path: PathBuf::from("/work/mitodoke.yaml"),
+            },
+        )));
+        let load = Vec::from(CheckError::from(LoadError::Model(ModelError::Invalid {
+            message: "x".to_string(),
+        })));
+        let index: Vec<RunError> = CheckError::from(IndexError::Read {
+            path: PathBuf::from("/work/docs/index.md"),
+            source: io::Error::from(io::ErrorKind::PermissionDenied),
+        })
+        .into();
+
+        let codes = |errors: &[RunError]| errors.iter().map(|e| e.code).collect::<Vec<_>>();
+        assert_eq!(codes(&config), [CommonCode::NotFound]);
+        assert_eq!(codes(&load), [CommonCode::Input]);
+        assert_eq!(codes(&index), [CommonCode::Permission]);
+        let start = "cannot read /work/docs/index.md: ";
+        assert!(index[0].message.starts_with(start), "{index:?}");
     }
 
     #[test]

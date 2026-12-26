@@ -113,6 +113,11 @@ stale_after_days:
 # quality_characteristic_exclusions:
 #   - quality_characteristic: safety
 #     reason: The product does not control anything that can harm people or property.
+
+# The strength of an inspection of check: failure or report. Inspections not listed here keep
+# their default. Files that cannot be read always fail.
+# inspection_strengths:
+#   unmitigated_risk: failure
 "#;
 
 /// 初期の設定ファイルを書けない。パスは絶対パスである。
@@ -178,6 +183,7 @@ fn write_new(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::outturn::Strength;
     use crate::{builtin, generate};
 
     #[test]
@@ -342,6 +348,10 @@ mod tests {
         assert_eq!(
             config.quality_characteristic_exclusions[0].quality_characteristic,
             "safety"
+        );
+        assert_eq!(
+            config.inspection_strengths["unmitigated_risk"],
+            Strength::Failure
         );
     }
 }

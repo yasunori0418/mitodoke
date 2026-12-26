@@ -402,6 +402,32 @@ pub fn gap_report(run: &Run, items: Vec<ResultItem>, info: &GapInfo) -> Report {
     built
 }
 
+/// `check` の、item にしない情報。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckInfo {
+    /// 読み飛ばしか検証の前段の違反があるので働かせなかった契約の名前。空ならすべて働かせた。
+    pub contracts_not_run: Vec<&'static str>,
+}
+
+/// `check` の結果を組み立てる。働かせなかった契約と、更新漏れの検査を飛ばしたことを `results[].result.info` に置き、
+/// text では item の後ろに 1 行ずつ続ける。すべての契約を働かせた実行では、契約の行もキーも出さない。
+pub fn check_report(run: &Run, items: Vec<ResultItem>, info: &CheckInfo) -> Report {
+    let mut result_info = Map::new();
+    let mut text = String::new();
+    if !info.contracts_not_run.is_empty() {
+        result_info.insert("contracts_not_run".into(), json!(info.contracts_not_run));
+        let names = info.contracts_not_run.join(", ");
+        let _ = writeln!(text, "contracts_not_run: {names}");
+    }
+    result_info.insert("generated_update_check_skipped".into(), Value::Bool(true));
+    text.push_str("generated_update_check_skipped: true\n");
+    let mut built = report(run, CommandKind::ReadOnly, items, Some(result_info));
+    if built.exit_code != 2 {
+        built.text.push_str(&text);
+    }
+    built
+}
+
 /// 入力や環境の誤りで終わる実行のエンベロープを組み立てる。`results[]` は空で、exit code は 2 になる。
 /// `dryRun` は、サブコマンドの種類が決まっていればその値、決まる前は真にする。
 pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>) -> Report {
@@ -1504,6 +1530,49 @@ mod tests {
             diagnostic_text(&errors),
             "error: unexpected argument '--nope' found\n\
              error: config file not found: /home/alice/project/mitodoke.yaml\n"
+        );
+    }
+
+    #[test]
+    fn check_report_appends_info_and_reports_do_not_fail() {
+        let items = vec![ResultItem::leftover_file(
+            PathBuf::from("docs/index.md"),
+            Strength::Report,
+        )];
+        let info = CheckInfo {
+            contracts_not_run: vec!["broken_reference", "orphan_item"],
+        };
+
+        let report = check_report(&run("check"), items, &info);
+
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(
+            json(&report)["results"][0]["result"]["info"],
+            json!({
+                "contracts_not_run": ["broken_reference", "orphan_item"],
+                "generated_update_check_skipped": true,
+            })
+        );
+        assert!(report.to_text().ends_with(
+            "\ncontracts_not_run: broken_reference, orphan_item\ngenerated_update_check_skipped: true\n"
+        ));
+    }
+
+    #[test]
+    fn check_report_omits_contracts_not_run_when_every_contract_ran() {
+        let info = CheckInfo {
+            contracts_not_run: Vec::new(),
+        };
+
+        let report = check_report(&run("check"), Vec::new(), &info);
+
+        assert_eq!(
+            json(&report)["results"][0]["result"]["info"],
+            json!({"generated_update_check_skipped": true})
+        );
+        assert_eq!(
+            report.to_text(),
+            "No findings.\ngenerated_update_check_skipped: true\n"
         );
     }
 

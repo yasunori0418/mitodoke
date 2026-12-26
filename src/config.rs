@@ -172,6 +172,19 @@ pub struct Config {
     pub inspection_strengths: BTreeMap<String, Strength>,
 }
 
+impl Config {
+    /// `check` でその契約の指摘に働く強さ。設定に無ければ、つながりの欠けの契約は報告、ほかは失敗にする。
+    pub fn strength_of(&self, inspection: &str) -> Strength {
+        let default = if builtin::CONNECTION_CONTRACTS.contains(&inspection) {
+            Strength::Report
+        } else {
+            Strength::Failure
+        };
+        let set = self.inspection_strengths.get(inspection).copied();
+        set.unwrap_or(default)
+    }
+}
+
 /// 設定ファイルを読んで検証する。規則を破る設定は、最初に見つけた違反 1 つで拒む。
 pub fn read(file: &ConfigFile) -> Result<Config, ConfigError> {
     std::fs::read_to_string(&file.path)
@@ -2303,6 +2316,24 @@ test_categories: [general]
                     "inspection_strengths has `{name}`, which is not an inspection whose strength can be set"
                 )))
             );
+        }
+    }
+
+    #[test]
+    fn inspection_strengths_override_the_default_of_the_named_inspection_only() {
+        let config = parse(&with(
+            "inspection_strengths: {orphan_item: report, unmitigated_risk: failure, invalid_id: failure}\n",
+        ))
+        .unwrap();
+
+        for (inspection, strength) in [
+            ("orphan_item", Strength::Report),
+            ("unmitigated_risk", Strength::Failure),
+            ("invalid_id", Strength::Failure),
+            ("broken_reference", Strength::Failure),
+            ("uncovered_test_condition", Strength::Report),
+        ] {
+            assert_eq!(config.strength_of(inspection), strength, "{inspection}");
         }
     }
 

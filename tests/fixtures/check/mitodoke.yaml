@@ -1,0 +1,39 @@
+# check の受け入れテストの fixture。違反が 1 つも無いグラフで、独自の型の item を 1 つ持つ。
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: Architecture decision records}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+  spec: {path: docs/specs, title: Specs}
+test_categories: [general]
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      fields: []
+      allowed_targets:
+        - {relation: derives_from, targets: [use_case]}
+        - {relation: covers, targets: [test_condition]}
+    - id: requirement
+      allowed_targets:
+        - {relation: implements, targets: [spec]}
+  relations:
+    - {id: implements, display_name: Implements, inverse: is_implemented_by, direction: upstream, primary: true}
+    - {id: is_implemented_by, display_name: Is implemented by, inverse: implements, direction: downstream, primary: false}
+quality_characteristic_exclusions:
+  - {quality_characteristic: functional_suitability, reason: 理由}
+  - {quality_characteristic: performance_efficiency, reason: 理由}
+  - {quality_characteristic: compatibility, reason: 理由}
+  - {quality_characteristic: interaction_capability, reason: 理由}
+  - {quality_characteristic: security, reason: 理由}
+  - {quality_characteristic: maintainability, reason: 理由}
+  - {quality_characteristic: flexibility, reason: 理由}
+  - {quality_characteristic: safety, reason: 理由}
