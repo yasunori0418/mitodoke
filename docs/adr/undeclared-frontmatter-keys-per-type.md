@@ -4,7 +4,7 @@ type: adr
 name: "宣言の無い frontmatter のキーを違反にし、宣言はその item の型のものに限る"
 description: "sara の組み込みのキー、OKF の 4 つのキー、その item の型で宣言されたフィールドと relation のどれでもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、ほかの型だけで宣言されたフィールドも違反にする。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
@@ -28,7 +28,12 @@ verified:
 ---
 # 宣言の無い frontmatter のキーを違反にし、宣言はその item の型のものに限る
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - item の frontmatter で受け付けるキーを、組み込みのキー・OKF のキー・その型で宣言されたフィールドと relation に限る → その型を張り先に宣言した relation の逆向きの名前も受け付ける決定に変えて [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)
+> - それ以外のキーを、ほかの型だけで宣言されたフィールドを含めて違反にし、強さは設定で変えられる → [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [宣言の無い frontmatter のキーを構造の契約の違反にする](undeclared-frontmatter-keys-rejected.md), GitHub Issue #72, GitHub Issue #6, GitHub Issue #4
 - 起点: issue #72 の grilling（2026-11-22）で確定。宣言の無い frontmatter のキーを構造の契約の違反にする ADR を書き直した

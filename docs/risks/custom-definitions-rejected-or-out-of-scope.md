@@ -15,8 +15,8 @@ threatens:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T22:54:17+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:21:14+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:03+09:00"
@@ -41,11 +41,13 @@ verified:
   文字列の欄に引用符の無い数値・真偽値・null を書けないことは、要件が定めた規則なので、この向きに含めない
 - [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](../requirements/inspection-scope-for-custom-types.md):
   組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない。生成したモデルの
-  独自の型に `status` か `stale_after` のフィールドが無く、これらを条件に持つ契約が働かない場合を含む
+  独自の型に `status` か `stale_after` のフィールドが無く、これらを条件に持つ契約が働かない場合を含む。
+  UUIDv4 でない ID の形の独自の型で、UUIDv7 の ID の置き場所を見逃すか、連番や日付の形の正しい `id` を違反にする場合も含む
 - [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
   設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md):
-  独自の型の置き場所を設定から読まず、一致の検査や index の見出しから漏らす
+  独自の型の置き場所を設定から読まず、一致の検査や index の見出しから漏らす。置き場所を設定に持たない独自の型の item を、
+  `new` が拒む場所にあっても違反にしないか、`new` が書ける場所にあるのに違反にする場合を含む
 
 最も重い向きは、独自の定義に契約が働かず、違反や再確認待ちを見逃す向きで、この risk はこの向きで採点する。
 働かない契約は何も報告しないので、誤りは表に出ない。

@@ -4,7 +4,7 @@ type: adr
 name: "ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める"
 description: "ID の置き場所の検査は、モデルが持つすべての型の接頭辞の ID を拾い、フル ID は frontmatter の id と relation のリストの外で、8 文字の省略形は前後の文字と小文字の 16 進 8 桁で決まる形で違反にする。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -22,7 +22,16 @@ verified:
 ---
 # ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 拾う接頭辞は、独自の型を含むモデルのすべての型のものとする → UUID を持たない ID の形の型を外す決定に変えて [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+> - フル ID を書いてよい場所は、frontmatter の `id` と relation のリストだけとする → すべての relation の名前の値と、item を指す独自のフィールドの値も許す決定に変えて [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+> - 8 文字の省略形の形を定め、どこにあっても違反にする → 接頭辞のあとの区切りを `-` に限らない決定に変えて [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+> - 大文字の 16 進は拾わない → [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+> - 例示の ID の例外と走査しないディレクトリを、製品の検査に持ち込まない → [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+> - 独自の型が UUID でない ID の形を持つときの扱いは定めない → ID の形ごとに検査するかを定める決定に変えて [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md), [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md), [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](builtin-only-contracts-closed-by-rule.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定

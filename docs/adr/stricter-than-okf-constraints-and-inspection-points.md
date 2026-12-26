@@ -4,7 +4,7 @@ type: adr
 name: "OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない"
 description: "OKF v0.2 に重ねた 5 つの制約を引き継ぎ、description の欠けは mitodoke new が起票を拒むことで検査して check では違反にせず、generated.at 以降の verified だけを人の確認に数える規則は違反の条件を持たない数え方にする。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-72"
     resource: "https://github.com/yasunori0418/mitodoke/issues/72"
@@ -35,7 +35,17 @@ verified:
 ---
 # OKF より厳しい 5 つの制約を引き継ぎ、description は起票で拒み、verified の数え方は違反の条件にしない
 
-- ステータス: stable
+> **廃止（2026-12-25）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 5 つの制約をすべて引き継ぐ → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - `verified` はリストに限り、1 つの mapping を構造の契約の違反にする → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - `generated` を全 item で必須にし、`generated.at` の未来の時刻を禁じる → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - `description` の欠けは `mitodoke new` が起票で拒み、`mitodoke check` は違反にしない → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - `status` を全ての型で必須にし、構造の契約として検査する → 欠けを構造の契約で検査せず、読み飛ばしとして扱う決定に変えて [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - 人の確認は `generated.at` 以降の `verified` だけを数え、違反の条件を持たない → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+> - 1 つの mapping を 1 要素のリストとして扱う OKF v0.2 の読み手の義務には沿わない → [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-22
 - 関連: [OKF より厳しい 5 つの制約を構造の契約に引き継ぐ](stricter-than-okf-constraints-kept.md), [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md), [status を OKF の 3 値にし全ての型に持たせる](status-okf-values.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #72, GitHub Issue #6, GitHub Issue #4
 - 起点: issue #72 の grilling（2026-11-22）で確定。OKF より厳しい 5 つの制約を構造の契約に引き継ぐ ADR を書き直した

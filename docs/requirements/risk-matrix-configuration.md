@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T20:58:50+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:21:09+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:16+09:00"
@@ -27,7 +27,8 @@ verified:
 ## 仕様
 
 risk の `level` は、導出表がその risk の採点の軸の値の組に対応させる値と一致させる。導出表には
-設定ファイルの表を使う。
+設定ファイルの表を使う。導出表が名指す追加の軸の値を持たない risk は、`level` を導けないので、導出表と合わない `level` と同じく、
+構造の契約の「risk の `level` の導出」の違反にする。
 
 - 組み込みの採点の軸は `likelihood` と `impact` で、設定ファイルでは外せない
 - 設定ファイルは、`risk` の型の独自のフィールドを採点の軸として追加できる
@@ -56,4 +57,5 @@ risk の `level` は、導出表がその risk の採点の軸の値の組に対
 - [level をすべての採点の軸の値の組を並べた 1 つの表で導く](../adr/risk-level-from-all-axis-combinations.md)
 - [導出表が名指す採点の軸は互いに異なるものに限り、重複する導出表を拒む](../adr/risk-matrix-axes-named-once.md)
 - [導出表は軸の名前の列と値の組の行で書き、表が risk の独自のフィールドを名指すことを軸の追加の宣言にする](../adr/risk-matrix-axes-declared-by-naming-in-table.md)
+- [追加した採点の軸の値を持たない risk を、level の導出の違反にする](../adr/risk-without-added-axis-value-violates-level-derivation.md)
 - [どの入力にも共通する拒む規則を設定ファイルの要件にまとめ、1 つの入力に固有の規則はその入力の要件に書く](../adr/input-independent-rejections-held-by-config-file-requirement.md)

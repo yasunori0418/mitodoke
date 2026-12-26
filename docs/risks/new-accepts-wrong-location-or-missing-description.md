@@ -17,8 +17,8 @@ threatens:
   - "REQ-9e6d6c12-4c70-42fe-a843-98f47bdb2b61"
   - "REQ-dde5eee8-1d60-4c78-a6de-e7aaf000e6c6"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T13:03:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:21:14+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:50:17+09:00"
@@ -43,7 +43,7 @@ verified:
   起票する
 - 同じ要件が破れ、設定に置き場所を持たない独自の型の item を、走査の範囲の外か、ほかの型の置き場所か `docs/test` の下に起票する
 - 同じ要件が破れ、拒んだ起票で置き場所のディレクトリを作る
-- [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)
+- [OKF の定義に重ねて 5 つの制約を持つ](../requirements/constraints-on-top-of-okf.md)
   が `new` に課す制約が破れ、`description` の無い起票を受け付ける
 - [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](../requirements/new-slug-filename.md)
   が破れ、置き場所に既にある item のファイルを上書きする

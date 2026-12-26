@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:38:29+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:21:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:26+09:00"
@@ -23,7 +23,7 @@ verified:
 [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
 の人の確認の定義で、`by` が `human:` で始まり、`at` が `generated.at` 以降（同じ時刻を含む）の
 `verified` の要素だけを人の確認に数え、期限の間隔の起点もその要素から決めることを確かめる。あわせて、
-[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../../requirements/constraints-on-top-of-okf.md)
+[OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md)
 のとおり、数えない要素を持つ item を構造の契約の違反にしないことを確かめる。
 
 拾う失敗の向きは、

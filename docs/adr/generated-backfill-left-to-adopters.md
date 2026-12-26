@@ -15,8 +15,8 @@ sources:
 justifies:
   - "REQ-d740fa25-bd04-4f84-847f-1f9c842f72d4"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-23T10:13:53+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-25T21:21:09+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:28:10+09:00"
@@ -25,13 +25,13 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-22
-- 関連: [OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md), GitHub Issue #72, GitHub Issue #6
+- 関連: [OKF の定義に重ねて 5 つの制約を持つ](../requirements/constraints-on-top-of-okf.md), GitHub Issue #72, GitHub Issue #6
 - 起点: issue #72 の grilling（2026-11-22）で確定
 
 ## 背景
 
 mitodoke はすべての item に `generated` を持たせる
-（[OKF の定義に重ねて、verified のリスト限定など 5 つの制約を検査する](../requirements/constraints-on-top-of-okf.md)）。
+（[OKF の定義に重ねて 5 つの制約を持つ](../requirements/constraints-on-top-of-okf.md)）。
 既存の文書を持つ製品に mitodoke を導入すると、既存の item には `generated` が無い。その item に `generated` を
 付ける手段が、CLI に持つか、README の手順にするか、持たないかを含めて決まっていなかった。
 
