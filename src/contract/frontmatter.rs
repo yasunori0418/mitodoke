@@ -1,5 +1,6 @@
 //! frontmatter の形、宣言の無いキー、OKF のキーの形と値、OKF に重ねる制約の 4 つの契約。
-//! item 1 つを、モデルの型の定義と現在時刻だけで判定する。値が null のキーは、キーが無いのと同じに扱う。
+//! item 1 つを、モデルの型の定義と現在時刻だけで判定する。値が null のキーをキーが無いのと同じに扱うのは、
+//! 宣言のあるキーに限る。
 
 use serde_yaml::{Mapping, Value};
 
@@ -133,9 +134,8 @@ fn undeclared_frontmatter_key<'a>(
                 || item_type.fields.iter().any(|f| f.name == key)
                 || item_type.accepted_relations.contains(key)
         };
-        let entries = fm.entries.iter().filter(|(_, value)| !value.is_null());
-        entries
-            .filter(|(key, _)| !declared(key))
+        let undeclared = fm.entries.iter().filter(|(key, _)| !declared(key));
+        undeclared
             .map(|(key, _)| format!("has the undeclared key {key}"))
             .collect()
     })
@@ -329,10 +329,10 @@ mod tests {
         let model = model();
         for (type_id, lines) in [
             ("requirement", "description: d"),
-            // null は、必須でないキーなら、宣言の無いキーでも無いのと同じになる。
+            // 宣言のあるキーの null は、必須でないキーなら無いのと同じになる。
             (
                 "requirement",
-                "verified: ~\nsources: ~\nstale_after: ~\nrisk_exempt: ~\nderives_from: ~\nfoo: ~",
+                "verified: ~\nsources: ~\nstale_after: ~\nrisk_exempt: ~\nderives_from: ~",
             ),
             ("requirement", "verified: []\nsources: []\nderives_from: []"),
             // 宣言した relation と、張り先に宣言された relation の逆向きの名前。文字列 1 つでも列でもよい。
@@ -469,6 +469,9 @@ mod tests {
             &[
                 ("requirement", "foo: x", "has the undeclared key foo"),
                 ("requirement", "7: x", "has the undeclared key 7"),
+                // 値が null のキー。値を書かないキーも null になる。
+                ("requirement", "foo: ~", "has the undeclared key foo"),
+                ("requirement", "foo:", "has the undeclared key foo"),
                 // ほかの型だけで宣言されたフィールドと relation。
                 (
                     "requirement",
