@@ -146,7 +146,9 @@ item は、sara-core の読み込みが item として返したファイルと�
 
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える。
   たとえば、`deprecated` の risk からの `threatens` は、requirement を覆ったことにしない
-- `check` の構造の契約は、`status` が `deprecated` の item にも働かせる
+- `check` の構造の契約は、「test_case とテスト資産の 1:1」の項目を除いて、`status` が `deprecated` の item にも働かせる
+- 「test_case とテスト資産の 1:1」の項目は、有効な test_case だけを数える。`deprecated` の test_case の `resource` は調べず、
+  有効な test_case を持たない資産は、test_case の無い資産の違反にする
 
 どの検査も、設定で強さを変えられる。強さの設定が働くのは `check` で、単体の `gap` と `fresh` は該当を
 すべて失敗にする。CI のどの job を必須にするかは、適用先の製品が決める。
@@ -231,7 +233,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)
 - [check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する](../adr/check-treats-prevalidation-violations-like-skipped-files.md)
-- [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
+- [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
 - [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)

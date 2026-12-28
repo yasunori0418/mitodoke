@@ -126,7 +126,7 @@ verified:
 根拠の決定は次の ADR が持つ。
 
 - [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](../adr/cli-split-into-role-modules-combined-by-subcommands.md)
-- [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
+- [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
 - [risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う](../adr/empty-exempt-and-judgement-values-treated-as-absent.md)
 - [gap の到達率を連鎖の到達と分母の数え方で定め、exit code には効かせない](../adr/gap-reach-ratios-defined-by-chain-follows-and-satisfies.md)

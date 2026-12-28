@@ -94,7 +94,8 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 1 つにまとめるモジュールの 1 か所で判定する。`draft` の item も有効な item である。検査と報告は、この判定を
 次のように使い分ける。
 
-- `check` の構造の契約は、`deprecated` の item にも働かせる
+- `check` の構造の契約は、`deprecated` の item にも働かせる。例外は「test_case とテスト資産の 1:1」で、有効な test_case だけを
+  数える
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える
 - `index` は、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](../adr/deprecated-items-listed-unsectioned-at-index-end.md)
   のとおりにする
@@ -111,5 +112,5 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
 - [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
-- [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](../adr/active-items-and-edges-counted-in-gap-and-fresh.md)
+- [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)

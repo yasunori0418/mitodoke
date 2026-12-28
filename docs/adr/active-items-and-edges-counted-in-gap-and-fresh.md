@@ -4,7 +4,7 @@ type: adr
 name: "有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える"
 description: "status が deprecated でない item を有効な item と 1 か所で定義し、gap と fresh はすべての節で有効な item と両端が有効な辺だけを数え、check の構造の契約は deprecated の item にも働かせる。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-74"
     resource: "https://github.com/yasunori0418/mitodoke/issues/74"
@@ -24,7 +24,14 @@ verified:
 ---
 # 有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える
 
-- ステータス: stable
+> **廃止（2026-12-28）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 「有効な item」を「`status` が `deprecated` でない item」と 1 か所で定義する → [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md)
+> - `check` の構造の契約は、`deprecated` の item にも働かせる → 「test_case とテスト資産の 1:1」だけは有効な test_case を数える決定に変えて [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md)
+> - `gap` と `fresh` は、すべての節で有効な item だけを数え、辺は両端が有効な item のものだけを数える → [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md)
+> - `index` は、`deprecated` の item を末尾の節に主題で分けずにまとめる → [deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-23
 - 関連: [deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md), GitHub Issue #74, GitHub Issue #81
 - 起点: issue #74 の grilling（2026-11-23）で確定
