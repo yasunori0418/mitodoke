@@ -96,7 +96,9 @@ generated:
 ### 単体のテスト
 
 単体のテストは `src/inventory.rs` に置き、一時ディレクトリの設定ファイル・一覧のファイルと、`sh` や `printf` の列挙のコマンドを
-使って `read` の結果を確かめる。段のつなぎ方と失敗の数え方は、`src/human_id.rs` の単体のテストが確かめる。
+使って `read` の結果を確かめる。コマンドを起動できないとき、0 でない exit code で終わったとき、シグナルで終わったときの
+`CommandError` の文も、`InventoryProblem::Command` の文を通してここで確かめる。段のつなぎ方と失敗の数え方は、`src/human_id.rs` の
+単体のテストが確かめる。
 
 ## 出典
 

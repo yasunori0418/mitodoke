@@ -148,7 +148,8 @@ derive、誤りの文面は、実装のときに決める。
 段の起動とつなぎ方、失敗に数える終わり方は [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) の
 「実行」と同じである。`command` は失敗した段の `command` の値で、文は `Run` が `` cannot run `<command>`: <io の文> ``、`Failed` が
 `` `<command>` exited with status <n> `` か `` `<command>` was terminated by signal <n> `` になる。共通コードはどちらも `E_IO` にする。
-`src/command.rs` には単体のテストを置かず、`src/human_id.rs` の単体のテストが、`run` を通した結果を確かめる。
+`src/command.rs` には単体のテストを置かず、段のつなぎ方と失敗の数え方は `src/human_id.rs` の、`CommandError` の文は
+`src/inventory.rs` の単体のテストが確かめる。
 
 ### `src/placement.rs` の関数と型
 
