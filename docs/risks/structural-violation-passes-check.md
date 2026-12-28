@@ -52,8 +52,8 @@ verified:
 
 `check` が構造の契約の違反を見逃し、違反を持つ item を通す懸念である。
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)
-は構造の契約を閉じた列挙で定め、`deprecated` の item にも働かせることを求める。見逃しの向きは、列挙の
-14 項目のそれぞれにある。
+は構造の契約を閉じた列挙で定め、test_case とテスト資産の 1:1 を除いて `deprecated` の item にも働かせることを
+求める。見逃しの向きは、列挙の 14 項目のそれぞれにある。
 
 - `sara check`: sara の検査が報告する違反と、`solution` の空の文字列の `stale_after` を通す
 - frontmatter の形: 形の違う `generated` か `verified` の要素と、宣言の型と合わないフィールドか relation の値を通す
