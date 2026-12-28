@@ -51,12 +51,15 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - 外の crate（sara-core・serde_yaml・chrono・usage-rs・outturn）の誤りは型のまま持たない。包むモジュールの境界で、
   文字列にするか、自分の variant の区別だけを残す
 - std の `io::Error` は `#[source]` で型のまま持つ
+- `HumanIdError` は例外で、`CommandError` を入れ子で持たず、中身を同じ名前の variant に写す。誤りの文が識別子のコマンドを名指す
+  ためである
 - 呼び出し元が区別したい原因は、variant を増やして表す。呼び出し元に文字列の中身で原因を読み分けさせない
 
 ### 誤りの文
 
 - `Display` の文は、それだけで診断の 1 行になる文にする
-- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す
+- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は `InventoryProblem::Command` で、
+  `CommandError` の文の前にテスト資産の一覧の出どころを置く
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
 - 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
   frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
@@ -70,7 +73,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError` の `Vec<RunError>` への写しである。
+  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
@@ -82,6 +85,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
     `<契約名>: <ID> (<絶対パス>): <sara-core の文>`、`detail` の `contract` を契約名、`path` を絶対パスにする。ファイルの分からない
     違反では、文のパスと `detail` の `path` を置かない。ID が複数あるときと無いときの文は
     [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
+- `InventoryError` は、`InventoryProblem` 1 つを誤り 1 つにし、順を保つ。`message` は `InventoryProblem` の文で、出どころと行番号は文が
+  名指すので `detail` を置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
@@ -90,7 +95,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
 `io::Error` を持つ variant の共通コードは、`io::ErrorKind` から選ぶ。選ぶ関数は `src/cli.rs` に非公開で 1 つ
-置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。
+置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドの失敗は例外で、起動できないときも `io::ErrorKind` に依らず
+`E_IO` にする。
 
 | `io::ErrorKind` | 共通コード |
 |---|---|
@@ -125,7 +131,12 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `NewError::Unreadable`（読み飛ばし） | 読み飛ばしたファイルごとに `E_INPUT` |
 | `ViolationError`（「`sara check`」の項目の違反） | 違反ごとに `E_INPUT` |
 | `GapError::Generate`・`Load`・`Unreadable`・`Violation` | 入れ子の誤りの写しのとおり |
-| `CheckError::Generate`・`Load`・`Index` | 入れ子の誤りの写しのとおり |
+| `InventoryProblem::Command`（列挙のコマンドを起動できない、段が失敗に数える終わり方をした） | `E_IO` |
+| `InventoryProblem::Read`（一覧のファイルを読めない） | `io::ErrorKind` から選ぶ |
+| `InventoryProblem::NotUtf8`（コマンドの出力か一覧のファイルの中身が UTF-8 でない） | `E_INPUT` |
+| `InventoryProblem::Columns`・`EmptyResource`・`EmptyKind`（列の数が 3 でない行、資産識別子か種別が空の行） | `E_INPUT` |
+| `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
+| `CheckError::Generate`・`Load`・`Index`・`Inventory` | 入れ子の誤りの写しのとおり |
 | `CheckError::TestDesign`（対の JSON のディレクトリかファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
@@ -143,4 +154,5 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](../adr/run-error-mapping-written-once-per-error-type.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
+- [テスト資産の一覧の誤りは、すべての出どころを読んで出どころと行番号を名指し、すべて報告する](../adr/all-test-asset-inventory-errors-reported-with-source-and-line.md)
 - [gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す](../adr/gap-reports-every-sara-check-violation-as-input-error.md)
