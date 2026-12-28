@@ -11,7 +11,7 @@ use serde_json::Value;
 const ESC: char = '\u{1b}';
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn piped_run_makes_stdin_and_stdout_non_terminals() {
         .current_dir(dir.path())
         .stdin(Stdio::null())
         .output()
-        .expect("sh を起動できる");
+        .expect("start sh");
 
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     assert_eq!(String::from_utf8_lossy(&output.stdout), "NOTTY\n");

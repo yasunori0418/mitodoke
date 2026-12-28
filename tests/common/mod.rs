@@ -23,20 +23,20 @@ pub fn fixture(name: &str) -> tempfile::TempDir {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
         .join(name);
-    let dir = tempfile::tempdir().expect("一時ディレクトリを作れる");
+    let dir = tempfile::tempdir().expect("create temporary directory");
     copy_tree(&source, dir.path());
     dir
 }
 
 fn copy_tree(from: &Path, to: &Path) {
-    for entry in fs::read_dir(from).expect("fixture を読める") {
-        let entry = entry.expect("fixture の項目を読める");
+    for entry in fs::read_dir(from).expect("read fixture") {
+        let entry = entry.expect("read fixture entry");
         let target = to.join(entry.file_name());
-        if entry.file_type().expect("項目の種類を読める").is_dir() {
-            fs::create_dir_all(&target).expect("ディレクトリを作れる");
+        if entry.file_type().expect("read entry type").is_dir() {
+            fs::create_dir_all(&target).expect("create directory");
             copy_tree(&entry.path(), &target);
         } else {
-            fs::copy(entry.path(), &target).expect("ファイルを写せる");
+            fs::copy(entry.path(), &target).expect("copy file");
         }
     }
 }
@@ -58,7 +58,7 @@ pub fn mitodoke_env(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
         .envs(env.iter().copied())
         .stdin(Stdio::null())
         .output()
-        .expect("mitodoke を起動できる");
+        .expect("start mitodoke");
     Run {
         code: output.status.code(),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -93,11 +93,11 @@ pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)
         .current_dir(dir)
         .env_remove(GENERATED_BY_ENV)
         .envs(env.iter().copied())
-        .stdin(Stdio::from(slave.try_clone().expect("slave を複製できる")))
+        .stdin(Stdio::from(slave.try_clone().expect("clone slave")))
         .stdout(Stdio::from(slave))
         .stderr(Stdio::piped())
         .spawn()
-        .expect("プログラムを起動できる");
+        .expect("start program");
     let reader = std::thread::spawn(move || {
         let mut master = File::from(master);
         let mut buf = Vec::new();
@@ -114,10 +114,10 @@ pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)
     let mut stderr = String::new();
     if let Some(mut pipe) = child.stderr.take() {
         pipe.read_to_string(&mut stderr)
-            .expect("標準エラーを読める");
+            .expect("read standard error");
     }
-    let status = child.wait().expect("終わりを待てる");
-    let stdout = reader.join().expect("疑似端末を読める");
+    let status = child.wait().expect("wait for exit");
+    let stdout = reader.join().expect("read pseudo-terminal");
     Run {
         code: status.code(),
         stdout: String::from_utf8_lossy(&stdout).into_owned(),

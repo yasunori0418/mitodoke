@@ -680,7 +680,8 @@ fn check_builtin_relations(config: Config) -> Result<Config, Problem> {
 /// 同じ型の中で重ならないことを確かめる。組み込みの型への追加は組み込みの定義の変更として拒む。
 fn check_field_names(config: Config) -> Result<Config, Problem> {
     for addition in &config.custom.additions {
-        let def = builtin::type_def(&addition.type_id).expect("追加は組み込みの型にだけある");
+        let def =
+            builtin::type_def(&addition.type_id).expect("additions exist only for built-in types");
         let term_names: Vec<String> = if def.id == builtin::UBIQUITOUS_TERM {
             config
                 .term_languages
@@ -1133,7 +1134,7 @@ mod tests {
     fn assert_not_found(result: Result<ConfigFile, ConfigError>, expected: PathBuf) {
         match result {
             Err(ConfigError::NotFound { path }) => assert_eq!(path, expected),
-            other => panic!("NotFound でない: {other:?}"),
+            other => panic!("not NotFound: {other:?}"),
         }
     }
 
@@ -1306,20 +1307,20 @@ test_categories: [general]
             .and_then(|()| reject_non_strings(text))
             .and_then(|()| deserialize(text))
             .map(config_of)
-            .unwrap_or_else(|p| panic!("読めない: {p:?}\n{text}"))
+            .unwrap_or_else(|p| panic!("unreadable: {p:?}\n{text}"))
     }
 
     fn assert_invalid(result: Result<Config, Problem>, needle: &str) {
         match result {
             Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
-            other => panic!("不正な設定として拒まれない: {other:?}"),
+            other => panic!("not rejected as an invalid config: {other:?}"),
         }
     }
 
     fn assert_alters(result: Result<Config, Problem>, needle: &str) {
         match result {
             Err(Problem::AltersBuiltin(message)) => assert!(message.contains(needle), "{message}"),
-            other => panic!("組み込みの定義の変更として拒まれない: {other:?}"),
+            other => panic!("not rejected as altering a built-in definition: {other:?}"),
         }
     }
 
@@ -1856,7 +1857,7 @@ test_categories: [general]
             match deserialize(&text) {
                 Err(Problem::Invalid(message)) => assert!(message.contains(needle), "{message}"),
                 Err(other) => panic!("{other:?}"),
-                Ok(_) => panic!("拒まれない: {text}"),
+                Ok(_) => panic!("not rejected: {text}"),
             }
         }
     }

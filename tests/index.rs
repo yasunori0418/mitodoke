@@ -1,6 +1,6 @@
 //! サブコマンド `index` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
 
-#[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
+#[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
 mod common;
 
 use std::fs::{self, Permissions};
@@ -32,7 +32,7 @@ const GENERATED: [&str; 15] = [
 ];
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 fn items(v: &Value) -> &Vec<Value> {
@@ -525,7 +525,7 @@ fn mitodoke_in(dir: &Path, args: &[&str], locale: &str) -> Run {
         .env("LANGUAGE", locale)
         .stdin(Stdio::null())
         .output()
-        .expect("mitodoke を起動できる");
+        .expect("start mitodoke");
     Run {
         code: output.status.code(),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),

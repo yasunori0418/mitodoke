@@ -223,7 +223,7 @@ impl Report {
     /// `--json` で出すエンベロープの文字列を返す。末尾に改行を付ける。
     pub fn to_json(&self) -> String {
         let mut json = serde_json::to_string_pretty(&self.envelope)
-            .expect("エンベロープは文字列のキーの JSON の値だけを持つ");
+            .expect("envelope has only JSON values with string keys");
         json.push('\n');
         json
     }

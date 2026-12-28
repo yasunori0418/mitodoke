@@ -2,7 +2,7 @@
 
 #[allow(
     dead_code,
-    reason = "このファイルは fixture と疑似端末の補助を使わない"
+    reason = "this file uses neither the fixture nor the pseudo-terminal helpers"
 )]
 mod common;
 
@@ -15,7 +15,7 @@ use common::{BIN, Run, mitodoke};
 use serde_json::Value;
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 /// 書いたファイルの item。`results[]` が documents の 1 つの要素で、その item と変更が 1 つだけであることも確かめる。
@@ -271,7 +271,7 @@ fn mitodoke_in(dir: &Path, args: &[&str], locale: &str) -> Run {
         .env("LANGUAGE", locale)
         .stdin(Stdio::null())
         .output()
-        .expect("mitodoke を起動できる");
+        .expect("start mitodoke");
     Run {
         code: output.status.code(),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),

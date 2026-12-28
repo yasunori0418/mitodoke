@@ -107,7 +107,7 @@ fn assemble(config: &Config) -> String {
         ("item_types", Value::Sequence(item_types)),
         ("relations", Value::Sequence(relations)),
     ]);
-    serde_yaml::to_string(&model).expect("組み立てたモデルは YAML に書ける")
+    serde_yaml::to_string(&model).expect("assembled model is writable as YAML")
 }
 
 /// 組み立てたモデルを sara-core に読ませて確かめ、先頭のコメントを付けた model.yaml にする。
@@ -145,7 +145,7 @@ fn sara_toml(config: &Config) -> String {
         root.to_string_lossy().into_owned()
     };
     // JSON の文字列のエスケープは TOML の基本文字列としても読める。
-    let quoted = |s: &str| serde_json::to_string(s).expect("文字列は JSON に書ける");
+    let quoted = |s: &str| serde_json::to_string(s).expect("string is writable as JSON");
     format!(
         "{HEADER}model_schema = {}\n\n[repositories]\npaths = [{}]\n\n[validation]\nstrict_mode = true\n",
         quoted(MODEL_FILE),
@@ -414,7 +414,7 @@ propagating_relations: [specified_by]
             .unwrap()
             .iter()
             .find(|t| t["id"] == id)
-            .unwrap_or_else(|| panic!("型 {id} が無い"))
+            .unwrap_or_else(|| panic!("no type {id}"))
     }
 
     fn field_of<'a>(model: &'a Value, type_id: &str, name: &str) -> Option<&'a Value> {
@@ -436,7 +436,7 @@ propagating_relations: [specified_by]
 
     fn enum_values(field: &Value) -> Vec<String> {
         let Value::Tagged(tagged) = &field["field_type"] else {
-            panic!("enum でない: {field:?}");
+            panic!("not an enum: {field:?}");
         };
         assert_eq!(tagged.tag, "enum");
         tagged.value["values"]

@@ -108,7 +108,7 @@ pub fn conforming(loaded: Loaded) -> Result<Conforming, ViolationError> {
             docs: loaded.docs,
             graph: loaded
                 .graph
-                .expect("検証がグラフを作らないのは違反があるときだけである"),
+                .expect("validation yields no graph only when there are violations"),
         });
     }
     findings.sort_by_cached_key(|f| (f.kind.contract_name(), f.ids.clone(), f.message.clone()));

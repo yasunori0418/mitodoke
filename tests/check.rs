@@ -1,6 +1,6 @@
 //! サブコマンド `check` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
 
-#[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
+#[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
