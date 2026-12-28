@@ -53,6 +53,7 @@ pub const TERM_NAME_PREFIX: &str = "name_";
 pub const RISK_EXEMPT: &str = "risk_exempt";
 pub const INFRASTRUCTURE_EXEMPT: &str = "infrastructure_exempt";
 pub const HUMAN_JUDGEMENT: &str = "human_judgement";
+pub const RESOURCE: &str = "resource";
 pub const QUALITY_CHARACTERISTIC: &str = "quality_characteristic";
 
 /// 契約が数える relation の名前。
@@ -364,7 +365,7 @@ pub const TYPES: [TypeDef; 12] = [
         prefix: "CASE",
         parent_types: &[TEST_CONDITION, TEST_PLAN],
         fields: &[FieldDef {
-            name: "resource",
+            name: RESOURCE,
             display_name: "Resource",
             field_type: FieldType::Text,
             required: true,

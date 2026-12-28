@@ -5,6 +5,11 @@ pub mod connection;
 pub mod frontmatter;
 pub mod item;
 pub mod link;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "no callers until check starts using it")
+)]
+pub mod test_asset;
 pub mod test_design;
 
 use std::path::PathBuf;
@@ -22,6 +27,8 @@ pub enum Subject<'a> {
     File(PathBuf),
     /// 文書の ID を持たない値。
     Value(&'static str),
+    /// テスト資産の資産識別子。
+    TestAsset(String),
 }
 
 /// 1 つの対象が 1 つの契約に反したこと。
@@ -47,6 +54,7 @@ impl Violation<'_> {
             Subject::Value(value) => Target::Value {
                 value: value.to_string(),
             },
+            Subject::TestAsset(resource) => Target::Value { value: resource },
         };
         let finding = Finding {
             strength,
