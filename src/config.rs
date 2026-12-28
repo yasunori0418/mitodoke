@@ -132,7 +132,7 @@ pub struct Custom {
     pub relations: Vec<Value>,
 }
 
-/// 人の識別子を取るコマンドの段 1 つ。段を並べると、前の段の標準出力を次の段の標準入力につなぐ。
+/// 設定に書くコマンドの段 1 つ。段を並べると、前の段の標準出力を次の段の標準入力につなぐ。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandStage {
     /// 起動するコマンド。`PATH` から探す。
@@ -170,6 +170,10 @@ pub struct Config {
     pub quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>,
     /// 契約名から、設定に書いた強さ。書いていない契約は持たない。
     pub inspection_strengths: BTreeMap<String, Strength>,
+    /// テスト資産を列挙するコマンド。外側がコマンド、内側が段の列。空ならコマンドは無い。
+    pub test_asset_commands: Vec<Vec<CommandStage>>,
+    /// テスト資産の一覧のファイル。設定ファイルのあるディレクトリからの相対パスで、`.` を畳んである。
+    pub test_asset_files: Vec<PathBuf>,
 }
 
 impl Config {
@@ -247,6 +251,8 @@ struct RawConfig {
     human_id_command: Option<Vec<RawCommandStage>>,
     quality_characteristic_exclusions: Option<Vec<QualityCharacteristicExclusion>>,
     inspection_strengths: Option<BTreeMap<String, RawStrength>>,
+    test_asset_commands: Option<Vec<Vec<RawCommandStage>>>,
+    test_asset_files: Option<Vec<PathBuf>>,
 }
 
 /// 設定に書く強さの綴り。
@@ -304,6 +310,8 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_human_id_command)
         .and_then(check_quality_characteristic_exclusions)
         .and_then(check_inspection_strengths)
+        .and_then(check_test_asset_commands)
+        .and_then(fold_test_asset_files)
 }
 
 /// 文字列の欄と、キーに書く型の名前と契約名を調べ、YAML が数値・真偽値・null として読む値を拒む。
@@ -340,9 +348,7 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         }
     }
     for (i, stage) in seq_at(&root, "human_id_command").iter().enumerate() {
-        let at = format!("human_id_command[{i}]");
-        check_texts(stage, &["command"], &at)?;
-        check_text_list(stage.get("args"), &format!("{at}.args"))?;
+        check_stage_texts(stage, &format!("human_id_command[{i}]"))?;
     }
     for (i, exclusion) in seq_at(&root, "quality_characteristic_exclusions")
         .iter()
@@ -355,7 +361,18 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         let name = name.as_str().unwrap_or_default();
         check_text(Some(strength), || format!("inspection_strengths.{name}"))?;
     }
+    for (i, stages) in seq_at(&root, "test_asset_commands").iter().enumerate() {
+        for (j, stage) in stages.as_sequence().into_iter().flatten().enumerate() {
+            check_stage_texts(stage, &format!("test_asset_commands[{i}][{j}]"))?;
+        }
+    }
+    check_text_list(root.get("test_asset_files"), "test_asset_files")?;
     root.get("custom").map_or(Ok(()), check_custom_texts)
+}
+
+fn check_stage_texts(stage: &Value, at: &str) -> Result<(), Problem> {
+    check_texts(stage, &["command"], at)?;
+    check_text_list(stage.get("args"), &format!("{at}.args"))
 }
 
 /// 列や対応を書いた欄と、sara-core が読まないキーは、sara-core の読み込みに任せる。
@@ -477,10 +494,7 @@ fn config_of(raw: RawConfig) -> Config {
             .human_id_command
             .unwrap_or_default()
             .into_iter()
-            .map(|stage| CommandStage {
-                command: stage.command,
-                args: stage.args.unwrap_or_default(),
-            })
+            .map(stage_of)
             .collect(),
         quality_characteristic_exclusions: raw
             .quality_characteristic_exclusions
@@ -491,6 +505,20 @@ fn config_of(raw: RawConfig) -> Config {
             .into_iter()
             .map(|(name, strength)| (name, strength_of(strength)))
             .collect(),
+        test_asset_commands: raw
+            .test_asset_commands
+            .unwrap_or_default()
+            .into_iter()
+            .map(|stages| stages.into_iter().map(stage_of).collect())
+            .collect(),
+        test_asset_files: raw.test_asset_files.unwrap_or_default(),
+    }
+}
+
+fn stage_of(raw: RawCommandStage) -> CommandStage {
+    CommandStage {
+        command: raw.command,
+        args: raw.args.unwrap_or_default(),
     }
 }
 
@@ -1115,6 +1143,33 @@ fn unknown_inspection<'a>(
     names.find(|name| !known.contains(name))
 }
 
+/// テスト資産を列挙するコマンドが、どれも段を持ち、段が空でないコマンドを持つことを確かめる。
+fn check_test_asset_commands(config: Config) -> Result<Config, Problem> {
+    for (i, stages) in config.test_asset_commands.iter().enumerate() {
+        if stages.is_empty() {
+            return invalid(format!("test_asset_commands[{i}] has no stages"));
+        }
+        if let Some(j) = stages.iter().position(|stage| stage.command.is_empty()) {
+            return invalid(format!("test_asset_commands[{i}][{j}].command is empty"));
+        }
+    }
+    Ok(config)
+}
+
+/// テスト資産の一覧のファイルのパスの `.` を畳む。空のパス、絶対パス、`..` を含むパスは拒む。
+fn fold_test_asset_files(mut config: Config) -> Result<Config, Problem> {
+    for (i, path) in config.test_asset_files.iter_mut().enumerate() {
+        let Some(folded) = relative_location(path) else {
+            return invalid(format!(
+                "test_asset_files[{i}] `{}` is not a relative path inside the config directory",
+                path.display()
+            ));
+        };
+        *path = folded;
+    }
+    Ok(config)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1339,6 +1394,8 @@ test_categories: [general]
         assert!(config.human_id_command.is_empty());
         assert!(config.quality_characteristic_exclusions.is_empty());
         assert!(config.inspection_strengths.is_empty());
+        assert!(config.test_asset_commands.is_empty());
+        assert!(config.test_asset_files.is_empty());
     }
 
     #[test]
@@ -1349,6 +1406,8 @@ test_categories: [general]
             + "propagating_relations: [specified_by]\n"
             + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n  - {command: sort, args: ~}\n"
             + "quality_characteristic_exclusions:\n  - {quality_characteristic: safety, reason: No hazard}\n  - {reason: One platform, quality_characteristic: compatibility}\n"
+            + "test_asset_commands:\n  - - {command: git, args: [ls-files]}\n    - {command: sort, args: ~}\n  - [{command: list-manuals}]\n"
+            + "test_asset_files: [./docs/./assets.tsv/, manuals.tsv]\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1404,6 +1463,21 @@ test_categories: [general]
                 },
             ]
         );
+        let stage = |command: &str, args: &[&str]| CommandStage {
+            command: command.to_string(),
+            args: args.iter().map(|a| (*a).to_string()).collect(),
+        };
+        assert_eq!(
+            config.test_asset_commands,
+            [
+                vec![stage("git", &["ls-files"]), stage("sort", &[])],
+                vec![stage("list-manuals", &[])],
+            ]
+        );
+        assert_eq!(
+            config.test_asset_files,
+            ["docs/assets.tsv", "manuals.tsv"].map(PathBuf::from)
+        );
         assert_eq!(config.custom.additions[0].type_id, "risk");
         assert_eq!(config.custom.item_types.len(), 1);
         let matrix = config.risk_matrix.unwrap();
@@ -1430,6 +1504,8 @@ test_categories: [general]
             "quality_characteristic_exclusions: []\n",
             "inspection_strengths:\n",
             "inspection_strengths: {}\n",
+            "test_asset_commands:\ntest_asset_files:\n",
+            "test_asset_commands: []\ntest_asset_files: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1726,6 +1802,14 @@ test_categories: [general]
                 with("inspection_strengths: {nosuch: report}\n"),
                 "inspection_strengths has `nosuch`",
             ),
+            (
+                with("test_asset_commands: [[]]\n"),
+                "test_asset_commands[0] has no stages",
+            ),
+            (
+                with("test_asset_files: [../x]\n"),
+                "test_asset_files[0] `../x` is not",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -1843,6 +1927,24 @@ test_categories: [general]
                 "invalid type",
             ),
             (with("inspection_strengths: report\n"), "invalid type"),
+            (with("test_asset_commands: list\n"), "invalid type"),
+            (
+                with("test_asset_commands: [{command: list}]\n"),
+                "invalid type",
+            ),
+            (
+                with("test_asset_commands: [[{command: list, args: all}]]\n"),
+                "invalid type",
+            ),
+            (
+                with("test_asset_commands: [[{args: [a]}]]\n"),
+                "missing field `command`",
+            ),
+            (
+                with("test_asset_commands: [[{command: list, type: string}]]\n"),
+                "unknown field `type`",
+            ),
+            (with("test_asset_files: assets.tsv\n"), "invalid type"),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1865,7 +1967,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 13] = [
+    const TEXT_FIELDS: [TextField; 16] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -1954,6 +2056,29 @@ test_categories: [general]
                 ))
             },
             |c| &c.quality_characteristic_exclusions[1].reason,
+        ),
+        (
+            "test_asset_commands[1][0].command",
+            |v| {
+                with(&format!(
+                    "test_asset_commands: [[{{command: a}}], [{{command: {v}}}]]\n"
+                ))
+            },
+            |c| &c.test_asset_commands[1][0].command,
+        ),
+        (
+            "test_asset_commands[0][1].args[1]",
+            |v| {
+                with(&format!(
+                    "test_asset_commands: [[{{command: a}}, {{command: b, args: [c, {v}]}}]]\n"
+                ))
+            },
+            |c| &c.test_asset_commands[0][1].args[1],
+        ),
+        (
+            "test_asset_files[1]",
+            |v| with(&format!("test_asset_files: [a, {v}]\n")),
+            |c| c.test_asset_files[1].to_str().unwrap(),
         ),
     ];
 
@@ -2348,6 +2473,45 @@ test_categories: [general]
             ("uncovered_test_condition", Strength::Report),
         ] {
             assert_eq!(config.strength_of(inspection), strength, "{inspection}");
+        }
+    }
+
+    #[test]
+    fn test_asset_commands_have_stages_with_commands() {
+        let check = |commands: &str| {
+            check_test_asset_commands(draft(&with(&format!("test_asset_commands: {commands}\n"))))
+        };
+
+        assert!(check("[[{command: a}, {command: b}], [{command: a}, {command: b}]]").is_ok());
+        for (commands, message) in [
+            (
+                "[[{command: a}], []]",
+                "test_asset_commands[1] has no stages",
+            ),
+            (
+                "[[{command: a}, {command: ''}], []]",
+                "test_asset_commands[0][1].command is empty",
+            ),
+        ] {
+            assert_eq!(check(commands), Err(Problem::Invalid(message.to_string())));
+        }
+    }
+
+    #[test]
+    fn test_asset_files_are_folded_relative_paths() {
+        let fold = |files: &str| {
+            fold_test_asset_files(draft(&with(&format!("test_asset_files: {files}\n"))))
+        };
+
+        let folded = fold("[./a/./b/, a/b, a/b, .]").unwrap().test_asset_files;
+        assert_eq!(folded, ["a/b", "a/b", "a/b", ""].map(PathBuf::from));
+        for path in ["", "/a", "a/../b"] {
+            assert_eq!(
+                fold(&format!("[ok, '{path}']")),
+                Err(Problem::Invalid(format!(
+                    "test_asset_files[1] `{path}` is not a relative path inside the config directory"
+                )))
+            );
         }
     }
 
