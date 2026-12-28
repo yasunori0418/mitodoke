@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:35:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:58+09:00"
 ---
 # テスト資産の 2 つの契約名は、test_asset_not_one_to_one と duplicate_test_asset にする
 
