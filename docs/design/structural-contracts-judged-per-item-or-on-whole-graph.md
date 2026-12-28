@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:48:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:40:50+09:00"
 ---
 # 構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける
 
