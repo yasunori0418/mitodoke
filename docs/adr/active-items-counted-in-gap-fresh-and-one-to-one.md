@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:21+09:00"
 ---
 # 有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる
 
