@@ -14,10 +14,10 @@ justifies:
 references:
   - "ADR-89e932f4-e4fe-4387-b9e8-d697c4d1ec2f"
   - "ADR-bb13e2a5-b2ce-4af9-9148-37f4e92ef050"
-  - "ADR-394484db-988a-4fe0-b390-805e79bccec1"
+  - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-28T20:24:22+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:06+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](quality-infrastructure-exempt.md), [requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す](requirement-risk-exempt.md), [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](active-items-and-edges-counted-in-gap-and-fresh.md), GitHub Issue #183
+- 関連: [quality に infrastructure_exempt を設け、理由を書いた quality を未カバーから外す](quality-infrastructure-exempt.md), [requirement に risk_exempt を設け、理由を書いた requirement を未カバーから外す](requirement-risk-exempt.md), [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景
@@ -61,7 +61,7 @@ verified:
 要件は到達率を `result.info` に置くと決めているので、中身を書かないと実装が決まらない。写した契約テストの定義は
 3 つの到達率と分母が 0 の場合を確かめていて、要件に書く文はその範囲で済む。
 
-[有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](active-items-and-edges-counted-in-gap-and-fresh.md) は、すべての節で有効な item だけを数えると決めているが、到達率に及ぶかは決めていない。写した契約テストは、
+[有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md) は、すべての節で有効な item だけを数えると決めているが、到達率に及ぶかは決めていない。写した契約テストは、
 `deprecated` の `risk`・`test_condition`・`test_case`・`infrastructure` を到達率でも外すことを確かめているので、
 3 つの定義のどれにも「有効な」を書く。
 

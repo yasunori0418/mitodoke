@@ -1,0 +1,23 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "資産と test_case の対応",
+      "classes": [
+        { "name": "外していない資産を、有効な test_case がちょうど 1 本指す", "valid": true },
+        { "name": "外した資産を、どの test_case も指さない", "valid": true },
+        { "name": "外した資産を、deprecated の test_case だけが指す", "valid": true },
+        { "name": "一覧に無い資産を、deprecated の test_case だけが指す", "valid": true },
+        { "name": "資産も test_case も 0 件", "valid": true },
+        { "name": "外していない資産を、どの test_case も指さない", "valid": false },
+        { "name": "外していない資産を、deprecated の test_case だけが指す", "valid": false },
+        { "name": "一覧に無い資産を、有効な test_case の resource が指す", "valid": false },
+        { "name": "同じ資産を、有効な test_case が 2 本以上指す", "valid": false },
+        { "name": "一覧に無い資産を外す", "valid": false },
+        { "name": "外した資産を、有効な test_case が指す", "valid": false },
+        { "name": "資産が 0 件で、有効な test_case がある", "valid": false },
+        { "name": "test_case が 0 件で、資産がある", "valid": false }
+      ]
+    }
+  ]
+}

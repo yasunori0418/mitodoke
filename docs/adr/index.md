@@ -225,6 +225,9 @@
 * [section の値と見出しは型ごとに設定し、値を持つ型にだけ必須の section を生成し、risk を書いた設定を拒む](./section-field-generated-only-for-types-with-values.md) - section の値と見出しは型ごとに設定し、値を持つ型には設定の値だけを許す必須の section を生成し、値を持たない型には生成せず、risk と重なる値と空の見出しを書いた設定を拒む。 (stable)
 * [stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く](./stale-after-days-and-quality-characteristic-exclusions-keys.md) - 型ごとの stale_after の間隔は stale_after_days のキーに型の名前から日数への対応で書き、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く。 (stable)
 * [用語の別言語の名前は、設定で選んだ言語ごとのフィールドに持つ](./term-name-fields-generated-per-configured-language.md) - ubiquitous_term の別言語の名前は、設定で選んだ言語ごとに name_<言語> のフィールドを生成して持つ。 (stable)
+* [テスト資産の出どころと除外は、test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに書く](./test-asset-commands-files-and-exclusions-as-three-keys.md) - テスト資産を列挙するコマンド、コミットした一覧のファイル、一覧から外す資産を、設定ファイルのトップレベルの test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに分けて書く。 (stable)
+* [テスト資産の除外の空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける](./test-asset-exclusion-reason-empty-is-zero-length-only.md) - テスト資産の除外で不正な設定として拒む空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける。 (stable)
+* [テスト資産の除外は、resource と reason を持つ組の列で書く](./test-asset-exclusions-as-resource-and-reason-pairs.md) - 設定のキー test_asset_exclusions の値は、外す資産の資産識別子を resource、外す理由を reason のキーに書いた組の列にし、長さ 0 の resource と同じ resource の重なりを拒む。 (stable)
 * [テストの区分を製品の概念にし、中身は設定で決める](./test-categories-configured-per-product.md) - テストの区分を製品の概念にして中身を設定の 1 つの一覧で決め、テスト条件とテストケースのディレクトリ・risk の section・index の見出しをその一覧から導く。 (stable)
 * [区分の一覧を必須にし、一覧の無い設定を空の一覧と同じく拒む](./test-category-list-required.md) - テストの区分の一覧は必須の設定にし、一覧を持たない設定を空の一覧と同じく不正な設定として拒む。 (stable)
 * [区分の一覧は空でなく重複せず、どの値もディレクトリの名前 1 つとして使えるものに限る](./test-category-list-shape-validated.md) - テストの区分の一覧は、空でなく、値が重複せず、どの値もディレクトリの名前 1 つとして使えるものに限り、破る設定は不正な設定として拒む。 (stable)
@@ -235,7 +238,7 @@
 
 ## 検査
 
-* [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](./active-items-and-edges-counted-in-gap-and-fresh.md) - status が deprecated でない item を有効な item と 1 か所で定義し、gap と fresh はすべての節で有効な item と両端が有効な辺だけを数え、check の構造の契約は deprecated の item にも働かせる。 (stable)
+* [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](./active-items-counted-in-gap-fresh-and-one-to-one.md) - status が deprecated でない item を有効な item と 1 か所で定義し、gap と fresh のすべての節と、check の構造の契約の「test_case とテスト資産の 1:1」は有効な item だけを数え、構造の契約のほかの項目は deprecated の item にも働かせる。 (stable)
 * [読めない対の JSON はその違反だけを、読める対の JSON は当たる違反をすべて報告する](./all-violations-of-readable-paired-json-reported.md) - check は、1 つの対が 2 つ以上の違反に当たるとき、JSON として読めなければその違反だけを、読めれば当たる違反をすべて報告する。 (stable)
 * [避ける綴りの検査は内蔵せず、JSON 出力から適用先が組み立てる](./avoid-spelling-check-left-to-adopters.md) - 用語の避ける綴りの検査を mitodoke に内蔵せず、mitodoke の JSON 出力を使って適用先の製品が検査を組み立てる。 (stable)
 * [check は、test_case と supersedes の契約で、どちらの側の item に書いた relation も同じに数える](./check-counts-links-written-from-either-side.md) - check は、test_case の covers と follows の契約と supersedes の先の契約で、反対の側の item に逆向きの名前で書いた relation も、張る側の item に書いた relation と同じに数える。 (stable)
@@ -266,6 +269,7 @@
 * [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](./scan-skips-fail-check-and-block-graph-commands.md) - sara-core の読み飛ばしを、検査ではなく読み込みの前提として扱い、check では専用のコードの failed の item で exit 1 にし、グラフを読むほかのサブコマンドは処理を始めず exit 2 で終える。 (stable)
 * [sources の要素は、resource があることと時刻の書式だけを確かめる](./sources-checked-for-resource-and-timestamp-format-only.md) - check は sources の要素の resource の欠け・null・文字列でない値と、last_modified と usage_window の時刻の書式の誤りを違反にし、空の文字列の resource とほかの任意のキーの値は違反にしない。 (stable)
 * [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](./stricter-than-okf-constraints-with-missing-status-as-scan-skip.md) - OKF v0.2 に重ねた 5 つの制約を引き継ぎ、status の欠けは読み飛ばしとして check が常に失敗にし、description の欠けは mitodoke new が起票で拒み、generated.at 以降の verified だけを人の確認に数える規則は違反の条件を持たない数え方にする。 (stable)
+* [1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧を読まない](./test-asset-inventory-not-read-on-partial-graph.md) - check は、読み飛ばしたファイルか検証の前段の違反があって 1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧のファイルを読まず、列挙のコマンドも実行しない。 (stable)
 * [test_case は covers と follows をそれぞれ 1 本以上持つ](./test-case-requires-covers-and-follows.md) - test_case が covers と follows をそれぞれ 1 本以上持つことを構造の契約にし、欠けたら失敗にする。 (stable)
 * [トラッカーに依らない欠陥運用の規範を製品に含め、欠陥の Issue は検査しない](./tracker-independent-defect-norm-shipped.md) - トラッカーに依らない欠陥運用の規範を製品に含め、GitHub 用の部分は例として置き、mitodoke は欠陥の Issue を検査しない。 (stable)
 * [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](./undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md) - sara の組み込みのキー、OKF の 4 つのキー、その item の型で宣言されたフィールドと relation、その型を張り先に宣言した relation の逆向きの名前のどれでもない frontmatter のキーを、構造の契約の違反にする。 (stable)
@@ -275,6 +279,7 @@
 
 ## コマンド
 
+* [テスト資産の一覧の誤りは、すべての出どころを読んで出どころと行番号を名指し、すべて報告する](./all-test-asset-inventory-errors-reported-with-source-and-line.md) - テスト資産の一覧を作れないときは、すべての出どころを読み終えてから、見つけた誤りを出どころと行の順にすべて並べ、診断の文が設定の位置とコマンドかファイルと行番号を名指す。 (stable)
 * [generated.by の空の値は長さ 0 の文字列だけとし、空白だけの値は受け付ける](./empty-generated-by-is-zero-length-only.md) - generated.by の拒む値のうち空の値は長さ 0 の文字列だけを指し、空白だけの値は空の値に数えずに受け付ける。 (stable)
 * [外す理由が空の除外の設定は、不正な設定として拒む](./exclusion-without-reason-rejected-as-invalid-config.md) - テスト資産を一覧の対象から外す設定のうち、外す理由が空のものは、不正な設定として exit 2 で拒む。 (stable)
 * [generated.by は自由な文字列とし、空の値と二重引用符・バックスラッシュ・LF・CR を含む値だけを拒む](./generated-by-free-form-except-empty-quote-backslash-line-break.md) - generated.by の値は書式を限らない自由な文字列とし、空の値と二重引用符・バックスラッシュ・改行（LF と CR）を含む値だけを拒み、タブなどのほかの制御文字は受け付けて二重引用符の中でエスケープして書き、値を判定には使わない。 (stable)
@@ -312,9 +317,12 @@
 * [new が書く item の本文は `# <name>` の 1 行だけにする](./new-writes-only-name-heading-as-body.md) - mitodoke new は起票した item の本文を name の見出しの 1 行だけにし、sara の雛形の見出しと仮の文を書かない。 (stable)
 * [new が書く frontmatter は、frontmatter の形、OKF のキーの形と値、OKF に重ねる制約の検査に違反しない](./new-written-frontmatter-passes-form-contracts.md) - new が書く item の frontmatter は、check の構造の契約のうち relation の有無に依らない 3 つ（frontmatter の形、OKF のキーの形と値、OKF に重ねる制約）に違反しない。 (stable)
 * [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](./subcommands-split-ten-ways-with-init-creating-config.md) - mitodoke の CLI のサブコマンドを、初期の設定ファイルを生成する init と、開発に使う script の名前から接頭辞を外した 9 つの、合わせて 10 個にし、すべてに --json を持たせ、index と model の --check は差分があれば exit code 1 で終える。 (stable)
+* [列挙のコマンドは段の列の列で書き、人の識別子のコマンドと同じ規則で実行する](./test-asset-commands-as-lists-of-stages-without-shell.md) - 設定のキー test_asset_commands の値は段の列の列にし、コマンド 1 つを人の識別子のコマンドと同じ段の列で書いて、同じ規則でシェルを通さずに実行し、設定に書いた順に 1 回の実行で 1 回ずつ呼び、出力を LF で行に分ける。 (stable)
+* [列挙のコマンドの作業ディレクトリと一覧のファイルのパスの基点を、設定ファイルのあるディレクトリにする](./test-asset-sources-based-on-config-directory.md) - テスト資産を列挙するコマンドは設定ファイルのあるディレクトリを作業ディレクトリにして実行し、test_asset_files のパスは同じディレクトリからの相対パスで書き、資産識別子はパスとして解釈しない。 (stable)
 * [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](./test-assets-listed-by-configured-sources.md) - mitodoke はテスト資産の列挙を内蔵せず、設定に書いた列挙のコマンドの出力とコミットした一覧のファイルを併用して読む。 (stable)
 * [text 出力の見出しと診断の文を英語に固定する](./text-output-and-diagnostics-in-english.md) - 既定の text 出力の見出しと診断の文を英語に固定し、item の name と description は書かれた言語のまま出し、言語を切り替える仕組みは持たない。 (stable)
-* [テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える](./unbuildable-test-asset-inventory-exits-as-input-error.md) - 一覧を出すコマンドの失敗、一覧のファイルが無いこと、形の崩れた行、同じ資産識別子の行の間の種別の食い違いで一覧を作れないときは、check と matrix のどちらも exit 2 で終える。 (stable)
+* [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](./unbuildable-test-asset-inventory-exits-as-input-error-when-read.md) - テスト資産の一覧を読む実行で、列挙のコマンドの失敗、読めない一覧のファイル、UTF-8 でない中身、形の崩れた行、同じ資産識別子の行の間の種別の食い違いのために一覧を作れないときは、check と matrix のどちらも exit 2 で終える。 (stable)
+* [テスト資産の出どころの設定が無いときは、0 件の一覧として 2 つの契約を働かせる](./unconfigured-test-asset-sources-read-as-empty-inventory.md) - テスト資産を列挙するコマンドも一覧のファイルも設定に無いときは特別に扱わず、0 件の一覧として、test_case とテスト資産の 1:1 とテスト資産の重複の契約をほかと同じに働かせる。 (stable)
 * [verify は、端末で人が確認を入力したときだけ確認の記録を書く](./verify-records-human-only-from-terminal.md) - mitodoke verify は、端末で人が確認を入力したときだけ human:<id> と現在時刻を書き、端末の無い実行では拒む。 (stable)
 * [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](./verify-walk-layers-by-longest-path.md) - item を指定しない verify は、枝の根からたどる最も長い経路の長さで item の層を決めて層の順に示し、どの item もその上流の item より先に示さない。 (stable)
 * [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](./verify-walks-branch-interactively.md) - item を指定しない mitodoke verify は、対話で枝を選ばせて上流から順に item を表示し、人の確認を記録する。表示のビューアとコメントのエディタは mitodoke.yaml で設定でき、コメントの行き先と自動のコミットは決めない。 (stable)
@@ -344,6 +352,7 @@
 * [gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す](./gap-text-shows-info-sections-after-items.md) - gap の既定の text 出力は、item の節の見出しを kind のままにし、そのあとに情報の一覧と到達率の節を result.info のキーと同じ見出しで置き、空の一覧の節は出さず、該当が無ければ先頭に No findings. を出す。 (stable)
 * [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](./implicit-input-info-keys-in-camel-case.md) - トップレベルの `info` に置く、設定ファイルのパスと暗黙の入力の記録のキーをキャメルケースにし、この綴りの規則を `result.info` のキーには当てない。 (stable)
 * [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](./json-opt-in-second-contract-keeping-text-default.md) - --json は利用者が選んだときだけ出す第 2 の契約にし、--json を付けない実行の既定の text 出力は変えない。 (stable)
+* [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](./one-to-one-violations-placed-on-asset-document-or-config-file.md) - test_case とテスト資産の 1:1 とテスト資産の重複の違反は、直す場所に当たるテスト資産・test_case の文書・設定ファイルのどれかの item にし、テスト資産を表す item の key と label は資産識別子にする。 (stable)
 * [outturn の Rust の crate を outturn の側に作って使う](./outturn-rust-crate-provided-by-outturn.md) - エンベロープの型と item の id の導出を持つ Rust の crate を outturn の側に作り、mitodoke はそれに git のコミットで依存して、mitodoke のコードと text 出力だけを自分で持つ。 (stable)
 * [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](./paired-json-violations-placed-on-same-slug-test-condition.md) - テスト設計の対の JSON の違反は、同じ slug の test_condition があれば technique の有無に依らずその文書の item にし、無ければ JSON のファイルを表す item にする。 (stable)
 * [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](./quality-characteristic-items-keyed-by-enum-value.md) - 有効な risk を持たない品質特性を表す item は、key と label の両方を、モデルの enum にある品質特性の値にする。 (stable)
@@ -381,6 +390,7 @@
 ## 有効でない item（`deprecated`）
 
 * [写した契約テストの期待 141 行のうち 110 行を、受け入れテストに引き継ぐ](./acceptance-scope-inherited-from-copied-contract-tests.md) - 写した契約テストの期待 141 行のうち、書いたファイルの中身・index.md の中身・verify の対話を含む 110 行を受け入れテストに引き継いで、空のグラフで exit code 0 になることを新しく確かめ、term-avoid.sh は受け入れテストにせずリポジトリの検査として残す。 (deprecated)
+* [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](./active-items-and-edges-counted-in-gap-and-fresh.md) - status が deprecated でない item を有効な item と 1 か所で定義し、gap と fresh はすべての節で有効な item と両端が有効な辺だけを数え、check の構造の契約は deprecated の item にも働かせる。 (deprecated)
 * [ADR の issues を sources に移す](./adr-issues-to-sources.md) - ADR の外部参照の Issue を OKF の sources リストへ移し、origin は拡張キーとして残す (deprecated)
 * [ADR の justifies 対象を specification を持つ全型に広げる](./adr-justifies-quality-and-test-plan.md) - `adr` の `justifies` は、`requirement` / `design` / `infrastructure` だけを対象にしていた。quality とtest_plan を設けた（[テスト計画と品質方針を別々の型で受ける](test-plan-and-quality-as-separate-types.md)）ことで、規範の文を持つ型が増えた。 (deprecated)
 * [ADR は単独で覆せる 1 つの決定だけを書く](./adr-one-decision-granularity.md) - layat の ADR は、1 本に複数の決定を束ねて書いてきた。後から 1 つの決定だけを変えると、元の ADR に改訂注記を足して「この節だけが変わった」と示すしかない。改訂を 4 回以上受けた ADR は 13 本あり、どの決定がいまも有効かは注記を順に読んで組み立て直さないと分からなくなっていた。 (deprecated)
@@ -488,6 +498,7 @@
 * [型に固有の契約は組み込みの型だけに働かせる](./type-specific-contracts-builtin-only.md) - frontmatter の形・ID の置き場所・index.md の生成と差分はすべての型に、型に固有の契約は組み込みの型だけに働かせる。 (deprecated)
 * [用語を ubiquitous_term の item で管理する](./ubiquitous-term-type.md) - 用語の正名・避ける綴り・定義は、`CONTEXT.md`（日本語の長い定義）と `docs/glossary.md` / `docs/glossary.ja.md`（英日の短い定義）の 3 ファイルが重ねて持っていた。3 ファイルの同期は手作業で、語の数も定義の中身もすでに食い違っている。用語を 2 語足すだけで 5 ファイルを直す必要があった（#644）。 (deprecated)
 * [用語は ubiquitous_term の item で管理し、一覧は生成した index.md が持つ](./ubiquitous-terms-listed-by-generated-index.md) - 用語は 1 語 1 ファイルの ubiquitous_term の item で管理し、語の一覧は `docs/ubiquitous-language/index.md` に生成して、`docs/glossary.md` と glossary-index の契約テストは廃止する (deprecated)
+* [テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える](./unbuildable-test-asset-inventory-exits-as-input-error.md) - 一覧を出すコマンドの失敗、一覧のファイルが無いこと、形の崩れた行、同じ資産識別子の行の間の種別の食い違いで一覧を作れないときは、check と matrix のどちらも exit 2 で終える。 (deprecated)
 * [宣言の無い frontmatter のキーを違反にし、宣言はその item の型のものに限る](./undeclared-frontmatter-keys-per-type.md) - sara の組み込みのキー、OKF の 4 つのキー、その item の型で宣言されたフィールドと relation のどれでもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、ほかの型だけで宣言されたフィールドも違反にする。 (deprecated)
 * [宣言の無い frontmatter のキーを構造の契約の違反にする](./undeclared-frontmatter-keys-rejected.md) - sara の組み込みのキーでも、model で宣言されたフィールドや relation でもない frontmatter のキーを構造の契約の違反として mitodoke check で失敗にし、OKF のキーは違反にしない。 (deprecated)
 * [人の確認を記録する対話は、再確認待ちの item も確認の対象にする](./verify-offers-items-awaiting-reconfirmation.md) - 人の確認を記録する対話は、人の確認が無い item に加えて、上流の generated.at が自身の基準時刻より新しい再確認待ちの item も、確認済みとせずに候補と対象に出す。 (deprecated)

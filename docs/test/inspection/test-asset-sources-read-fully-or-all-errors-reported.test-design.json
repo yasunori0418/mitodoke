@@ -1,0 +1,49 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "コマンドの終わり方",
+      "classes": [
+        { "name": "成功して UTF-8 の出力を出す", "valid": true },
+        { "name": "最後でない段が SIGPIPE で終わり、最後の段が成功する", "valid": true },
+        { "name": "起動できない", "valid": false },
+        { "name": "0 でない exit code で終わる", "valid": false },
+        { "name": "最後の段がシグナルで終わるか、最後でない段が SIGPIPE のほかのシグナルで終わる", "valid": false },
+        { "name": "成功したが、出力が UTF-8 でない", "valid": false }
+      ]
+    },
+    {
+      "name": "一覧のファイル",
+      "classes": [
+        { "name": "読める", "valid": true },
+        { "name": "無い", "valid": false },
+        { "name": "権限が無い", "valid": false },
+        { "name": "ディレクトリ", "valid": false },
+        { "name": "中身が UTF-8 でない", "valid": false }
+      ]
+    },
+    {
+      "name": "誤りの数",
+      "classes": [
+        { "name": "誤りが 1 つ", "valid": false },
+        { "name": "1 行に 2 つ以上の誤り", "valid": false },
+        { "name": "2 つ以上の出どころにまたがる誤り", "valid": false }
+      ]
+    },
+    {
+      "name": "設定ファイルの場所",
+      "classes": [
+        { "name": "作業ディレクトリ", "valid": true },
+        { "name": "--config で指した、作業ディレクトリと別のディレクトリ", "valid": true }
+      ]
+    },
+    {
+      "name": "グラフ",
+      "classes": [
+        { "name": "契約をすべて働かせる（一覧を読む）", "valid": true },
+        { "name": "読み飛ばしたファイルがある（一覧を読まない）", "valid": true },
+        { "name": "検証の前段の違反がある（一覧を読まない）", "valid": true }
+      ]
+    }
+  ]
+}

@@ -14,11 +14,11 @@ justifies:
 supersedes:
   - "ADR-4f6b70dc-c524-4b80-a40f-bb45e6d21797"
 references:
-  - "ADR-394484db-988a-4fe0-b390-805e79bccec1"
+  - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:26:08+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-28T20:24:22+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:11+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](active-items-and-edges-counted-in-gap-and-fresh.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #303
+- 関連: [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md), [OKF v0.2 と互換の frontmatter キーを item に足す](okf-compatible-frontmatter.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。status を OKF の 3 値にし、いまも有効かだけを表す ADR を書き直した
 
 ## 背景
@@ -45,7 +45,7 @@ ADR には、採用した決定の記録のほかに、提案を棄却した決�
 
 - `draft` は検討中の item、`stable` は定まった item、`deprecated` はもう有効でない item を表す
 - `draft` と `stable` の item は、どちらも [有効な item](../ubiquitous-language/active-item.md) である。検査と報告での
-  数え方は [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](active-items-and-edges-counted-in-gap-and-fresh.md) が決める
+  数え方は [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md) が決める
 - 提案を棄却した決定の記録も `deprecated` にする。棄却したことは本文の決定節に書く
 
 ## 根拠

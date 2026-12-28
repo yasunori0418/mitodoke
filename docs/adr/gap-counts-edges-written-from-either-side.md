@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
 references:
-  - "ADR-394484db-988a-4fe0-b390-805e79bccec1"
+  - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:34+09:00"
+  at: "2026-12-28T20:24:22+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:39:50+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-23
-- 関連: [有効な item だけを gap と fresh で数え、辺は両端が有効なものだけを数える](active-items-and-edges-counted-in-gap-and-fresh.md), GitHub Issue #217
+- 関連: [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md), GitHub Issue #217
 - 起点: issue #217 の計画の grilling（2026-12-23）で確定
 
 ## 背景

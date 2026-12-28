@@ -4,7 +4,7 @@ type: adr
 name: "テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える"
 description: "一覧を出すコマンドの失敗、一覧のファイルが無いこと、形の崩れた行、同じ資産識別子の行の間の種別の食い違いで一覧を作れないときは、check と matrix のどちらも exit 2 で終える。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -20,7 +20,14 @@ verified:
 ---
 # テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える
 
-- ステータス: stable
+> **廃止（2026-12-28）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 一覧を作れないときは、`check` と `matrix` のどちらも exit code 2 で終える → 一覧を読む実行に限る決定に変えて [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
+> - 一覧を作れない 5 つの場合 → 読めない一覧のファイルと UTF-8 でない中身を加えて [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
+> - 長さ 0 の行だけを読み飛ばし、コメント行の書式を設けない → [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
+> - 種別の食い違いは、出どころに依らず一覧を作れない場合に当たり、重複の判定より先に働く → [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), [exit code の 0・1・2 の意味と 1 を返す場合を、すべてのサブコマンドに共通の 1 つの規則にする](exit-codes-shared-by-all-subcommands.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
