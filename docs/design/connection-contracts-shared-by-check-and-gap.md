@@ -17,7 +17,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:35:47+09:00"
+  at: "2026-12-28T22:23:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:45:23+09:00"
@@ -120,6 +120,7 @@ verified:
 `violations` と `summary` は、辺を ID の組の列にしてから非公開の関数に渡すだけにする。単体のテストは
 `src/contract/connection.rs` に置き、手で組み立てた `LoadedDoc` と辺の列を非公開の関数に渡して、モデルを install せずに確かめる。
 `into_item` と `file_of` は `gap` の受け入れテストで確かめる。`into_item` の `File` の分は `check` の受け入れテストで確かめる。
+`Subject::TestAsset` の `into_item` も、`check` の受け入れテストで確かめる。
 
 ## 出典
 
