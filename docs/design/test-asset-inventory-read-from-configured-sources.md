@@ -15,6 +15,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:39:30+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:40:47+09:00"
 ---
 # テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す
 
