@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:28+09:00"
 ---
 # 検査の強さは、契約名を単位に設定する
 
