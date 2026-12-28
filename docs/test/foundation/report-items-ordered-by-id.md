@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T00:52:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:41+09:00"
 ---
 
 # gap と fresh の文書を表す結果の item は、節ごとに文書の ID の順に並ぶ
