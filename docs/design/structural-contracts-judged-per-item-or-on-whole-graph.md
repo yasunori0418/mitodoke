@@ -248,6 +248,7 @@ null の扱い（宣言の無いキーの null を除く）と、OKF のキー�
 根拠の決定は次の ADR が持つ。
 
 - [構造の契約の契約名は、列挙の 1 項目に 1 つ、違反の状態を表す名前にする](../adr/structural-contracts-named-by-violation-state.md)
+- [テスト資産の 2 つの契約名は、test_asset_not_one_to_one と duplicate_test_asset にする](../adr/test-asset-contracts-named-not-one-to-one-and-duplicate.md)
 - [契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける](../adr/contract-functions-return-findings-without-strength.md)
 - [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](../adr/builtin-only-contracts-closed-by-rule.md)
 - [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](../adr/frontmatter-form-covers-provenance-shape-and-declared-value-types.md)
