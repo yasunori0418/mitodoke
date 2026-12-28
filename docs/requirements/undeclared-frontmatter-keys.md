@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:09+09:00"
+  at: "2026-12-28T12:27:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:43:02+09:00"
@@ -29,6 +29,7 @@ item の frontmatter で受け付けるキーは、次のものだけとする�
 
 それ以外のキーは、ほかの型だけで宣言されたフィールドと relation を含め、構造の契約の違反になる。`requirement` に書いた
 `supersedes` のように、sara-core が受け付けて辺を作る relation でも、その型が宣言していなければ違反にする。
+値が null のキー（値を書かないキーを含む）も、宣言が無ければ違反にする。
 違反は `mitodoke check` で失敗になり、強さはほかの検査と同じく設定で変えられる。
 
 ## 出典
@@ -36,3 +37,4 @@ item の frontmatter で受け付けるキーは、次のものだけとする�
 根拠の決定は次の ADR が持つ。
 
 - [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](../adr/undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)
+- [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](../adr/null-values-absent-only-for-declared-frontmatter-keys.md)

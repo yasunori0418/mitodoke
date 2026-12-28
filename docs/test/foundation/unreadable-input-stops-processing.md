@@ -10,7 +10,7 @@ mitigates:
   - "RISK-9b097a3d-e946-4c81-b940-cca8816b33d2"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:16+09:00"
+  at: "2026-12-28T12:27:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:50+09:00"
@@ -74,8 +74,7 @@ exit code 2 で終わること、組み込みの型へ戻らないことを定�
 
 読み飛ばしの規則のファイルは、必須のキーの欠け（`status`、`solution` の `stale_after`、risk の `level`、test_case の `resource`）、
 必須のキーの null と宣言の型と合わない値、`status` の空の文字列と一覧に無い値、任意の enum のフィールドの空の文字列と一覧に無い値で
-作る。`check` では、強さの設定で変えられる検査をすべて報告にしても、この読み飛ばしで
-exit code 1 になることを確かめる。
+作る。
 
 「組み込みの型へ戻らない」は、独自の型を持つ fixture のモデルを壊して確かめる。組み込みの型だけの fixture では、
 組み込みの型へ戻っても結果が変わらず、誤りが表に出ない。

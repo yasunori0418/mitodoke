@@ -20,7 +20,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2026-12-28T12:27:34+09:00"
 ---
 # 構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける
 
@@ -72,7 +72,8 @@ generated:
 
 ### frontmatter の 4 つの契約
 
-null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md) の表のとおりにする。
+null の扱い（宣言の無いキーの null を除く）と、OKF のキーの誤りをどの契約に数えるかは [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md) の表のとおりにする。
+宣言の無いキーの null は、[宣言の無い frontmatter のキーは構造の契約の違反とする](../requirements/undeclared-frontmatter-keys.md) のとおり違反にする。
 
 | 契約名 | 違反 | 指摘の文 |
 |---|---|---|
@@ -82,7 +83,7 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
 | | 値が 1 つのフィールドの値が、文字列でない | `has a <キー> that is not a string` |
 | | リストのフィールドの値が、文字列だけの列でない | `has a <キー> that is not a list of strings` |
 | | relation の値が、文字列でも、文字列だけの列でもない | `has a <キー> that is not an item ID or a list of item IDs` |
-| `undeclared_frontmatter_key` | 受け付けるキーのどれでもない | `has the undeclared key <キー>` |
+| `undeclared_frontmatter_key` | 受け付けるキーのどれでもない。値が null のキー（値を書かないキーを含む）も違反にする | `has the undeclared key <キー>` |
 | `invalid_okf_key` | `generated` か `verified` の要素の `at` が、受け付けない書式か、存在しない日時 | `has a generated.at that is <時刻の誤りの文>`、`has a verified[<n>].at that is <時刻の誤りの文>` |
 | | 同じ `at` が、現在時刻より後 | `has a generated.at later than the current time`、`has a verified[<n>].at later than the current time` |
 | | `verified` の要素の `by` が空の文字列 | `has an empty verified[<n>].by` |
@@ -221,7 +222,7 @@ null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF
 - [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](../adr/builtin-only-contracts-closed-by-rule.md)
 - [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](../adr/frontmatter-form-covers-provenance-shape-and-declared-value-types.md)
 - [1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる](../adr/violations-counted-per-contract-except-okf-key-shapes.md)
-- [frontmatter の値が null のキーは、キーが無いのと同じに扱う](../adr/null-frontmatter-values-treated-as-absent-keys.md)
+- [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](../adr/null-values-absent-only-for-declared-frontmatter-keys.md)
 - [sources の要素は、resource があることと時刻の書式だけを確かめる](../adr/sources-checked-for-resource-and-timestamp-format-only.md)
 - [verified の要素の空の by を、OKF のキーの値の違反にする](../adr/empty-verified-actor-violates-okf-key-value.md)
 - [宣言の無い frontmatter のキーを違反にし、その型を張り先に宣言した relation の逆向きの名前は受け付ける](../adr/undeclared-frontmatter-keys-per-type-allowing-inverse-relations.md)

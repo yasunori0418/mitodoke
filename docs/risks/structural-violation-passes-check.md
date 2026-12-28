@@ -21,7 +21,7 @@ threatens:
   - "REQ-98f5e2b0-42ca-42b6-a52c-d29c60d0a436"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:14+09:00"
+  at: "2026-12-28T12:27:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:59+09:00"
@@ -70,7 +70,8 @@ verified:
 - test_case の `covers` と `follows`: [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](../requirements/test-case-link-contract.md)
   に反し、sara の検査が通す、どちらか 1 本だけの test_case を通す
 - 宣言の無い frontmatter のキー: [宣言の無い frontmatter のキーは構造の契約の違反とする](../requirements/undeclared-frontmatter-keys.md)
-  に反し、ほかの型だけで宣言されたフィールドと relation を含む、宣言の無いキーを通す
+  に反し、ほかの型だけで宣言されたフィールドと relation を含む、宣言の無いキーを通す。値が null のもの（値を書かないキーを含む）を
+  キーが無いのと同じに扱って通す向きを含む
 - OKF のキーの形と値: [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md)
   に反し、`sources` の `resource` の欠けと空の `verified` の `by` を含む、OKF のキーの形と値の違反と、未来の時刻を通す
 - OKF に重ねる制約のうち構造の契約として検査するもの:

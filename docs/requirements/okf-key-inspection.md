@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:09+09:00"
+  at: "2026-12-28T12:27:32+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:42:30+09:00"
@@ -36,7 +36,8 @@ OKF のキー（`generated`・`verified`・`sources`・`stale_after`）は、型
 キーは、`last_modified` と `usage_window` の時刻の書式だけを見る。`generated` と、`verified` と `sources` の要素の中にある、
 OKF の定義に無いキーは違反にしない。
 
-値が null のキーは、キーが無いのと同じに扱う。任意のキーなら違反にせず、必須のキーならキーの欠けに数える。
+値が null のキーは、宣言のあるキー（OKF のキーを含む）に限り、キーが無いのと同じに扱う。任意のキーなら
+違反にせず、必須のキーならキーの欠けに数える。
 `solution` の `stale_after` のキーの欠け・null・文字列でない値は、読み飛ばしになるので、次の表に入らない。
 
 ### 誤りを数える項目
@@ -70,7 +71,7 @@ OKF のキーの誤りは、構造の契約の「frontmatter の形」「OKF の
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [受け付ける時刻の書式を、秒までの拡張形式に Z か ±hh:mm が付く形に限る](../adr/timestamp-accepted-form-limited-to-extended-format-with-seconds.md)
 - [1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる](../adr/violations-counted-per-contract-except-okf-key-shapes.md)
-- [frontmatter の値が null のキーは、キーが無いのと同じに扱う](../adr/null-frontmatter-values-treated-as-absent-keys.md)
+- [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](../adr/null-values-absent-only-for-declared-frontmatter-keys.md)
 - [sources の要素は、resource があることと時刻の書式だけを確かめる](../adr/sources-checked-for-resource-and-timestamp-format-only.md)
 - [verified の要素の空の by を、OKF のキーの値の違反にする](../adr/empty-verified-actor-violates-okf-key-value.md)
 - [generated・verified・sources の中の、OKF の定義に無いキーを違反にしない](../adr/undefined-keys-inside-okf-keys-not-inspected.md)
