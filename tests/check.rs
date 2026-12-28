@@ -1094,6 +1094,171 @@ fn inventory_is_not_read_when_its_contracts_do_not_run() {
     }
 }
 
+/// 設定で外すテスト資産を書く。
+fn exclude_assets(dir: &Path, resources: &[&str]) {
+    let entry = |r: &&str| format!("  - {{resource: {r}, reason: 理由}}\n");
+    let entries: String = resources.iter().map(entry).collect();
+    let keys = format!("test_asset_exclusions:\n{entries}test_asset_files:");
+    replace(dir, "mitodoke.yaml", "test_asset_files:", &keys);
+}
+
+/// 条件を覆いテスト計画に従う test_case を加え、相対パスを返す。
+fn add_linked_case(dir: &Path, n: u32) -> String {
+    let links = relation("covers", "TC", 7) + &relation("follows", "TP", 9);
+    add(dir, "CASE", n, &links)
+}
+
+#[test]
+fn asset_from_several_sources_fails_even_when_excluded() {
+    let print = "[{command: cat, args: [test-assets.tsv]}]";
+    let command = |n| format!("test_asset_commands[{n}] (`cat`)");
+    let file = |n, name| format!("test_asset_files[{n}] ({{dir}}/{name})");
+    let copied = "copied.tsv";
+    for (keys, first, second) in [
+        (
+            format!("test_asset_commands: [{print}, {print}]"),
+            command(0),
+            command(1),
+        ),
+        (
+            format!("test_asset_files: [{ASSETS}, {copied}]"),
+            file(0, ASSETS),
+            file(1, copied),
+        ),
+        (
+            format!("test_asset_files: [{ASSETS}, {ASSETS}]"),
+            file(0, ASSETS),
+            file(1, ASSETS),
+        ),
+        (
+            format!("test_asset_commands: [{print}]\ntest_asset_files: [{copied}]"),
+            command(0),
+            file(0, copied),
+        ),
+    ] {
+        let dir = fixture("check");
+        add_asset(dir.path(), "src/a.rs");
+        fs::copy(dir.path().join(ASSETS), dir.path().join(copied)).unwrap();
+        exclude_assets(dir.path(), &["src/a.rs"]);
+        set_sources(dir.path(), &keys);
+
+        let v = check(dir.path(), 1);
+
+        let expected = ["src/a.rs", "tests/x.rs"].map(|r| (ASSET[1], r, "failed"));
+        assert_eq!(found(&v), expected, "{keys}");
+        let message = format!("is listed by {first}, {second}");
+        let message = message.replace("{dir}/", &absolute(dir.path(), ""));
+        for item in items(&v) {
+            assert_eq!(item["error"]["message"], message, "{keys}");
+        }
+    }
+}
+
+#[test]
+fn one_to_one_violations_of_every_target_are_ordered_by_key() {
+    let dir = fixture("check");
+    let path = dir.path();
+    let [missing, first, second] = [20, 21, 22].map(|n| add_linked_case(path, n));
+    // パスとしては同じでも、文字列が違えば別の資産になる。
+    replace(path, &missing, "tests/20.rs", "./tests/20.rs");
+    replace(path, &second, "tests/22.rs", "tests/21.rs");
+    exclude_assets(path, &["src/none.rs", "tests/x.rs"]);
+    index(path);
+
+    let v = check(path, 1);
+
+    let shared = |n| {
+        let other = id("CASE", n);
+        format!("has the resource `tests/21.rs`, which {other} also has")
+    };
+    let unlisted = "which is not in the test asset inventory";
+    let unlinked = "has no active test_case".to_string();
+    let case = |n| (id("CASE", n), name("CASE", n));
+    let same = |text: &str| (text.to_string(), text.to_string());
+    // 契約は資産、文書、設定ファイルの順に違反を返す。key の順はその逆になる。
+    let expected = [
+        (
+            case(20),
+            Some(&missing),
+            format!("has the resource `./tests/20.rs`, {unlisted}"),
+        ),
+        (case(21), Some(&first), shared(22)),
+        (case(22), Some(&second), shared(21)),
+        (
+            same("mitodoke.yaml"),
+            None,
+            format!("excludes `src/none.rs`, {unlisted}"),
+        ),
+        (same("tests/20.rs"), None, unlinked.clone()),
+        (same("tests/22.rs"), None, unlinked),
+    ];
+    let labels = expected.each_ref().map(|((_, label), ..)| label.as_str());
+    assert_eq!(found(&v), labels.map(|label| (ASSET[0], label, "failed")));
+    let expected_keys = expected.each_ref().map(|((key, _), ..)| key.as_str());
+    // text 出力は、1 つの item の指摘ごとに 1 行を出す。
+    let mut found_keys = keys(path, ASSET[0]);
+    found_keys.dedup();
+    assert_eq!(found_keys, expected_keys);
+    for (item, (_, file, message)) in items(&v).iter().zip(&expected) {
+        assert_eq!(item["error"]["message"], *message, "{item}");
+        let file = file.map(|file| json!(file));
+        assert_eq!(item["info"].get("file"), file.as_ref(), "{item}");
+    }
+    // 設定ファイルの 2 つの違反は 1 つの item にまとまる。
+    let linked = format!(
+        "excludes `tests/x.rs`, which {} has as its resource",
+        id("CASE", 8)
+    );
+    let additional = &items(&v)[3]["error"]["detail"]["additional"];
+    assert_eq!(*additional, json!([linked]));
+}
+
+#[test]
+fn empty_side_of_one_to_one_is_still_compared() {
+    let empty_list = fixture("check");
+    fs::write(empty_list.path().join(ASSETS), "").unwrap();
+    let no_source = fixture("check");
+    set_sources(no_source.path(), "");
+    for dir in [empty_list, no_source] {
+        let v = check(dir.path(), 1);
+        assert_eq!(found(&v), [(ASSET[0], "ケース", "failed")]);
+    }
+
+    let no_case = fixture("check");
+    fs::remove_file(no_case.path().join("docs/test/general/case.md")).unwrap();
+    index(no_case.path());
+    let expected = [
+        (ASSET[0], "tests/x.rs", "failed"),
+        ("uncovered_test_condition", "条件", "success"),
+    ];
+    assert_eq!(found(&check(no_case.path(), 1)), expected);
+}
+
+#[test]
+fn excluded_assets_and_deprecated_test_cases_are_not_counted() {
+    let unlinked = fixture("check");
+    let path = unlinked.path();
+    add_asset(path, "src/a.rs");
+    assert_failed(path, &[(ASSET[0], "src/a.rs")]);
+    exclude_assets(path, &["src/a.rs"]);
+    assert_eq!(found(&check(path, 0)), []);
+
+    let deprecated = fixture("check");
+    let path = deprecated.path();
+    let original = fs::read_to_string(path.join(ASSETS)).unwrap();
+    let case = add_linked_case(path, 20);
+    replace(path, &case, "status: stable", "status: deprecated");
+    index(path);
+    assert_failed(path, &[(ASSET[0], "tests/20.rs")]);
+    // 一覧に無い資産を deprecated の test_case だけが指しても、違反にならない。
+    let listed = fs::read_to_string(path.join(ASSETS)).unwrap();
+    fs::write(path.join(ASSETS), original).unwrap();
+    assert_eq!(found(&check(path, 0)), []);
+    fs::write(path.join(ASSETS), listed).unwrap();
+    exclude_assets(path, &["tests/20.rs"]);
+    assert_eq!(found(&check(path, 0)), []);
+}
+
 /// 条件の item に technique を足す。
 fn add_technique(dir: &Path, technique: &str) {
     add_lines(dir, TC, &format!("technique: {technique}\n"));
