@@ -28,8 +28,8 @@ OKF v0.2 の定義に従っているかの検査に重ねて、次の 5 つの�
 - `status` はすべての型で必須にする。`status` のキーが無い item と、値が空の文字列か一覧に無い値の item は、構造の契約では検査せず、読み飛ばしとして `check` が強さの設定に依らず失敗にする
 - 人の確認として数えるのは、`at` が `generated.at` 以降の `verified` の要素だけにする。これは数え方の規則で、`at` が `generated.at` より前の `verified` の要素があっても違反にしない
 
-値が null のキーは、キーが無いのと同じに扱う。`generated`・`generated.at` と、`verified` の要素の `by`・`at` の null は、
-キーの欠けと同じ違反になる。`verified` の null は違反にしない。
+値が null のキーは、宣言のあるキー（OKF のキーを含む）に限り、キーが無いのと同じに扱う。`generated`・`generated.at` と、
+`verified` の要素の `by`・`at` の null は、キーの欠けと同じ違反になる。`verified` の null は違反にしない。
 
 1 つの mapping の `verified` を 1 要素のリストとして読む OKF v0.2 の読み手の義務には沿わない。
 
@@ -40,4 +40,4 @@ OKF v0.2 の定義に従っているかの検査に重ねて、次の 5 つの�
 - [OKF より厳しい 5 つの制約を引き継ぎ、status の欠けは構造の契約でなく読み飛ばしとして扱う](../adr/stricter-than-okf-constraints-with-missing-status-as-scan-skip.md)
 - [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](../adr/missing-generated-by-counted-as-okf-constraint.md)
 - [1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる](../adr/violations-counted-per-contract-except-okf-key-shapes.md)
-- [frontmatter の値が null のキーは、キーが無いのと同じに扱う](../adr/null-frontmatter-values-treated-as-absent-keys.md)
+- [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](../adr/null-values-absent-only-for-declared-frontmatter-keys.md)
