@@ -118,6 +118,22 @@ stale_after_days:
 # their default. Files that cannot be read always fail.
 # inspection_strengths:
 #   unmitigated_risk: failure
+
+# Commands that list the test assets. Each line of their output is an asset identifier, a kind and a
+# test name, separated by tabs. They run without a shell, in the directory of this file. Each command
+# is a list of stages, piped like those of human_id_command.
+# test_asset_commands:
+#   - - command: list-tests
+#       args: [--format, tsv]
+
+# Files that list more test assets, in the same form. The paths are relative to this file.
+# test_asset_files:
+#   - docs/manual-tests.tsv
+
+# Listed test assets that need no test case. Each entry gives one asset identifier and the reason.
+# test_asset_exclusions:
+#   - resource: tests/common/mod.rs
+#     reason: Helpers shared by the tests. It holds no test of its own.
 "#;
 
 /// 初期の設定ファイルを書けない。パスは絶対パスである。
@@ -352,6 +368,16 @@ mod tests {
         assert_eq!(
             config.inspection_strengths["unmitigated_risk"],
             Strength::Failure
+        );
+        assert_eq!(config.test_asset_commands[0][0].command, "list-tests");
+        assert_eq!(config.test_asset_commands[0][0].args, ["--format", "tsv"]);
+        assert_eq!(
+            config.test_asset_files,
+            [Path::new("docs/manual-tests.tsv")]
+        );
+        assert_eq!(
+            config.test_asset_exclusions[0].resource,
+            "tests/common/mod.rs"
         );
     }
 }

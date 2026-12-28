@@ -506,6 +506,9 @@ mod tests {
             human_id_command: Vec::new(),
             quality_characteristic_exclusions: Vec::new(),
             inspection_strengths: BTreeMap::new(),
+            test_asset_commands: Vec::new(),
+            test_asset_files: Vec::new(),
+            test_asset_exclusions: Vec::new(),
         }
     }
 
