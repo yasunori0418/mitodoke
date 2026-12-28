@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:50:27+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:41:22+09:00"
 ---
 
 # check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ
