@@ -18,7 +18,7 @@ references:
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:20:55+09:00"
+  at: "2026-12-28T20:24:22+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:11+09:00"

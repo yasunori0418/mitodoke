@@ -20,7 +20,7 @@ references:
   - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:20:55+09:00"
+  at: "2026-12-28T20:24:22+09:00"
 ---
 # 1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする
 

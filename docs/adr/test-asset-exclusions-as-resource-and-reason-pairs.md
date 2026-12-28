@@ -18,7 +18,7 @@ references:
   - "ADR-3ae0dc20-a73d-4dcc-a8fd-b1c6430f26bb"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:20:55+09:00"
+  at: "2026-12-28T20:24:22+09:00"
 ---
 # テスト資産の除外は、resource と reason を持つ組の列で書く
 
