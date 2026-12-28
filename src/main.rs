@@ -18,6 +18,11 @@ mod generate;
 mod human_id;
 mod index;
 mod init;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "no callers until check starts using it")
+)]
+mod inventory;
 mod load;
 mod model;
 mod new;
