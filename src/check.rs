@@ -74,8 +74,8 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
             let designs = test_design::read(file, config, docs)?;
             violations.extend(contract::test_design::violations(docs, &designs));
             let assets = inventory::read(file, config)?;
-            let found = contract::test_asset::violations(file, config, docs, &assets);
-            violations.extend(found);
+            let asset_violations = contract::test_asset::violations(file, config, docs, &assets);
+            violations.extend(asset_violations);
         }
     }
     found.extend(violations.into_iter().filter_map(|mut violation| {
