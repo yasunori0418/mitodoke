@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:12+09:00"
 ---
 # ID が重複した文書の違反は、どの契約でもファイルを表す item にする
 
