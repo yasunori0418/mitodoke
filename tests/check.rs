@@ -848,6 +848,39 @@ fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
     assert_eq!(found(&check(dir.path(), 0)), []);
 }
 
+#[test]
+fn test_asset_violations_fail_on_the_asset_in_identifier_order() {
+    let dir = fixture("check");
+    for resource in ["src/b.rs", "src/a.rs"] {
+        add_asset(dir.path(), resource);
+    }
+    let same = "tests/x.rs\tacceptance\ty\nsrc/b.rs\tunit\ty\n";
+    add_second_list(dir.path(), same);
+
+    let v = check(dir.path(), 1);
+
+    let [one_to_one, duplicate] = ASSET;
+    let first = absolute(dir.path(), ASSETS);
+    let second = absolute(dir.path(), "more-assets.tsv");
+    let unlinked = "has no active test_case";
+    let listed =
+        format!("is listed by test_asset_files[0] ({first}), test_asset_files[1] ({second})");
+    let expected = [
+        (one_to_one, "src/a.rs", unlinked),
+        (one_to_one, "src/b.rs", unlinked),
+        (duplicate, "src/b.rs", &listed),
+        (duplicate, "tests/x.rs", &listed),
+    ];
+    let failed = expected.map(|(kind, label, _)| (kind, label, "failed"));
+    assert_eq!(found(&v), failed);
+    assert_eq!(keys(dir.path(), one_to_one), ["src/a.rs", "src/b.rs"]);
+    assert_eq!(keys(dir.path(), duplicate), ["src/b.rs", "tests/x.rs"]);
+    for (item, (_, _, message)) in items(&v).iter().zip(expected) {
+        assert_eq!(item["error"]["message"], message, "{item}");
+        assert!(item.get("info").is_none(), "{item}");
+    }
+}
+
 /// 条件の item に technique を足す。
 fn add_technique(dir: &Path, technique: &str) {
     add_lines(dir, TC, &format!("technique: {technique}\n"));
