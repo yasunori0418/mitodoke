@@ -1175,7 +1175,7 @@ fn one_to_one_violations_of_every_target_are_ordered_by_key() {
     let unlinked = "has no active test_case".to_string();
     let case = |n| (id("CASE", n), name("CASE", n));
     let same = |text: &str| (text.to_string(), text.to_string());
-    // 契約は資産、文書、設定ファイルの順に違反を返す。key の順はその逆になる。
+    // 契約は資産、文書、設定ファイルの順に違反を返す。key の順では文書、設定ファイル、資産になる。
     let expected = [
         (
             case(20),
