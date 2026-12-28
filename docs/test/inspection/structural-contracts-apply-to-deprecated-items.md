@@ -14,6 +14,8 @@ verified:
     at: "2026-12-05T21:29:20+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:49+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:54+09:00"
 ---
 
 # check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる
