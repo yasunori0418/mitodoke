@@ -9,6 +9,9 @@ status: stable
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-29T00:46:19+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:48:29+09:00"
 ---
 # asset identifier
 
