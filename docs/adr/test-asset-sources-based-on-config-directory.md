@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:39:11+09:00"
 ---
 # 列挙のコマンドの作業ディレクトリと一覧のファイルのパスの基点を、設定ファイルのあるディレクトリにする
 

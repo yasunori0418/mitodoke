@@ -44,6 +44,7 @@
 
 ## 検査の結果
 
+* [asset identifier（資産識別子）](./asset-identifier.md) - 1 つのテスト資産を一意に指す文字列。
 * [inspection strength（検査の強さ）](./inspection-strength.md) - 検査の指摘をどう扱うかを決める設定の値。
 * [missing connection（つながりの欠け）](./missing-connection.md) - 検査の 3 つの分類の 1 つで、検証へ向かう連鎖が期待する relation を欠いた item を見つけるもの。
 * [reach rate（到達率）](./reach-rate.md) - ある型の item のうち、下流の連鎖が末端までつながっているものの割合。

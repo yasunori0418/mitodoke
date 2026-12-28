@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:39:22+09:00"
 ---
 # テスト資産の出どころの設定が無いときは、0 件の一覧として 2 つの契約を働かせる
 

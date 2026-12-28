@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:25+09:00"
 ---
 # テスト資産の一覧の誤りは、すべての出どころを読んで出どころと行番号を名指し、すべて報告する
 

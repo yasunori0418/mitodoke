@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:39:50+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:29+09:00"
 ---
 # gap は上流と下流のどちらの item に書いた辺も同じに数える
 

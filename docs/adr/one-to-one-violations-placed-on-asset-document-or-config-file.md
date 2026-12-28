@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:39+09:00"
 ---
 # 1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする
 
