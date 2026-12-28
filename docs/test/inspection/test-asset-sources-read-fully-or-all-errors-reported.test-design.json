@@ -5,9 +5,10 @@
       "name": "コマンドの終わり方",
       "classes": [
         { "name": "成功して UTF-8 の出力を出す", "valid": true },
+        { "name": "最後でない段が SIGPIPE で終わり、最後の段が成功する", "valid": true },
         { "name": "起動できない", "valid": false },
         { "name": "0 でない exit code で終わる", "valid": false },
-        { "name": "シグナルで終わる", "valid": false },
+        { "name": "最後の段がシグナルで終わるか、最後でない段が SIGPIPE のほかのシグナルで終わる", "valid": false },
         { "name": "成功したが、出力が UTF-8 でない", "valid": false }
       ]
     },

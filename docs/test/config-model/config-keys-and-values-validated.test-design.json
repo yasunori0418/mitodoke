@@ -348,6 +348,10 @@
           "valid": true
         },
         {
+          "name": "args を省くか null にした段",
+          "valid": true
+        },
+        {
           "name": "同じコマンドを 2 回書く",
           "valid": true
         },
