@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:15+09:00"
 ---
 # 作らないと決めた機能は、その use_case を deprecated にし、理由を散文で補う
 
