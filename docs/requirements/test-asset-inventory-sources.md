@@ -65,7 +65,7 @@ verified:
 - [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](../adr/test-items-in-three-tiers-by-asset-theme-threat.md)
 - [テスト資産の重複は資産識別子を鍵に出どころの間だけで判定し、1 つの出どころの中の同じ資産識別子は受け付ける](../adr/inventory-duplicates-judged-across-sources-by-asset-id.md)
 - [テスト資産の重複の判定は、設定で外す前の一覧に当てる](../adr/inventory-duplicates-judged-before-exclusion.md)
-- [テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える](../adr/unbuildable-test-asset-inventory-exits-as-input-error.md)
+- [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](../adr/unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
 - [matrix はテスト資産の重複を、入力の誤りとして exit 2 で終える](../adr/matrix-duplicate-test-assets-exit-as-input-error.md)
 - [外す理由が空の除外の設定は、不正な設定として拒む](../adr/exclusion-without-reason-rejected-as-invalid-config.md)
 - [一覧に無い資産の除外と、test_case を持つ資産の除外は、構造の契約の 1:1 の項目の違反として数える](../adr/exclusion-mismatches-counted-under-one-to-one.md)
