@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T12:27:41+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:11+09:00"
 ---
 # 1 つの誤りが 2 つの契約に当たるときは契約ごとに数え、OKF のキーの誤りだけは 1 つの契約に割り当てる
 
