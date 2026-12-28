@@ -508,6 +508,7 @@ mod tests {
             inspection_strengths: BTreeMap::new(),
             test_asset_commands: Vec::new(),
             test_asset_files: Vec::new(),
+            test_asset_exclusions: Vec::new(),
         }
     }
 

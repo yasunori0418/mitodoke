@@ -148,6 +148,15 @@ pub struct QualityCharacteristicExclusion {
     pub reason: String,
 }
 
+/// テスト資産の一覧から外す資産 1 つと、その理由。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TestAssetExclusion {
+    /// 外す資産の資産識別子。書かれたままの文字列で、パスとして解釈しない。
+    pub resource: String,
+    pub reason: String,
+}
+
 /// 検証した設定。省けるキーを省いた設定は、空の値を持つ。
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -174,6 +183,8 @@ pub struct Config {
     pub test_asset_commands: Vec<Vec<CommandStage>>,
     /// テスト資産の一覧のファイル。設定ファイルのあるディレクトリからの相対パスで、`.` を畳んである。
     pub test_asset_files: Vec<PathBuf>,
+    /// テスト資産の一覧から外す資産の宣言。空なら外す資産は無い。
+    pub test_asset_exclusions: Vec<TestAssetExclusion>,
 }
 
 impl Config {
@@ -253,6 +264,7 @@ struct RawConfig {
     inspection_strengths: Option<BTreeMap<String, RawStrength>>,
     test_asset_commands: Option<Vec<Vec<RawCommandStage>>>,
     test_asset_files: Option<Vec<PathBuf>>,
+    test_asset_exclusions: Option<Vec<TestAssetExclusion>>,
 }
 
 /// 設定に書く強さの綴り。
@@ -312,6 +324,7 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_inspection_strengths)
         .and_then(check_test_asset_commands)
         .and_then(fold_test_asset_files)
+        .and_then(check_test_asset_exclusions)
 }
 
 /// 文字列の欄と、キーに書く型の名前と契約名を調べ、YAML が数値・真偽値・null として読む値を拒む。
@@ -367,6 +380,10 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         }
     }
     check_text_list(root.get("test_asset_files"), "test_asset_files")?;
+    for (i, exclusion) in seq_at(&root, "test_asset_exclusions").iter().enumerate() {
+        let at = format!("test_asset_exclusions[{i}]");
+        check_texts(exclusion, &["resource", "reason"], &at)?;
+    }
     root.get("custom").map_or(Ok(()), check_custom_texts)
 }
 
@@ -512,6 +529,7 @@ fn config_of(raw: RawConfig) -> Config {
             .map(|stages| stages.into_iter().map(stage_of).collect())
             .collect(),
         test_asset_files: raw.test_asset_files.unwrap_or_default(),
+        test_asset_exclusions: raw.test_asset_exclusions.unwrap_or_default(),
     }
 }
 
@@ -1170,6 +1188,28 @@ fn fold_test_asset_files(mut config: Config) -> Result<Config, Problem> {
     Ok(config)
 }
 
+/// 一覧から外す資産の宣言が、空でない資産識別子を 1 回ずつ、空でない理由とともに名指すことを確かめる。
+fn check_test_asset_exclusions(config: Config) -> Result<Config, Problem> {
+    let mut seen = BTreeSet::new();
+    for (i, exclusion) in config.test_asset_exclusions.iter().enumerate() {
+        let resource = exclusion.resource.as_str();
+        if resource.is_empty() {
+            return invalid(format!("test_asset_exclusions[{i}] has an empty resource"));
+        }
+        if exclusion.reason.is_empty() {
+            return invalid(format!(
+                "test_asset_exclusions[{i}] has an empty reason for `{resource}`"
+            ));
+        }
+        if !seen.insert(resource) {
+            return invalid(format!(
+                "test_asset_exclusions has `{resource}` more than once"
+            ));
+        }
+    }
+    Ok(config)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1396,6 +1436,7 @@ test_categories: [general]
         assert!(config.inspection_strengths.is_empty());
         assert!(config.test_asset_commands.is_empty());
         assert!(config.test_asset_files.is_empty());
+        assert!(config.test_asset_exclusions.is_empty());
     }
 
     #[test]
@@ -1408,6 +1449,7 @@ test_categories: [general]
             + "quality_characteristic_exclusions:\n  - {quality_characteristic: safety, reason: No hazard}\n  - {reason: One platform, quality_characteristic: compatibility}\n"
             + "test_asset_commands:\n  - - {command: git, args: [ls-files]}\n    - {command: sort, args: ~}\n  - [{command: list-manuals}]\n"
             + "test_asset_files: [./docs/./assets.tsv/, manuals.tsv]\n"
+            + "test_asset_exclusions:\n  - {resource: ./src/x.rs, reason: Generated}\n  - {reason: ' ', resource: src/x.rs}\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1478,6 +1520,15 @@ test_categories: [general]
             config.test_asset_files,
             ["docs/assets.tsv", "manuals.tsv"].map(PathBuf::from)
         );
+        assert_eq!(
+            config.test_asset_exclusions,
+            [("./src/x.rs", "Generated"), ("src/x.rs", " ")].map(|(resource, reason)| {
+                TestAssetExclusion {
+                    resource: resource.to_string(),
+                    reason: reason.to_string(),
+                }
+            })
+        );
         assert_eq!(config.custom.additions[0].type_id, "risk");
         assert_eq!(config.custom.item_types.len(), 1);
         let matrix = config.risk_matrix.unwrap();
@@ -1504,8 +1555,8 @@ test_categories: [general]
             "quality_characteristic_exclusions: []\n",
             "inspection_strengths:\n",
             "inspection_strengths: {}\n",
-            "test_asset_commands:\ntest_asset_files:\n",
-            "test_asset_commands: []\ntest_asset_files: []\n",
+            "test_asset_commands:\ntest_asset_files:\ntest_asset_exclusions:\n",
+            "test_asset_commands: []\ntest_asset_files: []\ntest_asset_exclusions: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1810,6 +1861,10 @@ test_categories: [general]
                 with("test_asset_files: [../x]\n"),
                 "test_asset_files[0] `../x` is not",
             ),
+            (
+                with("test_asset_exclusions: [{resource: '', reason: r}]\n"),
+                "test_asset_exclusions[0] has an empty resource",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -1945,6 +2000,19 @@ test_categories: [general]
                 "unknown field `type`",
             ),
             (with("test_asset_files: assets.tsv\n"), "invalid type"),
+            (with("test_asset_exclusions: {a: r}\n"), "invalid type"),
+            (
+                with("test_asset_exclusions: [{resource: a}]\n"),
+                "test_asset_exclusions[0]: missing field `reason`",
+            ),
+            (
+                with("test_asset_exclusions: [{reason: r}]\n"),
+                "test_asset_exclusions[0]: missing field `resource`",
+            ),
+            (
+                with("test_asset_exclusions: [{resource: a, reason: r, by: x}]\n"),
+                "unknown field `by`",
+            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -1967,7 +2035,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 16] = [
+    const TEXT_FIELDS: [TextField; 18] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -2079,6 +2147,24 @@ test_categories: [general]
             "test_asset_files[1]",
             |v| with(&format!("test_asset_files: [a, {v}]\n")),
             |c| c.test_asset_files[1].to_str().unwrap(),
+        ),
+        (
+            "test_asset_exclusions[0].resource",
+            |v| {
+                with(&format!(
+                    "test_asset_exclusions: [{{resource: {v}, reason: a}}]\n"
+                ))
+            },
+            |c| &c.test_asset_exclusions[0].resource,
+        ),
+        (
+            "test_asset_exclusions[1].reason",
+            |v| {
+                with(&format!(
+                    "test_asset_exclusions: [{{resource: a, reason: a}}, {{resource: b, reason: {v}}}]\n"
+                ))
+            },
+            |c| &c.test_asset_exclusions[1].reason,
         ),
     ];
 
@@ -2512,6 +2598,39 @@ test_categories: [general]
                     "test_asset_files[1] `{path}` is not a relative path inside the config directory"
                 )))
             );
+        }
+    }
+
+    #[test]
+    fn test_asset_exclusions_name_each_resource_once_with_a_reason() {
+        let check = |declared: &[(&str, &str)]| {
+            let exclusions: String = declared
+                .iter()
+                .map(|(resource, reason)| {
+                    format!("  - {{resource: '{resource}', reason: '{reason}'}}\n")
+                })
+                .collect();
+            check_test_asset_exclusions(draft(&with(&format!(
+                "test_asset_exclusions:\n{exclusions}"
+            ))))
+        };
+
+        assert!(check(&[("a", " "), ("./a", "r")]).is_ok());
+        for (declared, message) in [
+            (
+                &[("a", "r"), ("", "")][..],
+                "test_asset_exclusions[1] has an empty resource",
+            ),
+            (
+                &[("a", "r"), ("a", "")],
+                "test_asset_exclusions[1] has an empty reason for `a`",
+            ),
+            (
+                &[("a", "r"), ("b", "r"), ("a", "s")],
+                "test_asset_exclusions has `a` more than once",
+            ),
+        ] {
+            assert_eq!(check(declared), Err(Problem::Invalid(message.to_string())));
         }
     }
 
