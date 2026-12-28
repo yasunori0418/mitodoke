@@ -148,7 +148,7 @@ item は、sara-core の読み込みが item として返したファイルと�
   たとえば、`deprecated` の risk からの `threatens` は、requirement を覆ったことにしない
 - `check` の構造の契約は、「test_case とテスト資産の 1:1」の項目を除いて、`status` が `deprecated` の item にも働かせる
 - 「test_case とテスト資産の 1:1」の項目は、有効な test_case だけを数える。`deprecated` の test_case の `resource` は調べず、
-  有効な test_case を持たない資産は、test_case の無い資産の違反にする
+  設定で外していない資産が有効な test_case を持たなければ、test_case の無い資産の違反にする
 
 どの検査も、設定で強さを変えられる。強さの設定が働くのは `check` で、単体の `gap` と `fresh` は該当を
 すべて失敗にする。CI のどの job を必須にするかは、適用先の製品が決める。

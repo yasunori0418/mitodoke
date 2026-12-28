@@ -41,8 +41,8 @@ generated:
 
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える
 - `check` の構造の契約のうち「test_case とテスト資産の 1:1」は、有効な test_case だけを数える。`deprecated` の test_case の
-  `resource` は調べない。有効な test_case を持たない資産は、test_case の無い資産の違反にする。設定で外した資産に test_case が
-  あるかの突き合わせも、有効な test_case だけを数える
+  `resource` は調べない。設定で外していない資産が有効な test_case を持たなければ、test_case の無い資産の違反にする。設定で
+  外した資産に test_case があるかの突き合わせも、有効な test_case だけを数える
 - `check` の構造の契約のほかの項目は、`deprecated` の item にも働かせる
 - `index` は、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](deprecated-items-listed-unsectioned-at-index-end.md)
   のとおりにする

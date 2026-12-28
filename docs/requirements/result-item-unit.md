@@ -56,7 +56,7 @@ verified:
 - テスト設計の対の JSON の違反は、同じ slug の test_condition があれば `technique` の有無に依らずその文書、無ければ JSON の
   ファイル
 - test_case の無いテスト資産と、テスト資産の重複は、その資産
-- 資産の無い `resource` は、その test_case の文書
+- 資産の無い `resource` は、その test_case の文書。指摘の文が資産識別子を名指す
 - 同じ資産を指す 2 本以上の test_case は、それぞれの test_case の文書。指摘の文が、資産識別子とほかの test_case を名指す
 - 一覧に無い資産の除外と、test_case を持つ資産の除外は、設定ファイル。指摘の文が資産識別子を名指す
 - ID が重複した文書の違反は、どの契約でも、そのファイル
