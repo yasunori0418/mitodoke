@@ -25,6 +25,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:19:44+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:14+09:00"
 ---
 # verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える
 
