@@ -72,7 +72,7 @@ generated:
 
 ### frontmatter の 4 つの契約
 
-宣言の無いキーの null を除く null の扱いと、OKF のキーの誤りをどの契約に数えるかは [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md) のとおりにする。
+null の扱い（宣言の無いキーの null を除く）と、OKF のキーの誤りをどの契約に数えるかは [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md) の表のとおりにする。
 宣言の無いキーの null は、[宣言の無い frontmatter のキーは構造の契約の違反とする](../requirements/undeclared-frontmatter-keys.md) のとおり違反にする。
 
 | 契約名 | 違反 | 指摘の文 |
