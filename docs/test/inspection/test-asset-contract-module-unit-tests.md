@@ -14,6 +14,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T21:18:14+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:40:11+09:00"
 ---
 
 # テスト資産の契約のモジュールの単体のテスト
