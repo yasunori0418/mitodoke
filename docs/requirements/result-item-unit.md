@@ -37,6 +37,7 @@ verified:
   相対パスを添える
 - 有効な risk を持たない品質特性を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、
   品質特性の値（モデルの enum の値）にする
+- テスト資産を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、資産識別子にする
 - `gap` と `fresh` の文書を表す item は、節ごとに、文書の ID の順に並べる
 - `check` の item は、契約の順に並べる。順は、読み飛ばし、構造の契約の「`sara check`」の項目の契約、構造の契約のほかの
   項目（要件の列挙の順）、つながりの欠け（`gap` の節の順）とする。同じ契約の中は `key` の順に並べ、有効な risk を
@@ -54,6 +55,10 @@ verified:
 - `supersedes` の先が `deprecated` でない違反は、`supersedes` を張る側の ADR
 - テスト設計の対の JSON の違反は、同じ slug の test_condition があれば `technique` の有無に依らずその文書、無ければ JSON の
   ファイル
+- test_case の無いテスト資産と、テスト資産の重複は、その資産
+- 資産の無い `resource` は、その test_case の文書
+- 同じ資産を指す 2 本以上の test_case は、それぞれの test_case の文書。指摘の文が、資産識別子とほかの test_case を名指す
+- 一覧に無い資産の除外と、test_case を持つ資産の除外は、設定ファイル。指摘の文が資産識別子を名指す
 - ID が重複した文書の違反は、どの契約でも、そのファイル
 
 ファイルを表す item は、文書の ID を持たない item の規則に従う。
@@ -96,3 +101,4 @@ verified:
 - [check は、gap の情報の一覧と到達率を結果に出さない](../adr/check-leaves-out-gap-info-sections-and-reach.md)
 - [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
 - [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](../adr/quality-characteristic-items-keyed-by-enum-value.md)
+- [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
