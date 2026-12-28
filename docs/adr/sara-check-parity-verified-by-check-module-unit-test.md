@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T22:27:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:54+09:00"
 ---
 # 既定の強さでの sara check と check の合否の一致は、check のモジュールの単体のテストで確かめる
 
