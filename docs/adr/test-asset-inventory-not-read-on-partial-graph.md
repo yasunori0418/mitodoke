@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:39:07+09:00"
 ---
 # 1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧を読まない
 
