@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:00+09:00"
 ---
 # check は、gap の情報の一覧と到達率を結果に出さない
 
