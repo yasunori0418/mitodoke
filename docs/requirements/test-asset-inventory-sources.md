@@ -76,7 +76,7 @@ verified:
 - 一覧に無い資産を外している
 - `resource` で自身を指す test_case を持つ資産を外している
 
-どの判定も、有効な test_case だけを数える。`deprecated` の test_case の `resource` は調べない。外した資産を指すのが `deprecated` の
+資産が一覧に有るか無いかは、設定で外す前の一覧で判定する。どの判定も、有効な test_case だけを数える。`deprecated` の test_case の `resource` は調べない。外した資産を指すのが `deprecated` の
 test_case だけなら、違反にしない。1 つの資産が 2 つ以上の違反に当たるときは、当たる違反をすべて報告する。
 
 除外の 2 つの違反は、構造の契約の列挙に項目を加えない。
