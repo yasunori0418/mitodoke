@@ -1770,11 +1770,15 @@ fn only_files_returned_by_the_loader_are_items() {
     assert_failed(path, &[("undeclared_frontmatter_key", &label)]);
 }
 
+/// 列挙のコマンドを呼ぶ回数は、item の数に依らず 1 回になる。
 /// 所要時間は合否に使わず、伸び方を人が見て判断する。成功したテストの出力を隠されないよう、標準エラーに直接書く。
 #[test]
-fn elapsed_time_is_recorded_for_two_graph_sizes() {
+fn listing_command_runs_once_and_elapsed_time_is_recorded_for_two_graph_sizes() {
     for count in [10, 1000] {
         let dir = fixture("check");
+        let script = "echo run >> calls; cat test-assets.tsv";
+        let command = format!("[{{command: sh, args: [-c, '{script}']}}]");
+        set_sources(dir.path(), &format!("test_asset_commands: [{command}]"));
         // 辺の突き合わせも伸びるよう、requirement と、それを覆い軽減される risk を半分ずつ加える。
         for n in 100..100 + count / 2 {
             add(dir.path(), "REQ", n, &relation("derives_from", "UC", 2));
@@ -1789,6 +1793,8 @@ fn elapsed_time_is_recorded_for_two_graph_sizes() {
         let elapsed = started.elapsed().as_millis();
 
         assert_eq!(found(&v), []);
+        let calls = fs::read_to_string(dir.path().join("calls")).unwrap();
+        assert_eq!(calls.lines().count(), 1, "{count} added items");
         writeln!(io::stderr(), "check with {count} added items: {elapsed} ms").unwrap();
     }
 }
