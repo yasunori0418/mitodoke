@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:44:00+09:00"
 ---
 # 読めない対の JSON はその違反だけを、読める対の JSON は当たる違反をすべて報告する
 
