@@ -469,6 +469,7 @@ mod tests {
                     Subject::Document(doc) => doc.doc.id.as_str(),
                     Subject::Value(value) => value,
                     Subject::File(ref path) => panic!("unexpected file subject: {path:?}"),
+                    Subject::TestAsset(ref asset) => panic!("unexpected asset subject: {asset}"),
                 };
                 (v.contract, subject, v.message.as_str())
             })

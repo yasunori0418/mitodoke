@@ -8,13 +8,14 @@ use crate::config::ConfigFile;
 use crate::contract::{self, Subject, Violation, connection, frontmatter, item, link};
 use crate::generate::{self, GenerateError};
 use crate::index::{self, IndexError};
+use crate::inventory::{self, InventoryError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
 use crate::outturn::{CheckInfo, OUTDATED_FILE, ResultItem, Strength, Target};
 use crate::sara::{self, Finding, SaraKind, Skipped};
 use crate::test_design::{self, TestDesignReadError};
 use crate::time::Timestamp;
 
-/// 設定かモデルを読めないか、比べるファイルを読めない。
+/// 設定かモデルを読めないか、比べるファイルを読めないか、テスト資産の一覧を作れない。
 #[derive(Debug, thiserror::Error)]
 pub enum CheckError {
     #[error(transparent)]
@@ -25,6 +26,8 @@ pub enum CheckError {
     Index(#[from] IndexError),
     #[error(transparent)]
     TestDesign(#[from] TestDesignReadError),
+    #[error(transparent)]
+    Inventory(#[from] InventoryError),
 }
 
 /// 違反の item と、働かせなかった契約の記録。
@@ -70,6 +73,9 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
             found.extend(index::differences(file, config, docs, strength)?);
             let designs = test_design::read(file, config, docs)?;
             violations.extend(contract::test_design::violations(docs, &designs));
+            let assets = inventory::read(file, config)?;
+            let asset_violations = contract::test_asset::violations(file, config, docs, &assets);
+            violations.extend(asset_violations);
         }
     }
     found.extend(violations.into_iter().filter_map(|mut violation| {
@@ -198,10 +204,13 @@ fn order_of(contract: &str) -> usize {
 
 /// 契約の中の並びの値。品質特性は渡された順を保つために、どれも同じ値にする。
 fn key_of(item: &ResultItem) -> String {
+    if item.kind == "quality_characteristic_without_risk" {
+        return String::new();
+    }
     match &item.target {
         Target::Document { id, .. } => id.clone(),
         Target::File { path } => path.to_string_lossy().into_owned(),
-        Target::Value { .. } => String::new(),
+        Target::Value { value } => value.clone(),
     }
 }
 

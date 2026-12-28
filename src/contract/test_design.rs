@@ -137,6 +137,7 @@ mod tests {
                 Subject::Document(doc) => doc.doc.id.clone(),
                 Subject::File(path) => path.display().to_string(),
                 Subject::Value(value) => panic!("{value}"),
+                Subject::TestAsset(resource) => panic!("{resource}"),
             };
             (subject, v.message)
         };

@@ -28,6 +28,7 @@ custom:
   relations:
     - {id: implements, display_name: Implements, inverse: is_implemented_by, direction: upstream, primary: true}
     - {id: is_implemented_by, display_name: Is implemented by, inverse: implements, direction: downstream, primary: false}
+test_asset_files: [test-assets.tsv]
 quality_characteristic_exclusions:
   - {quality_characteristic: functional_suitability, reason: 理由}
   - {quality_characteristic: performance_efficiency, reason: 理由}

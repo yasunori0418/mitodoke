@@ -14,8 +14,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 /// 強さを設定できる契約の名前。item の並びの順に置く。前段の 2 つ、sara check のほかの 6 つ、
-/// 構造の契約のほかの 11 個、つながりの欠けの 8 つの順になる。
-const CONTRACTS: [&str; 27] = [
+/// 構造の契約のほかの 13 個、つながりの欠けの 8 つの順になる。
+const CONTRACTS: [&str; 29] = [
     "duplicate_identifier",
     "invalid_metadata",
     "broken_reference",
@@ -26,6 +26,7 @@ const CONTRACTS: [&str; 27] = [
     "invalid_id",
     "malformed_frontmatter",
     "misplaced_id",
+    "test_asset_not_one_to_one",
     "mismatched_risk_level",
     "supersedes_non_deprecated_adr",
     "outdated_file",
@@ -34,6 +35,7 @@ const CONTRACTS: [&str; 27] = [
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "duplicate_test_asset",
     "inconsistent_test_design_json",
     "uncovered_test_condition",
     "unmitigated_risk",
@@ -46,7 +48,7 @@ const CONTRACTS: [&str; 27] = [
 ];
 /// 検証の前段の契約の数と、つながりの欠けの始まりの位置。
 const EARLY: usize = 2;
-const CONNECTION: usize = 19;
+const CONNECTION: usize = 21;
 /// item 1 つで判定できる契約。
 const SINGLE_ITEM: [&str; 7] = [
     "malformed_frontmatter",
@@ -57,6 +59,8 @@ const SINGLE_ITEM: [&str; 7] = [
     "okf_constraint_violation",
     "misplaced_item",
 ];
+/// テスト資産の 2 つの契約。
+const ASSET: [&str; 2] = ["test_asset_not_one_to_one", "duplicate_test_asset"];
 
 const SOL: &str = "docs/solution/sol.md";
 const UC: &str = "docs/use-cases/uc.md";
@@ -65,6 +69,8 @@ const RISK: &str = "docs/risks/risk.md";
 const TC: &str = "docs/test/general/tc.md";
 /// 条件の item の対の JSON。
 const TC_DESIGN: &str = "docs/test/general/tc.test-design.json";
+/// テスト資産の一覧のファイル。
+const ASSETS: &str = "test-assets.tsv";
 const ADR_INDEX: &str = "docs/adr/index.md";
 const STALE_AFTER: &str = "\"2099-01-01T00:00:00+09:00\"";
 const DECISION_TABLE: &str = r#"{"technique":"decision_table","conditions":["a"],"actions":["x"],"rules":[{"when":{"a":"Y"},"then":["x"]}]}"#;
@@ -84,7 +90,9 @@ fn relation(name: &str, prefix: &str, n: u32) -> String {
 }
 
 /// item を加え、相対パスを返す。ファイル名は番号の大きいものほど前に並ぶ名前にして、ID の順と食い違わせる。
+/// test_case には番号ごとに別のテスト資産を指させ、その資産を一覧に加える。
 fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
+    let resource = format!("resource: \"tests/{n}.rs\"\n");
     let (location, type_id, fields) = match prefix {
         "UC" => ("use-cases", "use_case", ""),
         "REQ" => ("requirements", "requirement", ""),
@@ -94,7 +102,7 @@ fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
             "section: general\nlikelihood: low\nimpact: low\nlevel: low\nquality_characteristic: reliability\n",
         ),
         "TC" => ("test/general", "test_condition", ""),
-        "CASE" => ("test/general", "test_case", "resource: \"tests/y.rs\"\n"),
+        "CASE" => ("test/general", "test_case", resource.as_str()),
         "TP" => ("test-plan", "test_plan", ""),
         "QA" => ("quality", "quality", ""),
         "ADR" => ("adr", "adr", ""),
@@ -108,7 +116,28 @@ fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
         name(prefix, n)
     );
     fs::write(dir.join(&path), content).unwrap();
+    if prefix == "CASE" {
+        add_asset(dir, &format!("tests/{n}.rs"));
+    }
     path
+}
+
+/// テスト資産を一覧のファイルに加える。
+fn add_asset(dir: &Path, resource: &str) {
+    let list = fs::read_to_string(dir.join(ASSETS)).unwrap();
+    fs::write(dir.join(ASSETS), format!("{list}{resource}\tunit\tx\n")).unwrap();
+}
+
+/// 中身が `content` の 2 つ目の一覧のファイルを加える。
+fn add_second_list(dir: &Path, content: &str) {
+    fs::write(dir.join("more-assets.tsv"), content).unwrap();
+    let files = "test_asset_files: [test-assets.tsv";
+    replace(
+        dir,
+        "mitodoke.yaml",
+        files,
+        &format!("{files}, more-assets.tsv"),
+    );
 }
 
 const GENERATED: &str = "generated:\n  by: \"human:a\"\n  at: \"2026-12-01T00:00:00+09:00\"\n";
@@ -245,6 +274,8 @@ fn graph_violating_every_later_contract() -> TempDir {
     }
     add_undeprecated_superseded_adr(path);
     add(path, "CASE", 82, &relation("covers", "TC", 7));
+    add_asset(path, "tests/unlinked.rs");
+    add_second_list(path, "tests/x.rs\tacceptance\tx\n");
     let unpaired = "docs/test/general/unpaired.test-design.json";
     fs::write(path.join(unpaired), DECISION_TABLE).unwrap();
     let exempt = exempt_requirement();
@@ -817,6 +848,39 @@ fn superseded_adr_status_and_test_case_links_fail_on_the_declaring_document() {
     assert_eq!(found(&check(dir.path(), 0)), []);
 }
 
+#[test]
+fn test_asset_violations_fail_on_the_asset_in_identifier_order() {
+    let dir = fixture("check");
+    for resource in ["src/b.rs", "src/a.rs"] {
+        add_asset(dir.path(), resource);
+    }
+    let same = "tests/x.rs\tacceptance\ty\nsrc/b.rs\tunit\ty\n";
+    add_second_list(dir.path(), same);
+
+    let v = check(dir.path(), 1);
+
+    let [one_to_one, duplicate] = ASSET;
+    let first = absolute(dir.path(), ASSETS);
+    let second = absolute(dir.path(), "more-assets.tsv");
+    let unlinked = "has no active test_case";
+    let listed =
+        format!("is listed by test_asset_files[0] ({first}), test_asset_files[1] ({second})");
+    let expected = [
+        (one_to_one, "src/a.rs", unlinked),
+        (one_to_one, "src/b.rs", unlinked),
+        (duplicate, "src/b.rs", &listed),
+        (duplicate, "tests/x.rs", &listed),
+    ];
+    let failed = expected.map(|(kind, label, _)| (kind, label, "failed"));
+    assert_eq!(found(&v), failed);
+    assert_eq!(keys(dir.path(), one_to_one), ["src/a.rs", "src/b.rs"]);
+    assert_eq!(keys(dir.path(), duplicate), ["src/b.rs", "tests/x.rs"]);
+    for (item, (_, _, message)) in items(&v).iter().zip(expected) {
+        assert_eq!(item["error"]["message"], message, "{item}");
+        assert!(item.get("info").is_none(), "{item}");
+    }
+}
+
 /// 条件の item に technique を足す。
 fn add_technique(dir: &Path, technique: &str) {
     add_lines(dir, TC, &format!("technique: {technique}\n"));
@@ -1085,10 +1149,13 @@ fn contracts_with_builtin_names_do_not_apply_to_custom_types() {
     assert_eq!(found(&check(path, 0)), []);
 }
 
-/// つながりの欠けを除く、構造の契約の item。
+/// つながりの欠けとテスト資産の 2 つを除く、構造の契約の item。1:1 は有効な test_case だけを数え、
+/// 重複は `status` を持たない資産の違反なので、`deprecated` の item の比較に使わない。
 fn structural(v: &Value) -> Vec<&Value> {
-    let connection = &CONTRACTS[CONNECTION..];
-    let is_structural = |i: &&Value| !connection.contains(&i["kind"].as_str().unwrap());
+    let is_structural = |i: &&Value| {
+        let kind = i["kind"].as_str().unwrap();
+        !CONTRACTS[CONNECTION..].contains(&kind) && !ASSET.contains(&kind)
+    };
     items(v).iter().filter(is_structural).collect()
 }
 
@@ -1111,7 +1178,8 @@ fn structural_contracts_apply_to_deprecated_items() {
     let mut kinds: Vec<_> = documents.clone().map(|i| &i["kind"]).collect();
     kinds.dedup();
     let expected = CONTRACTS[EARLY..CONNECTION].iter();
-    let expected: Vec<_> = expected.filter(|c| **c != "outdated_file").collect();
+    let expected = expected.filter(|c| **c != "outdated_file" && !ASSET.contains(c));
+    let expected: Vec<_> = expected.collect();
     assert_eq!(kinds, expected);
     let files: BTreeSet<_> = documents
         .map(|i| i["info"]["file"].as_str().unwrap())
@@ -1470,6 +1538,7 @@ fn check_reads_model_built_from_config_and_writes_nothing() {
 fn graph_without_items_exits_zero() {
     let dir = fixture("check");
     fs::remove_dir_all(dir.path().join("docs")).unwrap();
+    fs::write(dir.path().join(ASSETS), "").unwrap();
     index(dir.path());
 
     let v = check(dir.path(), 0);
