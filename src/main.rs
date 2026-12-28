@@ -1,6 +1,7 @@
 mod builtin;
 mod check;
 mod cli;
+mod command;
 mod config;
 mod contract;
 #[cfg_attr(

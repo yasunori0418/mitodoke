@@ -1,16 +1,11 @@
 //! 人の識別子を取るコマンドを実行し、その出力から `human:<id>` を作る。
 //! 出力の規則は、末尾の改行を 1 つ除いたあとの値に当てる。
 
-use std::fmt;
-use std::io::{self, Read};
-use std::os::unix::process::ExitStatusExt;
+use std::io;
 use std::path::Path;
-use std::process::{Child, ChildStdout, Command, ExitStatus, Stdio};
 
+use crate::command::{self, CommandError, Ended};
 use crate::config::CommandStage;
-
-/// 読み手の閉じたパイプへ書いた段が受けるシグナルの番号。
-const SIGPIPE: i32 = 13;
 
 /// 人の識別子の接頭辞。
 pub const PREFIX: &str = "human:";
@@ -34,22 +29,6 @@ pub enum HumanIdError {
     /// 出力が規則に合わない。
     #[error("the human ID command printed {0}")]
     Output(#[from] OutputError),
-}
-
-/// 段が成功しなかった終わり方。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Ended {
-    Code(i32),
-    Signal(i32),
-}
-
-impl fmt::Display for Ended {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Code(code) => write!(f, "exited with status {code}"),
-            Self::Signal(signal) => write!(f, "was terminated by signal {signal}"),
-        }
-    }
 }
 
 /// 出力を識別子として受け付けない理由。末尾の改行を 1 つ除いたあとの値で判定する。
@@ -93,80 +72,12 @@ pub fn id_of(output: &[u8]) -> Result<String, OutputError> {
     }
 }
 
-/// 段を前から順に起動してつなぎ、最後の段の標準出力を返す。最初の段の標準入力は閉じ、標準エラーは引き継ぐ。
-pub fn run(stages: &[CommandStage], working_dir: &Path) -> Result<Vec<u8>, HumanIdError> {
-    let mut children: Vec<(&CommandStage, Child)> = Vec::new();
-    let mut previous: Option<ChildStdout> = None;
-    for stage in stages {
-        let stdin = previous.take().map_or_else(Stdio::null, Stdio::from);
-        let spawned = Command::new(&stage.command)
-            .args(&stage.args)
-            .current_dir(working_dir)
-            .stdin(stdin)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn();
-        match spawned {
-            Ok(mut child) => {
-                previous = child.stdout.take();
-                children.push((stage, child));
-            }
-            Err(source) => {
-                reap(children);
-                return Err(run_error(stage, source));
-            }
-        }
-    }
-    let mut output = Vec::new();
-    let read = previous.map_or(Ok(0), |mut stdout| stdout.read_to_end(&mut output));
-    let last = children.last().map(|(stage, _)| *stage);
-    let statuses = reap(children);
-    if let (Err(source), Some(stage)) = (read, last) {
-        return Err(run_error(stage, source));
-    }
-    check_ended(statuses)?;
-    Ok(output)
-}
-
-/// 段の終わり方を並びの順に調べ、最初の失敗を返す。
-fn check_ended(statuses: Vec<(&CommandStage, io::Result<ExitStatus>)>) -> Result<(), HumanIdError> {
-    let count = statuses.len();
-    for (index, (stage, status)) in statuses.into_iter().enumerate() {
-        let status = status.map_err(|source| run_error(stage, source))?;
-        if let Some(ended) = failure(status, index + 1 == count) {
-            return Err(HumanIdError::Failed {
-                command: stage.command.clone(),
-                ended,
-            });
-        }
-    }
-    Ok(())
-}
-
-/// 起動した段の終わりを、起動した順に待つ。
-fn reap(children: Vec<(&CommandStage, Child)>) -> Vec<(&CommandStage, io::Result<ExitStatus>)> {
-    children
-        .into_iter()
-        .map(|(stage, mut child)| (stage, child.wait()))
-        .collect()
-}
-
-fn run_error(stage: &CommandStage, source: io::Error) -> HumanIdError {
-    HumanIdError::Run {
-        command: stage.command.clone(),
-        source,
-    }
-}
-
-/// 段の終わり方が失敗かを判定する。最後でない段は、あとの段が読み終えると SIGPIPE で終わりうるので数えない。
-fn failure(status: ExitStatus, last: bool) -> Option<Ended> {
-    match (status.code(), status.signal()) {
-        (Some(0), _) => None,
-        (None, Some(SIGPIPE)) if !last => None,
-        (Some(code), _) => Some(Ended::Code(code)),
-        (None, Some(signal)) => Some(Ended::Signal(signal)),
-        (None, None) => Some(Ended::Code(-1)),
-    }
+/// 段の列を実行し、誤りを識別子のコマンドを名指す誤りに写す。
+fn run(stages: &[CommandStage], working_dir: &Path) -> Result<Vec<u8>, HumanIdError> {
+    command::run(stages, working_dir).map_err(|error| match error {
+        CommandError::Run { command, source } => HumanIdError::Run { command, source },
+        CommandError::Failed { command, ended } => HumanIdError::Failed { command, ended },
+    })
 }
 
 #[cfg(test)]
