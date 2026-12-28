@@ -78,6 +78,7 @@ pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "invalid_id",
     "malformed_frontmatter",
     "misplaced_id",
+    "test_asset_not_one_to_one",
     "mismatched_risk_level",
     "supersedes_non_deprecated_adr",
     "outdated_file",
@@ -86,6 +87,7 @@ pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "duplicate_test_asset",
     "inconsistent_test_design_json",
 ];
 pub const CONNECTION_CONTRACTS: &[&str] = &[

@@ -371,7 +371,13 @@ fn gap_read_config<T>(result: &Result<T, GapError>) -> bool {
 fn check_read_config<T>(result: &Result<T, CheckError>) -> bool {
     match result {
         Err(CheckError::Generate(error)) => generate_read_config(error),
-        Ok(_) | Err(CheckError::Load(_) | CheckError::Index(_) | CheckError::TestDesign(_)) => true,
+        Ok(_)
+        | Err(
+            CheckError::Load(_)
+            | CheckError::Index(_)
+            | CheckError::TestDesign(_)
+            | CheckError::Inventory(_),
+        ) => true,
     }
 }
 
@@ -630,6 +636,7 @@ impl From<CheckError> for Vec<RunError> {
                 message: error.to_string(),
                 detail: Vec::new(),
             }],
+            CheckError::Inventory(error) => error.into(),
         }
     }
 }
@@ -1031,7 +1038,7 @@ mod tests {
         ];
         let messages: Vec<_> = problems.iter().map(ToString::to_string).collect();
 
-        let errors = Vec::<RunError>::from(InventoryError { problems });
+        let errors = Vec::<RunError>::from(CheckError::from(InventoryError { problems }));
 
         let codes: Vec<_> = errors.iter().map(|e| e.code).collect();
         assert_eq!(

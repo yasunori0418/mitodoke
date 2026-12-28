@@ -5,10 +5,6 @@ pub mod connection;
 pub mod frontmatter;
 pub mod item;
 pub mod link;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "no callers until check starts using it")
-)]
 pub mod test_asset;
 pub mod test_design;
 
