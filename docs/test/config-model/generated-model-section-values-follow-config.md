@@ -19,6 +19,8 @@ verified:
     at: "2026-12-18T21:37:27+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T12:24:19+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:50:22+09:00"
 ---
 # 生成した model.yaml は、型ごとの section に設定の値だけを許す
 
