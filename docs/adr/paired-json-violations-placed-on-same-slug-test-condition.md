@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:51+09:00"
 ---
 # 対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする
 
