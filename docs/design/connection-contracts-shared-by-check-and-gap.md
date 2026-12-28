@@ -103,9 +103,9 @@ verified:
 
 | ファイル | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|---|
-| `src/contract/mod.rs` | `Subject<'a>` | なし | 契約に反したもの。`Document(&'a LoadedDoc)`、`Value(&'static str)`、文書の ID で表せないファイルの `File(PathBuf)`（絶対パス） |
+| `src/contract/mod.rs` | `Subject<'a>` | なし | 契約に反したもの。`Document(&'a LoadedDoc)`、`Value(&'static str)`、文書の ID で表せないファイルの `File(PathBuf)`（絶対パス）、テスト資産の `TestAsset(String)`（資産識別子） |
 | `src/contract/mod.rs` | `Violation<'a>` | なし | 指摘 1 つ。`contract: &'static str`、`subject: Subject<'a>`、`message: String` を持つ |
-| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>`（`File` のパスは、設定ファイルのあるディレクトリからの相対パスにする。その外のファイルは絶対パスのまま） |
+| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>`（`File` のパスは、設定ファイルのあるディレクトリからの相対パスにする。その外のファイルは絶対パスのまま。`TestAsset` は、資産識別子を値に持つ `Target::Value` にする） |
 | `src/contract/mod.rs` | `file_of` | `doc: &LoadedDoc`、`file: &ConfigFile` | `PathBuf`（設定ファイルのあるディレクトリからの相対パス。その外の文書は絶対パスのまま） |
 | `src/contract/connection.rs` | `violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<Violation<'a>>` |
 | `src/contract/connection.rs` | `summary` | `docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Summary<'a>` |

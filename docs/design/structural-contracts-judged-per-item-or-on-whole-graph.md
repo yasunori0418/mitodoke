@@ -2,7 +2,7 @@
 id: "DSG-c2ad7066-d676-4231-b4dd-9e00f3db2892"
 type: design
 name: "構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける"
-description: "構造の契約の 11 個の契約名と置くファイル、契約ごとの違反の条件と指摘の英語の文、ID の走査と level の導出の手順、契約の関数の入力、外へ公開する関数と型、単体のテストの方法を決める"
+description: "構造の契約の 13 個の契約名と置くファイル、契約ごとの違反の条件と指摘の英語の文、ID の走査と level の導出の手順、契約の関数の入力、外へ公開する関数と型、単体のテストの方法を決める"
 section: product-scope
 status: stable
 satisfies:
@@ -13,11 +13,13 @@ satisfies:
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
   - "REQ-3f258649-995e-404f-8bda-52fba8c0281d"
   - "REQ-cfa09935-9066-433a-a3ef-05ca83ad9a22"
+  - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
 depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
   - "DSG-9a4e8702-51dc-4336-8444-772f9c3c0d54"
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
+  - "DSG-9b364233-91e6-4230-a7a4-f67ea532dfb5"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T12:27:34+09:00"
@@ -29,7 +31,7 @@ verified:
 
 ## 設計
 
-構造の契約のうち、テスト資産の一覧に依らない 11 の契約の、契約名、違反の条件、指摘の文を決める。契約のモジュールの形と、契約の
+構造の契約のうち、「`sara check`」の項目のほかの 13 の契約の、契約名、違反の条件、指摘の文を決める。契約のモジュールの形と、契約の
 関数が強さを持たないことは [つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](connection-contracts-shared-by-check-and-gap.md) が、どの契約を働かせるか、強さ、item の並びは
 [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。「`sara check`」の項目の 8 つの契約名は
 [sara-core を呼ぶモジュールが包む関数と外へ渡す型](sara-core-module-surface.md) が持ち、その指摘の文は sara-core の文のままにする。この設計の表に無い関数と型は、モジュールの外へ
@@ -43,18 +45,20 @@ verified:
 |---|---|---|---|---|
 | 1 | `malformed_frontmatter` | frontmatter の形 | item 1 つ | `src/contract/frontmatter.rs` |
 | 2 | `misplaced_id` | ID の置き場所 | item 1 つ | `src/contract/item.rs` |
-| 3 | `mismatched_risk_level` | risk の `level` の導出 | item 1 つ | `src/contract/item.rs` |
-| 4 | `supersedes_non_deprecated_adr` | `supersedes` の先が `deprecated` であること | 辺とほかの item | `src/contract/link.rs` |
-| 5 | `outdated_file` | `index.md` の差分 | すべての item と `index.md` のファイル | `src/index.rs` |
-| 6 | `test_case_without_covers_or_follows` | test_case の `covers` と `follows` | 辺 | `src/contract/link.rs` |
-| 7 | `undeclared_frontmatter_key` | 宣言の無い frontmatter のキー | item 1 つ | `src/contract/frontmatter.rs` |
-| 8 | `invalid_okf_key` | OKF のキーの形と値 | item 1 つと現在時刻 | `src/contract/frontmatter.rs` |
-| 9 | `okf_constraint_violation` | OKF に重ねる制約 | item 1 つ | `src/contract/frontmatter.rs` |
-| 10 | `misplaced_item` | 型と置き場所の一致 | item 1 つと設定 | `src/contract/item.rs` |
-| 11 | `inconsistent_test_design_json` | テスト設計の対の JSON | ほかの item と対の JSON のファイル | `src/contract/test_design.rs` |
+| 3 | `test_asset_not_one_to_one` | test_case とテスト資産の 1:1 | ほかの item と設定とテスト資産の一覧 | `src/contract/test_asset.rs` |
+| 4 | `mismatched_risk_level` | risk の `level` の導出 | item 1 つ | `src/contract/item.rs` |
+| 5 | `supersedes_non_deprecated_adr` | `supersedes` の先が `deprecated` であること | 辺とほかの item | `src/contract/link.rs` |
+| 6 | `outdated_file` | `index.md` の差分 | すべての item と `index.md` のファイル | `src/index.rs` |
+| 7 | `test_case_without_covers_or_follows` | test_case の `covers` と `follows` | 辺 | `src/contract/link.rs` |
+| 8 | `undeclared_frontmatter_key` | 宣言の無い frontmatter のキー | item 1 つ | `src/contract/frontmatter.rs` |
+| 9 | `invalid_okf_key` | OKF のキーの形と値 | item 1 つと現在時刻 | `src/contract/frontmatter.rs` |
+| 10 | `okf_constraint_violation` | OKF に重ねる制約 | item 1 つ | `src/contract/frontmatter.rs` |
+| 11 | `misplaced_item` | 型と置き場所の一致 | item 1 つと設定 | `src/contract/item.rs` |
+| 12 | `duplicate_test_asset` | テスト資産の重複 | テスト資産の一覧 | `src/contract/test_asset.rs` |
+| 13 | `inconsistent_test_design_json` | テスト設計の対の JSON | ほかの item と対の JSON のファイル | `src/contract/test_design.rs` |
 
-「item 1 つ」で判定できるのは 7 つである。この 7 つの関数は、グラフもほかの item も受けない。残りの 4 つは、欠けたグラフでは
-正しく判定できない。
+「item 1 つ」で判定できるのは 7 つである。この 7 つの関数は、グラフもほかの item も受けない。残りの 6 つは、欠けたグラフでは
+働かせない。`duplicate_test_asset` は item を見ないが、1:1 と同じ一覧に依るので、残りの 6 つに入れる。
 
 ### 契約の関数
 
@@ -67,8 +71,8 @@ verified:
 - 違反 1 か所を `Violation` 1 つにする。同じ文書の同じ契約の違反は、outturn のモジュールが 1 つの item にまとめる
 - frontmatter を読めなかった文書は、読み飛ばしとして報告されるので、どの契約でも調べない。この除外は、文書ごとの指摘を違反に
   する共通の非公開の関数が持つ
-- `status` が `deprecated` の item も調べる
-- 3 番目・4 番目・6 番目・11 番目は組み込みの型の item だけを、ほかは独自の型の item も調べる
+- `status` が `deprecated` の item も調べる。例外は `test_asset_not_one_to_one` で、有効な test_case だけを数える
+- 3 番目・4 番目・5 番目・7 番目・13 番目は組み込みの型の item だけを調べる。12 番目は item を見ない。ほかは独自の型の item も調べる
 
 指摘の文は次の表に固定する。`<…>` は値を埋める所、`<n>` は 0 から数える要素の番号である。ただし `docs/test/<category>` の
 `<category>` は、そのまま出す文字である。
@@ -195,6 +199,27 @@ null の扱い（宣言の無いキーの null を除く）と、OKF のキー�
 - JSON として読めないファイルは、その違反だけを返す。ほかは当たる違反をすべて返す
 - Schema に合わない JSON でも、`technique` が文字列なら、文書の `technique` と比べる
 
+### テスト資産の 2 つの契約
+
+一覧を読む処理と、`TestAsset` と出どころの文は [テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す](test-asset-inventory-read-from-configured-sources.md) が持つ。
+契約の関数は、除外を当てる前の一覧を受け、コマンドもファイルも読まない。`<資産>` は資産識別子である。
+
+| 契約名 | 違反 | 対象 | 指摘の文 |
+|---|---|---|---|
+| `test_asset_not_one_to_one` | 設定で外していない資産を指す有効な test_case が無い | 資産 | `has no active test_case` |
+| | 有効な test_case の `resource` が一覧に無い | 文書 | `` has the resource `<資産>`, which is not in the test asset inventory `` |
+| | 同じ資産を指す有効な test_case が 2 本以上ある | それぞれの文書 | `` has the resource `<資産>`, which <ほかの test_case の ID> also has `` |
+| | 一覧に無い資産を外している | 設定ファイル | `` excludes `<資産>`, which is not in the test asset inventory `` |
+| | 有効な test_case の指す資産を外している | 設定ファイル | `` excludes `<資産>`, which <test_case の ID> has as its resource `` |
+| `duplicate_test_asset` | 2 か所以上の出どころから出た | 資産 | `is listed by <出どころ>, <出どころ>` |
+
+- `resource` の値は書かれたままの文字列で比べる
+- 1 つの資産が 2 つ以上の違反に当たるときは、当たる違反をすべて返す。一覧に無い資産を 2 本以上の test_case が指すときも同じである
+- 文に並べる ID が 2 つ以上あるときは、ID の順に `, ` でつなぐ。出どころは `TestAsset` が持つ順に並べる
+- 設定ファイルの違反は、表の行の順に、同じ行の中は除外を書いた順に並べる
+- 重複は、設定で外した資産にも当てる
+- 資産と test_case は、`resource` をキーにした map で突き合わせる。資産の数と test_case の数の積に比例する時間をかけない
+
 ### 公開の関数と型
 
 | ファイル | 項目 | 引数 | 戻り値・中身 |
@@ -203,6 +228,7 @@ null の扱い（宣言の無いキーの null を除く）と、OKF のキー�
 | `src/contract/item.rs` | `violations` | `file: &ConfigFile`、`config: &Config`、`model: &ModelSchema`、`docs: &'a [LoadedDoc]` | `Vec<Violation<'a>>` |
 | `src/contract/link.rs` | `violations` | `docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<Violation<'a>>` |
 | `src/contract/test_design.rs` | `violations` | `docs: &'a [LoadedDoc]`、`designs: &[DesignFile]` | `Vec<Violation<'a>>` |
+| `src/contract/test_asset.rs` | `violations` | `file: &ConfigFile`、`config: &Config`、`docs: &'a [LoadedDoc]`、`assets: &[TestAsset]` | `Vec<Violation<'a>>`（1:1、重複の順） |
 | `src/testutil.rs` | `prepared` | なし | `Prepared`（単体のテストが使う設定と、組み立てたモデル） |
 | `src/testutil.rs` | `loaded` | `type_id: &str`、`path: &str`、`content: &str` | `LoadedDoc`（文書の文字列から、走査をせずに作ったもの） |
 
@@ -214,7 +240,8 @@ null の扱い（宣言の無いキーの null を除く）と、OKF のキー�
 渡して、モデルを install せずに確かめる。`src/contract/link.rs` は、辺を ID の組の列で受ける非公開の関数で確かめる。
 反対の側に書いた `superseded_by`・`is_covered_by`・`is_followed_by` を数えることは、張る側の文書に relation を持たせず、列にだけ組を
 入れて確かめる。反対の側に書いた辺の向きを揃えることは、`src/sara.rs` の `DocGraph::links` の単体のテストが確かめる。
-`src/contract/test_design.rs` は、手で組み立てた `DesignFile` の列で確かめる。
+`src/contract/test_design.rs` は、手で組み立てた `DesignFile` の列で、
+`src/contract/test_asset.rs` は、手で組み立てた `TestAsset` の列で確かめる。
 
 ## 出典
 
@@ -238,3 +265,5 @@ null の扱い（宣言の無いキーの null を除く）と、OKF のキー�
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
 - [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](../adr/paired-json-violations-placed-on-same-slug-test-condition.md)
 - [読めない対の JSON はその違反だけを、読める対の JSON は当たる違反をすべて報告する](../adr/all-violations-of-readable-paired-json-reported.md)
+- [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
+- [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
