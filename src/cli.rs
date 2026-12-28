@@ -1057,6 +1057,8 @@ mod tests {
         let shown: Vec<_> = errors.iter().map(|e| e.message.as_str()).collect();
         assert_eq!(shown, messages);
         assert!(errors.iter().all(|e| e.detail.is_empty()), "{errors:?}");
+        let error = InventoryError { problems: vec![] };
+        assert!(check_read_config(&Err::<(), _>(error.into())));
     }
 
     #[test]
