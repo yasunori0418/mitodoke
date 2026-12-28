@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:12+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:44:26+09:00"
 ---
 # 引数の読み取りに usage-rs を使う
 
