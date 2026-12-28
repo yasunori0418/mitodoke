@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:48+09:00"
 ---
 # 列挙のコマンドは段の列の列で書き、人の識別子のコマンドと同じ規則で実行する
 
