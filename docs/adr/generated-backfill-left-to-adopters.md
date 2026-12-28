@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:28:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:21+09:00"
 ---
 # 既存の文書への generated の埋め戻しは CLI に持たず、README に例を載せる
 
