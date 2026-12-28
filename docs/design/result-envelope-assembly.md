@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2026-12-28T20:39:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -68,9 +68,9 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 | 報告の指摘だけを持つ | `success` | `warnings` に `W_MITODOKE_<契約名>` |
 | 成り立った | item にしない | なし |
 
-- 文書 1 つに結びにくい `check` の指摘は、ファイルを表す item か、別に決めた文書の item にする。sara-core の指摘と
-  ID が重複した文書の対象は [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が、`supersedes` の先と対の JSON の
-  違反の対象は [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が持つ
+- 文書 1 つに結びにくい `check` の指摘は、ファイルかテスト資産を表す item か、別に決めた文書の item にする。sara-core の指摘と
+  ID が重複した文書の対象は [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が、`supersedes` の先・対の JSON・
+  test_case とテスト資産の 1:1・テスト資産の重複の違反の対象は [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が持つ
 - 単体の `gap` と `fresh` では、該当した組はすべて失敗で、該当した組があれば exit 1 で終える
 - `check` は強さの設定に従う。報告の指摘だけなら exit 0 で、`status` は `success` になる
 - `gap` の情報の節（`risk_exempt` を持つ要件の一覧、`human_judgement` を持つテスト条件の一覧と、
@@ -101,7 +101,8 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 `id: <ID>` と `file: <パス>` の 2 行をこの順に出す。
 
 `label` はすべての item に付ける。文書を表す item の `label` は、文書の `name` にする。文書の ID を持たない item（読み飛ばされたファイル、書いたファイル）の `key` と `label` は、
-設定ファイルのあるディレクトリからの相対パスにする。
+設定ファイルのあるディレクトリからの相対パスにする。例外は 2 つあり、有効な risk を持たない
+品質特性を表す item の `key` と `label` は品質特性の値に、テスト資産を表す item の `key` と `label` は資産識別子にする。
 
 ### info への記録
 
@@ -139,6 +140,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
+- [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
 - [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
 - [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)

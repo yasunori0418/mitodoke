@@ -21,7 +21,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2026-12-28T20:35:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:19+09:00"
@@ -64,7 +64,7 @@ verified:
 | `FIXED_LOCATION_TYPES` | 置き場所を設定に書かない 2 型（test_condition・test_case） |
 | `TEST_ROOT` | `docs/test` |
 | `STATUS`・`STALE_AFTER`・`SECTION`・`LIKELIHOOD`・`IMPACT`・`LEVEL`・`TERM_NAME_PREFIX`・`ID_FORMAT` | `&str` |
-| `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC`・`TECHNIQUE` | `&str`。契約が読むフィールドの名前 |
+| `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC`・`TECHNIQUE`・`RESOURCE` | `&str`。契約が読むフィールドの名前 |
 | `DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS`・`SUPERSEDES` | `&str`。契約が数える relation の名前 |
 | `QUALITY_CHARACTERISTICS` | `[&str; 9]`。risk の品質特性の値を model.yaml の enum の順に並べたもの |
 | `SCORE_VALUES` | high・medium・low |

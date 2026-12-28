@@ -20,7 +20,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2026-12-28T20:39:30+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -50,13 +50,16 @@ derive、誤りの文面は、実装のときに決める。
 | outturn のエンベロープを組み立て、コードを持つモジュール | `src/outturn.rs` |
 | 共通のモジュール（時刻の読み書きと比較） | `src/time.rs` |
 | 共通のモジュール（端末からの実行の判定） | `src/terminal.rs` |
+| 共通のモジュール（設定のコマンドの段の実行） | `src/command.rs` |
 | 共通のモジュール（識別子のコマンドの実行） | `src/human_id.rs` |
+| テスト資産の一覧のモジュール | `src/inventory.rs` |
 | 置き場所の判定のモジュール | `src/placement.rs` |
 | サブコマンドのモジュールのうち、どのサブコマンドにも共通の部分 | `src/cli.rs` |
 | 受け入れテストの補助 | `tests/common/mod.rs` |
 
-共通のモジュールの役割は、時刻・端末・識別子のコマンドの 3 つのファイルが分けて持つ。識別子のコマンドの関数と型は
-[人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) が持つ。`src/cli.rs` は、サブコマンドのモジュールの
+共通のモジュールの役割は、時刻・端末・設定のコマンドの段の実行・識別子のコマンドの 4 つのファイルが分けて持つ。識別子のコマンドの関数と型は
+[人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) が、テスト資産の一覧の関数と型は
+[テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す](test-asset-inventory-read-from-configured-sources.md) が持つ。`src/cli.rs` は、サブコマンドのモジュールの
 役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
 持つ。サブコマンドごとの引数の型も、呼び分けの処理と同じく `src/cli.rs` に置く。
 
@@ -81,11 +84,11 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions` を持つ |
 | `Config::strength_of` | `&self`、契約名 `&str` | `Strength`（`check` でその契約の指摘に働く強さ） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ既定の表） |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
-| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
+| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion`・`TestAssetExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
 | `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
 
 `locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
@@ -133,6 +136,20 @@ derive、誤りの文面は、実装のときに決める。
 | `current_run_is_terminal` | なし | `bool`（今の実行の stdin と stdout を調べて `is_terminal_run` に渡した結果） |
 
 判定を外す環境変数は持たない。
+
+### `src/command.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `run` | `stages: &[CommandStage]`、`working_dir: &Path` | `Result<Vec<u8>, CommandError>`（段を前から順につないで実行した、最後の段の標準出力） |
+| `Ended` | なし | 失敗した段の終わり方。`Code(i32)` と `Signal(i32)` |
+| `CommandError` | なし | variant は `Run { command: String, source: io::Error }`・`Failed { command: String, ended: Ended }` |
+
+段の起動とつなぎ方、失敗に数える終わり方は [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) の
+「実行」と同じである。`command` は失敗した段の `command` の値で、文は `Run` が `` cannot run `<command>`: <io の文> ``、`Failed` が
+`` `<command>` exited with status <n> `` か `` `<command>` was terminated by signal <n> `` になる。共通コードはどちらも `E_IO` にする。
+`src/command.rs` には単体のテストを置かず、段のつなぎ方と失敗の数え方は `src/human_id.rs` の、`CommandError` の文は
+`src/inventory.rs` の単体のテストが確かめる。
 
 ### `src/placement.rs` の関数と型
 
@@ -189,8 +206,8 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする） | `E_INPUT` |
-| 読むべき設定ファイルやモデルのファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
+| 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
 | 自分の規則で拒んだ起票・記録・初期化（`new` が引数で受けた値を拒むものを含む） | `E_PRECONDITION` |
@@ -252,10 +269,11 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<ViolationError> for Vec<RunError>` | `ViolationError` | `Vec<RunError>`（「`sara check`」の項目の違反の写し。違反 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 | `From<GapError> for Vec<RunError>` | `GapError` | `Vec<RunError>`（`gap` の誤りの写し。読み飛ばしはファイルごとに、違反は違反ごとに 1 つ） |
 | `From<CheckError> for Vec<RunError>` | `CheckError` | `Vec<RunError>`（`check` の誤りの写し） |
+| `From<InventoryError> for Vec<RunError>` | `InventoryError` | `Vec<RunError>`（テスト資産の一覧の誤りの写し。見つけた誤り 1 つを誤り 1 つにし、順を保つ） |
 
 引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`check` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。

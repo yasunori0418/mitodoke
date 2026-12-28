@@ -17,7 +17,7 @@ depends_on:
   - "DSG-db8bc56e-f98f-41c5-94f7-1eaeebdbc55b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2026-12-28T20:35:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:48:40+09:00"
@@ -38,7 +38,7 @@ verified:
 
 ### 処理の順
 
-`check` の実行は次の順に進め、2 番目からを `run` が持つ。1・2・7・8 番目の誤りでは、item を出さずに exit code 2 で終える。
+`check` の実行は次の順に進め、2 番目からを `run` が持つ。1・2・7・8・9 番目の誤りでは、item を出さずに exit code 2 で終える。
 
 | 順 | 処理 | 使う関数 |
 |---|---|---|
@@ -50,9 +50,12 @@ verified:
 | 6 | 読み飛ばしが無ければ、sara-core の指摘を違反にする | なし |
 | 7 | グラフが揃っていれば、辺の契約とつながりの欠けを働かせ、`index.md` の差分を調べる | `link::violations`、`connection::violations`、`index::differences` |
 | 8 | グラフが揃っていれば、対の JSON を読んで契約を働かせる | `test_design::read`、`contract::test_design::violations` |
-| 9 | 違反に強さを付けて item にし、並べる | `Config::strength_of`、`Violation::into_item` |
+| 9 | グラフが揃っていれば、テスト資産の一覧を読んで 2 つの契約を働かせる | `inventory::read`、`contract::test_asset::violations` |
+| 10 | 違反に強さを付けて item にし、並べる | `Config::strength_of`、`Violation::into_item` |
 
-読み飛ばしがあっても止めないので、`load::readable` と `load::conforming` は通さない。ファイルは書かず、外部のプロセスも呼ばない。
+読み飛ばしがあっても止めないので、`load::readable` と `load::conforming` は通さない。ファイルは書かない。呼ぶ外部の
+プロセスは、9 番目の `inventory::read` が実行する設定の列挙のコマンドだけである。グラフが揃っていない実行では、一覧のファイルを読まず、
+列挙のコマンドも実行しない。
 
 ### 働かせる契約
 
@@ -64,7 +67,7 @@ verified:
 | `duplicate_identifier`・`invalid_metadata` | 働かせない | 働かせる | 働かせる |
 | 「`sara check`」の項目のほかの 6 つ | 働かせない | 働かせない | 働かせる |
 | item 1 つで判定できる 7 つ | 働かせる | 働かせる | 働かせる |
-| 構造の契約のほかの 4 つと、つながりの欠けの 8 つ | 働かせない | 働かせない | 働かせる |
+| 構造の契約のほかの 6 つと、つながりの欠けの 8 つ | 働かせない | 働かせない | 働かせる |
 
 item 1 つで判定できる契約の名前は、`src/check.rs` の非公開の列に持つ。契約の関数は、働かなかったことを戻り値で表さない。
 
@@ -96,7 +99,10 @@ sara-core の指摘は、種類ごとに次の対象の違反にする。指摘�
 ### item の並び
 
 読み飛ばしの item を先頭に置き、続く item を、組み込みの定義の `inspections` が返す契約名の順に並べる。同じ契約の中は `key` の順に
-並べる。品質特性の item だけは、つながりの欠けの契約が返した順を保つ。契約の関数を呼ぶ順は、並びに影響しない。
+並べる。品質特性の item だけは、つながりの欠けの契約が返した順を保つ。テスト資産の item の `key` は資産識別子なので、
+`test_asset_not_one_to_one` の中では、資産・文書・設定ファイルの item を `key` の順に混ぜて並べる。品質特性と資産の item はどちらも
+`Target::Value` を対象に持つので、返した順を保つ例外は、対象の種類でなく契約名 `quality_characteristic_without_risk` で決める。
+契約の関数を呼ぶ順は、並びに影響しない。
 
 1 つの item の中の指摘は、sara-core の指摘なら文の順に、ほかの契約の指摘なら契約の関数が返した順にする。sara-core の検証は指摘の
 並びを決めないので、`check` が並べ替える。
@@ -123,7 +129,7 @@ text の行は、汎用の text 出力のあとに、この順に 1 行ずつ続
 |---|---|---|---|
 | `src/check.rs` | `run` | `file: &ConfigFile`、`now: &Timestamp` | `Result<Checked, CheckError>` |
 | `src/check.rs` | `Checked` | なし | `items: Vec<ResultItem>`、`info: CheckInfo` |
-| `src/check.rs` | `CheckError` | なし | 下の表の 4 つの variant |
+| `src/check.rs` | `CheckError` | なし | 下の表の 5 つの variant |
 
 結果を組み立てる `check_report` と `CheckInfo` は [サブコマンドが共通に使うモジュールが外へ公開する関数と型](cli-common-module-surface.md) が、契約名の一覧は
 [組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く](model-assembly-and-generated-files.md) が持つ。
@@ -136,6 +142,7 @@ text の行は、汎用の text 出力のあとに、この順に 1 行ずつ続
 | `CheckError::Load(LoadError)` | transparent | `LoadError` の写しのまま |
 | `CheckError::Index(IndexError)` | transparent | `IndexError` の写しのまま |
 | `CheckError::TestDesign(TestDesignReadError)` | transparent | `io::ErrorKind` から選ぶ |
+| `CheckError::Inventory(InventoryError)` | transparent | `InventoryError` の写しのまま（見つけた誤り 1 つを 1 つの誤りにする） |
 
 設定ファイルを読めた実行は、どの誤りで終わるときも `info` の `configFile` を記録する。
 
@@ -165,6 +172,8 @@ text の行は、汎用の text 出力のあとに、この順に 1 行ずつ続
 - [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](../adr/sara-findings-placed-on-declaring-document-cycle-members-and-files.md)
 - [ID が重複した文書の違反は、どの契約でもファイルを表す item にする](../adr/violations-of-documents-with-duplicate-ids-keyed-by-file-path.md)
 - [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-then-key.md)
+- [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
+- [1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧を読まない](../adr/test-asset-inventory-not-read-on-partial-graph.md)
 - [check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる](../adr/contracts-not-run-recorded-in-result-info.md)
 - [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
 - [check は、gap の情報の一覧と到達率を結果に出さない](../adr/check-leaves-out-gap-info-sections-and-reach.md)

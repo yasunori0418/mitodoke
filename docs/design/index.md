@@ -18,7 +18,8 @@
 * [結果エンベロープを outturn のモジュールで組み立てる](./result-envelope-assembly.md) - outturn のモジュールが outturn の crate を使って結果エンベロープを組み立て、subject・item と警告・kind とコード・changes と dryRun と label・info への記録を決まった形にし、text 出力もその結果から英語で作る
 * [sara-core を使う箇所を 1 つのモジュールに集める](./sara-core-confined-to-one-module.md) - CLI は sara-core を crate として組み込み、sara-core を呼ぶ箇所を CLI の中の 1 つのモジュールに集める
 * [sara-core を呼ぶモジュールが包む関数と外へ渡す型](./sara-core-module-surface.md) - sara-core を呼ぶモジュール・frontmatter の層・読み込みを 1 つにまとめるモジュールが外へ公開する関数と型を、引数・戻り値・中で呼ぶ sara-core の関数で決める
-* [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](./structural-contracts-judged-per-item-or-on-whole-graph.md) - 構造の契約の 11 個の契約名と置くファイル、契約ごとの違反の条件と指摘の英語の文、ID の走査と level の導出の手順、契約の関数の入力、外へ公開する関数と型、単体のテストの方法を決める
+* [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](./structural-contracts-judged-per-item-or-on-whole-graph.md) - 構造の契約の 13 個の契約名と置くファイル、契約ごとの違反の条件と指摘の英語の文、ID の走査と level の導出の手順、契約の関数の入力、外へ公開する関数と型、単体のテストの方法を決める
 * [端末からの実行の判定を共通のモジュールの 1 か所に置く](./terminal-run-detection.md) - stdin と stdout の両方が端末であることで端末からの実行を判定し、その判定を共通のモジュールに置いて verify と new で同じものを使う
+* [テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す](./test-asset-inventory-read-from-configured-sources.md) - 列挙のコマンドと一覧のファイルを設定の順に 1 回ずつ読み、行の形と種別を確かめて資産ごとにまとめる手順、見つけた誤りの並びと文と共通コード、一覧のモジュールが外へ公開する関数と型を決める
 * [時刻の読み書きと比較を共通のモジュールに置く](./timestamp-reading-writing-and-comparison.md) - generated.at と verified[].at の時刻を受け付ける書式、書く書式、時刻としての比べ方を共通のモジュールの 1 か所に置き、検査と new と verify と fresh が同じものを使う
 * [ドキュメントグラフの読み込みを 1 つの結果にまとめる](./unified-graph-loading.md) - sara-core の読み込みと frontmatter を読む層を合わせた 1 つの読み込みの結果を作り、item の定義、読み飛ばしとモデルを読めないときの扱い、有効な item の判定をそこに置く
