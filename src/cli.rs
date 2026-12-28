@@ -841,7 +841,8 @@ mod tests {
 
     #[test]
     fn human_id_failures_map_to_io_and_rejections_to_precondition() {
-        use crate::human_id::{Ended, OutputError};
+        use crate::command::Ended;
+        use crate::human_id::OutputError;
 
         let failed = RunError::from(HumanIdError::Failed {
             command: "gh".to_string(),
