@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:13+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:06+09:00"
 ---
 # サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする
 

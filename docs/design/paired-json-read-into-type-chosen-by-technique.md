@@ -12,6 +12,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T22:27:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:48:38+09:00"
 ---
 # 対の JSON は、technique の値で選んだ型に読み、読めないことと Schema に合わないことを区別して返す
 

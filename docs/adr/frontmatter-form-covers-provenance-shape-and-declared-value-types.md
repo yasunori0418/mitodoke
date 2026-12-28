@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:19+09:00"
 ---
 # frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる
 

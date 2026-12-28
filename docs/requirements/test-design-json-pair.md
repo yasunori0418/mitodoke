@@ -17,6 +17,8 @@ verified:
     at: "2026-12-06T22:20:22+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:28+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:48:23+09:00"
 ---
 # テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する
 

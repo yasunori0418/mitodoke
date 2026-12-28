@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:52+09:00"
 ---
 # 追加した採点の軸の値を持たない risk を、level の導出の違反にする
 

@@ -22,6 +22,8 @@ verified:
     at: "2026-12-18T21:34:59+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T12:23:15+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:34+09:00"
 ---
 
 # 生成した sara.toml は model.yaml の場所・走査の範囲・検証の設定を持つ

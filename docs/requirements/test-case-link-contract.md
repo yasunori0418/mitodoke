@@ -15,6 +15,8 @@ verified:
     at: "2026-11-23T13:41:50+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-05T22:51:46+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:48:16+09:00"
 ---
 # test_case は covers と follows をそれぞれ 1 本以上持たなければならない
 

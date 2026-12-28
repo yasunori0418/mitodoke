@@ -21,6 +21,8 @@ verified:
     at: "2026-12-17T00:57:50+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T23:28:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:48:22+09:00"
 ---
 # model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる
 

@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T22:27:45+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:05+09:00"
 ---
 # 構造の契約の契約名は、列挙の 1 項目に 1 つ、違反の状態を表す名前にする
 

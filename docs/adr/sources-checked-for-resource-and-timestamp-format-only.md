@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:01+09:00"
 ---
 # sources の要素は、resource があることと時刻の書式だけを確かめる
 

@@ -16,6 +16,9 @@ supersedes:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:58+09:00"
 ---
 # 生成する sara.toml は、model.yaml の場所・走査の範囲・既定の強さの check と合否が揃う検証の設定の 3 つだけを持つ
 

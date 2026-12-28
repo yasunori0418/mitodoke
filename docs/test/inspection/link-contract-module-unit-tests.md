@@ -12,6 +12,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-26T00:42:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:53+09:00"
 ---
 
 # 辺の契約のモジュールの単体のテスト

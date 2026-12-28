@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-18T21:39:02+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:50:32+09:00"
 ---
 # 生成した model.yaml は、独自の型に必須の status と任意の stale_after のフィールドを持つ
 

@@ -33,6 +33,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:41:27+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:50+09:00"
 ---
 
 # gap の受け入れテスト

@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:08+09:00"
 ---
 # 置き場所を設定に持たない独自の型の item は、new が拒む場所にあるときだけ置き場所の違反にする
 

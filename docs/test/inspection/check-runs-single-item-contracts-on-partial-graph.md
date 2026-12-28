@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:59+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:37+09:00"
 ---
 
 # check は、読み飛ばしたファイルか検証の前段の違反があるグラフで item 1 つで判定できる契約だけを働かせ、働かせなかった契約の名前を結果に記録する

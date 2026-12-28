@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:01+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:18+09:00"
 ---
 # fresh は、有効な item の判定に使う時刻を読めないとき、処理を始めずに終える
 

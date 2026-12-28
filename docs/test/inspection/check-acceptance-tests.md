@@ -31,6 +31,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-26T01:28:02+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:47:57+09:00"
 ---
 
 # check の受け入れテスト

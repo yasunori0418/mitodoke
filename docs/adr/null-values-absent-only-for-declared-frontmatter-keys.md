@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T12:27:41+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:46+09:00"
 ---
 # 値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る
 

@@ -21,6 +21,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:45:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:48:42+09:00"
 ---
 # つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す
 
