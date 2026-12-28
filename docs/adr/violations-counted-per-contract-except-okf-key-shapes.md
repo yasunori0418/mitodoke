@@ -16,7 +16,7 @@ justifies:
 references:
   - "ADR-91cef39a-0cad-42a3-81f6-3c89ed0d0f9d"
   - "ADR-eb7c126c-1507-4764-a86e-b05123eb10e6"
-  - "ADR-b6cf5473-7160-458c-90bb-d2720ca6ccdd"
+  - "ADR-11086e6c-0133-4db2-b757-09b14518dc67"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
@@ -25,7 +25,7 @@ generated:
 
 - ステータス: stable
 - 日付: 2026-12-25
-- 関連: [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](missing-generated-by-counted-as-okf-constraint.md), [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](frontmatter-form-covers-provenance-shape-and-declared-value-types.md), [frontmatter の値が null のキーは、キーが無いのと同じに扱う](null-frontmatter-values-treated-as-absent-keys.md), GitHub Issue #336
+- 関連: [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](missing-generated-by-counted-as-okf-constraint.md), [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](frontmatter-form-covers-provenance-shape-and-declared-value-types.md), [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](null-values-absent-only-for-declared-frontmatter-keys.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定
 
 ## 背景

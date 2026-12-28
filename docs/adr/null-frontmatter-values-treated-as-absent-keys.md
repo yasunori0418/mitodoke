@@ -4,7 +4,7 @@ type: adr
 name: "frontmatter の値が null のキーは、キーが無いのと同じに扱う"
 description: "check は frontmatter の値が null のキーをキーが無いのと同じに扱い、任意のキーなら違反にせず、generated と generated.at のような必須のキーなら欠けに数える。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -21,7 +21,12 @@ generated:
 ---
 # frontmatter の値が null のキーは、キーが無いのと同じに扱う
 
-- ステータス: stable
+> **廃止（2026-12-28）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 値が null のキーを、キーが無いのと同じに扱う → 宣言のあるキーに限る決定に変えて [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](null-values-absent-only-for-declared-frontmatter-keys.md)
+> - 列の中の null の要素は含めない → [値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る](null-values-absent-only-for-declared-frontmatter-keys.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [risk_exempt・infrastructure_exempt・human_judgement の空の値は、欄を持たないものとして扱う](empty-exempt-and-judgement-values-treated-as-absent.md), [generated.by が null かキーが欠けた item は、OKF に重ねる制約の違反として 1 件だけ数える](missing-generated-by-counted-as-okf-constraint.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定
