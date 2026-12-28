@@ -84,11 +84,11 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions` を持つ |
 | `Config::strength_of` | `&self`、契約名 `&str` | `Strength`（`check` でその契約の指摘に働く強さ） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ既定の表） |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
-| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
+| `Location`・`Section`・`RiskMatrix`・`Custom`・`Addition`・`CommandStage`・`QualityCharacteristicExclusion`・`TestAssetExclusion` | なし | 設定のキーごとの値。形は [設定ファイルのキーと読み込みの検証](config-file-keys-and-validation.md) が持つ |
 | `ConfigError` | なし | variant は `NotFound { path }`・`Read { path, source }`・`Invalid { path, message }`・`AltersBuiltin { path, message }` |
 
 `locate` は、`config` があればそのパスを、無ければ作業ディレクトリの `mitodoke.yaml` を選び、上のディレクトリを
