@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:42+09:00"
 ---
 # fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる
 
