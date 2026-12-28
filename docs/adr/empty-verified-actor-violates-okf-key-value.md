@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:46:12+09:00"
 ---
 # verified の要素の空の by を、OKF のキーの値の違反にする
 
