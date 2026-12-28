@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T20:50:54+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:45:57+09:00"
 ---
 # check の item は、契約の順に並べ、同じ契約の中は key の順に並べる
 
