@@ -1162,7 +1162,7 @@ fn one_to_one_violations_of_every_target_are_ordered_by_key() {
     // パスとしては同じでも、文字列が違えば別の資産になる。
     replace(path, &missing, "tests/20.rs", "./tests/20.rs");
     replace(path, &second, "tests/22.rs", "tests/21.rs");
-    exclude_assets(path, &["src/none.rs", "tests/x.rs"]);
+    exclude_assets(path, &["./tests/20.rs", "tests/x.rs"]);
     index(path);
 
     let v = check(path, 1);
@@ -1187,7 +1187,7 @@ fn one_to_one_violations_of_every_target_are_ordered_by_key() {
         (
             same("mitodoke.yaml"),
             None,
-            format!("excludes `src/none.rs`, {unlisted}"),
+            format!("excludes `./tests/20.rs`, {unlisted}"),
         ),
         (same("tests/20.rs"), None, unlinked.clone()),
         (same("tests/22.rs"), None, unlinked),
@@ -1204,13 +1204,15 @@ fn one_to_one_violations_of_every_target_are_ordered_by_key() {
         let file = file.map(|file| json!(file));
         assert_eq!(item["info"].get("file"), file.as_ref(), "{item}");
     }
-    // 設定ファイルの 2 つの違反は 1 つの item にまとまる。
-    let linked = format!(
-        "excludes `tests/x.rs`, which {} has as its resource",
-        id("CASE", 8)
-    );
+    // 1 つの資産が当たる違反はすべて出て、設定ファイルの違反は 1 つの item にまとまる。
+    let linked = [("./tests/20.rs", 20), ("tests/x.rs", 8)].map(|(r, n)| {
+        format!(
+            "excludes `{r}`, which {} has as its resource",
+            id("CASE", n)
+        )
+    });
     let additional = &items(&v)[3]["error"]["detail"]["additional"];
-    assert_eq!(*additional, json!([linked]));
+    assert_eq!(*additional, json!(linked));
 }
 
 #[test]
