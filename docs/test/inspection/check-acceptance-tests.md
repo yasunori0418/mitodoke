@@ -38,6 +38,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:57+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:40:02+09:00"
 ---
 
 # check の受け入れテスト
