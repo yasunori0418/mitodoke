@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-25T21:21:09+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:45:50+09:00"
 ---
 # check は、test_case と supersedes の契約で、どちらの側の item に書いた relation も同じに数える
 
