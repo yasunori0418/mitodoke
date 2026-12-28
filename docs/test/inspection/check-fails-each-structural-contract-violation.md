@@ -62,6 +62,7 @@ OKF のキーの中の定義に無いキーなどである。
 - 「ほかの型だけで宣言されたフィールドか relation」では、`requirement` に書いた `supersedes` のように、sara-core が受け付けて辺を
   作る relation も選ぶ。`requirement` に書いた `covers` も選び、宣言の無いキーと不正な relation の両方の契約に違反が出て、
   その値のフル ID が ID の置き場所の違反にならないことを確かめる
+- 「宣言の無いキー」では、値が null のキー（`foo: ~` と、値を書かない `foo:`）も選ぶ
 - 「型ごとの置き場所の直下に無い item」では、置き場所の下のサブディレクトリにある item を選ぶ
 - 「deprecated でない supersedes の先」では、古い ADR の側に `superseded_by` で書いた辺を選ぶ
 - 「違反の無い item」では、どの ADR からも `supersedes` で指されない `deprecated` の ADR を選ぶ
