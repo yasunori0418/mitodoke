@@ -47,6 +47,26 @@
         {
           "name": "同じ slug の test_condition の無い対の JSON",
           "valid": true
+        },
+        {
+          "name": "test_case の無いテスト資産",
+          "valid": true
+        },
+        {
+          "name": "2 か所以上の出どころから出たテスト資産",
+          "valid": true
+        },
+        {
+          "name": "資産の無い resource",
+          "valid": true
+        },
+        {
+          "name": "同じ資産を指す 2 本以上の test_case",
+          "valid": true
+        },
+        {
+          "name": "一覧か test_case と合わない除外",
+          "valid": true
         }
       ]
     },
@@ -71,6 +91,10 @@
         },
         {
           "name": "有効な risk を持たない 2 つ以上の品質特性",
+          "valid": true
+        },
+        {
+          "name": "テスト資産を対象にする 2 つ以上の違反",
           "valid": true
         }
       ]

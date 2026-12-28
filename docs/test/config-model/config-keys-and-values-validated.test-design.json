@@ -335,6 +335,121 @@
           "valid": false
         }
       ]
+    },
+    {
+      "name": "test_asset_commands",
+      "classes": [
+        {
+          "name": "段 1 つのコマンド",
+          "valid": true
+        },
+        {
+          "name": "段を 2 つ以上並べたコマンドを含む、2 つ以上のコマンド",
+          "valid": true
+        },
+        {
+          "name": "同じコマンドを 2 回書く",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "段を 1 つも持たないコマンド",
+          "valid": false
+        },
+        {
+          "name": "段の列の列でない値",
+          "valid": false
+        },
+        {
+          "name": "command を欠く段",
+          "valid": false
+        },
+        {
+          "name": "空の command",
+          "valid": false
+        },
+        {
+          "name": "列でない args",
+          "valid": false
+        },
+        {
+          "name": "段に定めていないキー",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "test_asset_files",
+      "classes": [
+        {
+          "name": "設定ファイルのあるディレクトリからの相対パス（. の要素や末尾の / を含むものも）",
+          "valid": true
+        },
+        {
+          "name": "同じファイルを 2 回書く",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "空・絶対・.. を含むパス",
+          "valid": false
+        },
+        {
+          "name": "列でない値",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "test_asset_exclusions",
+      "classes": [
+        {
+          "name": "resource と reason の 2 つのキーを持つ除外",
+          "valid": true
+        },
+        {
+          "name": "空白だけの reason",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "除外の列でない値",
+          "valid": false
+        },
+        {
+          "name": "除外に定めていないキー",
+          "valid": false
+        },
+        {
+          "name": "resource を欠く除外",
+          "valid": false
+        },
+        {
+          "name": "reason を欠く除外",
+          "valid": false
+        },
+        {
+          "name": "長さ 0 の resource",
+          "valid": false
+        },
+        {
+          "name": "長さ 0 の reason",
+          "valid": false
+        },
+        {
+          "name": "同じ resource を 2 回以上書く",
+          "valid": false
+        }
+      ]
     }
   ]
 }

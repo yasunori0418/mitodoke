@@ -6,6 +6,7 @@
       "classes": [
         { "name": "3 列でテスト名がある", "valid": true },
         { "name": "3 列でテスト名が空", "valid": true },
+        { "name": "3 列でテスト名の末尾に CR がある", "valid": true },
         { "name": "長さ 0 の行（読み飛ばす）", "valid": true },
         { "name": "2 列以下", "valid": false },
         { "name": "4 列以上", "valid": false }
