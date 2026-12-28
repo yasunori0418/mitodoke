@@ -93,29 +93,38 @@ pub enum InventoryProblem {
 /// すべての出どころを設定の順に 1 回ずつ読み、除外を当てる前の一覧を資産識別子の順に返す。
 /// 作業ディレクトリとパスの基点は、設定ファイルのあるディレクトリである。
 pub fn read(file: &ConfigFile, config: &Config) -> Result<Vec<TestAsset>, InventoryError> {
-    let mut lines = Vec::new();
-    let mut problems = Vec::new();
-    for (index, stages) in config.test_asset_commands.iter().enumerate() {
+    let commands = config.test_asset_commands.iter().enumerate();
+    let commands = commands.map(|(index, stages)| {
         let command = stages.first().map(|stage| stage.command.clone());
         let source_at = Source::Command {
             index,
             command: command.unwrap_or_default(),
         };
         match command::run(stages, &file.dir) {
-            Ok(content) => read_lines(&source_at, &content, &mut lines, &mut problems),
-            Err(error) => problems.push(InventoryProblem::Command { source_at, error }),
+            Ok(content) => read_lines(&source_at, &content),
+            Err(error) => (
+                Vec::new(),
+                vec![InventoryProblem::Command { source_at, error }],
+            ),
         }
-    }
-    for (index, path) in config.test_asset_files.iter().enumerate() {
+    });
+    let files = config.test_asset_files.iter().enumerate();
+    let files = files.map(|(index, path)| {
         let path = file.dir.join(path);
         let content = fs::read(&path);
         let source_at = Source::File { index, path };
         match content {
-            Ok(content) => read_lines(&source_at, &content, &mut lines, &mut problems),
-            Err(error) => problems.push(InventoryProblem::Read { source_at, error }),
+            Ok(content) => read_lines(&source_at, &content),
+            Err(error) => (
+                Vec::new(),
+                vec![InventoryProblem::Read { source_at, error }],
+            ),
         }
-    }
-    let assets = merge(lines, &mut problems);
+    });
+    let (lines, problems): (Vec<_>, Vec<_>) = commands.chain(files).unzip();
+    let (assets, mismatches) = merge(lines.into_iter().flatten());
+    let mut problems: Vec<_> = problems.into_iter().flatten().collect();
+    problems.extend(mismatches);
     if problems.is_empty() {
         Ok(assets)
     } else {
@@ -134,21 +143,19 @@ struct Line {
 
 /// 出どころ 1 つの中身を LF で行に分け、長さ 0 の行を飛ばして、正しい行と誤りに分ける。
 /// 行は列の数、資産識別子、種別の順に確かめ、最初の誤りだけを挙げる。
-fn read_lines(
-    source_at: &Source,
-    content: &[u8],
-    lines: &mut Vec<Line>,
-    problems: &mut Vec<InventoryProblem>,
-) {
+fn read_lines(source_at: &Source, content: &[u8]) -> (Vec<Line>, Vec<InventoryProblem>) {
+    let mut lines = Vec::new();
+    let mut problems = Vec::new();
     let Ok(text) = std::str::from_utf8(content) else {
         let source_at = source_at.clone();
-        problems.push(InventoryProblem::NotUtf8 { source_at });
-        return;
+        return (lines, vec![InventoryProblem::NotUtf8 { source_at }]);
     };
-    let numbered = text.split('\n').zip(1..);
-    for (text, line) in numbered.filter(|(text, _)| !text.is_empty()) {
+    for (row, line) in text.split('\n').zip(1..) {
+        if row.is_empty() {
+            continue;
+        }
         let source_at = source_at.clone();
-        let columns: Vec<&str> = text.split('\t').collect();
+        let columns: Vec<&str> = row.split('\t').collect();
         match columns[..] {
             ["", _, _] => problems.push(InventoryProblem::EmptyResource { source_at, line }),
             [_, "", _] => problems.push(InventoryProblem::EmptyKind { source_at, line }),
@@ -166,10 +173,12 @@ fn read_lines(
             }),
         }
     }
+    (lines, problems)
 }
 
-/// 行を資産ごとにまとめる。種別は資産の最初の行と比べ、違う行ごとに誤りを 1 つ足す。
-fn merge(lines: Vec<Line>, problems: &mut Vec<InventoryProblem>) -> Vec<TestAsset> {
+/// 行を資産ごとにまとめ、資産識別子の順の資産と、種別の食い違いを返す。種別は資産の最初の行と比べ、違う行ごとに誤りを 1 つ作る。
+fn merge(lines: impl Iterator<Item = Line>) -> (Vec<TestAsset>, Vec<InventoryProblem>) {
+    let mut mismatches = Vec::new();
     // 値は資産と、その最初の行の番号。最初の行の出どころは、資産の出どころの先頭である。
     let mut assets: BTreeMap<String, (TestAsset, usize)> = BTreeMap::new();
     for line in lines {
@@ -183,7 +192,7 @@ fn merge(lines: Vec<Line>, problems: &mut Vec<InventoryProblem>) -> Vec<TestAsse
             (asset, line.number)
         });
         if asset.kind != line.kind {
-            problems.push(InventoryProblem::KindMismatch {
+            mismatches.push(InventoryProblem::KindMismatch {
                 source_at: line.source_at,
                 line: line.number,
                 resource: line.resource,
@@ -199,7 +208,8 @@ fn merge(lines: Vec<Line>, problems: &mut Vec<InventoryProblem>) -> Vec<TestAsse
             asset.sources.push(line.source_at);
         }
     }
-    assets.into_values().map(|(asset, _)| asset).collect()
+    let assets = assets.into_values().map(|(asset, _)| asset).collect();
+    (assets, mismatches)
 }
 
 #[cfg(test)]
