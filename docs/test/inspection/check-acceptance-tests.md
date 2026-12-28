@@ -26,11 +26,15 @@ covers:
   - "TC-9505d7a6-ee68-4dbf-bcb5-907bc6cb6eef"
   - "TC-852964a2-e380-4711-a59b-243efb27b14f"
   - "TC-242354a0-54fb-4454-8185-2939e16caa6f"
+  - "TC-4351a998-cde9-4e14-b09b-e8745b4bf78b"
+  - "TC-d9c1e287-0c25-4e74-9bcb-539287790ff2"
+  - "TC-4f89961d-6b72-4b95-b1bc-f9a97ca840f6"
+  - "TC-5c1b3586-aa5e-4098-bae4-62e7bc9f8515"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T21:18:14+09:00"
+  at: "2026-12-28T22:01:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:57+09:00"
@@ -63,7 +67,11 @@ verified:
 - [組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く](../config-model/contract-scope-for-custom-types.md) の、範囲の節に挙げる水準のほか
 - [check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる](structural-contracts-apply-to-deprecated-items.md) の、`index.md` の差分とテスト資産の 2 つの契約を除く構造の契約 18 個の代表の違反
 - [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](../config-model/section-values-follow-test-categories.md) の、`check` で読む規則と、`gap` が読み飛ばしで止まること
-- [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](inspection-time-scales-linearly-with-graph.md) の、人が見る所要時間の記録
+- [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](inspection-time-scales-linearly-with-graph.md) の、`check` が設定の列挙のコマンドを呼ぶ回数と、人が見る所要時間の記録
+- [テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される](inventory-line-read-as-id-kind-and-name.md) の、`check` で、範囲の節に挙げる水準のほか
+- [テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる](inventory-merges-sources-and-fails-on-duplicates.md) の、`check` のすべての規則
+- [外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る](test-case-and-asset-one-to-one.md) の、`check` のすべてのクラス
+- [テスト資産の出どころは設定ファイルのあるディレクトリを基点にすべて読まれ、読めない出どころと崩れた行の誤りはすべて出どころを名指して並び、契約を働かせないグラフでは読まれない](test-asset-sources-read-fully-or-all-errors-reported.md) の、`check` で、範囲の節に挙げる水準のほか
 - [generated.by は空の値と二重引用符・バックスラッシュ・改行を含む値だけを、new の入力と check の既存の item で同じく拒む](../authoring/generated-by-rejects-only-empty-quote-backslash-newline.md) の、`check` が検査する既存の item の経路
 - [sara の挙動に依る入力の fixture に対して、mitodoke の結果と exit code は固定した期待と一致する](../foundation/sara-dependent-results-match-expectations.md)
 - [check は sara-core が item として返したファイルだけを item として数え、frontmatter の無い文書を item にしない](../foundation/items-are-loader-returned-files.md)
@@ -91,6 +99,19 @@ fixture は、どの契約の違反も無いグラフと、その test_case が�
 | H1 にフル ID を持つ requirement、導出表と合わない `level` を持つ risk、置き場所の下のサブディレクトリにある requirement を 1 つずつ持つグラフ | 3 つの契約の `failed` の item が契約の順に 1 つずつ出て、決めた文と、直す文書の相対パスを持つ |
 | `deprecated` でない ADR に、別の ADR を先にした `superseded_by` を書いたものと、`follows` の無い test_case を持つグラフ。それを、古い ADR を `deprecated` にし、test_case に `follows` を足して直し、`covers` か `follows` の片方を `is_covered_by` か `is_followed_by` で反対の側にだけ書いた test_case を 1 つずつ足したもの | 2 つの契約の `failed` の item が契約の順に 1 つずつ出て、決めた文と、直す文書の相対パスを持つ。`supersedes` の違反は、張る側の新しい ADR に出る。直したグラフは exit code 0 で item が無い |
 | test_case の無い 2 つのテスト資産を、資産識別子の順と逆に一覧へ加え、fixture の資産とその片方を 2 つ目の一覧のファイルにも書いたもの | `test_asset_not_one_to_one` と `duplicate_test_asset` の `failed` の item が資産ごとに、契約の順、資産識別子の順に出る。`key` と `label` は資産識別子で、決めた文を持ち、`info` を持たない。重複の文は 2 つのファイルを名指す |
+| fixture の資産の行を、テスト名のある行、テスト名が空の行、前後に長さ 0 の行を持つ行、種別の揃った 2 行のどれかにした一覧。種別は 3 通りの文字列を使う | exit code 0 で item が無い |
+| 正しい行と長さ 0 の行に続く 3 行目が、2 列、`#` で始まる 1 列、4 列、空の資産識別子、空の種別のどれかである一覧 | exit code 2 で `results[]` が空になり、`E_INPUT` の 1 つの誤りが、一覧のファイルと行番号 3 を名指す |
+| fixture の資産を別の種別で書いた行を、同じ一覧のファイルか、2 つ目の一覧のファイルに足したもの | exit code 2 で `results[]` が空になり、重複の item は出ない。`E_INPUT` の 1 つの誤りが、両方の行の出どころと行番号を名指す |
+| 0 でない exit code で終わるコマンド、起動できないコマンド、UTF-8 でない出力を出すコマンド、無い一覧のファイル、一覧のファイルの場所のディレクトリ、UTF-8 でない一覧のファイル | どれも exit code 2 で `results[]` が空になり、1 つの誤りが出どころを名指す。コードは順に `E_IO`・`E_IO`・`E_INPUT`・`E_NOTFOUND`・`E_IO`・`E_INPUT` になる |
+| 失敗するコマンドと、無い一覧のファイルの両方を書いた設定 | `errors[]` にコマンド、ファイルの順で 2 つの誤りが並ぶ。text 出力は標準出力が空で、同じ 2 つの文が標準エラーに `error: ` で始まる 2 行で出る |
+| 中身の崩れた同じ名前の一覧を置いた作業ディレクトリから、相対パスの `--config` で上のディレクトリの設定を指す。設定は、相対パスのファイルを読むコマンドと一覧のファイルを持つ | exit code 0 で item が無い。どちらも設定ファイルのディレクトリのファイルを読む |
+| 呼ばれた跡をファイルに残して失敗するコマンドと、無い一覧のファイルを書いた設定。違反の無いグラフ、読み飛ばすファイルのあるグラフ、必須の値の欠けたグラフで実行する | 違反の無いグラフでは exit code 2 になり、跡が残る。ほかの 2 つでは、読み飛ばしか必須の値の欠けの item だけが出て exit code 1 になり、跡が残らない |
+| 同じ中身の一覧を、2 つのコマンド、2 つのファイル、2 回書いた同じファイル、コマンドとファイルから読む設定。test_case の無い資産は設定で外す | 外した資産を含むすべての資産に `duplicate_test_asset` の item だけが出て、文が 2 つの出どころを名指す |
+| 一覧の `tests/20.rs` に対して `./tests/20.rs` を指す test_case、同じ資産を指す 2 本の test_case、test_case の無い 2 つの資産を持つグラフ。設定で、1 本目の test_case が指す一覧に無い資産と、fixture の資産を外す | `test_asset_not_one_to_one` の `failed` の item だけが、文書、設定ファイル、資産の順に、`key` の順で並ぶ。文書の item は `info.file` を持ち、2 本の test_case の文は互いの ID を名指す。一覧に無い資産の除外は、test_case を持つ資産の除外にも当たり、設定ファイルの 3 つの違反は 1 つの item にまとまる |
+| 行の無い一覧のファイルを読む設定、出どころを 1 つも書かない設定 | どちらも、有効な test_case の文書に `test_asset_not_one_to_one` の item が出て exit code 1 になる |
+| test_case が 0 件で、資産が 1 つあるグラフ | 資産の `test_asset_not_one_to_one` の `failed` の item と、覆う test_case を失った test_condition の報告が出る |
+| test_case の無い資産を 1 つ持つグラフと、その資産を外したもの | 前は資産の `test_asset_not_one_to_one` が出る。後は exit code 0 で item が無い |
+| `deprecated` の test_case だけが指す資産を持つグラフと、その資産を一覧から消したもの、設定で外したもの | 前は資産の `test_asset_not_one_to_one` が出る。後の 2 つは exit code 0 で item が無い |
 | `technique` が同じ test_condition と JSON の組。区分のディレクトリの下の、test_condition の無いサブディレクトリにも JSON を置く | exit code 0 で item が無い |
 | 上の組を、区分のディレクトリの直下でないサブディレクトリへ移したもの | test_condition の `misplaced_item` だけが出る |
 | `technique` を持ち JSON の無い test_condition、`technique` を持たない test_condition と JSON の組、`technique` の違う組、JSON として読めないファイルとの組、`when` の中に同じキーが 2 回ある JSON との組、`technique` も違い同じキーも 2 回ある組 | どれも test_condition の `failed` の item が 1 つだけ出て、決めた文を持つ。JSON として読めなければ `technique` を比べず、2 つの違反に当たる組では両方の文が並ぶ |
@@ -110,7 +131,7 @@ fixture は、どの契約の違反も無いグラフと、その test_case が�
 | 相互に `references` を張る 2 つの ADR | 2 つの `circular_reference` だけが出る |
 | 走査の範囲に置いた、frontmatter の無い文書と、本文にだけ `type:` を書いた文書 2 つ（地の文に書いたものと、H1 の後ろの `---` の間に書いたもの）。後の 2 つは、宣言の無いキーと省略形の ID も本文に持つ | exit code 0 で item が無い |
 | 上のグラフに `.git` を置いてリポジトリの形にし、宣言の無いキーを持つ item を `.gitignore` に一致させたもの | その item の `undeclared_frontmatter_key` だけが出る |
-| fixture に加える item を 10 件と 1000 件にしたグラフ。requirement と、それを覆い軽減される risk を半分ずつ加える | exit code 0 で item が無い。それぞれの所要時間を標準エラーに書き、合否に使わない |
+| fixture に加える item を 10 件と 1000 件にしたグラフ。requirement と、それを覆い軽減される risk を半分ずつ加える。一覧は、呼ばれるたびにファイルへ 1 行を書き足すコマンドで列挙する | exit code 0 で item が無い。どちらの実行でも、書き足された行は 1 行だけである。それぞれの所要時間を標準エラーに書き、合否に使わない |
 | 実行を始めた時刻と同じ秒の `generated.at` と `verified` の `at` | exit code 0 で item が無い |
 | 同じ ID の 2 つの requirement の、片方だけが宣言の無いキーを持つグラフ | ID の重複がファイルごとに、宣言の無いキーがそのキーを持つファイルだけに出る |
 | 無い `index.md`、内容の違う `index.md`、生成の対象に無い `index.md` | `failed` の item がパスの順に並び、文が `does not exist`・`differs from the generated content`・`is not a generated file` になる |
@@ -130,15 +151,18 @@ fixture は、どの契約の違反も無いグラフと、その test_case が�
 - 構造の契約の、違反でないと定めた形のクラスのうち、独自の型の ID の形・`item_ref` のフィールド・置き場所と、対の JSON のクラスのほか
 - 現在時刻と完全に同じ時刻と、その直後の時刻の境界。バイナリは実際の時計で動くので、同じ秒の時刻だけを確かめる
 - 時刻の書式のクラスのうち、UTC オフセット付きで秒までの形と、`stale_after` の受け付けない書式の代表 1 つのほか
-- test_case とテスト資産の 1:1 のうち、test_case の無い資産のほかの違反と、違反にしない形。文書と設定ファイルを対象にする
-  1:1 の違反の item と、それらが資産の item と混ざるときの並びも確かめていない
-- テスト資産の重複のうち、2 つの一覧のファイルから出た資産のほかのクラス
-- テスト資産の一覧を作れずに exit code 2 で終わることと、契約を働かせないグラフで一覧を読まないこと
+- テスト資産の一覧の test_condition のうち `matrix` で展開する分と、対応表に載ること。`matrix` はまだ無い
+- 手順書とテストチャーターの種別がほかの資産と区別されること。`check` の出力に種別は現れず、テストは種別が任意の文字列で
+  受け付けられることだけを確かめる
+- 行の末尾の CR がテスト名に残ること。`check` の出力にテスト名は現れない
+- 権限の無い一覧のファイル、最後でない段の SIGPIPE を失敗に数えないことを含むシグナルで終わるコマンド、1 行に 2 つ以上の誤りが
+  ある行、1 つの出どころの中の誤りの並び、種別の食い違いが最後に並ぶことと、最初の行と種別の違う行が 2 つ以上あるとき行ごとに
+  誤りが出ること
 - 区切りが `-` でない UUID の ID の形の独自の型と、置き場所を設定に持たない独自の型の item を `docs/test/` の下に置いたもの。
   どちらも [item 単体の契約のモジュールの単体のテスト](item-contract-module-unit-tests.md) が持つ
 - 独自の型の item が反する「`sara check`」の契約のうち、`orphan_item` と `broken_reference` のほか
-- git と設定のコマンドを呼ぶ回数と、`fresh --base` の所要時間。`check` は基準のリビジョンを受けないので
-  git を呼ばず、fixture はテスト資産を列挙するコマンドを設定に持たない
+- git を呼ぶ回数と、`fresh --base` がコマンドを呼ぶ回数と所要時間。`check` は基準のリビジョンを受けないので git を呼ばず、
+  `fresh` はまだ無い
 - `.gitignore` に一致する item を git が追跡していること。テストは git を実行しない
 - 見直しの義務の強さ、単体の `fresh` が強さの設定に従わないこと、`verify` が「`sara check`」の項目の違反で止まること
 - 1 つの組が失敗と報告の両方の指摘を持つ規則。強さは契約名ごとに 1 つなので、`check` では起きない
@@ -153,7 +177,9 @@ frontmatter の 4 つの契約の違反の種類ごとの判定と、現在時�
 [辺の契約のモジュールの単体のテスト](link-contract-module-unit-tests.md) が、対の JSON の違反の判定と、受け付けない形は
 [対の JSON の契約のモジュールの単体のテスト](test-design-contract-module-unit-tests.md) と
 [対の JSON を読むモジュールの単体のテスト](test-design-module-unit-tests.md) が、テスト資産の 2 つの契約の違反の種類ごとの判定は
-[テスト資産の契約のモジュールの単体のテスト](test-asset-contract-module-unit-tests.md) が、つながりの欠けの該当の条件の細部は
+[テスト資産の契約のモジュールの単体のテスト](test-asset-contract-module-unit-tests.md) が、一覧の行の読み方と誤りの挙げ方の細部は
+[テスト資産の一覧のモジュールの単体のテスト](inventory-module-unit-tests.md) が、権限の無い一覧のファイルのコードは
+[サブコマンドに共通の部分のモジュールの単体のテスト](../foundation/cli-module-unit-tests.md) が、つながりの欠けの該当の条件の細部は
 [つながりの欠けの契約のモジュールの単体のテスト](connection-contract-module-unit-tests.md) が、`index.md` の内容は `index` の受け入れテストが持つ。
 テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
