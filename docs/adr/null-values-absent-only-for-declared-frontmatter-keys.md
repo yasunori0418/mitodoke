@@ -21,7 +21,7 @@ references:
   - "ADR-19c08c83-6f43-476e-a051-b551b05d727b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T12:26:09+09:00"
+  at: "2026-12-28T12:27:41+09:00"
 ---
 # 値が null のキーをキーが無いのと同じに扱うのは、宣言のある frontmatter のキーに限る
 
