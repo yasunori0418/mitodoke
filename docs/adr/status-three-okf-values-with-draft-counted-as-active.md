@@ -17,8 +17,8 @@ references:
   - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
   - "ADR-bab72f31-7cb1-47a3-bb2d-7876757d86fb"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:26:08+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-28T20:13:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:27:11+09:00"
