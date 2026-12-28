@@ -50,13 +50,16 @@ derive、誤りの文面は、実装のときに決める。
 | outturn のエンベロープを組み立て、コードを持つモジュール | `src/outturn.rs` |
 | 共通のモジュール（時刻の読み書きと比較） | `src/time.rs` |
 | 共通のモジュール（端末からの実行の判定） | `src/terminal.rs` |
+| 共通のモジュール（設定のコマンドの段の実行） | `src/command.rs` |
 | 共通のモジュール（識別子のコマンドの実行） | `src/human_id.rs` |
+| テスト資産の一覧のモジュール | `src/inventory.rs` |
 | 置き場所の判定のモジュール | `src/placement.rs` |
 | サブコマンドのモジュールのうち、どのサブコマンドにも共通の部分 | `src/cli.rs` |
 | 受け入れテストの補助 | `tests/common/mod.rs` |
 
-共通のモジュールの役割は、時刻・端末・識別子のコマンドの 3 つのファイルが分けて持つ。識別子のコマンドの関数と型は
-[人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) が持つ。`src/cli.rs` は、サブコマンドのモジュールの
+共通のモジュールの役割は、時刻・端末・設定のコマンドの段の実行・識別子のコマンドの 4 つのファイルが分けて持つ。識別子のコマンドの関数と型は
+[人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) が、テスト資産の一覧の関数と型は
+[テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す](test-asset-inventory-read-from-configured-sources.md) が持つ。`src/cli.rs` は、サブコマンドのモジュールの
 役割のうち、どのサブコマンドにも共通の部分（共通のオプション `--json`・`--config`・`--help`、呼び分け、出力）を
 持つ。サブコマンドごとの引数の型も、呼び分けの処理と同じく `src/cli.rs` に置く。
 
@@ -133,6 +136,19 @@ derive、誤りの文面は、実装のときに決める。
 | `current_run_is_terminal` | なし | `bool`（今の実行の stdin と stdout を調べて `is_terminal_run` に渡した結果） |
 
 判定を外す環境変数は持たない。
+
+### `src/command.rs` の関数と型
+
+| 項目 | 引数 | 戻り値・中身 |
+|---|---|---|
+| `run` | `stages: &[CommandStage]`、`working_dir: &Path` | `Result<Vec<u8>, CommandError>`（段を前から順につないで実行した、最後の段の標準出力） |
+| `Ended` | なし | 失敗した段の終わり方。`Code(i32)` と `Signal(i32)` |
+| `CommandError` | なし | variant は `Run { command: String, source: io::Error }`・`Failed { command: String, ended: Ended }` |
+
+段の起動とつなぎ方、失敗に数える終わり方は [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](human-id-command-run-as-stages-without-shell.md) の
+「実行」と同じである。`command` は失敗した段の `command` の値で、文は `Run` が `` cannot run `<command>`: <io の文> ``、`Failed` が
+`` `<command>` exited with status <n> `` か `` `<command>` was terminated by signal <n> `` になる。共通コードはどちらも `E_IO` にする。
+`src/command.rs` には単体のテストを置かず、`src/human_id.rs` の単体のテストが、`run` を通した結果を確かめる。
 
 ### `src/placement.rs` の関数と型
 
