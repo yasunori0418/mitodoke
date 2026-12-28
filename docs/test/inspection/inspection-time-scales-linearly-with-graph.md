@@ -14,6 +14,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:41:05+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:50:08+09:00"
 ---
 
 # check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる
