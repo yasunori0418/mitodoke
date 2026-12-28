@@ -15,6 +15,7 @@ use crate::generate::GenerateError;
 use crate::human_id::HumanIdError;
 use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
+use crate::inventory::{InventoryError, InventoryProblem};
 use crate::load::{LoadError, UnreadableError, ViolationError};
 use crate::model::{self, ModelCommandError};
 use crate::new::{self, NewError};
@@ -633,6 +634,29 @@ impl From<CheckError> for Vec<RunError> {
     }
 }
 
+/// テスト資産の一覧の誤りを、見つけた誤りごとの誤りにし、順を保つ。文は出どころと行番号を名指す。
+impl From<InventoryError> for Vec<RunError> {
+    fn from(error: InventoryError) -> Self {
+        let run_error = |problem: InventoryProblem| {
+            let code = match &problem {
+                InventoryProblem::Command { .. } => CommonCode::Io,
+                InventoryProblem::Read { error, .. } => code_of_io(error.kind()),
+                InventoryProblem::NotUtf8 { .. }
+                | InventoryProblem::Columns { .. }
+                | InventoryProblem::EmptyResource { .. }
+                | InventoryProblem::EmptyKind { .. }
+                | InventoryProblem::KindMismatch { .. } => CommonCode::Input,
+            };
+            RunError {
+                code,
+                message: problem.to_string(),
+                detail: Vec::new(),
+            }
+        };
+        error.problems.into_iter().map(run_error).collect()
+    }
+}
+
 /// 読み飛ばしを、ファイルごとの `E_INPUT` の誤りにする。文はファイルの絶対パスと読み飛ばしの理由を持つ。
 impl From<UnreadableError> for Vec<RunError> {
     fn from(error: UnreadableError) -> Self {
@@ -655,6 +679,8 @@ mod tests {
     use usage_rs::{Arg, InvalidValue};
 
     use super::*;
+    use crate::command::CommandError;
+    use crate::inventory::Source;
     use crate::sara::{GraphError, SaraKind, Skipped};
     use crate::test_design::TestDesignReadError;
 
@@ -970,6 +996,60 @@ mod tests {
         assert_eq!(codes(&design), [CommonCode::Permission]);
         let start = "cannot read /work/docs/test/a/x.test-design.json: ";
         assert!(design[0].message.starts_with(start), "{design:?}");
+    }
+
+    #[test]
+    fn each_inventory_problem_maps_to_the_code_of_its_cause_in_order() {
+        use crate::command::Ended;
+
+        let list = |index| Source::File {
+            index,
+            path: PathBuf::from(format!("/work/{index}.tsv")),
+        };
+        let read = |index, kind| InventoryProblem::Read {
+            source_at: list(index),
+            error: io::Error::from(kind),
+        };
+        let problems = vec![
+            InventoryProblem::Command {
+                source_at: Source::Command {
+                    index: 0,
+                    command: "sh".to_string(),
+                },
+                error: CommandError::Failed {
+                    command: "sh".to_string(),
+                    ended: Ended::Code(1),
+                },
+            },
+            read(0, io::ErrorKind::NotFound),
+            read(1, io::ErrorKind::PermissionDenied),
+            InventoryProblem::Columns {
+                source_at: list(2),
+                line: 3,
+                count: 2,
+            },
+        ];
+        let messages: Vec<_> = problems.iter().map(ToString::to_string).collect();
+
+        let errors = Vec::<RunError>::from(InventoryError { problems });
+
+        let codes: Vec<_> = errors.iter().map(|e| e.code).collect();
+        assert_eq!(
+            codes,
+            [
+                CommonCode::Io,
+                CommonCode::NotFound,
+                CommonCode::Permission,
+                CommonCode::Input,
+            ]
+        );
+        assert_eq!(
+            messages[3],
+            "test_asset_files[2] (/work/2.tsv) line 3: has 2 columns, not 3"
+        );
+        let shown: Vec<_> = errors.iter().map(|e| e.message.as_str()).collect();
+        assert_eq!(shown, messages);
+        assert!(errors.iter().all(|e| e.detail.is_empty()), "{errors:?}");
     }
 
     #[test]
