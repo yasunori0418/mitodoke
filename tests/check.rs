@@ -881,6 +881,219 @@ fn test_asset_violations_fail_on_the_asset_in_identifier_order() {
     }
 }
 
+/// 設定の一覧の出どころを、`keys` の行に置き換える。
+fn set_sources(dir: &Path, keys: &str) {
+    let files = "test_asset_files: [test-assets.tsv]\n";
+    replace(dir, "mitodoke.yaml", files, &format!("{keys}\n"));
+}
+
+/// 一覧を作れずに exit code 2 で終わることを確かめ、誤りのコードと文の組を返す。
+fn inventory_errors(dir: &Path) -> Vec<(String, String)> {
+    let v = check(dir, 2);
+    assert_eq!(v["results"], json!([]), "{v}");
+    let config = absolute(dir, "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    let text = |value: &Value| value.as_str().unwrap().to_string();
+    let errors = v["errors"].as_array().unwrap().iter();
+    errors
+        .map(|e| (text(&e["code"]), text(&e["message"])))
+        .collect()
+}
+
+#[test]
+fn well_formed_inventory_lines_exit_zero() {
+    for content in [
+        "tests/x.rs\tunit\tx\n",
+        "tests/x.rs\tmanual procedure\t\n",
+        "\ntests/x.rs\tcharter\tx\n\n",
+        "tests/x.rs\tunit\tx\ntests/x.rs\tunit\ty\n",
+    ] {
+        let dir = fixture("check");
+        fs::write(dir.path().join(ASSETS), content).unwrap();
+
+        assert_eq!(found(&check(dir.path(), 0)), [], "{content:?}");
+    }
+}
+
+#[test]
+fn malformed_inventory_lines_exit_two_with_source_and_line_number() {
+    for (line, problem) in [
+        ("src/a.rs\tunit", "has 2 columns, not 3"),
+        ("# comment", "has 1 columns, not 3"),
+        ("src/a.rs\tunit\tx\ty", "has 4 columns, not 3"),
+        ("\tunit\tx", "has an empty asset identifier"),
+        ("src/a.rs\t\tx", "has an empty kind"),
+    ] {
+        let dir = fixture("check");
+        let content = format!("tests/x.rs\tacceptance\tx\n\n{line}\n");
+        fs::write(dir.path().join(ASSETS), content).unwrap();
+
+        let list = absolute(dir.path(), ASSETS);
+        let message = format!("test_asset_files[0] ({list}) line 3: {problem}");
+        let expected = [("E_INPUT".to_string(), message)];
+        assert_eq!(inventory_errors(dir.path()), expected);
+    }
+}
+
+#[test]
+fn different_kinds_of_one_asset_exit_two_instead_of_a_duplicate() {
+    let other = "tests/x.rs\tunit\ty\n";
+    let same_source = fixture("check");
+    let content = format!("tests/x.rs\tacceptance\tx\n{other}");
+    fs::write(same_source.path().join(ASSETS), content).unwrap();
+    let two_sources = fixture("check");
+    add_second_list(two_sources.path(), other);
+
+    for (dir, second) in [
+        (&same_source, format!("[0] ({{dir}}/{ASSETS}) line 2")),
+        (&two_sources, "[1] ({dir}/more-assets.tsv) line 1".into()),
+    ] {
+        let first = absolute(dir.path(), ASSETS);
+        let second = second.replace("{dir}/", &absolute(dir.path(), ""));
+        let message = format!(
+            "test_asset_files{second}: gives `tests/x.rs` the kind `unit`, \
+             but test_asset_files[0] ({first}) line 1 gives `acceptance`"
+        );
+        let expected = [("E_INPUT".to_string(), message)];
+        assert_eq!(inventory_errors(dir.path()), expected);
+    }
+}
+
+#[test]
+fn unreadable_inventory_sources_exit_two_with_the_code_of_the_cause() {
+    for (keys, code, source, cause) in [
+        (
+            "test_asset_commands: [[{command: sh, args: [-c, exit 3]}]]",
+            "E_IO",
+            "test_asset_commands[0] (`sh`)",
+            "`sh` exited with status 3",
+        ),
+        (
+            "test_asset_commands: [[{command: mitodoke-no-such-command}]]",
+            "E_IO",
+            "test_asset_commands[0] (`mitodoke-no-such-command`)",
+            "cannot run `mitodoke-no-such-command`: ",
+        ),
+        (
+            r"test_asset_commands: [[{command: printf, args: ['\377']}]]",
+            "E_INPUT",
+            "test_asset_commands[0] (`printf`)",
+            "is not UTF-8",
+        ),
+        (
+            "test_asset_files: [missing.tsv]",
+            "E_NOTFOUND",
+            "test_asset_files[0] ({dir}/missing.tsv)",
+            "cannot be read: ",
+        ),
+        (
+            "test_asset_files: [docs]",
+            "E_IO",
+            "test_asset_files[0] ({dir}/docs)",
+            "cannot be read: ",
+        ),
+        (
+            "test_asset_files: [bytes.tsv]",
+            "E_INPUT",
+            "test_asset_files[0] ({dir}/bytes.tsv)",
+            "is not UTF-8",
+        ),
+    ] {
+        let dir = fixture("check");
+        fs::write(dir.path().join("bytes.tsv"), b"a\tunit\t\xff\n").unwrap();
+        set_sources(dir.path(), keys);
+
+        let errors = inventory_errors(dir.path());
+
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].0, code, "{errors:?}");
+        let source = source.replace("{dir}/", &absolute(dir.path(), ""));
+        let start = format!("{source}: {cause}");
+        assert!(errors[0].1.starts_with(&start), "{errors:?}");
+    }
+}
+
+#[test]
+fn problems_of_every_inventory_source_are_reported_in_order() {
+    let dir = fixture("check");
+    set_sources(
+        dir.path(),
+        "test_asset_files: [missing.tsv]\ntest_asset_commands: [[{command: 'false'}]]",
+    );
+
+    let errors = inventory_errors(dir.path());
+
+    let missing = absolute(dir.path(), "missing.tsv");
+    let starts = [
+        ("E_IO", "test_asset_commands[0] (`false`): ".to_string()),
+        ("E_NOTFOUND", format!("test_asset_files[0] ({missing}): ")),
+    ];
+    assert_eq!(errors.len(), starts.len(), "{errors:?}");
+    for ((code, message), (expected, start)) in errors.iter().zip(&starts) {
+        assert_eq!(code, expected, "{errors:?}");
+        assert!(message.starts_with(start), "{errors:?}");
+    }
+    let text = mitodoke(dir.path(), &["check"]);
+    assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+    let lines = errors
+        .iter()
+        .map(|(_, message)| format!("error: {message}"));
+    let lines: Vec<_> = lines.collect();
+    assert_eq!(text.stderr.lines().collect::<Vec<_>>(), lines);
+}
+
+#[test]
+fn inventory_sources_are_based_on_the_config_directory() {
+    let dir = fixture("check");
+    let command = "test_asset_commands: [[{command: cat, args: [more-assets.tsv]}]]";
+    let files = "test_asset_files: [test-assets.tsv]";
+    set_sources(dir.path(), &format!("{command}\n{files}"));
+    let list = dir.path().join(ASSETS);
+    let fixture_list = fs::read_to_string(&list).unwrap();
+    let links = relation("covers", "TC", 7) + &relation("follows", "TP", 9);
+    add(dir.path(), "CASE", 20, &links);
+    index(dir.path());
+    fs::write(&list, fixture_list).unwrap();
+    let more = dir.path().join("more-assets.tsv");
+    fs::write(more, "tests/20.rs\tunit\tx\n").unwrap();
+    // 作業ディレクトリの一覧を読めば、行の誤りになる。
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    for name in [ASSETS, "more-assets.tsv"] {
+        fs::write(work.join(name), "broken\n").unwrap();
+    }
+
+    let run = mitodoke(&work, &["--json", "--config", "../mitodoke.yaml", "check"]);
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    assert_eq!(found(&envelope(&run)), []);
+}
+
+#[test]
+fn inventory_is_not_read_when_its_contracts_do_not_run() {
+    let command = "[{command: sh, args: [-c, 'echo run >> calls; exit 1']}]";
+    let keys = format!("test_asset_commands: [{command}]\ntest_asset_files: [missing.tsv]");
+    let dir = fixture("check");
+    set_sources(dir.path(), &keys);
+    assert_eq!(inventory_errors(dir.path()).len(), 2);
+    assert!(dir.path().join("calls").exists());
+
+    for (path, from, to, expected) in [
+        (RISK, "level: low\n", "", ("unreadable_file", RISK)),
+        (SOL, STALE_AFTER, "\"\"", ("invalid_metadata", "解決策")),
+    ] {
+        let dir = fixture("check");
+        set_sources(dir.path(), &keys);
+        replace(dir.path(), path, from, to);
+
+        let v = check(dir.path(), 1);
+
+        assert_eq!(found(&v), [(expected.0, expected.1, "failed")]);
+        assert!(!v.to_string().contains("E_IO"), "{v}");
+        assert!(!dir.path().join("calls").exists());
+    }
+}
+
 /// 条件の item に technique を足す。
 fn add_technique(dir: &Path, technique: &str) {
     add_lines(dir, TC, &format!("technique: {technique}\n"));
