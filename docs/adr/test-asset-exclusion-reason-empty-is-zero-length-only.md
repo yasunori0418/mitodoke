@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:39:01+09:00"
 ---
 # テスト資産の除外の空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける
 
