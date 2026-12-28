@@ -5,11 +5,11 @@ mod config;
 mod contract;
 #[cfg_attr(
     not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+    expect(dead_code, reason = "no callers until subcommands start using it")
 )]
 #[cfg_attr(
     test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
+    allow(dead_code, reason = "some public items are not used by unit tests")
 )]
 mod frontmatter;
 mod gap;
@@ -24,11 +24,11 @@ mod outturn;
 mod placement;
 #[cfg_attr(
     not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+    expect(dead_code, reason = "no callers until subcommands start using it")
 )]
 #[cfg_attr(
     test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
+    allow(dead_code, reason = "some public items are not used by unit tests")
 )]
 mod sara;
 mod terminal;
@@ -37,11 +37,11 @@ mod test_design;
 mod testutil;
 #[cfg_attr(
     not(test),
-    expect(dead_code, reason = "サブコマンドが使い始めるまで呼び出し元が無い")
+    expect(dead_code, reason = "no callers until subcommands start using it")
 )]
 #[cfg_attr(
     test,
-    allow(dead_code, reason = "単体のテストが使わない公開の項目がある")
+    allow(dead_code, reason = "some public items are not used by unit tests")
 )]
 mod time;
 

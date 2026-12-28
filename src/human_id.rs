@@ -262,7 +262,7 @@ mod tests {
     fn failed(stages: &[CommandStage]) -> (String, Ended) {
         match run_in_temp(stages) {
             Err(HumanIdError::Failed { command, ended }) => (command, ended),
-            other => panic!("失敗として返らない: {stages:?}: {other:?}"),
+            other => panic!("not returned as a failure: {stages:?}: {other:?}"),
         }
     }
 
@@ -355,7 +355,7 @@ mod tests {
                     assert_eq!(command, "mitodoke-no-such-command");
                     assert_eq!(source.kind(), io::ErrorKind::NotFound);
                 }
-                other => panic!("起動の失敗として返らない: {other:?}"),
+                other => panic!("not returned as a start failure: {other:?}"),
             }
         }
 

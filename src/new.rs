@@ -710,7 +710,7 @@ mod tests {
 
     fn rejected(args: &[&str]) -> RejectionError {
         let schema = schema();
-        read_options(&schema, &tokens(args)).expect_err("拒まれる")
+        read_options(&schema, &tokens(args)).expect_err("rejected")
     }
 
     #[test]

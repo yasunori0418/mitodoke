@@ -114,11 +114,11 @@ static MODEL_PATH: OnceLock<PathBuf> = OnceLock::new();
 pub fn install_test_model() -> &'static Path {
     MODEL_PATH.get_or_init(|| {
         let dir = tempfile::tempdir()
-            .expect("一時ディレクトリを作れる")
+            .expect("create temporary directory")
             .keep();
         let path = dir.join("model.yaml");
-        std::fs::write(&path, TEST_MODEL).expect("モデルを書き出せる");
-        crate::sara::install_model_str(TEST_MODEL, &path).expect("最初の install は成功する");
+        std::fs::write(&path, TEST_MODEL).expect("write model");
+        crate::sara::install_model_str(TEST_MODEL, &path).expect("first install succeeds");
         path
     })
 }
