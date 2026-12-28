@@ -17,7 +17,7 @@ references:
   - "ADR-718b1fbb-5b38-445a-a25d-a7248ea6c32a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:13:04+09:00"
+  at: "2026-12-28T20:20:55+09:00"
 ---
 # テスト資産の出どころと除外は、test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに書く
 

@@ -19,7 +19,7 @@ references:
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:13:04+09:00"
+  at: "2026-12-28T20:20:55+09:00"
 ---
 # テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える
 

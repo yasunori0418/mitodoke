@@ -18,7 +18,7 @@ references:
   - "ADR-c158253e-34e3-491b-b4d7-067bc4dceb25"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:13:04+09:00"
+  at: "2026-12-28T20:20:55+09:00"
 ---
 # 有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる
 
