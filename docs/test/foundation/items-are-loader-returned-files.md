@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-28T17:49:38+09:00"
 ---
 # check は sara-core が item として返したファイルだけを item として数え、frontmatter の無い文書を item にしない
 
