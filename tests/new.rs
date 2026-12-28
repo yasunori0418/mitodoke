@@ -3,7 +3,7 @@
 
 #[allow(
     dead_code,
-    reason = "このファイルは疑似端末の補助のうち環境変数を渡す形だけを使う"
+    reason = "of the pseudo-terminal helpers, this file uses only the one that passes environment variables"
 )]
 mod common;
 
@@ -22,7 +22,7 @@ const FIXTURE: &str = "new";
 const CONFIG: &str = "mitodoke.yaml";
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 /// `dir` の中の `name` の絶対パス。一時ディレクトリの途中のシンボリックリンクは解いた形にする。
@@ -78,8 +78,8 @@ fn printed(run: &Run) -> (String, String) {
     assert_eq!(run.stderr, "", "{run:?}");
     let lines: Vec<&str> = run.stdout.lines().collect();
     assert_eq!(lines.len(), 2, "{run:?}");
-    let id = lines[0].strip_prefix("id: ").expect("1 行目は id:");
-    let file = lines[1].strip_prefix("file: ").expect("2 行目は file:");
+    let id = lines[0].strip_prefix("id: ").expect("line 1 is id:");
+    let file = lines[1].strip_prefix("file: ").expect("line 2 is file:");
     (id.to_string(), file.to_string())
 }
 
@@ -89,7 +89,7 @@ fn written(dir: &Path, file: &str) -> (String, String) {
     let at_line = content
         .lines()
         .find(|l| l.starts_with("  at: "))
-        .expect("generated.at がある")
+        .expect("generated.at exists")
         .to_string();
     let at = at_line
         .trim_start_matches("  at: ")

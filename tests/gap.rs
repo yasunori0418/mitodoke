@@ -1,6 +1,6 @@
 //! サブコマンド `gap` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
 
-#[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
+#[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
 mod common;
 
 use std::collections::BTreeMap;
@@ -107,7 +107,7 @@ fn name(prefix: &str, n: u32) -> String {
 
 fn replace(dir: &Path, path: &str, from: &str, to: &str) {
     let content = fs::read_to_string(dir.join(path)).unwrap();
-    assert!(content.contains(from), "{path} に {from} が無い");
+    assert!(content.contains(from), "{path} does not contain {from}");
     fs::write(dir.join(path), content.replace(from, to)).unwrap();
 }
 
@@ -173,7 +173,7 @@ fn break_contract(dir: &Path, contract: &str, n: u32) -> (String, String) {
 }
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 /// `gap --json` を実行し、exit code を確かめてエンベロープを返す。
@@ -846,7 +846,7 @@ fn every_unreadable_file_stops_gap_before_violations() {
         let error = errors
             .iter()
             .find(|e| e["detail"]["path"] == path.as_str())
-            .unwrap_or_else(|| panic!("{path} の誤りが無い: {errors:?}"));
+            .unwrap_or_else(|| panic!("no error for {path}: {errors:?}"));
         assert_eq!(error["code"], "E_INPUT");
         let message = error["message"].as_str().unwrap();
         assert!(message.contains(&path), "{message}");

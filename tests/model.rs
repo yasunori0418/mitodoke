@@ -1,6 +1,6 @@
 //! サブコマンド `model` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
 
-#[allow(dead_code, reason = "このファイルは疑似端末の補助を使わない")]
+#[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
 mod common;
 
 use std::fs::{self, File, Permissions};
@@ -16,7 +16,7 @@ const MODEL: &str = "model.yaml";
 const SARA_TOML: &str = "sara.toml";
 
 fn envelope(run: &Run) -> Value {
-    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("JSON でない（{e}）: {run:?}"))
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
 }
 
 /// 結果の item の列。`results[]` が documents の 1 つの要素だけであることも確かめる。
@@ -37,7 +37,7 @@ fn changes(v: &Value) -> Vec<(String, String)> {
             let item = items(v)
                 .iter()
                 .find(|i| i["id"] == c["itemId"])
-                .expect("change の item がある");
+                .expect("item of the change exists");
             (
                 c["kind"].as_str().unwrap().to_string(),
                 item["label"].as_str().unwrap().to_string(),
@@ -192,7 +192,7 @@ fn check_reports_each_differing_or_missing_file_without_writing() {
                     expected_failed.push(name);
                     expected_changes.push(("add".to_string(), name.to_string()));
                 }
-                Unreadable | Unwritable => unreachable!("この表に無い状態"),
+                Unreadable | Unwritable => unreachable!("state not in this table"),
             }
         }
         assert_eq!(failed, expected_failed, "{case}");
@@ -406,7 +406,7 @@ fn mitodoke_in(dir: &Path, args: &[&str], locale: &str) -> Run {
         .env("LANGUAGE", locale)
         .stdin(Stdio::null())
         .output()
-        .expect("mitodoke を起動できる");
+        .expect("start mitodoke");
     Run {
         code: output.status.code(),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
