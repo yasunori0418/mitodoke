@@ -12,6 +12,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:17:25+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-29T00:38:10+09:00"
 ---
 # active item
 
