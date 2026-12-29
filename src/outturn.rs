@@ -402,6 +402,145 @@ pub fn gap_report(run: &Run, items: Vec<ResultItem>, info: &GapInfo) -> Report {
     built
 }
 
+/// 対応表の test_condition と、その test_condition が軽減する risk。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatrixCondition {
+    pub document: ListedDocument,
+    pub risks: Vec<ListedDocument>,
+}
+
+/// 対応表の test_case と、その test_case が覆う test_condition。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatrixCase {
+    pub document: ListedDocument,
+    pub test_conditions: Vec<MatrixCondition>,
+}
+
+/// 設定で外していないテスト資産と、その資産を指す test_case。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatrixAsset {
+    pub resource: String,
+    pub kind: String,
+    pub tests: Vec<String>,
+    pub test_cases: Vec<MatrixCase>,
+}
+
+/// 設定の除外 1 つと、外した資産を指す test_case。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExcludedAsset {
+    pub resource: String,
+    pub reason: String,
+    pub test_cases: Vec<MatrixCase>,
+}
+
+/// 一覧に無い資産を指す test_case。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnlistedCase {
+    pub resource: String,
+    pub test_case: MatrixCase,
+}
+
+/// `matrix` の対応表。どの列も渡された順に出す。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatrixInfo {
+    pub assets: Vec<MatrixAsset>,
+    pub excluded_assets: Vec<ExcludedAsset>,
+    pub test_cases_without_asset: Vec<UnlistedCase>,
+}
+
+/// `matrix` の結果を組み立てる。対応表を `results[].result.info` に置き、item は常に空にする。
+/// text は同じキーを見出しにした節だけにする。`assets` のほかの空の節は、見出しも出さない。
+pub fn matrix_report(run: &Run, info: &MatrixInfo) -> Report {
+    let mut text = "## assets\n".to_string();
+    let mut assets = Vec::with_capacity(info.assets.len());
+    for asset in &info.assets {
+        let (resource, kind, tests) = (&asset.resource, &asset.kind, &asset.tests);
+        let _ = writeln!(text, "{resource}\t{kind}\t{}", tests.len());
+        push_cases(&mut text, &asset.test_cases);
+        let cases = cases_json(&asset.test_cases);
+        assets
+            .push(json!({"resource": resource, "kind": kind, "tests": tests, "test_cases": cases}));
+    }
+    if !info.excluded_assets.is_empty() {
+        text.push_str("## excluded_assets\n");
+    }
+    let mut excluded = Vec::with_capacity(info.excluded_assets.len());
+    for asset in &info.excluded_assets {
+        let (resource, reason) = (&asset.resource, &asset.reason);
+        let _ = writeln!(text, "{resource}\t{reason}");
+        push_cases(&mut text, &asset.test_cases);
+        let cases = cases_json(&asset.test_cases);
+        excluded.push(json!({"resource": resource, "reason": reason, "test_cases": cases}));
+    }
+    if !info.test_cases_without_asset.is_empty() {
+        text.push_str("## test_cases_without_asset\n");
+    }
+    let mut unlisted = Vec::with_capacity(info.test_cases_without_asset.len());
+    for case in &info.test_cases_without_asset {
+        let document = &case.test_case.document;
+        let _ = writeln!(
+            text,
+            "{}\t{}\t{}",
+            document.id, document.name, case.resource
+        );
+        push_conditions(&mut text, 1, &case.test_case.test_conditions);
+        let mut row = case_json(&case.test_case);
+        row["resource"] = json!(case.resource);
+        unlisted.push(row);
+    }
+    let result_info = Map::from_iter([
+        ("assets".to_string(), Value::Array(assets)),
+        ("excluded_assets".to_string(), Value::Array(excluded)),
+        (
+            "test_cases_without_asset".to_string(),
+            Value::Array(unlisted),
+        ),
+    ]);
+    let mut built = report(run, CommandKind::ReadOnly, Vec::new(), Some(result_info));
+    built.text = text;
+    built
+}
+
+/// test_case の行をタブ 1 つ、その下の test_condition と risk の行を 1 つずつ深く字下げして続ける。
+fn push_cases(text: &mut String, cases: &[MatrixCase]) {
+    for case in cases {
+        let _ = writeln!(text, "\t{}\t{}", case.document.id, case.document.name);
+        push_conditions(text, 2, &case.test_conditions);
+    }
+}
+
+fn push_conditions(text: &mut String, depth: usize, conditions: &[MatrixCondition]) {
+    let indent = "\t".repeat(depth);
+    for condition in conditions {
+        let document = &condition.document;
+        let _ = writeln!(text, "{indent}{}\t{}", document.id, document.name);
+        for risk in &condition.risks {
+            let _ = writeln!(text, "{indent}\t{}\t{}", risk.id, risk.name);
+        }
+    }
+}
+
+fn cases_json(cases: &[MatrixCase]) -> Vec<Value> {
+    cases.iter().map(case_json).collect()
+}
+
+fn case_json(case: &MatrixCase) -> Value {
+    let conditions = case.test_conditions.iter().map(|condition| {
+        let risks: Vec<_> = condition.risks.iter().map(document_json).collect();
+        let mut row = document_json(&condition.document);
+        row["risks"] = Value::Array(risks);
+        row
+    });
+    let conditions = conditions.collect();
+    let mut row = document_json(&case.document);
+    row["test_conditions"] = Value::Array(conditions);
+    row
+}
+
+fn document_json(document: &ListedDocument) -> Value {
+    json!({"id": document.id, "name": document.name, "file": path_string(&document.file)})
+}
+
 /// `check` の、item にしない情報。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckInfo {
@@ -790,6 +929,126 @@ mod tests {
                  RISK-001\tRISK-001 の名前\tdocs/RISK-001.md\tE_MITODOKE_UNMITIGATED_RISK\tx\n\
                  {GAP_INFO_TEXT}"
             )
+        );
+    }
+
+    fn matrix_case(id: &str, conditions: Vec<MatrixCondition>) -> MatrixCase {
+        MatrixCase {
+            document: listed(id),
+            test_conditions: conditions,
+        }
+    }
+
+    /// 資産 2 つのうち 1 つに test_case があり、除外と一覧に無い資産の test_case を 1 つずつ持つ対応表。
+    fn matrix_info() -> MatrixInfo {
+        let condition = |id, risks: &[&str]| MatrixCondition {
+            document: listed(id),
+            risks: risks.iter().map(|id| listed(id)).collect(),
+        };
+        let asset = |resource: &str, tests: &[&str], test_cases| MatrixAsset {
+            resource: resource.to_string(),
+            kind: "charter".to_string(),
+            tests: tests.iter().map(ToString::to_string).collect(),
+            test_cases,
+        };
+        let conditions = vec![
+            condition("TC-1", &["RISK-1", "RISK-2"]),
+            condition("TC-2", &[]),
+        ];
+        MatrixInfo {
+            assets: vec![
+                asset("a", &["y", "x"], vec![matrix_case("CASE-1", conditions)]),
+                asset("b", &[""], Vec::new()),
+            ],
+            excluded_assets: vec![ExcludedAsset {
+                resource: "c".to_string(),
+                reason: "理由".to_string(),
+                test_cases: vec![matrix_case("CASE-2", Vec::new())],
+            }],
+            test_cases_without_asset: vec![UnlistedCase {
+                resource: "d".to_string(),
+                test_case: matrix_case("CASE-3", vec![condition("TC-1", &["RISK-1"])]),
+            }],
+        }
+    }
+
+    #[test]
+    fn matrix_report_puts_the_table_in_result_info_without_items() {
+        let report = matrix_report(&run("matrix"), &matrix_info());
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 0);
+        assert_eq!(v["status"], "success");
+        assert_eq!(v["dryRun"], true);
+        assert_eq!(items_of(&v), &Vec::<Value>::new());
+        let document = |id: &str, key: &str, children: Value| {
+            let mut row =
+                json!({"id": id, "name": format!("{id} の名前"), "file": format!("docs/{id}.md")});
+            if !key.is_empty() {
+                row[key] = children;
+            }
+            row
+        };
+        let risk = |id| document(id, "", Value::Null);
+        let condition = |id, risks| document(id, "risks", risks);
+        let case = |id, conditions| document(id, "test_conditions", conditions);
+        let mut unlisted = case(
+            "CASE-3",
+            json!([condition("TC-1", json!([risk("RISK-1")]))]),
+        );
+        unlisted["resource"] = json!("d");
+        let conditions = json!([
+            condition("TC-1", json!([risk("RISK-1"), risk("RISK-2")])),
+            condition("TC-2", json!([])),
+        ]);
+        assert_eq!(
+            v["results"][0]["result"]["info"],
+            json!({
+                "assets": [
+                    {"resource": "a", "kind": "charter", "tests": ["y", "x"], "test_cases": [case("CASE-1", conditions)]},
+                    {"resource": "b", "kind": "charter", "tests": [""], "test_cases": []},
+                ],
+                "excluded_assets": [
+                    {"resource": "c", "reason": "理由", "test_cases": [case("CASE-2", json!([]))]},
+                ],
+                "test_cases_without_asset": [unlisted],
+            })
+        );
+    }
+
+    #[test]
+    fn matrix_text_indents_linked_documents_and_omits_empty_sections() {
+        let empty = MatrixInfo {
+            assets: Vec::new(),
+            excluded_assets: Vec::new(),
+            test_cases_without_asset: Vec::new(),
+        };
+
+        let report = matrix_report(&run("matrix"), &matrix_info());
+        let without_rows = matrix_report(&run("matrix"), &empty);
+
+        assert_eq!(
+            report.to_text(),
+            "## assets\n\
+             a\tcharter\t2\n\
+             \tCASE-1\tCASE-1 の名前\n\
+             \t\tTC-1\tTC-1 の名前\n\
+             \t\t\tRISK-1\tRISK-1 の名前\n\
+             \t\t\tRISK-2\tRISK-2 の名前\n\
+             \t\tTC-2\tTC-2 の名前\n\
+             b\tcharter\t1\n\
+             ## excluded_assets\n\
+             c\t理由\n\
+             \tCASE-2\tCASE-2 の名前\n\
+             ## test_cases_without_asset\n\
+             CASE-3\tCASE-3 の名前\td\n\
+             \tTC-1\tTC-1 の名前\n\
+             \t\tRISK-1\tRISK-1 の名前\n"
+        );
+        assert_eq!(without_rows.to_text(), "## assets\n");
+        assert_eq!(
+            json(&without_rows)["results"][0]["result"]["info"],
+            json!({"assets": [], "excluded_assets": [], "test_cases_without_asset": []})
         );
     }
 

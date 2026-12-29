@@ -20,6 +20,7 @@ mod index;
 mod init;
 mod inventory;
 mod load;
+mod matrix;
 mod model;
 mod new;
 mod outturn;
