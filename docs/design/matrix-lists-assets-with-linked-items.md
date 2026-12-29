@@ -137,6 +137,7 @@ test_condition と risk は、`DocGraph::links` で `covers` と `mitigates` の
 - [matrix は、対応の付かない資産と test_case も出し、exit code を変えない](../adr/matrix-shows-unmatched-assets-and-test-cases.md)
 - [matrix の対応表に載せる test_case・test_condition・risk は、有効なものだけにする](../adr/matrix-lists-only-active-items.md)
 - [matrix は test_case から covers を、その先から mitigates を 1 つずつたどり、どちらの側に書いた辺も同じに数える](../adr/matrix-follows-one-covers-and-one-mitigates-edge.md)
+- [matrix がたどる辺は、sara-core の対応表の生成を包まず、グラフの辺を relation ごとに引いて得る](../adr/matrix-edges-read-through-graph-links.md)
 - [テスト資産の重複の判定は、設定で外す前の一覧に当てる](../adr/inventory-duplicates-judged-before-exclusion.md)
 - [matrix はテスト資産の重複を、入力の誤りとして exit 2 で終える](../adr/matrix-duplicate-test-assets-exit-as-input-error.md)
 - [matrix はテスト資産の重複のすべてを、資産 1 つにつき E_INPUT の誤り 1 つで出す](../adr/matrix-reports-every-duplicate-asset-as-input-error.md)
