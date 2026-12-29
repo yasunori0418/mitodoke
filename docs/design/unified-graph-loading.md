@@ -10,7 +10,7 @@ satisfies:
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:25+09:00"
+  at: "2026-12-29T22:36:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
@@ -99,6 +99,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - `check` の構造の契約は、`deprecated` の item にも働かせる。例外は「test_case とテスト資産の 1:1」で、有効な test_case だけを
   数える
 - `gap` と `fresh` は、すべての節で有効な item だけを数える。辺は、両端が有効な item のものだけを数える
+- `matrix` は、有効な test_case・test_condition・risk だけを対応表に載せる
 - `index` は、[deprecated の item は index.md の末尾の節に、主題で分けずにまとめる](../adr/deprecated-items-listed-unsectioned-at-index-end.md)
   のとおりにする
 
@@ -115,4 +116,5 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
 - [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
 - [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
+- [matrix の対応表に載せる test_case・test_condition・risk は、有効なものだけにする](../adr/matrix-lists-only-active-items.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)

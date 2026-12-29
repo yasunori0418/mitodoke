@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:39:30+09:00"
+  at: "2026-12-29T22:36:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -83,6 +83,7 @@ git のコミットで依存し、outturn にタグができたらタグに切�
   しなかったことを述べる 1 行を出す
 - `check` は、欠けたグラフで働かせなかった契約の名前を、item にせず `result.info` のキー `contracts_not_run` で記録する。
   値は契約名の列で、順は item の並びと同じにする。すべての契約を働かせた実行では、このキーを出さない
+- `matrix` の対応表は、対応の付かないものも含めて item にせず `result.info` に置く。`items` は常に空で、`status` は常に `success` になる
 
 ### kind とコードの書き方
 
@@ -97,7 +98,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 |---|---|---|---|
 | ファイルを書く `new`・`init`・`index`・`model`・`verify` | 書いたファイル 1 つを item 1 つにする | `false` | `add` か `modify` を並べる |
 | `index` と `model` の `--check` | 差分のあるファイルを `failed` の item にし、差分があれば exit 1 で終える。`index` は生成の対象に無いのに残っている `index.md` も `failed` の item にする | `true` | 書くはずだった変更を並べる。残った `index.md` は並べない |
-| 読むだけの `check`・`gap`・`fresh`・`matrix`・`export` | `check`・`gap`・`fresh` は「item と警告の表し方」のとおりにする | `true` | 出さない |
+| 読むだけの `check`・`gap`・`fresh`・`matrix`・`export` | `check`・`gap`・`fresh` は「item と警告の表し方」のとおりにする。`matrix` は item を出さない | `true` | 出さない |
 
 `new` の成功の結果は、採番した ID を `result.info` のキー `id` に置く。`--json` の無い成功は、汎用の text 出力でなく、
 `id: <ID>` と `file: <パス>` の 2 行をこの順に出す。
@@ -115,7 +116,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
   トップレベルの `info` に記録する。`MITODOKE_GENERATED_BY` と `--by` の両方があるときは `--by` の値を使い、
   環境変数から値を取らないので、環境変数の値は `info` に記録しない
 - トップレベルの `info` に置くこれらのキーは、outturn のフィールドに合わせてキャメルケースにする。`result.info` のキーには
-  この規則を当てず、`gap` と `check` のキーはスネークケースにする
+  この規則を当てず、`gap`・`check`・`matrix` のキーはスネークケースにする
 
 ### text 出力の言語
 
@@ -127,6 +128,9 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 
 `check` の text 出力は、item のあとに `contracts_not_run: <契約名>, <契約名>` と `generated_update_check_skipped: true` を 1 行ずつ、
 この順に出す。`contracts_not_run` のキーを出さない実行では、その行も出さない。
+
+`matrix` の text 出力は、`result.info` に置いた対応表だけを出す。形は
+[matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md) が持つ。
 
 ## 出典
 
@@ -140,6 +144,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
+- [matrix の対応表は item にせず result.info に置く](../adr/matrix-table-in-result-info-with-empty-items.md)
 - [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](../adr/contract-name-per-sara-validation-kind.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
@@ -147,6 +152,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
 - [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)
 - [gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す](../adr/gap-text-shows-info-sections-after-items.md)
+- [matrix の text 出力は、result.info のキーを見出しにし、つながる item をタブの字下げで並べる](../adr/matrix-text-indents-linked-items-under-assets.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](../adr/all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
 - [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](../adr/json-opt-in-second-contract-keeping-text-default.md)

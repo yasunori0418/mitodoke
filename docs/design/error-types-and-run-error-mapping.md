@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:35:47+09:00"
+  at: "2026-12-29T22:36:37+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
@@ -75,7 +75,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
-  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError` の `Vec<RunError>` への写しである。
+  `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
+  `MatrixError`・`DuplicateAssetError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
@@ -89,6 +90,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
     [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
 - `InventoryError` は、`InventoryProblem` 1 つを誤り 1 つにし、順を保つ。`message` は `InventoryProblem` の文で、出どころと行番号は文が
   名指すので `detail` を置かない
+- `DuplicateAssetError` は、重複した資産（`DuplicateAsset`）1 つを `E_INPUT` の誤り 1 つにし、順を保つ。`message` は `DuplicateAsset` の文で、
+  資産識別子とすべての出どころは文が名指すので `detail` を置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
@@ -140,6 +143,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
 | `CheckError::Generate`・`Load`・`Index`・`Inventory` | 入れ子の誤りの写しのとおり |
 | `CheckError::TestDesign`（対の JSON のディレクトリかファイルを読めない） | `io::ErrorKind` から選ぶ |
+| `DuplicateAssetError`（`matrix` が読んだ一覧のテスト資産の重複） | 重複した資産ごとに `E_INPUT` |
+| `MatrixError::Generate`・`Load`・`Unreadable`・`Inventory`・`Duplicate` | 入れ子の誤りの写しのとおり |
 | `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典
@@ -157,4 +162,5 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
 - [index は見出しの無い section の値で止まる条件を読み飛ばしの扱いで満たし、section の値を調べる処理を持たない](../adr/index-stops-on-section-value-without-heading-through-scan-skip.md)
 - [テスト資産の一覧の誤りは、すべての出どころを読んで出どころと行番号を名指し、すべて報告する](../adr/all-test-asset-inventory-errors-reported-with-source-and-line.md)
+- [matrix はテスト資産の重複のすべてを、資産 1 つにつき E_INPUT の誤り 1 つで出す](../adr/matrix-reports-every-duplicate-asset-as-input-error.md)
 - [gap は sara check の項目の違反のすべてを、違反 1 つにつき E_INPUT の誤り 1 つで出す](../adr/gap-reports-every-sara-check-violation-as-input-error.md)

@@ -256,6 +256,7 @@
 * [検査の強さは、契約名を単位に設定する](./inspection-strength-set-per-contract-name.md) - 検査の強さを設定で変える単位を契約名とし、設定に書く名前を check の item の kind と同じにして、設定が変えるのを check の強さだけにする。 (stable)
 * [散文のリンクの先の実在は check で検査せず、既存のリンクチェッカに任せる](./link-targets-not-inspected.md) - 散文の Markdown リンクの先が実在するかを mitodoke check で検査せず、relation の先の実在は sara の検査に、Markdown のリンク切れは既存のリンクチェッカに任せる。 (stable)
 * [先の item が無い covers と follows も、test_case が持つものとして数える](./links-to-missing-items-counted-as-declared-by-test-case.md) - check は、先の item が存在しない covers か follows だけを持つ test_case を、その relation を持つものとして数え、壊れた参照の違反だけを報告する。 (stable)
+* [matrix がたどる辺は、sara-core の対応表の生成を包まず、グラフの辺を relation ごとに引いて得る](./matrix-edges-read-through-graph-links.md) - matrix がたどる covers と mitigates の辺は、sara-core の TraceabilityMatrix を包まずに DocGraph::links で relation ごとに引き、有効な item への絞り込みは読み込んだ文書の status で行う。 (stable)
 * [matrix は test_case から covers を、その先から mitigates を 1 つずつたどり、どちらの側に書いた辺も同じに数える](./matrix-follows-one-covers-and-one-mitigates-edge.md) - matrix の対応表の test_condition は test_case から covers を 1 つ、risk はその test_condition から mitigates を 1 つたどった先とし、上流と下流のどちらの文書に書いた辺も同じに数える。 (stable)
 * [matrix の対応表に載せる test_case・test_condition・risk は、有効なものだけにする](./matrix-lists-only-active-items.md) - matrix の対応表には、どの一覧でも、test_case・test_condition・risk のどの型でも、status が deprecated でない有効な文書だけを載せる。 (stable)
 * [matrix は、検証の前段の違反があるグラフでも止めず、検証せずに組み立てたグラフで対応表を出す](./matrix-runs-on-graph-with-prevalidation-violations.md) - ID の重複か必須のフィールドの空の値があるグラフでも、matrix は止めず、検証せずに組み立てたグラフで対応表を出し、テスト資産の一覧も読む。 (stable)
