@@ -19,13 +19,12 @@
       };
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        inputs.treefmt-nix.flakeModule
-        inputs.flake-parts.flakeModules.partitions
-      ];
-      # 開発用の出力を分け、パッケージの評価で nur と layat を取得しないようにする。
+      imports = [ inputs.flake-parts.flakeModules.partitions ];
+      # 開発用の出力を分け、パッケージの評価で treefmt-nix・nur・layat を取得しないようにする。
       partitionedAttrs = {
+        checks = "dev";
         devShells = "dev";
+        formatter = "dev";
         layat = "dev";
       };
       partitions.dev.module = ./dev/flake-module.nix;
@@ -63,38 +62,6 @@
           packages = {
             inherit mitodoke;
             default = mitodoke;
-          };
-
-          checks = {
-            # checkPhase で cargo test も走る。
-            build = mitodoke;
-            clippy = mitodoke.overrideAttrs (old: {
-              pname = "${old.pname}-clippy";
-              nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.clippy ];
-              buildPhase = ''
-                runHook preBuild
-                cargo clippy --all-targets --offline -- -D warnings
-                runHook postBuild
-              '';
-              doCheck = false;
-              installPhase = ''
-                touch $out
-              '';
-            });
-          };
-
-          treefmt = {
-            projectRootFile = "flake.nix";
-            # tack が配布する resolver。上流との差分を増やさないよう整形しない。
-            settings.global.excludes = [ ".tack/default.nix" ];
-            programs.nixfmt = {
-              enable = true;
-              package = pkgs.nixfmt;
-            };
-            programs.rustfmt = {
-              enable = true;
-              edition = cargoToml.package.edition;
-            };
           };
         };
       flake = {

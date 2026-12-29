@@ -1,6 +1,7 @@
 { inputs, ... }:
 {
   imports = [
+    inputs.treefmt-nix.flakeModule
     inputs.layat.flakeModules.default
     # dev/skills/ を .claude/skills/ へ配置する config（perSystem.layat.skills）。
     ./layat.nix
@@ -9,10 +10,14 @@
     {
       config,
       inputs',
+      lib,
       pkgs,
       ...
     }:
     let
+      cargoToml = lib.importTOML ../Cargo.toml;
+      inherit (config.packages) mitodoke;
+
       # dev/tests/term-avoid.sh が avoid の綴りの検出に使う。
       textlint = pkgs.textlint.withPackages [ pkgs.textlint-rule-prh ];
 
@@ -117,13 +122,45 @@
       };
     in
     {
+      checks = {
+        # checkPhase で cargo test も走る。
+        build = mitodoke;
+        clippy = mitodoke.overrideAttrs (old: {
+          pname = "${old.pname}-clippy";
+          nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.clippy ];
+          buildPhase = ''
+            runHook preBuild
+            cargo clippy --all-targets --offline -- -D warnings
+            runHook postBuild
+          '';
+          doCheck = false;
+          installPhase = ''
+            touch $out
+          '';
+        });
+      };
+
+      treefmt = {
+        projectRootFile = "flake.nix";
+        # tack が配布する resolver。上流との差分を増やさないよう整形しない。
+        settings.global.excludes = [ ".tack/default.nix" ];
+        programs.nixfmt = {
+          enable = true;
+          package = pkgs.nixfmt;
+        };
+        programs.rustfmt = {
+          enable = true;
+          edition = cargoToml.package.edition;
+        };
+      };
+
       devShells = {
         # ローカル開発用: LSP・linter・formatter フル搭載
         default = pkgs.mkShell {
           packages = with pkgs; [
             statix # Nix linter
             nixd # Nix language server
-            config.formatter # ルートの flake の treefmt を再利用
+            config.formatter # nix fmt と同じ treefmt
             inputs'.nur.packages.sara # ドキュメント間の関連性の記述・検証
             # item 起票ラッパー（sara new + 規約どおりの rename）。
             sara-new
