@@ -40,7 +40,7 @@ sara check --format json | jq -r '
 - `status`: `stable`
 - relation は持たない。ADR や QA、REQ / DSG へ辺を張らない
 
-本文は `# <name>` の見出しの下に、次の 4 節をこの順で置く。見出しは `name` そのものにする。`sara init` が
+本文は `# <name>` の見出しの下に、次の 4 節をこの順で置く。見出しは `name` そのものにする。`sara new` が
 生成する `## Overview` と `## Name (ja)` の雛形は消す。
 
 | 見出し | 書くこと |
