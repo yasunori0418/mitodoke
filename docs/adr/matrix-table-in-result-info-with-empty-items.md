@@ -2,7 +2,7 @@
 id: "ADR-7c1cfd7b-415d-4462-82b2-7ef2bcade5a9"
 type: adr
 name: "matrix の対応表は item にせず result.info に置く"
-description: "matrix の対応表と別の一覧は item にせず result.info に置き、items は常に空、status は常に success にする。"
+description: "matrix の対応表は、対応の付かないものの一覧も含めて item にせず result.info に置き、items は常に空、status は常に success にする。"
 section: json-output
 status: stable
 sources:
@@ -17,7 +17,7 @@ references:
   - "ADR-6f2020c5-dc77-44c6-8471-1bd2f72f1f48"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:16:33+09:00"
+  at: "2026-12-29T22:25:38+09:00"
 ---
 # matrix の対応表は item にせず result.info に置く
 
@@ -33,7 +33,7 @@ outturn のエンベロープでは、主体ごとの結果に item の配列が
 
 ## 決定
 
-対応表と別の一覧は、item にせず `result.info` に置く。`items` は常に空にし、`status` は常に `success` にする。
+対応表は、対応の付かないものの一覧も含めて、item にせず `result.info` に置く。`items` は常に空にし、`status` は常に `success` にする。
 
 ## 根拠
 

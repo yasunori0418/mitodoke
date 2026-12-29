@@ -2,7 +2,7 @@
 id: "ADR-d109187f-d4dc-4191-a2ca-7dcf785d26fc"
 type: adr
 name: "matrix は、対応の付かない資産と test_case も出し、exit code を変えない"
-description: "matrix は、設定で外していない資産をすべて出し、設定で外した資産と、一覧に無い資産を指す test_case を別の一覧に出す。対応の付かないものがあっても exit code は 0 のままにする。"
+description: "matrix の対応表は、設定で外していない資産をすべて出し、設定で外した資産と、一覧に無い資産を指す test_case も、それぞれの一覧に出す。対応の付かないものがあっても exit code は 0 のままにする。"
 section: inspection
 status: stable
 sources:
@@ -15,7 +15,7 @@ references:
   - "ADR-3ec80a6d-cc67-41da-91b9-07a4125816fc"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:15:49+09:00"
+  at: "2026-12-29T22:25:38+09:00"
 ---
 # matrix は、対応の付かない資産と test_case も出し、exit code を変えない
 
@@ -32,7 +32,7 @@ test_case とテスト資産の 1:1 が崩れると、test_case の無い資産�
 ## 決定
 
 - 設定で外していない資産は、test_case が無くても、すべて対応表に出す。同じ資産を指す test_case が 2 本以上あれば、すべて並べる
-- 一覧に無い資産を指す test_case と、設定で外した資産（理由つき）は、対応表とは別の一覧に出す
+- 一覧に無い資産を指す test_case と、設定で外した資産（理由つき）は、対応表の中の別の一覧に出す
 - 対応の付かないものがあっても、exit code は 0 のままにする
 
 ## 根拠

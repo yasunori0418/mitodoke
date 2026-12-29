@@ -16,7 +16,7 @@ references:
   - "ADR-d109187f-d4dc-4191-a2ca-7dcf785d26fc"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:16:36+09:00"
+  at: "2026-12-29T22:25:38+09:00"
 ---
 # matrix の result.info は、3 つの一覧に test_case から risk までを入れ子で持つ
 
@@ -27,7 +27,7 @@ generated:
 
 ## 背景
 
-`matrix` は、対応表と、対応の付かない test_case と、設定で外した資産を `result.info` に出す。1 つの資産に test_case が、1 つの test_case に
+`matrix` は、対応の付かない test_case と設定で外した資産も含めて、対応表を `result.info` に出す。1 つの資産に test_case が、1 つの test_case に
 test_condition が、1 つの test_condition に risk が、それぞれいくつも対応しうる。この対応をどの形で表すかは決まっていなかった。
 
 ## 決定
