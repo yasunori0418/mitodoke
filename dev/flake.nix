@@ -1,27 +1,30 @@
 {
   description = "mitodoke development environment";
 
-  inputs = {
-    root.url = "path:../";
-    nixpkgs.follows = "root/nixpkgs";
-    flake-parts.follows = "root/flake-parts";
-
-    # 個人 NUR。devShell に sara を載せるために引く。nixpkgs を follows で寄せず、
-    # yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
-    nur = {
-      url = "github:yasunori0418/nur-packages";
-    };
-
-    # dev/skills/ のスキルを .claude/skills/ へ配置するのに使う。nur と同じく nixpkgs を follows で
-    # 寄せず、yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
-    layat = {
-      url = "github:yasunori0418/layat";
-    };
-  };
+  inputs.root.url = "path:../";
 
   outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    { self, ... }@flakeArgs:
+    let
+      # 依存は root を除いて .tack/pins.toml で管理する。
+      # _ で始まる属性と __functor は tack の管理用なので、inputs として渡さない。
+      pins =
+        removeAttrs (import ../.tack) [
+          "_meta"
+          "_patched"
+          "__functor"
+        ]
+        // {
+          inherit (flakeArgs) root;
+        };
+      # flake-parts の inputs' は引数の inputs ではなく self.inputs を読むため、self 側にも載せる。
+      inputs = pins // {
+        self = self // {
+          inputs = pins;
+        };
+      };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
         "aarch64-linux"

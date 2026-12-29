@@ -14,7 +14,7 @@ mitodoke は、ソフトウェア開発における品質に関する判断の�
 
 ## sara の版
 
-`flake.lock` の更新で devShell の sara の CLI の版が上がったら、同じ pull request で sara-core を同じ版に上げる。
+`.tack/pins.lock.json` の更新で devShell の sara の CLI の版が上がったら、同じ pull request で sara-core を同じ版に上げる。
 
 - 更新の前後で `nix develop '.?dir=dev#sara' -c sara --version` を比べ、上がったかを確かめる
 - `Cargo.toml` の `sara-core = "=<版>"` を直し、`cargo update -p sara-core --precise <版>` で `Cargo.lock` を揃える

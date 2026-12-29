@@ -1,0 +1,19 @@
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+# 個人 NUR。devShell に sara を載せるために引く。nixpkgs を follows で寄せず、
+# yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
+[inputs.nur]
+url = "github:yasunori0418/nur-packages"
+
+# dev/skills/ のスキルを .claude/skills/ へ配置するのに使う。nur と同じく nixpkgs を follows で
+# 寄せず、yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
+[inputs.layat]
+url = "github:yasunori0418/layat"

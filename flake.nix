@@ -1,18 +1,24 @@
 {
   description = "Traceability of quality decisions from requirements to implemented test cases";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
   outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    { self, ... }:
+    let
+      # 依存は flake の inputs ではなく .tack/pins.toml で管理する。
+      # _ で始まる属性と __functor は tack の管理用なので、inputs として渡さない。
+      pins = removeAttrs (import ./.tack) [
+        "_meta"
+        "_patched"
+        "__functor"
+      ];
+      # flake-parts の inputs' は引数の inputs ではなく self.inputs を読むため、self 側にも載せる。
+      inputs = pins // {
+        self = self // {
+          inputs = pins;
+        };
+      };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.treefmt-nix.flakeModule ];
       systems = [
         "x86_64-linux"
@@ -70,6 +76,8 @@
 
           treefmt = {
             projectRootFile = "flake.nix";
+            # tack が配布する resolver。上流との差分を増やさないよう整形しない。
+            settings.global.excludes = [ ".tack/default.nix" ];
             programs.nixfmt = {
               enable = true;
               package = pkgs.nixfmt;
