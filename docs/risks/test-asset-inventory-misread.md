@@ -15,7 +15,7 @@ threatens:
   - "REQ-815ed66d-90b4-46ea-8c8c-d381052d9a03"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:18:22+09:00"
+  at: "2026-12-29T22:24:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:50:03+09:00"
@@ -43,7 +43,9 @@ verified:
 ## リスク
 
 [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../requirements/test-asset-inventory-sources.md)
-が破れ、テスト資産の一覧を読み誤る懸念である。失敗の向きは次の 6 つある。
+が破れてテスト資産の一覧を読み誤るか、
+[matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md)
+が破れて対応表を誤る懸念である。失敗の向きは次の 6 つある。
 
 - 複数の出どころから同じ資産識別子が出たときに失敗にせず、片方を黙って捨てる
 - 設定で外した資産を一覧に残すか、外していない資産を落とす
