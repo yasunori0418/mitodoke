@@ -9,6 +9,9 @@ status: stable
 generated:
   by: "claude-code/claude-fable-5-2"
   at: "2026-12-30T00:34:30+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:35:43+09:00"
 ---
 # test asset matrix
 
