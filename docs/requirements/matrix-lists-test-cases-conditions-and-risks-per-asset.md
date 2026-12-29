@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:15:02+09:00"
+  at: "2026-12-29T22:18:21+09:00"
 ---
 # matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す
 
