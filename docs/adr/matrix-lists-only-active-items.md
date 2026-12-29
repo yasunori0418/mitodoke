@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:25:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:35:58+09:00"
 ---
 # matrix の対応表に載せる test_case・test_condition・risk は、有効なものだけにする
 
