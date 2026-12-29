@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:16:46+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:35:51+09:00"
 ---
 # 手順書の種別は procedure、テストチャーターの種別は charter と書き、種別の値は検証しない
 
