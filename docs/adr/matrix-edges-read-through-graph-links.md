@@ -15,7 +15,7 @@ references:
   - "ADR-1b30faee-25ef-40ce-ba37-752f16e957ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:35:59+09:00"
+  at: "2026-12-29T22:36:37+09:00"
 ---
 # matrix がたどる辺は、sara-core の対応表の生成を包まず、グラフの辺を relation ごとに引いて得る
 

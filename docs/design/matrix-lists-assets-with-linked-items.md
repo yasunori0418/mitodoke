@@ -20,7 +20,7 @@ depends_on:
   - "DSG-9b364233-91e6-4230-a7a4-f67ea532dfb5"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:35:08+09:00"
+  at: "2026-12-29T22:36:37+09:00"
 ---
 # matrix は一覧の重複を確かめてから、資産ごとに test_case と risk までをたどり、対応表を result.info と text に出す
 
