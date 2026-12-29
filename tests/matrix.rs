@@ -4,10 +4,11 @@
 #[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
 mod common;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use common::{Run, fixture, mitodoke};
+use common::{Run, fixture, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 
 const ASSETS: &str = "test-assets.tsv";
@@ -169,6 +170,24 @@ fn errors(dir: &Path) -> Vec<(String, String)> {
     );
     let pairs = codes.zip(messages);
     pairs.map(|(c, m)| (c.to_string(), m.to_string())).collect()
+}
+
+/// ディレクトリの下のファイルのすべての、相対パスと中身。
+fn snapshot(dir: &Path) -> BTreeMap<String, String> {
+    fn walk(base: &Path, dir: &Path, found: &mut BTreeMap<String, String>) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(base, &path, found);
+            } else {
+                let name = path.strip_prefix(base).unwrap().display().to_string();
+                found.insert(name, fs::read_to_string(&path).unwrap());
+            }
+        }
+    }
+    let mut found = BTreeMap::new();
+    walk(dir, dir, &mut found);
+    found
 }
 
 /// fixture の test_condition と、それが軽減する risk。
@@ -783,5 +802,154 @@ fn sara_check_violations_do_not_stop_matrix() {
         assert_eq!(table(dir.path()), expected);
         let gap = mitodoke(dir.path(), &["gap"]);
         assert_eq!(gap.code, Some(2), "{gap:?}");
+    }
+}
+
+#[test]
+fn matrix_reads_model_built_from_config_and_writes_nothing() {
+    let dir = fixture("matrix");
+    let before = snapshot(dir.path());
+
+    // コミットした model.yaml を読めば、item がすべて読み飛ばしになる。
+    matrix(dir.path(), 0);
+
+    assert_eq!(snapshot(dir.path()), before);
+}
+
+#[test]
+fn paths_and_commands_are_based_on_the_config_directory() {
+    let dir = fixture("matrix");
+    let command = "test_asset_commands: [[{command: cat, args: [more.tsv]}]]";
+    let files = "test_asset_files: [test-assets.tsv]";
+    set_sources(dir.path(), &format!("{command}\n{files}"));
+    fs::write(dir.path().join("more.tsv"), "src/a.rs\tunit\tx\n").unwrap();
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    // 作業ディレクトリの設定か一覧を読めば、誤りになる。
+    for (name, content) in [
+        ("mitodoke.yaml", "unknown: 1\n"),
+        (ASSETS, "broken\n"),
+        ("more.tsv", "broken\n"),
+    ] {
+        fs::write(work.join(name), content).unwrap();
+    }
+
+    let run = mitodoke(&work, &["--json", "--config", "../mitodoke.yaml", "matrix"]);
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    let v = envelope(&run);
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    assert_eq!(v["workingDirectory"], json!(work.canonicalize().unwrap()));
+    let assets = &v["results"][0]["result"]["info"]["assets"];
+    assert_eq!(column(assets, "resource"), ["src/a.rs", "tests/x.rs"]);
+    let case = &assets[1]["test_cases"][0];
+    assert_eq!(case["file"], CASE);
+    assert_eq!(case["test_conditions"], fixture_conditions());
+
+    let own = mitodoke(&work, &["--json", "matrix"]);
+
+    assert_eq!(own.code, Some(2), "{own:?}");
+    let config = absolute(&work, "mitodoke.yaml");
+    assert_eq!(envelope(&own)["info"]["configFile"], config);
+}
+
+#[test]
+fn missing_config_exits_two_and_parent_is_not_read() {
+    let dir = fixture("matrix");
+    let empty = tempfile::tempdir().unwrap();
+    let sub = dir.path().join("docs");
+    for (dir, args, path) in [
+        (sub.as_path(), &["matrix"][..], "mitodoke.yaml"),
+        (empty.path(), &["matrix"], "mitodoke.yaml"),
+        (
+            dir.path(),
+            &["--config", "other.yaml", "matrix"],
+            "other.yaml",
+        ),
+    ] {
+        let text = mitodoke(dir, args);
+        let json = mitodoke(dir, &[args, &["--json"]].concat());
+
+        assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+        assert!(text.stderr.contains(&absolute(dir, path)), "{text:?}");
+        assert_eq!(json.code, Some(2), "{json:?}");
+        let v = envelope(&json);
+        assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
+        assert_eq!(v["results"], json!([]));
+        assert!(v.get("info").is_none(), "{v}");
+    }
+}
+
+#[test]
+fn help_and_argument_errors() {
+    let empty = tempfile::tempdir().unwrap();
+    for args in [
+        &["matrix", "--help"][..],
+        &["matrix", "-h"],
+        &["--json", "matrix", "--help"],
+        &["matrix", "--help", "--nope"],
+        &["--json", "matrix", "--help", "--nope"],
+    ] {
+        let run = mitodoke(empty.path(), args);
+
+        assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
+        assert!(run.stdout.contains("Usage: mitodoke matrix"), "{run:?}");
+        assert!(!run.stdout.contains("specVersion"), "{run:?}");
+        assert!(run.stderr.is_empty(), "{run:?}");
+        assert!(
+            run.stdout
+                .contains("List the test cases, test conditions and risks behind each test asset"),
+            "{run:?}"
+        );
+    }
+
+    let dir = fixture("matrix");
+    for (args, cause) in [
+        (&["matrix", "--nope"][..], "--nope"),
+        (&["matrix", "--nope", "--help"], "--nope"),
+        (&["matrix", "extra"], "extra"),
+        (&["matrix", "--config"], "--config"),
+    ] {
+        let run = mitodoke(dir.path(), args);
+        let json = mitodoke(dir.path(), &[&["--json"], args].concat());
+
+        assert_eq!((run.code, run.stdout.as_str()), (Some(2), ""), "{args:?}");
+        let first = run.stderr.lines().next().unwrap();
+        assert!(first.contains(cause), "{args:?}: {run:?}");
+        assert_eq!(json.code, Some(2), "{args:?}: {json:?}");
+        let error = &envelope(&json)["errors"][0];
+        assert_eq!(error["code"], "E_INPUT", "{args:?}");
+        assert_eq!(error["detail"]["argument"], cause, "{args:?}");
+    }
+}
+
+#[test]
+fn text_output_and_diagnostics_stay_english_under_other_locales() {
+    let every = graph_with_every_section("checked by hand");
+    let skipped = fixture("matrix");
+    replace(skipped.path(), TC, "status: stable", "status: bogus");
+    let duplicated = fixture("matrix");
+    let files = "test_asset_files: [test-assets.tsv, test-assets.tsv]";
+    set_sources(duplicated.path(), files);
+    for (dir, args, code) in [
+        (&every, &["matrix"][..], 0),
+        (&skipped, &["matrix"], 2),
+        (&duplicated, &["matrix"], 2),
+        (&every, &["matrix", "--help"], 0),
+    ] {
+        let run_in = |locale| {
+            let env = ["LC_ALL", "LANG", "LANGUAGE"].map(|key| (key, locale));
+            let run = mitodoke_env(dir.path(), args, &env);
+            (run.code, run.stdout, run.stderr)
+        };
+        let c = run_in("C");
+        assert_eq!(c.0, Some(code), "{args:?}");
+        assert_eq!(run_in("ja_JP.UTF-8"), c, "{args:?}");
+        let mut text = c.1 + &c.2;
+        for name in ["ケース", "条件", "リスク", "追加"] {
+            text = text.replace(name, "");
+        }
+        assert!(text.is_ascii(), "{args:?}: {text}");
     }
 }
