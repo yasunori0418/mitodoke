@@ -11,7 +11,9 @@ use common::{Run, fixture, mitodoke};
 use serde_json::{Value, json};
 
 const ASSETS: &str = "test-assets.tsv";
+const REQ: &str = "docs/requirements/req.md";
 const RISK: &str = "docs/risks/risk.md";
+const SOL: &str = "docs/solution/sol.md";
 const TC: &str = "docs/test/general/tc.md";
 const CASE: &str = "docs/test/general/case.md";
 
@@ -146,6 +148,27 @@ fn row(resource: &str, cases: &[u32]) -> (String, Vec<String>) {
 /// 実行した mitodoke が名指す絶対パス。作業ディレクトリのシンボリックリンクは解決された形になる。
 fn absolute(dir: &Path, name: &str) -> String {
     format!("{}/{name}", dir.canonicalize().unwrap().display())
+}
+
+/// exit code 2 の結果が結果を持たず、読んだ設定ファイルを記録することを確かめ、誤りのコードと文の組を返す。
+/// text の診断が同じ誤りを 1 行ずつ標準エラーに出すことも確かめる。
+fn errors(dir: &Path) -> Vec<(String, String)> {
+    let v = matrix(dir, 2);
+    assert_eq!(v["results"], json!([]), "{v}");
+    assert_eq!(v["dryRun"], true, "{v}");
+    let config = absolute(dir, "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}), "{v}");
+    let errors = v["errors"].as_array().unwrap();
+    let codes = errors.iter().map(|e| e["code"].as_str().unwrap());
+    let messages = errors.iter().map(|e| e["message"].as_str().unwrap());
+    let text = mitodoke(dir, &["matrix"]);
+    let expected: String = messages.clone().map(|m| format!("error: {m}\n")).collect();
+    assert_eq!(
+        (text.code, text.stdout.as_str(), text.stderr),
+        (Some(2), "", expected)
+    );
+    let pairs = codes.zip(messages);
+    pairs.map(|(c, m)| (c.to_string(), m.to_string())).collect()
 }
 
 /// fixture の test_condition と、それが軽減する risk。
@@ -548,4 +571,217 @@ fn json_and_text_show_the_same_table_with_every_section() {
          \t\t{risk}\tリスク\n"
     );
     assert_eq!(run.stdout, expected);
+}
+
+#[test]
+fn malformed_inventory_lines_exit_two_with_source_and_line_number() {
+    for (line, problem) in [
+        ("src/a.rs\tunit", "has 2 columns, not 3"),
+        ("# comment", "has 1 columns, not 3"),
+        ("src/a.rs\tunit\tx\ty", "has 4 columns, not 3"),
+        ("\tunit", "has 2 columns, not 3"),
+        ("\tunit\tx", "has an empty asset identifier"),
+        ("\t\tx", "has an empty asset identifier"),
+        ("src/a.rs\t\tx", "has an empty kind"),
+    ] {
+        let dir = fixture("matrix");
+        write_list(
+            dir.path(),
+            &format!("tests/x.rs\tacceptance\tx\n\n{line}\n"),
+        );
+
+        let list = absolute(dir.path(), ASSETS);
+        let message = format!("test_asset_files[0] ({list}) line 3: {problem}");
+        assert_eq!(errors(dir.path()), [("E_INPUT".to_string(), message)]);
+    }
+}
+
+#[test]
+fn different_kinds_of_one_asset_exit_two_instead_of_a_duplicate() {
+    let dir = fixture("matrix");
+    let more = "tests/x.rs\tunit\ty\ntests/x.rs\tunit\tz\n";
+    fs::write(dir.path().join("more.tsv"), more).unwrap();
+    set_sources(dir.path(), "test_asset_files: [test-assets.tsv, more.tsv]");
+
+    let [first, second] = [ASSETS, "more.tsv"].map(|name| absolute(dir.path(), name));
+    let expected = [1, 2].map(|line| {
+        let message = format!(
+            "test_asset_files[1] ({second}) line {line}: gives `tests/x.rs` the kind `unit`, \
+             but test_asset_files[0] ({first}) line 1 gives `acceptance`"
+        );
+        ("E_INPUT".to_string(), message)
+    });
+    assert_eq!(errors(dir.path()), expected);
+}
+
+#[test]
+fn unreadable_inventory_sources_exit_two_with_the_code_of_the_cause() {
+    for (keys, code, source) in [
+        (
+            "test_asset_commands: [[{command: sh, args: [-c, exit 3]}]]",
+            "E_IO",
+            "test_asset_commands[0] (`sh`)",
+        ),
+        (
+            "test_asset_commands: [[{command: sh, args: [-c, kill -TERM $$]}, {command: cat}]]",
+            "E_IO",
+            "test_asset_commands[0] (`sh`)",
+        ),
+        (
+            "test_asset_commands: [[{command: mitodoke-no-such-command}]]",
+            "E_IO",
+            "test_asset_commands[0] (`mitodoke-no-such-command`)",
+        ),
+        (
+            r"test_asset_commands: [[{command: printf, args: ['\377']}]]",
+            "E_INPUT",
+            "test_asset_commands[0] (`printf`)",
+        ),
+        (
+            "test_asset_files: [missing.tsv]",
+            "E_NOTFOUND",
+            "test_asset_files[0] ({dir}/missing.tsv)",
+        ),
+        (
+            "test_asset_files: [docs]",
+            "E_IO",
+            "test_asset_files[0] ({dir}/docs)",
+        ),
+        (
+            "test_asset_files: [bytes.tsv]",
+            "E_INPUT",
+            "test_asset_files[0] ({dir}/bytes.tsv)",
+        ),
+    ] {
+        let dir = fixture("matrix");
+        fs::write(dir.path().join("bytes.tsv"), b"a\tunit\t\xff\n").unwrap();
+        set_sources(dir.path(), keys);
+
+        let errors = errors(dir.path());
+
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].0, code, "{errors:?}");
+        let source = source.replace("{dir}/", &absolute(dir.path(), ""));
+        assert!(
+            errors[0].1.starts_with(&format!("{source}: ")),
+            "{errors:?}"
+        );
+    }
+}
+
+#[test]
+fn problems_of_every_inventory_source_are_reported_in_order() {
+    let dir = fixture("matrix");
+    write_list(
+        dir.path(),
+        "a\tunit\n\ta\tunit\tx\nb\tunit\tx\nb\tmanual\tx\n",
+    );
+    set_sources(
+        dir.path(),
+        "test_asset_files: [test-assets.tsv, missing.tsv]\n\
+         test_asset_commands: [[{command: 'false'}]]",
+    );
+
+    let errors = errors(dir.path());
+
+    let [list, missing] = [ASSETS, "missing.tsv"].map(|name| absolute(dir.path(), name));
+    let starts = [
+        ("E_IO", "test_asset_commands[0] (`false`): ".to_string()),
+        ("E_INPUT", format!("test_asset_files[0] ({list}) line 1: ")),
+        ("E_INPUT", format!("test_asset_files[0] ({list}) line 2: ")),
+        ("E_NOTFOUND", format!("test_asset_files[1] ({missing}): ")),
+        ("E_INPUT", format!("test_asset_files[0] ({list}) line 4: ")),
+    ];
+    assert_eq!(errors.len(), starts.len(), "{errors:?}");
+    for ((code, message), (expected, start)) in errors.iter().zip(&starts) {
+        assert_eq!(code, expected, "{errors:?}");
+        assert!(message.starts_with(start), "{errors:?}");
+    }
+}
+
+#[test]
+fn every_asset_from_several_sources_exits_two_even_when_excluded() {
+    let print = "[{command: cat, args: [test-assets.tsv]}]";
+    let command = |n| format!("test_asset_commands[{n}] (`cat`)");
+    let file = |n, name| format!("test_asset_files[{n}] ({{dir}}/{name})");
+    let copied = "copied.tsv";
+    for (keys, first, second) in [
+        (
+            format!("test_asset_commands: [{print}, {print}]"),
+            command(0),
+            command(1),
+        ),
+        (
+            format!("test_asset_files: [{ASSETS}, {copied}]"),
+            file(0, ASSETS),
+            file(1, copied),
+        ),
+        (
+            format!("test_asset_files: [{ASSETS}, {ASSETS}]"),
+            file(0, ASSETS),
+            file(1, ASSETS),
+        ),
+        (
+            format!("test_asset_commands: [{print}]\ntest_asset_files: [{copied}]"),
+            command(0),
+            file(0, copied),
+        ),
+    ] {
+        let dir = fixture("matrix");
+        write_list(dir.path(), "tests/x.rs\tacceptance\tx\nsrc/a.rs\tunit\tx\n");
+        fs::copy(dir.path().join(ASSETS), dir.path().join(copied)).unwrap();
+        exclude(dir.path(), &[("src/a.rs", "理由")]);
+        set_sources(dir.path(), &keys);
+
+        let expected = ["src/a.rs", "tests/x.rs"].map(|resource| {
+            let message = format!("`{resource}` is listed by {first}, {second}");
+            let message = message.replace("{dir}/", &absolute(dir.path(), ""));
+            ("E_INPUT".to_string(), message)
+        });
+        assert_eq!(errors(dir.path()), expected, "{keys}");
+    }
+}
+
+#[test]
+fn every_unreadable_file_stops_matrix_before_reading_the_inventory() {
+    let dir = fixture("matrix");
+    let command = "[{command: sh, args: [-c, 'echo run >> calls; exit 1']}]";
+    set_sources(dir.path(), &format!("test_asset_commands: [{command}]"));
+    replace(dir.path(), CASE, "resource: \"tests/x.rs\"\n", "");
+    replace(dir.path(), RISK, "section: general", "section: bogus");
+
+    let errors = errors(dir.path());
+
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for ((code, message), (path, cause)) in errors.iter().zip([(RISK, "bogus"), (CASE, "resource")])
+    {
+        assert_eq!(code, "E_INPUT");
+        let start = format!("cannot read {}: ", absolute(dir.path(), path));
+        assert!(message.starts_with(&start), "{message}");
+        assert!(message.contains(cause), "{message}");
+    }
+    assert!(!dir.path().join("calls").exists());
+}
+
+#[test]
+fn sara_check_violations_do_not_stop_matrix() {
+    let expected = table(fixture("matrix").path());
+
+    let broken = fixture("matrix");
+    let mitigates = relation("mitigates", "RISK", &[6]);
+    let to_missing = format!("{mitigates}  - \"{}\"\n", id("RISK", 99));
+    replace(broken.path(), TC, &mitigates, &to_missing);
+    let orphan = fixture("matrix");
+    add(orphan.path(), "RISK", 20, "");
+    let empty_value = fixture("matrix");
+    let stale_after = "\"2099-01-01T00:00:00+09:00\"";
+    replace(empty_value.path(), SOL, stale_after, "\"\"");
+    let duplicate = fixture("matrix");
+    let requirement = duplicate.path().join(REQ);
+    fs::copy(&requirement, requirement.with_file_name("copy.md")).unwrap();
+    for dir in [&broken, &orphan, &empty_value, &duplicate] {
+        assert_eq!(table(dir.path()), expected);
+        let gap = mitodoke(dir.path(), &["gap"]);
+        assert_eq!(gap.code, Some(2), "{gap:?}");
+    }
 }
