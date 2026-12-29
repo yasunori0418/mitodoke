@@ -1465,9 +1465,9 @@ dependencies = [
 
 [[package]]
 name = "sara-core"
-version = "0.12.8"
+version = "0.12.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08f133b3b528fc989bdd3e678eec831f2b90df0794190edd5f8bef67e8688587"
+checksum = "8cc1edb2d63363117e76609d27bcaa5616e4f10dab3b8edadbabd2d47903b4ea"
 dependencies = [
  "chrono",
  "gix",
