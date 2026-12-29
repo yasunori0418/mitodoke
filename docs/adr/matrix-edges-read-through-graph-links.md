@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:36:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:35:53+09:00"
 ---
 # matrix がたどる辺は、sara-core の対応表の生成を包まず、グラフの辺を relation ごとに引いて得る
 
