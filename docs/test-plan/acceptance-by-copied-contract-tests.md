@@ -7,8 +7,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:20:33+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T11:35:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
@@ -81,7 +81,7 @@ fixture と同じ期待で確かめる。
 - 起票で出す `id:` と `file:` の 2 行
 
 写した契約テストのうち、偽の sara に差し替えて確かめる節（JSON の形の異常で exit code 2 になる
-こと、`sara init` の exit code 3 がそのまま返ること）は外す。
+こと、`sara new` の exit code 3 がそのまま返ること）は外す。
 
 単体の報告のサブコマンドが該当ありで exit code 1 を返すことと、`check` が強さの設定に従って
 失敗か報告かを決めることは別に扱い、受け入れテストは前者を確かめる。

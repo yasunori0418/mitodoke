@@ -23,8 +23,8 @@ satisfies:
   - "QA-ae2f173b-e4b1-412b-8b1f-bcdc38b46170"
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:38:43+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T11:35:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -55,7 +55,7 @@ verified:
 | `docs/model.yaml` | カスタムスキーマ。12 型と relation を定義し、sara の組み込みモデルを全面置換する |
 | `sara.toml` | リポジトリ設定 |
 | `sara` job | `.github/workflows/check.yml` 内の 1 job。`sara check` で broken reference / duplicate ID / cycles を検出し、同じ job で契約テストを実行し、`sara-fresh` と `sara-gap` で実物のグラフの一覧を出し、`index.md` が生成結果と食い違えば warning で知らせる（job は失敗にしない） |
-| `sara-new` | `dev/scripts/sara-new.sh` を包む devShell のコマンド。`sara init` で採番し、`<slug>.md` へ配置して `generated` を足す |
+| `sara-new` | `dev/scripts/sara-new.sh` を包む devShell のコマンド。`sara new` で採番し、`<slug>.md` へ配置して `generated` を足す |
 | `sara-gap` | `dev/scripts/sara-gap.sh` を包む devShell のコマンド。グラフの未カバー（要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を含む）と到達率、人が最終的に判断するテスト条件の一覧、`infrastructure_exempt` を持つ `quality` の一覧を 12 節で出す。結果は報告に留める |
 | `sara-fresh` | `dev/scripts/sara-fresh.sh` を包む devShell のコマンド。上流の `generated.at` が自身の基準時刻より新しい item、`--base <ref>` との差分で本文（`test_condition` では対の JSON を含む）が変わったのに `generated.at` が変わっていない item、`generated.at` 以降の `human:` の `verified` を持たない item（high の risk、`solution`、`use_case`）、`stale_after` の期限切れと間隔の超過を列挙する。結果は報告に留める |
 | `sara-verify` | `dev/scripts/sara-verify.sh` を包む devShell の対話のコマンド。はじめに起点の型（`solution`・`adr`・`ubiquitous_term`）を選ぶ。`solution` では子の item を `fzf` で 1 段ずつ選び、根からの経路と選んだ item の下流を、上流から順に `leaf` で表示する。`solution` から辿れない `adr` と `ubiquitous_term` では、型の一覧から選んだ item を表示する。確認の対象は、`generated.at` 以降の `human:` の `verified` を持たない item と、`sara-fresh` が再確認待ちとして挙げる item（上流の `generated.at` が自身の基準時刻より新しい item）である。人が記録すると決めた item の `verified` に `human:` の要素を足し、ファイルごとにコミットする。端末でないときは動かない |

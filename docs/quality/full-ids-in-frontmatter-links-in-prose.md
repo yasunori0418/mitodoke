@@ -7,8 +7,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-06T18:55:12+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T11:35:50+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:29+09:00"
@@ -36,12 +36,12 @@ relation に当たり、`sara query` へ渡しても同じものに当たる。�
 - `name` と H1 に `<name>` のような `<…>` を含む語があれば、コードスパンに入れる。Markdown で
   タグと解釈され、描画で消えるため
 - 散文でリンクの直後に、同じ name を鉤括弧や丸括弧で繰り返さない
-- 起票は ADR を含め、devShell 同梱の `sara-new` コマンドで行う。採番（`sara init` が引く
+- 起票は ADR を含め、devShell 同梱の `sara-new` コマンドで行う。採番（`sara new` が引く
   UUIDv4）とファイル名規約の適用を一度に済ませ、`id:` と `file:` の 2 行を返す。連番を手で
   振らない（並行する作業での採番の衝突を構造的に避けるため）
 
   ```bash
-  sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+  sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
   sara-new requirement lock-ordering docs/requirements -- --description '<1 文の要約>' --section '<節の値>'
   ```
 

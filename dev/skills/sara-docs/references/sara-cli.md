@@ -8,10 +8,10 @@ sara（と `sara-new` / `sara-gap` / `sara-fresh` / `sara-verify`）は **PATH �
 ## sara-new — item の起票（採番 + frontmatter の生成）
 
 frontmatter は手書き・テンプレ写経をせず `sara-new` で起票する。採番・ファイル名規約の
-適用・`sara init` の呼び出しを一手で済ませる:
+適用・`sara new` の呼び出しを一手で済ませる:
 
 ```bash
-sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
 
 export SARA_NEW_GENERATED_BY="claude-code/<モデル ID>"   # 人なら human:<GitHub ID>
 sara-new risk lock-ordering docs/risks -- \
@@ -24,17 +24,17 @@ sara-new risk lock-ordering docs/risks -- \
 ```
 
 - 返るのは機械可読の 2 行（`id:` = 採番されたフル ID、`file:` = 起票したファイルのパス）。
-- `--` 以降は `sara init` へそのまま渡る。型ごとのオプション（relation・固有フィールド）は
-  `sara init <型> --help` で確認する。
+- `--` 以降は `sara new` へそのまま渡る。型ごとのオプション（relation・固有フィールド）は
+  `sara new <型> --help` で確認する。
   `requirement` / `design` / `ubiquitous_term` / `adr` / `risk` の `--section`、
   test_case の `--resource` など、モデルの必須フィールドはここで渡す。
   `section` を持つ型で `--section`（`--section=…` でもよい）を省くと、`sara-new` は起票せず
   exit 2 で落ちる。値と index.md の見出しの対応は `dev/scripts/okf-index.sh` の表で確かめる
   （`risk` は `dev/tests/test-categories.tsv`）。
 - `stale_after` を必須にする型（`solution`）で `--stale-after`（`--stale-after=…` でもよい）を省くと、`sara-new` は
-  起票せず exit 2 で落ちる。`sara init` が `TBD` を書くためである。
+  起票せず exit 2 で落ちる。`sara new` が `TBD` を書くためである。
 - `quality_characteristic` を持つ型（`risk`）で `--quality-characteristic`（`--quality-characteristic=…` でもよい）を
-  省くと、`sara-new` は起票せず exit 2 で落ちる。`sara init` が enum の先頭の値を入れるためである。取りうる値は
+  省くと、`sara-new` は起票せず exit 2 で落ちる。`sara new` が enum の先頭の値を入れるためである。取りうる値は
   `docs/model.yaml` にある `risk` の `quality_characteristic` の enum。
 - `--` 以降に `--description`（`-d` / `--description=…` でもよい）が無ければ、起票せず exit 2 で
   落ちる。環境変数 `SARA_NEW_GENERATED_BY` が空か未設定のときも exit 2 で落ちる。どちらも
