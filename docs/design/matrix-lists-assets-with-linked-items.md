@@ -20,7 +20,7 @@ depends_on:
   - "DSG-9b364233-91e6-4230-a7a4-f67ea532dfb5"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:36:37+09:00"
+  at: "2026-12-29T22:44:23+09:00"
 ---
 # matrix は一覧の重複を確かめてから、資産ごとに test_case と risk までをたどり、対応表を result.info と text に出す
 
@@ -78,6 +78,8 @@ test_condition と risk は、`DocGraph::links` で `covers` と `mitigates` の
 - 無い ID を指す辺は、グラフに入らない。壊れた参照を持つ文書は、実在する先だけを持つ
 - 辺は ID の単位で、文書の単位ではない。同じ ID の有効な文書が 2 つ以上あれば、どの文書にも同じ先を付け、先の側も同じ ID の
   有効な文書をすべて載せる
+- `excluded_assets` は、設定に書いた順でなく、資産識別子の順に並べ替える。一覧は `inventory::read` が資産識別子の順で返すので、`assets` は
+  その順のまま並べる
 - 文書は、どの配列でも ID の順に並べ、同じ ID の中は `file` の順に並べる
 
 対応表を作る非公開の型は、`DocGraph` でなく、`links` が返す ID の組の列を受ける。モデルは 1 つのプロセスで 1 度しか install できないので、
@@ -121,9 +123,9 @@ test_condition と risk は、`DocGraph::links` で `covers` と `mitigates` の
 ### 単体のテスト
 
 `src/matrix.rs` の単体のテストは、item と ID の組の列を渡して対応表の中身を確かめる。確かめるのは、行の中身、有効な test_case が 1 か所だけに
-載ること、有効な item と型で絞ること、同じ ID の文書の扱いと並び、重複のすべてが資産識別子の順に誤りに入ることである。
-誤りの写しは `src/cli.rs` の、`--json` と text の組み立ては `src/outturn.rs` の単体のテストが確かめる。`run` の処理の順は受け入れテストで
-確かめる。
+載ること、有効な item と型で絞ること、設定の除外の並び、同じ ID の文書の扱いと並び、重複のすべてが資産識別子の順に誤りに
+入ることである。誤りの写しは `src/cli.rs` の、`--json` と text の組み立ては `src/outturn.rs` の単体のテストが確かめる。`run` の処理の順は
+受け入れテストで確かめる。
 
 ## 出典
 
