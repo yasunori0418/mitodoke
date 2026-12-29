@@ -2,7 +2,7 @@
   "$declared": {
     "flake-parts": "github:hercules-ci/flake-parts",
     "layat": "github:yasunori0418/layat",
-    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
     "nur": "github:yasunori0418/nur-packages",
     "treefmt-nix": "github:numtide/treefmt-nix"
   },
