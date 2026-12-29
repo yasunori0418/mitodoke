@@ -19,7 +19,16 @@
       };
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ inputs.treefmt-nix.flakeModule ];
+      imports = [
+        inputs.treefmt-nix.flakeModule
+        inputs.flake-parts.flakeModules.partitions
+      ];
+      # 開発用の出力を分け、パッケージの評価で nur と layat を取得しないようにする。
+      partitionedAttrs = {
+        devShells = "dev";
+        layat = "dev";
+      };
+      partitions.dev.module = ./dev/flake-module.nix;
       systems = [
         "x86_64-linux"
         "aarch64-linux"

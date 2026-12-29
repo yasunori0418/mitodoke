@@ -1,5 +1,5 @@
 # dev/skills/ のスキルを .claude/skills/<name> へ配置する layat の config。
-# `layat apply skills -f <dev flake>` で配置する（default の devShell の shellHook が実行する）。
+# `layat apply skills -f <リポジトリのルート>` で配置する（default の devShell の shellHook が実行する）。
 { inputs, ... }:
 let
   layatLib = inputs.layat.lib;

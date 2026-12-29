@@ -2,7 +2,7 @@
 # 用語 item（ubiquitous_term）の avoid にある綴りが docs・README・AGENTS.md の散文に無いことを確かめる契約テスト。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/term-avoid.sh   # devShell / CI から直接
+#   nix develop '.#sara' -c dev/tests/term-avoid.sh   # devShell / CI から直接
 
 set -uo pipefail
 
@@ -12,7 +12,7 @@ fault() { printf 'FAIL - %s\n' "$1"; }
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "term-avoid.sh（nix develop '.?dir=dev#sara' から実行する）" sara jq git textlint find grep || exit 1
+require_commands "term-avoid.sh（nix develop '.#sara' から実行する）" sara jq git textlint find grep || exit 1
 
 cd "$(testdoc_repo_root)" || exit 1
 

@@ -2,7 +2,7 @@
 # テストコード ⇔ テストドキュメント（CASE）対応の契約テスト。テストの実行もビルドも呼ばない。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/test-doc-map.sh   # devShell / CI から直接
+#   nix develop '.#sara' -c dev/tests/test-doc-map.sh   # devShell / CI から直接
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -17,7 +17,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "test-doc-map.sh（nix develop '.?dir=dev#sara' から実行する）" yq git || exit 1
+require_commands "test-doc-map.sh（nix develop '.#sara' から実行する）" yq git || exit 1
 require_yq_go test-doc-map.sh || exit 1
 
 cd "$(testdoc_repo_root)" || exit 1

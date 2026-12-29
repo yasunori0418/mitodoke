@@ -33,9 +33,9 @@ jobs:
       - name: nix flake check
         run: nix flake check
 
-      # dev/flake.nix の ci シェルで任意コマンドを実行する場合:
+      # dev/flake-module.nix の ci シェルで任意コマンドを実行する場合:
       # - name: Run tests
-      #   run: nix develop '.?dir=dev#ci' -c <コマンド>
+      #   run: nix develop '.#ci' -c <コマンド>
       #   env:
       #     TERM: "dumb"
 
@@ -55,7 +55,7 @@ jobs:
       - name: Report coverage with cargo llvm-cov
         run: |
           out="$RUNNER_TEMP/llvm-cov.txt"
-          nix develop '.?dir=dev#ci' -c cargo llvm-cov --summary-only >"$out"
+          nix develop '.#ci' -c cargo llvm-cov --summary-only >"$out"
           cat "$out"
           {
             echo '### cargo llvm-cov'
@@ -83,16 +83,16 @@ jobs:
 
       # sara は個人 NUR から yasunori0418.cachix.org 経由で取る。
       - name: Run sara check
-        run: nix develop '.?dir=dev#sara' -c sara check
+        run: nix develop '.#sara' -c sara check
 
       - name: Run sara-gap contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/sara-gap.sh
+        run: nix develop '.#sara' -c bash dev/tests/sara-gap.sh
 
       - name: Run sara-fresh contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/sara-fresh.sh
+        run: nix develop '.#sara' -c bash dev/tests/sara-fresh.sh
 
       - name: Run sara-verify contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/sara-verify.sh
+        run: nix develop '.#sara' -c bash dev/tests/sara-verify.sh
 
       # 上流より古い item・generated の更新漏れ（pull_request のときだけ、ベースブランチと比べる）・
       # human: の verified が無い high の risk をログと Job Summary に出す。
@@ -107,7 +107,7 @@ jobs:
           fi
           out="$RUNNER_TEMP/sara-fresh.txt"
           status=0
-          nix develop '.?dir=dev#sara' -c sara-fresh "${args[@]}" >"$out" || status=$?
+          nix develop '.#sara' -c sara-fresh "${args[@]}" >"$out" || status=$?
           cat "$out"
           if [ "$status" -gt 1 ] || ! grep -q '^## ' "$out"; then
             echo "::error::sara-fresh failed (exit $status)"
@@ -127,7 +127,7 @@ jobs:
         run: |
           out="$RUNNER_TEMP/sara-gap.txt"
           status=0
-          nix develop '.?dir=dev#sara' -c sara-gap >"$out" || status=$?
+          nix develop '.#sara' -c sara-gap >"$out" || status=$?
           cat "$out"
           if [ "$status" -gt 1 ] || ! grep -q '^## ' "$out"; then
             echo "::error::sara-gap failed (exit $status)"
@@ -142,38 +142,38 @@ jobs:
           } >>"$GITHUB_STEP_SUMMARY"
 
       - name: Run sara-new contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/sara-new.sh
+        run: nix develop '.#sara' -c bash dev/tests/sara-new.sh
 
       - name: Run adr-supersede contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/adr-supersede.sh
+        run: nix develop '.#sara' -c bash dev/tests/adr-supersede.sh
 
       - name: Run okf-frontmatter contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/okf-frontmatter.sh
+        run: nix develop '.#sara' -c bash dev/tests/okf-frontmatter.sh
 
       - name: Run link-text contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/link-text.sh
+        run: nix develop '.#sara' -c bash dev/tests/link-text.sh
 
       - name: Run term-avoid contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/term-avoid.sh
+        run: nix develop '.#sara' -c bash dev/tests/term-avoid.sh
 
       - name: Run risk-matrix contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/risk-matrix.sh
+        run: nix develop '.#sara' -c bash dev/tests/risk-matrix.sh
 
       - name: Run test-design-pair contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/test-design-pair.sh
+        run: nix develop '.#sara' -c bash dev/tests/test-design-pair.sh
 
       - name: Run test-doc-map contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/test-doc-map.sh
+        run: nix develop '.#sara' -c bash dev/tests/test-doc-map.sh
 
       - name: Run okf-index contract test
-        run: nix develop '.?dir=dev#sara' -c bash dev/tests/okf-index.sh
+        run: nix develop '.#sara' -c bash dev/tests/okf-index.sh
 
       # コミット済みの docs/ 配下の index.md が、okf-index.sh の生成結果と一致するかを報告する。
       # 食い違い（exit 1）は warning にして成功とし、実行の失敗（exit 2 以上）だけを失敗にする。
       - name: Check generated index.md
         run: |
           status=0
-          nix develop '.?dir=dev#sara' -c bash dev/scripts/okf-index.sh --check || status=$?
+          nix develop '.#sara' -c bash dev/scripts/okf-index.sh --check || status=$?
           if [ "$status" -eq 1 ]; then
             echo "::warning::index.md differs from the generated result. Regenerate it with dev/scripts/okf-index.sh."
           elif [ "$status" -ne 0 ]; then
