@@ -85,10 +85,6 @@ fn replace(dir: &Path, path: &str, from: &str, to: &str) {
     fs::write(dir.join(path), content.replace(from, to)).unwrap();
 }
 
-fn set_status(dir: &Path, path: &str, status: &str) {
-    replace(dir, path, "status: stable", &format!("status: {status}"));
-}
-
 fn write_list(dir: &Path, content: &str) {
     fs::write(dir.join(ASSETS), content).unwrap();
 }
@@ -135,9 +131,10 @@ fn column(rows: &Value, key: &str) -> Vec<String> {
 
 /// 資産識別子ごとの、その行の test_case の ID。
 fn cases_of(rows: &Value) -> Vec<(String, Vec<String>)> {
-    let ids = rows.as_array().unwrap().iter();
-    let ids = ids.map(|row| column(&row["test_cases"], "id"));
-    column(rows, "resource").into_iter().zip(ids).collect()
+    let resources = column(rows, "resource").into_iter();
+    let rows = rows.as_array().unwrap().iter();
+    let ids = rows.map(|row| column(&row["test_cases"], "id"));
+    resources.zip(ids).collect()
 }
 
 /// `cases_of` の期待。
@@ -254,7 +251,12 @@ fn unlinked_assets_exclusions_and_test_cases_are_all_listed_in_order() {
         ],
     );
     let unlisted = [(23, "tests/old.rs"), (24, "./tests/x.rs"), (25, "")];
-    let listed = [(20, "tests/x.rs"), (21, "src/c.rs"), (22, "src/z.rs")];
+    let listed = [
+        (20, "tests/x.rs"),
+        (21, "src/c.rs"),
+        (22, "src/z.rs"),
+        (26, "src/c.rs"),
+    ];
     for (n, resource) in listed.into_iter().chain(unlisted) {
         add_case(dir.path(), n, resource);
     }
@@ -270,7 +272,7 @@ fn unlinked_assets_exclusions_and_test_cases_are_all_listed_in_order() {
         cases_of(excluded),
         [
             row("src/b.rs", &[]),
-            row("src/c.rs", &[21]),
+            row("src/c.rs", &[21, 26]),
             row("src/z.rs", &[22])
         ]
     );
@@ -317,8 +319,9 @@ fn deprecated_items_are_not_listed_and_draft_items_are() {
             "draft",
         ),
     ] {
-        set_status(dir, &path, status);
+        replace(dir, &path, "status: stable", &format!("status: {status}"));
     }
+    // 有効なまま、先に deprecated の文書だけを持つ test_condition と test_case。
     add(dir, "TC", 26, &relation("mitigates", "RISK", &[22]));
     add_case_covering(dir, 28, "tests/y.rs", &[25]);
 
@@ -387,17 +390,17 @@ fn edge_written_from_either_side_is_followed_once() {
     let mitigated = relation("is_mitigated_by", "TC", &[7]);
     let one_side = fixture("matrix");
     let expected = table(one_side.path());
-    for keep in [true, false] {
+    for both_sides in [true, false] {
         let dir = fixture("matrix");
         let status = "status: stable\n";
         replace(dir.path(), TC, status, &format!("{status}{covered}"));
         replace(dir.path(), RISK, status, &format!("{status}{mitigated}"));
-        if !keep {
+        if !both_sides {
             replace(dir.path(), CASE, &covers, "");
             replace(dir.path(), TC, &mitigates, "");
         }
 
-        assert_eq!(table(dir.path()), expected, "{keep}");
+        assert_eq!(table(dir.path()), expected, "both_sides: {both_sides}");
     }
 }
 
@@ -588,6 +591,33 @@ fn json_and_text_show_the_same_table_with_every_section() {
          {unlisted}\t追加 CASE 20\ttests/old.rs\n\
          \t{condition}\t条件\n\
          \t\t{risk}\tリスク\n"
+    );
+    assert_eq!(run.stdout, expected);
+}
+
+#[test]
+fn text_shows_tabs_and_newlines_as_written() {
+    let dir = fixture("matrix");
+    exclude(dir.path(), &[("src/z.rs", r#""1 行目\n2\t行目""#)]);
+    replace(
+        dir.path(),
+        CASE,
+        "name: \"ケース\"",
+        r#"name: "前\t中\n後""#,
+    );
+
+    let run = mitodoke(dir.path(), &["matrix"]);
+
+    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+    let (case, condition, risk) = (id("CASE", 8), id("TC", 7), id("RISK", 6));
+    let expected = format!(
+        "## assets\n\
+         tests/x.rs\tacceptance\t1\n\
+         \t{case}\t前\t中\n後\n\
+         \t\t{condition}\t条件\n\
+         \t\t\t{risk}\tリスク\n\
+         ## excluded_assets\n\
+         src/z.rs\t1 行目\n2\t行目\n"
     );
     assert_eq!(run.stdout, expected);
 }
@@ -784,7 +814,10 @@ fn every_unreadable_file_stops_matrix_before_reading_the_inventory() {
 
 #[test]
 fn sara_check_violations_do_not_stop_matrix() {
-    let expected = table(fixture("matrix").path());
+    let sound = fixture("matrix");
+    let expected = table(sound.path());
+    let gap = mitodoke(sound.path(), &["gap"]);
+    assert_ne!(gap.code, Some(2), "{gap:?}");
 
     let broken = fixture("matrix");
     let mitigates = relation("mitigates", "RISK", &[6]);
