@@ -29,6 +29,7 @@
 * [テスト資産の一覧のモジュールの単体のテスト](./inventory-module-unit-tests.md) - 設定の列挙のコマンドと一覧のファイルを設定ファイルのあるディレクトリを基点にすべて読み、行を資産識別子・種別・テスト名に分けて資産ごとに出どころとともにまとめ、読めない出どころと崩れた行と種別の食い違いをすべて、出どころと行番号を名指して返すことを単体のテストで確かめる
 * [item 単体の契約のモジュールの単体のテスト](./item-contract-module-unit-tests.md) - ID の置き場所、risk の level の導出、型と置き場所の一致の 3 つの契約が、item 1 つと設定と型の定義から違反を決め、決めた文と並びで返すことを単体のテストで確かめる
 * [辺の契約のモジュールの単体のテスト](./link-contract-module-unit-tests.md) - supersedes の先と、test_case の covers と follows の 2 つの契約が、item の列と辺から違反を決め、決めた文と並びで返すことを単体のテストで確かめる
+* [サブコマンド matrix のモジュールの単体のテスト](./matrix-module-unit-tests.md) - matrix のモジュールが、有効な test_case を設定の除外・一覧の資産・一覧に無い資産のどれか 1 つに 1 回ずつ載せ、covers と mitigates の辺の先の有効な item だけを ID の順に並べ、重複した資産をすべて誤りにすることを単体のテストで確かめる
 * [テスト資産の契約のモジュールの単体のテスト](./test-asset-contract-module-unit-tests.md) - test_case とテスト資産の 1:1 と、テスト資産の重複の 2 つの契約が、item の列と除外を当てる前の一覧と設定の除外から違反を決め、資産・文書・設定ファイルを対象に、決めた文と並びで返すことを単体のテストで確かめる
 * [対の JSON の契約のモジュールの単体のテスト](./test-design-contract-module-unit-tests.md) - テスト設計の対の JSON の契約が、test_condition の列と読んだ JSON の列から 5 つの違反を決め、文書か JSON のファイルを対象に、決めた文と並びで返すことを単体のテストで確かめる
 * [対の JSON を読むモジュールの単体のテスト](./test-design-module-unit-tests.md) - テスト設計の対の JSON を決めたディレクトリの直下だけで探し、6 つの技法の型に読み、JSON として読めないことと Schema に合わないことを区別して返すことを単体のテストで確かめる
