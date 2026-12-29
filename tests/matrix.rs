@@ -1,0 +1,551 @@
+//! サブコマンド `matrix` の受け入れテスト。ビルドしたバイナリを fixture の写しで実行する。
+//! 列挙のコマンドには `printf`・`cat`・`sh` などだけを使う。
+
+#[allow(dead_code, reason = "this file uses no pseudo-terminal helpers")]
+mod common;
+
+use std::fs;
+use std::path::Path;
+
+use common::{Run, fixture, mitodoke};
+use serde_json::{Value, json};
+
+const ASSETS: &str = "test-assets.tsv";
+const RISK: &str = "docs/risks/risk.md";
+const TC: &str = "docs/test/general/tc.md";
+const CASE: &str = "docs/test/general/case.md";
+
+fn id(prefix: &str, n: u32) -> String {
+    format!("{prefix}-00000000-0000-4000-8000-{n:012}")
+}
+
+/// `add` で加えた item の name。
+fn name(prefix: &str, n: u32) -> String {
+    format!("追加 {prefix} {n}")
+}
+
+/// frontmatter の relation 1 つ。先は `ids` に書いた順に並べる。
+fn relation(name: &str, prefix: &str, ids: &[u32]) -> String {
+    let ids = ids.iter().map(|n| format!("  - \"{}\"\n", id(prefix, *n)));
+    format!("{name}:\n{}", ids.collect::<String>())
+}
+
+/// `add` で加えた item の相対パス。番号の大きいものほど前に並ぶ名前にして、ID の順と食い違わせる。
+fn path_of(prefix: &str, n: u32) -> String {
+    let location = match prefix {
+        "RISK" => "risks",
+        "TC" | "CASE" => "test/general",
+        "SPEC" => "specs",
+        _ => panic!("{prefix}"),
+    };
+    format!("docs/{location}/{:03}.md", 999 - n)
+}
+
+/// item を加え、相対パスを返す。
+fn add(dir: &Path, prefix: &str, n: u32, lines: &str) -> String {
+    let (type_id, fields) = match prefix {
+        "RISK" => (
+            "risk",
+            "section: general\nlikelihood: low\nimpact: low\nlevel: low\nquality_characteristic: reliability\n",
+        ),
+        "TC" => ("test_condition", ""),
+        "CASE" => ("test_case", ""),
+        "SPEC" => ("spec", ""),
+        _ => panic!("{prefix}"),
+    };
+    let path = path_of(prefix, n);
+    let content = format!(
+        "---\nid: \"{}\"\ntype: {type_id}\nname: \"{}\"\nstatus: stable\n{fields}{lines}---\n",
+        id(prefix, n),
+        name(prefix, n)
+    );
+    fs::write(dir.join(&path), content).unwrap();
+    path
+}
+
+/// `resource` を指す test_case を加え、相対パスを返す。`covers` は指す test_condition の番号。
+fn add_case_covering(dir: &Path, n: u32, resource: &str, covers: &[u32]) -> String {
+    let covers = relation("covers", "TC", covers);
+    let follows = relation("follows", "TP", &[9]);
+    let lines = format!("resource: \"{resource}\"\n{covers}{follows}");
+    add(dir, "CASE", n, &lines)
+}
+
+/// fixture の test_condition を覆い、`resource` を指す test_case を加える。
+fn add_case(dir: &Path, n: u32, resource: &str) -> String {
+    add_case_covering(dir, n, resource, &[7])
+}
+
+fn replace(dir: &Path, path: &str, from: &str, to: &str) {
+    let content = fs::read_to_string(dir.join(path)).unwrap();
+    assert!(content.contains(from), "{path} does not contain {from}");
+    fs::write(dir.join(path), content.replace(from, to)).unwrap();
+}
+
+fn set_status(dir: &Path, path: &str, status: &str) {
+    replace(dir, path, "status: stable", &format!("status: {status}"));
+}
+
+fn write_list(dir: &Path, content: &str) {
+    fs::write(dir.join(ASSETS), content).unwrap();
+}
+
+/// 設定の一覧の出どころを、`keys` の行に置き換える。
+fn set_sources(dir: &Path, keys: &str) {
+    let files = "test_asset_files: [test-assets.tsv]\n";
+    replace(dir, "mitodoke.yaml", files, &format!("{keys}\n"));
+}
+
+/// 設定で外すテスト資産を、資産識別子と理由の組で書く。
+fn exclude(dir: &Path, exclusions: &[(&str, &str)]) {
+    let entry = |(r, reason): &(&str, &str)| format!("  - {{resource: {r}, reason: {reason}}}\n");
+    let entries: String = exclusions.iter().map(entry).collect();
+    let keys = format!("test_asset_exclusions:\n{entries}test_asset_files:");
+    replace(dir, "mitodoke.yaml", "test_asset_files:", &keys);
+}
+
+fn envelope(run: &Run) -> Value {
+    serde_json::from_str(&run.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {run:?}"))
+}
+
+/// `matrix --json` を実行し、exit code を確かめてエンベロープを返す。
+fn matrix(dir: &Path, code: i32) -> Value {
+    let run = mitodoke(dir, &["--json", "matrix"]);
+    assert_eq!(run.code, Some(code), "{run:?}");
+    envelope(&run)
+}
+
+/// exit code 0 の実行の対応表。item が無いことも確かめる。
+fn table(dir: &Path) -> Value {
+    let v = matrix(dir, 0);
+    let result = &v["results"][0]["result"];
+    assert_eq!(result["items"], json!([]), "{v}");
+    result["info"].clone()
+}
+
+/// 要素ごとの `key` の値の列。
+fn column(rows: &Value, key: &str) -> Vec<String> {
+    let rows = rows.as_array().unwrap().iter();
+    rows.map(|row| row[key].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// 資産識別子ごとの、その行の test_case の ID。
+fn cases_of(rows: &Value) -> Vec<(String, Vec<String>)> {
+    let ids = rows.as_array().unwrap().iter();
+    let ids = ids.map(|row| column(&row["test_cases"], "id"));
+    column(rows, "resource").into_iter().zip(ids).collect()
+}
+
+/// `cases_of` の期待。
+fn row(resource: &str, cases: &[u32]) -> (String, Vec<String>) {
+    let cases = cases.iter().map(|n| id("CASE", *n)).collect();
+    (resource.to_string(), cases)
+}
+
+/// 実行した mitodoke が名指す絶対パス。作業ディレクトリのシンボリックリンクは解決された形になる。
+fn absolute(dir: &Path, name: &str) -> String {
+    format!("{}/{name}", dir.canonicalize().unwrap().display())
+}
+
+/// fixture の test_condition と、それが軽減する risk。
+fn fixture_conditions() -> Value {
+    json!([{
+        "id": id("TC", 7), "name": "条件", "file": TC,
+        "risks": [{"id": id("RISK", 6), "name": "リスク", "file": RISK}],
+    }])
+}
+
+/// `add` で加えた test_case の要素。
+fn added_case(n: u32, conditions: &Value) -> Value {
+    json!({
+        "id": id("CASE", n), "name": name("CASE", n), "file": path_of("CASE", n),
+        "test_conditions": conditions,
+    })
+}
+
+#[test]
+fn linked_asset_exits_zero_with_the_table_in_result_info() {
+    let dir = fixture("matrix");
+
+    let v = matrix(dir.path(), 0);
+
+    assert_eq!(v["command"], "matrix");
+    assert_eq!(v["dryRun"], true);
+    assert_eq!(v["status"], "success");
+    assert!(v.get("errors").is_none(), "{v}");
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    assert_eq!(v["results"].as_array().unwrap().len(), 1);
+    assert_eq!(v["results"][0]["subject"]["name"], "documents");
+    let result = &v["results"][0]["result"];
+    assert!(result.get("changes").is_none(), "{v}");
+    assert_eq!(result["items"], json!([]));
+    assert_eq!(
+        result["info"],
+        json!({
+            "assets": [{
+                "resource": "tests/x.rs", "kind": "acceptance", "tests": ["x"],
+                "test_cases": [{
+                    "id": id("CASE", 8), "name": "ケース", "file": CASE,
+                    "test_conditions": fixture_conditions(),
+                }],
+            }],
+            "excluded_assets": [],
+            "test_cases_without_asset": [],
+        })
+    );
+}
+
+#[test]
+fn unlinked_assets_exclusions_and_test_cases_are_all_listed_in_order() {
+    let dir = fixture("matrix");
+    let list =
+        "tests/x.rs\tacceptance\tx\nsrc/b.rs\tunit\tx\nsrc/a.rs\tunit\tx\nsrc/c.rs\tunit\tx\n";
+    write_list(dir.path(), list);
+    exclude(
+        dir.path(),
+        &[
+            ("src/z.rs", "一覧に無い"),
+            ("src/b.rs", "指す test_case が無い"),
+            ("src/c.rs", "指す test_case がある"),
+        ],
+    );
+    let unlisted = [(23, "tests/old.rs"), (24, "./tests/x.rs"), (25, "")];
+    let listed = [(20, "tests/x.rs"), (21, "src/c.rs"), (22, "src/z.rs")];
+    for (n, resource) in listed.into_iter().chain(unlisted) {
+        add_case(dir.path(), n, resource);
+    }
+
+    let table = table(dir.path());
+
+    assert_eq!(
+        cases_of(&table["assets"]),
+        [row("src/a.rs", &[]), row("tests/x.rs", &[8, 20])]
+    );
+    let excluded = &table["excluded_assets"];
+    assert_eq!(
+        cases_of(excluded),
+        [
+            row("src/b.rs", &[]),
+            row("src/c.rs", &[21]),
+            row("src/z.rs", &[22])
+        ]
+    );
+    assert_eq!(
+        column(excluded, "reason"),
+        [
+            "指す test_case が無い",
+            "指す test_case がある",
+            "一覧に無い"
+        ]
+    );
+    let unlisted = unlisted.map(|(n, resource)| {
+        let mut case = added_case(n, &fixture_conditions());
+        case["resource"] = json!(resource);
+        case
+    });
+    assert_eq!(table["test_cases_without_asset"], json!(unlisted));
+}
+
+#[test]
+fn deprecated_items_are_not_listed_and_draft_items_are() {
+    let dir = fixture("matrix");
+    let dir = dir.path();
+    let list = "tests/x.rs\tacceptance\tx\ntests/y.rs\tacceptance\tx\ntests/z.rs\tunit\tx\n";
+    write_list(dir, list);
+    exclude(dir, &[("tests/z.rs", "理由")]);
+    let threatens = relation("threatens", "REQ", &[3]);
+    for (path, status) in [
+        (CASE.to_string(), "deprecated"),
+        (add_case(dir, 20, "tests/old.rs"), "deprecated"),
+        (add_case(dir, 21, "tests/z.rs"), "deprecated"),
+        (add(dir, "RISK", 22, &threatens), "deprecated"),
+        (add(dir, "RISK", 23, &threatens), "draft"),
+        (
+            add(dir, "TC", 24, &relation("mitigates", "RISK", &[22, 23])),
+            "draft",
+        ),
+        (
+            add(dir, "TC", 25, &relation("mitigates", "RISK", &[6])),
+            "deprecated",
+        ),
+        (
+            add_case_covering(dir, 27, "tests/y.rs", &[24, 25, 26]),
+            "draft",
+        ),
+    ] {
+        set_status(dir, &path, status);
+    }
+    add(dir, "TC", 26, &relation("mitigates", "RISK", &[22]));
+    add_case_covering(dir, 28, "tests/y.rs", &[25]);
+
+    let table = table(dir);
+
+    let assets = &table["assets"];
+    assert_eq!(
+        cases_of(assets),
+        [row("tests/x.rs", &[]), row("tests/y.rs", &[27, 28])]
+    );
+    let conditions = &assets[1]["test_cases"][0]["test_conditions"];
+    assert_eq!(column(conditions, "id"), [id("TC", 24), id("TC", 26)]);
+    assert_eq!(column(&conditions[0]["risks"], "id"), [id("RISK", 23)]);
+    assert_eq!(conditions[1]["risks"], json!([]));
+    assert_eq!(assets[1]["test_cases"][1]["test_conditions"], json!([]));
+    assert_eq!(
+        cases_of(&table["excluded_assets"]),
+        [row("tests/z.rs", &[])]
+    );
+    assert_eq!(table["test_cases_without_asset"], json!([]));
+}
+
+#[test]
+fn several_test_conditions_and_risks_are_listed_in_id_order() {
+    let dir = fixture("matrix");
+    let dir = dir.path();
+    for n in [20, 21] {
+        add(dir, "RISK", n, &relation("threatens", "REQ", &[3]));
+    }
+    add(dir, "TC", 22, &relation("mitigates", "RISK", &[21, 6, 20]));
+    add(dir, "TC", 23, &relation("mitigates", "RISK", &[20]));
+    let covers = |ids: &[u32]| relation("covers", "TC", ids);
+    replace(dir, CASE, &covers(&[7]), &covers(&[23, 7, 22]));
+
+    let table = table(dir);
+
+    let conditions = &table["assets"][0]["test_cases"][0]["test_conditions"];
+    let expected = [7, 22, 23].map(|n| id("TC", n));
+    assert_eq!(column(conditions, "id"), expected);
+    let expected = [&[6][..], &[6, 20, 21], &[20]];
+    for (condition, risks) in conditions.as_array().unwrap().iter().zip(expected) {
+        let risks: Vec<_> = risks.iter().map(|n| id("RISK", *n)).collect();
+        assert_eq!(column(&condition["risks"], "id"), risks, "{condition}");
+    }
+}
+
+#[test]
+fn covers_of_a_missing_item_leads_to_no_test_condition() {
+    let dir = fixture("matrix");
+    let mut expected = table(dir.path());
+    add_case_covering(dir.path(), 20, "tests/x.rs", &[99]);
+
+    let cases = &mut expected["assets"][0]["test_cases"];
+    cases
+        .as_array_mut()
+        .unwrap()
+        .push(added_case(20, &json!([])));
+    assert_eq!(table(dir.path()), expected);
+}
+
+#[test]
+fn edge_written_from_either_side_is_followed_once() {
+    let covers = relation("covers", "TC", &[7]);
+    let mitigates = relation("mitigates", "RISK", &[6]);
+    let covered = relation("is_covered_by", "CASE", &[8]);
+    let mitigated = relation("is_mitigated_by", "TC", &[7]);
+    let one_side = fixture("matrix");
+    let expected = table(one_side.path());
+    for keep in [true, false] {
+        let dir = fixture("matrix");
+        let status = "status: stable\n";
+        replace(dir.path(), TC, status, &format!("{status}{covered}"));
+        replace(dir.path(), RISK, status, &format!("{status}{mitigated}"));
+        if !keep {
+            replace(dir.path(), CASE, &covers, "");
+            replace(dir.path(), TC, &mitigates, "");
+        }
+
+        assert_eq!(table(dir.path()), expected, "{keep}");
+    }
+}
+
+#[test]
+fn only_edges_between_the_builtin_types_are_followed() {
+    let dir = fixture("matrix");
+    let expected = table(dir.path());
+    let covers = relation("covers", "TC", &[7]);
+    let to_risk = format!("{covers}  - \"{}\"\n", id("RISK", 6));
+    replace(dir.path(), CASE, &covers, &to_risk);
+    let mitigates = relation("mitigates", "RISK", &[6]);
+    let to_requirement = format!("{mitigates}  - \"{}\"\n", id("REQ", 3));
+    replace(dir.path(), TC, &mitigates, &to_requirement);
+    let parent = relation("derives_from", "UC", &[2]);
+    add(dir.path(), "SPEC", 20, &(parent + &covers));
+
+    assert_eq!(table(dir.path()), expected);
+}
+
+#[test]
+fn documents_sharing_an_id_are_all_listed_in_path_order() {
+    let dir = fixture("matrix");
+    let copy = |from: &str, to: &'static str| {
+        fs::copy(dir.path().join(from), dir.path().join(to)).unwrap();
+        to
+    };
+    // 前に並ぶ test_case は、もう片方の test_case と違い covers を持たない。
+    let first_case = copy(CASE, "docs/test/general/a-case.md");
+    replace(dir.path(), first_case, &relation("covers", "TC", &[7]), "");
+    let unlisted = copy(CASE, "docs/test/general/z-case.md");
+    replace(dir.path(), unlisted, "tests/x.rs", "tests/old.rs");
+    let first_condition = copy(TC, "docs/test/general/a-tc.md");
+    let first_risk = copy(RISK, "docs/risks/a-risk.md");
+
+    let table = table(dir.path());
+
+    let cases = &table["assets"][0]["test_cases"];
+    assert_eq!(column(cases, "file"), [first_case, CASE]);
+    let others = &table["test_cases_without_asset"];
+    assert_eq!(column(others, "file"), [unlisted]);
+    for case in [&cases[0], &cases[1], &others[0]] {
+        let conditions = &case["test_conditions"];
+        assert_eq!(column(conditions, "file"), [first_condition, TC], "{case}");
+        for condition in conditions.as_array().unwrap() {
+            let risks = column(&condition["risks"], "file");
+            assert_eq!(risks, [first_risk, RISK], "{case}");
+        }
+    }
+}
+
+#[test]
+fn kind_and_test_names_are_shown_as_written() {
+    let dir = fixture("matrix");
+    write_list(
+        dir.path(),
+        "tests/x.rs\tacceptance\tb\n\ntests/x.rs\tacceptance\ta\r\n\
+         docs/manual/p.md\tprocedure\t\ndocs/manual/c.md\tcharter\t\n",
+    );
+
+    let assets = &table(dir.path())["assets"];
+
+    let rows = assets.as_array().unwrap().iter();
+    let rows: Vec<_> = rows
+        .map(|row| json!([row["resource"], row["kind"], row["tests"]]))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            json!(["docs/manual/c.md", "charter", [""]]),
+            json!(["docs/manual/p.md", "procedure", [""]]),
+            json!(["tests/x.rs", "acceptance", ["b", "a\r"]]),
+        ]
+    );
+}
+
+#[test]
+fn sources_are_merged_into_one_inventory() {
+    let dir = fixture("matrix");
+    fs::write(
+        dir.path().join("more.tsv"),
+        "src/b.rs\tunit\tx\nsrc/b.rs\tunit\ty\n",
+    )
+    .unwrap();
+    let print = |r| format!(r"[{{command: printf, args: ['{r}\tunit\tx\n']}}]");
+    let commands = [print("src/c.rs"), print("src/a.rs")].join(", ");
+    set_sources(
+        dir.path(),
+        &format!(
+            "test_asset_commands: [{commands}]\ntest_asset_files: [test-assets.tsv, more.tsv]"
+        ),
+    );
+
+    let assets = &table(dir.path())["assets"];
+
+    let expected = ["src/a.rs", "src/b.rs", "src/c.rs", "tests/x.rs"];
+    assert_eq!(column(assets, "resource"), expected);
+    assert_eq!(assets[1]["tests"], json!(["x", "y"]));
+}
+
+#[test]
+fn inventory_without_sources_lists_every_test_case_without_an_asset() {
+    let dir = fixture("matrix");
+    add_case(dir.path(), 20, "tests/old.rs");
+    set_sources(dir.path(), "");
+
+    let table = table(dir.path());
+
+    assert_eq!(table["assets"], json!([]));
+    assert_eq!(table["excluded_assets"], json!([]));
+    let expected = [8, 20].map(|n| id("CASE", n));
+    assert_eq!(column(&table["test_cases_without_asset"], "id"), expected);
+}
+
+#[test]
+fn graph_without_items_or_sources_exits_zero_with_empty_lists() {
+    let empty = json!({"assets": [], "excluded_assets": [], "test_cases_without_asset": []});
+    let dir = fixture("matrix");
+    fs::remove_dir_all(dir.path().join("docs")).unwrap();
+    write_list(dir.path(), "");
+    assert_eq!(table(dir.path()), empty);
+
+    set_sources(dir.path(), "");
+    assert_eq!(table(dir.path()), empty);
+    let text = mitodoke(dir.path(), &["matrix"]);
+    assert_eq!((text.code, text.stdout.as_str()), (Some(0), "## assets\n"));
+}
+
+/// 3 つの一覧のどれにも、test_case から risk までつながる行があるグラフ。除外の理由は `reason` にする。
+fn graph_with_every_section(reason: &str) -> tempfile::TempDir {
+    let dir = fixture("matrix");
+    let list = "tests/x.rs\tacceptance\tx\ntests/x.rs\tacceptance\ty\ndocs/c.md\tcharter\t\n";
+    write_list(dir.path(), list);
+    exclude(dir.path(), &[("src/z.rs", reason)]);
+    add_case(dir.path(), 20, "tests/old.rs");
+    add_case(dir.path(), 21, "src/z.rs");
+    dir
+}
+
+#[test]
+fn json_and_text_show_the_same_table_with_every_section() {
+    let dir = graph_with_every_section("手で確かめる");
+
+    let v = matrix(dir.path(), 0);
+    let run = mitodoke(dir.path(), &["matrix"]);
+
+    let conditions = fixture_conditions();
+    let mut unlisted = added_case(20, &conditions);
+    unlisted["resource"] = json!("tests/old.rs");
+    let expected = json!({
+        "items": [],
+        "info": {
+            "assets": [
+                {"resource": "docs/c.md", "kind": "charter", "tests": [""], "test_cases": []},
+                {
+                    "resource": "tests/x.rs", "kind": "acceptance", "tests": ["x", "y"],
+                    "test_cases": [{
+                        "id": id("CASE", 8), "name": "ケース", "file": CASE,
+                        "test_conditions": conditions,
+                    }],
+                },
+            ],
+            "excluded_assets": [{
+                "resource": "src/z.rs", "reason": "手で確かめる",
+                "test_cases": [added_case(21, &conditions)],
+            }],
+            "test_cases_without_asset": [unlisted],
+        },
+    });
+    assert_eq!(v["status"], "success");
+    assert_eq!(v["results"][0]["status"], "success");
+    assert_eq!(v["results"][0]["result"], expected);
+    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+    let [case, unlisted, excluded] = [8, 20, 21].map(|n| id("CASE", n));
+    let (condition, risk) = (id("TC", 7), id("RISK", 6));
+    let expected = format!(
+        "## assets\n\
+         docs/c.md\tcharter\t1\n\
+         tests/x.rs\tacceptance\t2\n\
+         \t{case}\tケース\n\
+         \t\t{condition}\t条件\n\
+         \t\t\t{risk}\tリスク\n\
+         ## excluded_assets\n\
+         src/z.rs\t手で確かめる\n\
+         \t{excluded}\t追加 CASE 21\n\
+         \t\t{condition}\t条件\n\
+         \t\t\t{risk}\tリスク\n\
+         ## test_cases_without_asset\n\
+         {unlisted}\t追加 CASE 20\ttests/old.rs\n\
+         \t{condition}\t条件\n\
+         \t\t{risk}\tリスク\n"
+    );
+    assert_eq!(run.stdout, expected);
+}
