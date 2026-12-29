@@ -38,9 +38,9 @@
           # dev/tests/term-avoid.sh が avoid の綴りの検出に使う。
           textlint = pkgs.textlint.withPackages [ pkgs.textlint-rule-prh ];
 
-          # sara init を包む item 起票ラッパー。
+          # sara new を包む item 起票ラッパー。
           #
-          #   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+          #   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
           #
           # 実体の dev/scripts/sara-new.sh を PATH に載せる薄い wrapper。
           sara-new = pkgs.writeShellApplication {
@@ -147,7 +147,7 @@
                 nixd # Nix language server
                 inputs'.root.formatter # root の treefmt formatter を再利用
                 inputs'.nur.packages.sara # ドキュメント間の関連性の記述・検証
-                # item 起票ラッパー（sara init + 規約どおりの rename）。
+                # item 起票ラッパー（sara new + 規約どおりの rename）。
                 sara-new
                 # グラフ未カバーと到達率の列挙。
                 sara-gap
