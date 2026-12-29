@@ -198,6 +198,13 @@ variant の文は [構造の契約を契約のモジュールに置き、item 1 
 | `gap_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &GapInfo` | `Report`（`gap` の結果。`GapInfo` を `result.info` に置き、text では item の節のあとに出す） |
 | `CheckInfo` | なし | `check` の、item にしない情報。`contracts_not_run: Vec<&'static str>`（働かせなかった契約の名前。空ならすべて働かせた）を持つ |
 | `check_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &CheckInfo` | `Report`（`check` の結果。`CheckInfo` と、更新漏れを検査しなかったことを `result.info` に置き、text では item のあとに 1 行ずつ出す） |
+| `MatrixCondition` | なし | 対応表の test_condition 1 つ。`document: ListedDocument`、`risks: Vec<ListedDocument>` を持つ |
+| `MatrixCase` | なし | 対応表の test_case 1 つ。`document: ListedDocument`、`test_conditions: Vec<MatrixCondition>` を持つ |
+| `MatrixAsset` | なし | 設定で外していない資産 1 つ。`resource: String`、`kind: String`、`tests: Vec<String>`、`test_cases: Vec<MatrixCase>` を持つ |
+| `ExcludedAsset` | なし | 設定の除外 1 つ。`resource: String`、`reason: String`、`test_cases: Vec<MatrixCase>` を持つ |
+| `UnlistedCase` | なし | 一覧に無い資産を指す test_case 1 つ。`resource: String`、`test_case: MatrixCase` を持つ |
+| `MatrixInfo` | なし | `matrix` の対応表。`assets: Vec<MatrixAsset>`、`excluded_assets: Vec<ExcludedAsset>`、`test_cases_without_asset: Vec<UnlistedCase>` を持つ。渡された順に出す |
+| `matrix_report` | `run: &Run`、`info: &MatrixInfo` | `Report`（`matrix` の結果。`MatrixInfo` を `result.info` に置き、item は持たず、text は対応表だけを出す） |
 | `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
 | `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
 
@@ -208,7 +215,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
 | 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
@@ -246,10 +253,12 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 - item 1 つを 1 行にし、タブで区切って `key`・`label`・`file`・コード・メッセージの順に書く。指摘の無い item は
   `key`・`label`・`file` までを書く。warnings が複数ある item は warning ごとに 1 行にする
 - `changes[]` は `## changes` の見出しと、`add\t<パス>`・`modify\t<パス>` の行で書く
-- item も changes も無い結果は `No findings.` の 1 行にする
-- `result.info` の中身は出さない。例外は `gap` と `check` である。`check` は `check_report` が 2 行までを続け、行の形は
+- item も changes も無い結果は `No findings.` の 1 行にする。例外は `matrix` で、この行を出さない
+- `result.info` の中身は出さない。例外は `gap`・`check`・`matrix` である。`check` は `check_report` が 2 行までを続け、行の形は
   [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。`gap` は `gap_report` が情報の一覧と到達率の節を続け、節の順と行は
-  [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
+  [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ。`matrix` は `matrix_report` が
+  汎用の text 出力の代わりに対応表の節を出し、節の順と行は
+  [matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md) が持つ
 
 exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し、標準出力には何も出さない。
 
@@ -272,10 +281,13 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<GapError> for Vec<RunError>` | `GapError` | `Vec<RunError>`（`gap` の誤りの写し。読み飛ばしはファイルごとに、違反は違反ごとに 1 つ） |
 | `From<CheckError> for Vec<RunError>` | `CheckError` | `Vec<RunError>`（`check` の誤りの写し） |
 | `From<InventoryError> for Vec<RunError>` | `InventoryError` | `Vec<RunError>`（テスト資産の一覧の誤りの写し。見つけた誤り 1 つを誤り 1 つにし、順を保つ） |
+| `From<MatrixError> for Vec<RunError>` | `MatrixError` | `Vec<RunError>`（`matrix` の誤りの写し。入れ子の誤りの写しのとおり） |
+| `From<DuplicateAssetError> for Vec<RunError>` | `DuplicateAssetError` | `Vec<RunError>`（テスト資産の重複の写し。重複した資産 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`check` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`check`・`matrix` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
-`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
+`MatrixError`・`DuplicateAssetError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
