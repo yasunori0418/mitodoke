@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:25:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:06+09:00"
 ---
 # matrix の対応表は item にせず result.info に置く
 
