@@ -1,0 +1,25 @@
+# matrix の受け入れテストの fixture。sara check の項目の違反が無いグラフで、独自の型の item を 1 つ持つ。
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: Architecture decision records}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+  spec: {path: docs/specs, title: Specs}
+test_categories: [general]
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      fields: []
+      allowed_targets:
+        - {relation: derives_from, targets: [use_case]}
+        - {relation: covers, targets: [test_condition]}
+test_asset_files: [test-assets.tsv]
