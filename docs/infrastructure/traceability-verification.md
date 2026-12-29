@@ -24,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T11:35:50+09:00"
+  at: "2026-12-29T14:52:09+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -46,8 +46,8 @@ verified:
 
 ## 構成
 
-`docs/` を [sara](https://github.com/cledouarec/sara)（Rust 製 CLI。個人 NUR 経由で dev flake
-へ入れる）のナレッジグラフとして扱い、要件・設計・リスク・テストの紐付けが一貫しているかを
+`docs/` を [sara](https://github.com/cledouarec/sara)（Rust 製 CLI。個人 NUR 経由で flake の
+devShell へ入れる）のナレッジグラフとして扱い、要件・設計・リスク・テストの紐付けが一貫しているかを
 機械検証する。要件とリスクの紐付けの一貫性管理が主目的で、「仕様とテストの全体像把握」を支える。
 
 | 部品 | 役割 |

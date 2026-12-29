@@ -64,7 +64,7 @@ npx textlint "docs/**/*.md"
 
 ## Development
 
-The development shell is provided by `dev/flake.nix` and loaded with direnv.
+The development shell is defined in `dev/flake-module.nix` and loaded with direnv.
 
 ```sh
 cp example.envrc .envrc

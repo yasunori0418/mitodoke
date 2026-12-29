@@ -2,11 +2,11 @@
 
 `term-apply` が使うコマンドを 1 か所に集める。コマンドの名前と呼び出し方が変わったら、このファイルだけを直す。
 
-どのコマンドも、リポジトリのルートで実行する。`sara`・`sara-new`・`sara-fresh` と検査に使う道具は、dev flake の
+どのコマンドも、リポジトリのルートで実行する。`sara`・`sara-new`・`sara-fresh` と検査に使う道具は、flake の
 `sara` シェルにある。次の前置きを付けて呼ぶ。以下では `<sara>` と書く。
 
 ```bash
-nix develop '.?dir=dev#sara' -c
+nix develop '.#sara' -c
 ```
 
 ## 起票

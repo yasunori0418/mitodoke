@@ -3,7 +3,7 @@
 # 一時ディレクトリに組み立てたグラフで検査を自己検証してから、実物の docs/ を検査する。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c bash dev/tests/test-design-pair.sh
+#   nix develop '.#sara' -c bash dev/tests/test-design-pair.sh
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -18,7 +18,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "test-design-pair.sh（nix develop '.?dir=dev#sara' から実行する）" yq jq check-jsonschema find sort diff || exit 1
+require_commands "test-design-pair.sh（nix develop '.#sara' から実行する）" yq jq check-jsonschema find sort diff || exit 1
 require_yq_go test-design-pair.sh || exit 1
 
 schema="$(cd "$(dirname "$0")/../schemas" && pwd)/test-design.schema.json"

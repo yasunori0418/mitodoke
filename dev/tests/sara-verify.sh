@@ -4,7 +4,7 @@
 # fzf・leaf・EDITOR・端末の判定はスタブへ差し替える。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c bash dev/tests/sara-verify.sh
+#   nix develop '.#sara' -c bash dev/tests/sara-verify.sh
 set -uo pipefail
 
 fail=0

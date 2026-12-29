@@ -4,7 +4,7 @@
 # item と sara.toml は一時ディレクトリに作り、実物の docs/model.yaml を重ねる。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/sara-fresh.sh   # devShell から直接
+#   nix develop '.#sara' -c dev/tests/sara-fresh.sh   # devShell から直接
 set -uo pipefail
 
 fail=0

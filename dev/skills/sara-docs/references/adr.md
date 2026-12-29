@@ -156,12 +156,12 @@ sara-new adr <slug> docs/adr -- --name "<name>" --description "<要約>" \
 `docs/adr/index.md` は手で直さず、生成し直す。独立した ADR を起こしたときも同じ。
 
 ```bash
-nix develop '.?dir=dev#sara' -c dev/scripts/okf-index.sh
+nix develop '.#sara' -c dev/scripts/okf-index.sh
 ```
 
 ## 4. 検査する
 
-新しいファイルを `git add` してから、`nix develop '.?dir=dev#sara'` のシェルで次を実行する。
+新しいファイルを `git add` してから、`nix develop '.#sara'` のシェルで次を実行する。
 
 ```bash
 sara check

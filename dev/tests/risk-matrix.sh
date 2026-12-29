@@ -3,7 +3,7 @@
 # 軸は表の 1 行目から読む。3 軸の表のフィクスチャで検査を自己検証してから、実物の docs/risks を検査する。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c bash dev/tests/risk-matrix.sh
+#   nix develop '.#sara' -c bash dev/tests/risk-matrix.sh
 #
 # 表のセルと item の軸の値が high・medium・low に収まるかもここで見る（追加した軸は sara check が見ない）。
 
@@ -20,7 +20,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "risk-matrix.sh（nix develop '.?dir=dev#sara' から実行する）" yq find sort diff mktemp || exit 1
+require_commands "risk-matrix.sh（nix develop '.#sara' から実行する）" yq find sort diff mktemp || exit 1
 require_yq_go risk-matrix.sh || exit 1
 
 here="$(cd "$(dirname "$0")" && pwd)"

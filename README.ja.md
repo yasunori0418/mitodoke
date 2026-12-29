@@ -49,7 +49,7 @@ npx textlint "docs/**/*.md"
 
 ## 開発
 
-開発用のシェルは `dev/flake.nix` で定義し、direnv で読み込みます。
+開発用のシェルは `dev/flake-module.nix` で定義し、direnv で読み込みます。
 
 ```sh
 cp example.envrc .envrc
