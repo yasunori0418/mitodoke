@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:16:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:08+09:00"
 ---
 # matrix の引数は、共通の --json・--config・--help だけにする
 

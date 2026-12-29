@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:24:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:37:23+09:00"
 ---
 # matrix は、外していない資産と有効な test_case を対応の有無に依らず決まった一覧に出し、有効な test_condition と risk だけをつないで、決まった並びで --json と text に出す
 

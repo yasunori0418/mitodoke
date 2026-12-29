@@ -51,6 +51,8 @@
 * [review obligation（見直しの義務）](./review-obligation.md) - 検査の 3 つの分類の 1 つで、人が読み直すか確かめるかをまだ済ませていない item を見つけるもの。
 * [silence（沈黙性）](./silence.md) - 脅威が起きたときに、それに気付けるかどうかという性質。
 * [structural contract（構造の契約）](./structural-contract.md) - 検査の 3 つの分類の 1 つで、item とドキュメントグラフの形が整っているかを確かめるもの。
+* [test asset kind（テスト資産の種別）](./test-asset-kind.md) - テスト資産の一覧の 2 列目に書く、資産の種類を表す文字列。
+* [test asset matrix（テスト資産の対応表）](./test-asset-matrix.md) - テスト資産ごとに、その資産を指す test_case と、その先の test_condition と risk を並べた表。
 * [test asset（テスト資産）](./test-asset.md) - テストケースが対応する、テストの実体の単位。
 * [uncovered（未カバー）](./uncovered.md) - 検証へ向かう連鎖が期待するつながりを欠いている item の状態。
 

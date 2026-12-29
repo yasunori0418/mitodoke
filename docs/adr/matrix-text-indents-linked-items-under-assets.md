@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:16:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:10+09:00"
 ---
 # matrix の text 出力は、result.info のキーを見出しにし、つながる item をタブの字下げで並べる
 

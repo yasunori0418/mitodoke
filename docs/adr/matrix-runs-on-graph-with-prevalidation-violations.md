@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:15:46+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:02+09:00"
 ---
 # matrix は、検証の前段の違反があるグラフでも止めず、検証せずに組み立てたグラフで対応表を出す
 

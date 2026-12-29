@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:15:50+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:35:54+09:00"
 ---
 # matrix は test_case から covers を、その先から mitigates を 1 つずつたどり、どちらの側に書いた辺も同じに数える
 
