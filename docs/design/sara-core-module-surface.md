@@ -132,7 +132,8 @@ sara-core が読み飛ばしたとおりに、読み飛ばしとして報告す�
 検証は 2 つの関数に分ける。`check` は検証つきで、sara-core の検証を strict を無効にして呼ぶ。`build_graph` は
 検証せずにグラフを組み立てる。検証の前段（重複した ID と必須のフィールド）で止まる入力では、`check` はグラフを
 作らずに指摘だけを返す。`gap`・`fresh`・`verify` は、指摘が 1 つでもあれば処理を始める前に止まるので、グラフの無いこの入力でも
-exit code 2 で終わる。違反で止めない `matrix`・`export` がこの入力をどう扱うかは、そのサブコマンドを実装するときに決める。
+exit code 2 で終わる。違反で止めない `matrix` は、検証せずに組み立てたグラフを使う。
+`export` がこの入力をどう扱うかは、そのサブコマンドを実装するときに決める。
 
 指摘の種類から契約名への割り当ては、sara-core の誤りの enum を wildcard 無しで match して引く。sara-core に
 種類が増えると、コンパイルの誤りで気づける。検証の 8 つの種類のほかの誤りが指摘として返ったら、内部の誤りと
@@ -216,8 +217,8 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 
 `load` は必ず `check` を呼び、指摘と、作れたときはグラフを結果に入れる。`load` から `build_graph` は呼ばない。
 `Loaded` は走査の結果を非公開の欄に持ち、`Loaded::unchecked_graph` はそこから `build_graph` で検証しないグラフを作る。
-検証の前段で止まってグラフが無い読み込みでも、読めた item のすべてからグラフを作る。`new` が起票の直前に呼び、ほかの
-サブコマンドは呼ばない。
+検証の前段で止まってグラフが無い読み込みでも、読めた item のすべてからグラフを作る。`new` が起票の直前に、
+`matrix` が対応表を作る前に呼び、ほかのサブコマンドは呼ばない。
 frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`Doc` のファイルは 1 度だけ読み、同じ文字列から
 frontmatter と本文を取る。ファイルを読めなければ本文は無しにする。`LoadedDoc::is_active` は、`status` が
 `deprecated` でないことを判定する。
@@ -246,6 +247,7 @@ frontmatter 無しで残し、同じパスを読み飛ばしにも加える。it
 - [Rust で書き、sara-core を crate として組み込む](../adr/rust-cli-embedding-sara-core.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
+- [matrix は、検証の前段の違反があるグラフでも止めず、検証せずに組み立てたグラフで対応表を出す](../adr/matrix-runs-on-graph-with-prevalidation-violations.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
 - [グラフを読むサブコマンドはコミットした model.yaml を読まず、設定から組み立てたモデルを install する](../adr/graph-commands-install-model-built-from-config.md)
 - [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
