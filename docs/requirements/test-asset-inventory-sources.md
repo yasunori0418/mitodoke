@@ -35,7 +35,8 @@ verified:
 - 1 つの出どころの中で同じ資産識別子が複数の行に出ることは、1 つの資産の複数のテストとして受け付ける
 - すべての出どころを合わせて 1 つの一覧にする。同じ資産識別子が 2 か所以上の出どころから出たときは失敗にする
 - 一覧の対象から外す資産は、外す理由とともに設定に書く
-- 人が行うテストの手順書とテストチャーターのファイルも、ほかのテスト資産と同じく、列挙のコマンドの出力か、コミットした一覧のファイルからテスト資産の一覧に載せる。種別は手順書とテストチャーターの 2 つの値で表す。置き場所は製品が自分で決める
+- 人が行うテストの手順書とテストチャーターのファイルも、ほかのテスト資産と同じく、列挙のコマンドの出力か、コミットした一覧のファイルからテスト資産の一覧に載せる。種別は、手順書を `procedure`、テストチャーターを `charter` と書く。置き場所は製品が自分で決める
+- ほかの種別の値は製品が決める。`mitodoke` は種別を書かれたままの文字列として持ち、値を検証しない
 
 ### 設定のキー
 
@@ -66,7 +67,8 @@ verified:
 - 重複の判定は、設定で外す前の一覧に当てる。設定で外した資産でも、2 か所以上の出どころから出れば失敗にする
 - 同じコマンドか同じファイルを 2 回書いた設定は拒まない。その出どころの資産が、すべて重複になる
 - `check` は、重複を構造の契約の項目「テスト資産の重複」の違反（既定の強さでは exit code 1）として報告する
-- `matrix` は、重複を入力の誤りとして exit code 2 で終わる
+- `matrix` は、重複を入力の誤りとして exit code 2 で終わる。重複した資産 1 つを共通コード `E_INPUT` の誤り 1 つにし、資産識別子の順に
+  すべて並べる。診断の文は、資産識別子と、その資産が出たすべての出どころを名指す
 
 ### test_case とテスト資産の 1:1
 
@@ -88,6 +90,9 @@ test_case だけなら、違反にしない。1 つの資産が 2 つ以上の�
 `check` は、読み飛ばしたファイルか検証の前段の違反があって 2 つの契約を働かせないときは、一覧のファイルを読まず、列挙のコマンドも
 実行しない。働かせる契約の範囲は
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](default-inspection-strength.md) が定める。
+
+`matrix` は、読み飛ばしたファイルがあるときは、一覧を読む前に exit code 2 で終わる。検証の前段の違反があるときは、止まらずに一覧を
+読む。
 
 ### 一覧を作れないとき
 
@@ -126,10 +131,12 @@ test_case だけなら、違反にしない。1 つの資産が 2 つ以上の�
 
 - [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](../adr/test-assets-listed-by-configured-sources.md)
 - [テスト系 item をテスト資産・検証テーマ・脅威の 3 段で起こし、人が行うテストも CASE にする](../adr/test-items-in-three-tiers-by-asset-theme-threat.md)
+- [手順書の種別は procedure、テストチャーターの種別は charter と書き、種別の値は検証しない](../adr/manual-test-asset-kinds-spelled-procedure-and-charter.md)
 - [テスト資産の重複は資産識別子を鍵に出どころの間だけで判定し、1 つの出どころの中の同じ資産識別子は受け付ける](../adr/inventory-duplicates-judged-across-sources-by-asset-id.md)
 - [テスト資産の重複の判定は、設定で外す前の一覧に当てる](../adr/inventory-duplicates-judged-before-exclusion.md)
 - [テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える](../adr/unbuildable-test-asset-inventory-exits-as-input-error-when-read.md)
 - [matrix はテスト資産の重複を、入力の誤りとして exit 2 で終える](../adr/matrix-duplicate-test-assets-exit-as-input-error.md)
+- [matrix はテスト資産の重複のすべてを、資産 1 つにつき E_INPUT の誤り 1 つで出す](../adr/matrix-reports-every-duplicate-asset-as-input-error.md)
 - [外す理由が空の除外の設定は、不正な設定として拒む](../adr/exclusion-without-reason-rejected-as-invalid-config.md)
 - [一覧に無い資産の除外と、test_case を持つ資産の除外は、構造の契約の 1:1 の項目の違反として数える](../adr/exclusion-mismatches-counted-under-one-to-one.md)
 - [テスト資産の出どころと除外は、test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに書く](../adr/test-asset-commands-files-and-exclusions-as-three-keys.md)
@@ -140,4 +147,5 @@ test_case だけなら、違反にしない。1 つの資産が 2 つ以上の�
 - [テスト資産の除外の空の理由は長さ 0 の文字列だけとし、空白だけの理由は受け付ける](../adr/test-asset-exclusion-reason-empty-is-zero-length-only.md)
 - [テスト資産の一覧の誤りは、すべての出どころを読んで出どころと行番号を名指し、すべて報告する](../adr/all-test-asset-inventory-errors-reported-with-source-and-line.md)
 - [1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧を読まない](../adr/test-asset-inventory-not-read-on-partial-graph.md)
+- [matrix は、検証の前段の違反があるグラフでも止めず、検証せずに組み立てたグラフで対応表を出す](../adr/matrix-runs-on-graph-with-prevalidation-violations.md)
 - [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
