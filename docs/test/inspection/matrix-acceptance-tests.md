@@ -24,7 +24,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T23:07:19+09:00"
+  at: "2026-12-29T23:12:59+09:00"
 ---
 
 # matrix の受け入れテスト
@@ -49,12 +49,12 @@ generated:
 - [既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る](../foundation/text-output-in-english.md)
 - [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](../foundation/unreadable-input-stops-processing.md) の、読み飛ばしで止まることと、`sara check` の項目の違反で止まらないこと
 
-fixture は、違反の無いグラフと、その test_case が指す資産 1 つを持つ一覧のファイルである。加える item のファイル名の順は、ID の順と逆にする。
+fixture は、「`sara check`」の項目の違反が無いグラフと、その test_case が指す資産 1 つを持つ一覧のファイルである。加える item のファイル名の順は、ID の順と逆にする。
 
 | 入力 | 結果 |
 |---|---|
 | 1 つの資産を 1 本の test_case が指すグラフ | exit code 0 で item が無く、`dryRun` は真、`changes[]` を出さない。`result.info` の 3 つのキーを全文で確かめる |
-| test_case の無い資産、2 本が指す資産、外した資産（一覧にあるものと無いもの、test_case が指すものと指さないもの）、一覧に無い資産を指す test_case、パスとしては同じで文字列の違う `resource`、空の文字列の `resource` | 有効な test_case がどれか 1 つの一覧に 1 回ずつ載る。資産は資産識別子の順、test_case は ID の順に並ぶ。外した資産は理由とともに出る |
+| test_case の無い資産、2 本が指す資産、外した資産（一覧にあるものと無いもの、test_case が指すものと指さないもの）、一覧に無い資産を指す test_case、パスとしては同じで文字列の違う `resource`、空の文字列の `resource` | 有効な test_case がどれか 1 つの一覧に 1 回ずつ載る。資産は資産識別子の順、test_case は ID の順に並び、外した資産を 2 本が指すときも同じになる。外した資産は理由とともに出る |
 | `deprecated` と `draft` の test_case・test_condition・risk。`deprecated` の test_case は、一覧の資産、外した資産、一覧に無い資産を 1 本ずつ指す | `deprecated` はどの一覧にも載らず、それだけが指す資産の `test_cases`、それだけを `covers` する test_case の `test_conditions`、それだけを `mitigates` する test_condition の `risks` は空になる。`draft` は載る |
 | test_condition を 3 つ `covers` する test_case と、risk を 3 つ `mitigates` する test_condition。どちらも ID の順と違う順に書く | どちらの先もすべて、ID の順に並ぶ |
 | 無い test_condition だけを `covers` する test_case | その test_case の `test_conditions` が空になり、ほかの test_case の対応は変わらない |
@@ -67,7 +67,7 @@ fixture は、違反の無いグラフと、その test_case が指す資産 1 �
 | 失敗するコマンド、崩れた 2 つの行と種別の食い違いのあるファイル、無いファイル | コマンド、ファイルの順にすべての誤りが並び、種別の食い違いは最後になる |
 | 同じ一覧を 2 つのコマンド、2 つのファイル、2 回書いた同じファイル、コマンドとファイルから読む設定。1 つの資産は設定で外す | exit code 2 で、外した資産を含む資産ごとの `E_INPUT` の誤りが、2 つの出どころを名指す |
 | 2 つのコマンドと 2 つのファイル | 1 つの一覧にまとまり、資産識別子の順に並ぶ |
-| 壊れた参照、接続漏れ、空の `stale_after`、ID の重複のどれかを持つグラフ | 違反の無いグラフと同じ対応表が出る。同じグラフで `gap` は exit code 2 になる |
+| 壊れた参照、接続漏れ、空の `stale_after`、ID の重複のどれかを持つグラフ | fixture のグラフと同じ対応表が出る。`gap` は、これらのグラフでは exit code 2 になり、fixture のグラフではならない |
 | 同じ ID の test_case・test_condition・risk を 2 つずつ持つグラフ。test_case の片方は `covers` を持たず、もう 1 つの同じ ID の test_case は一覧に無い資産を指す | 同じ ID の文書がすべて `file` の順に載る。どの test_case も同じ `covers` の先を持つ |
 | `resource` の無い test_case と、一覧に無い `section` の risk と、呼ばれた跡を残して失敗するコマンド | exit code 2 で、読み飛ばした 2 つのファイルの `E_INPUT` の誤りだけが出て、跡が残らない |
 | コミットした model.yaml が型を持たず、sara.toml が別のディレクトリを走査する fixture | exit code 0 で、ファイルを作らず書き換えない |
@@ -78,6 +78,7 @@ fixture は、違反の無いグラフと、その test_case が指す資産 1 �
 | 設定の無いディレクトリで `--help` か `-h`（`--json` との組と、後ろに引数の誤りがある組を含む） | 使い方だけを標準出力に出して exit code 0 で終わる |
 | 知らないオプション、余分な引数、値の無い `--config` | exit code 2 で、診断が原因の引数を名指す。`--json` では `detail.argument` がその引数になる |
 | 3 つの一覧のどれにも test_case から risk までつながる行があるグラフ。除外の理由は日本語で書く | 同じグラフの `--json` の `result` と text 出力を全文で確かめる。text は 3 つの節と字下げした行だけを持ち、理由は書かれたまま出る |
+| 改行とタブを含む、test_case の `name` と除外の理由 | text 出力に書かれたまま出る |
 | 環境変数の言語の設定を `C` と `ja_JP.UTF-8` にした、対応表・読み飛ばし・重複・`--help` の実行。資産識別子・種別・除外の理由は ASCII で書く | exit code と出力と診断が同じで、item の name を除いた部分が ASCII の文字だけになる |
 
 ## 範囲
