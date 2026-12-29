@@ -15,6 +15,7 @@
 * [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](./inspection-time-scales-linearly-with-graph.md) - check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる
 * [テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される](./inventory-line-read-as-id-kind-and-name.md) - テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される
 * [テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる](./inventory-merges-sources-and-fails-on-duplicates.md) - テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる
+* [matrix は、外していない資産と有効な test_case を対応の有無に依らず決まった一覧に出し、有効な test_condition と risk だけをつないで、決まった並びで --json と text に出す](./matrix-lists-active-links-and-unmatched-assets-and-cases.md) - matrix は、外していない資産と有効な test_case を対応の有無に依らず決まった一覧に出し、有効な test_condition と risk だけをつないで、決まった並びで --json と text に出す
 * [check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる](./structural-contracts-apply-to-deprecated-items.md) - check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる
 * [テスト資産の出どころは設定ファイルのあるディレクトリを基点にすべて読まれ、読めない出どころと崩れた行の誤りはすべて出どころを名指して並び、契約を働かせないグラフでは読まれない](./test-asset-sources-read-fully-or-all-errors-reported.md) - テスト資産の出どころは設定ファイルのあるディレクトリを基点にすべて読まれ、読めない出どころと崩れた行の誤りはすべて出どころを名指して並び、契約を働かせないグラフでは読まれない
 * [外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る](./test-case-and-asset-one-to-one.md) - 外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る

@@ -1,0 +1,70 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "資産と test_case の対応",
+      "classes": [
+        { "name": "外していない資産を有効な test_case が 1 本指す", "valid": true },
+        { "name": "外していない資産を有効な test_case が 2 本以上指す", "valid": true },
+        { "name": "外していない資産を指す test_case が無い", "valid": true },
+        { "name": "外していない資産を deprecated の test_case だけが指す", "valid": true },
+        { "name": "有効な test_case が一覧に無い資産を指す", "valid": true },
+        { "name": "deprecated の test_case が一覧に無い資産を指す", "valid": true },
+        { "name": "外した資産を指す test_case が無い", "valid": true },
+        { "name": "外した資産を有効な test_case が指す", "valid": true },
+        { "name": "一覧に無い資産を外し、有効な test_case がその資産を指す", "valid": true },
+        { "name": "有効な test_case の resource が空の文字列", "valid": true }
+      ]
+    },
+    {
+      "name": "covers の先",
+      "classes": [
+        { "name": "有効な test_condition が 1 つ", "valid": true },
+        { "name": "有効な test_condition が 2 つ以上", "valid": true },
+        { "name": "deprecated の test_condition だけ", "valid": true },
+        { "name": "先の item が無い", "valid": true },
+        { "name": "型の違う item", "valid": true }
+      ]
+    },
+    {
+      "name": "mitigates の先",
+      "classes": [
+        { "name": "有効な risk が 1 つ", "valid": true },
+        { "name": "有効な risk が 2 つ以上", "valid": true },
+        { "name": "deprecated の risk だけ", "valid": true },
+        { "name": "型の違う item", "valid": true }
+      ]
+    },
+    {
+      "name": "辺を書いた側",
+      "classes": [
+        { "name": "下流の item", "valid": true },
+        { "name": "上流の item（逆の relation）", "valid": true }
+      ]
+    },
+    {
+      "name": "資産のテスト",
+      "classes": [
+        { "name": "テスト名が 1 つ", "valid": true },
+        { "name": "テスト名が 2 つ以上", "valid": true },
+        { "name": "テスト名が空", "valid": true }
+      ]
+    },
+    {
+      "name": "一覧の件数",
+      "classes": [
+        { "name": "1 件以上", "valid": true },
+        { "name": "0 件（出どころの設定なし）", "valid": true }
+      ]
+    },
+    {
+      "name": "グラフ",
+      "classes": [
+        { "name": "違反なし", "valid": true },
+        { "name": "ID の重複がある", "valid": true },
+        { "name": "必須のフィールドの空の値がある", "valid": true },
+        { "name": "壊れた参照がある", "valid": true }
+      ]
+    }
+  ]
+}

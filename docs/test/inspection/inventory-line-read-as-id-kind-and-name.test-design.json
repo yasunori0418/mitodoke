@@ -23,8 +23,8 @@
     {
       "name": "種別の値",
       "classes": [
-        { "name": "手順書", "valid": true },
-        { "name": "テストチャーター", "valid": true },
+        { "name": "手順書（procedure）", "valid": true },
+        { "name": "テストチャーター（charter）", "valid": true },
         { "name": "そのほかの値", "valid": true }
       ]
     },
