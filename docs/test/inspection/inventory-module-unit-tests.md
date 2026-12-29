@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T00:39:55+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:30+09:00"
 ---
 
 # テスト資産の一覧のモジュールの単体のテスト
