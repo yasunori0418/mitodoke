@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:16:49+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:00+09:00"
 ---
 # matrix はテスト資産の重複のすべてを、資産 1 つにつき E_INPUT の誤り 1 つで出す
 
