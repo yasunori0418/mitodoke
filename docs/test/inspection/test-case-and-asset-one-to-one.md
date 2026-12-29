@@ -26,11 +26,13 @@ verified:
 ## 検証のテーマ
 
 設定で外した資産を除くすべてのテスト資産が、`resource` で自身を指す test_case をちょうど 1 本持つことを
-確かめる。あわせて、その対応が `matrix` の対応表に載ることを確かめる。
+確かめる。あわせて、その対応が `matrix` の対応表に載ることを確かめる。対応表は
+[matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md)
+が定める。
 
 拾う失敗の向きは、[テスト資産の一覧の重複、除外、種別を読み誤り、test_case との 1:1 と対応表が狂う](../../risks/test-asset-inventory-misread.md) のうち、重複や除外の読み誤りが test_case との 1:1 と `matrix` の対応表に
-及ぶ向きである。[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) への辺が指す、`matrix` の対応表と、`check` の構造の契約の test_case と
-テスト資産の 1:1 もこの向きに含まれる。
+及ぶ向きである。[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) への辺が指す、`check` の構造の契約の test_case とテスト資産の 1:1 も
+この向きに含まれる。
 
 確かめるのは 1:1 の両側で、test_case の無い資産、資産の無い `resource`、同じ資産を指す 2 本の test_case、
 一覧に無い資産を外す設定、test_case を持つ資産を外す設定の 5 通りである。外す設定の 2 通りは、
@@ -54,4 +56,7 @@ verified:
 
 違反をどの対象の item にするかは
 [check の item は、直す文書か、文書に結べない指摘のファイルを対象にし、契約の順と key の順に並ぶ](check-items-target-document-to-fix-in-contract-order.md)
-が確かめる。`matrix` の対応表に載ることは、外していない資産を有効な test_case がちょうど 1 本指すクラスで展開する。
+が確かめる。`matrix` の対応表に載ることは、外していない資産を有効な test_case がちょうど 1 本指すクラスで展開する。ほかの形の
+載せ方と、並びと、text 出力は
+[matrix は、外していない資産と有効な test_case を対応の有無に依らず決まった一覧に出し、有効な test_condition と risk だけをつないで、決まった並びで --json と text に出す](matrix-lists-active-links-and-unmatched-assets-and-cases.md)
+が確かめる。
