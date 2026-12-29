@@ -418,6 +418,8 @@ mod tests {
         let docs = [
             item_at("b.md", TEST_CASE, "CASE-1", "resource: gone\n"),
             item_at("a.md", TEST_CASE, "CASE-1", "resource: a\n"),
+            item_at("f.md", TEST_CASE, "CASE-2", "resource: gone\n"),
+            item_at("e.md", TEST_CASE, "CASE-2", "resource: z\n"),
             item_at("d.md", TEST_CONDITION, "TC-1", ""),
             item_at("c.md", TEST_CONDITION, "TC-1", ""),
         ];
@@ -434,9 +436,15 @@ mod tests {
             files(&info.assets[0].test_cases[0]),
             ["docs/a.md", "docs/c.md", "docs/d.md"]
         );
+        let unlisted = info.test_cases_without_asset.iter();
+        let unlisted: Vec<_> = unlisted.map(|c| files(&c.test_case)).collect();
         assert_eq!(
-            files(&info.test_cases_without_asset[0].test_case),
-            ["docs/b.md", "docs/c.md", "docs/d.md"]
+            unlisted,
+            [
+                vec!["docs/b.md", "docs/c.md", "docs/d.md"],
+                vec!["docs/e.md"],
+                vec!["docs/f.md"],
+            ]
         );
     }
 
