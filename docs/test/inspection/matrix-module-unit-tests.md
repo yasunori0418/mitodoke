@@ -13,6 +13,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-29T22:51:10+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-30T00:36:23+09:00"
 ---
 
 # サブコマンド matrix のモジュールの単体のテスト
