@@ -17,6 +17,7 @@ use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
 use crate::inventory::{InventoryError, InventoryProblem};
 use crate::load::{LoadError, UnreadableError, ViolationError};
+use crate::matrix::{self, DuplicateAsset, DuplicateAssetError, MatrixError};
 use crate::model::{self, ModelCommandError};
 use crate::new::{self, NewError};
 use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
@@ -53,6 +54,7 @@ enum Command {
     New(NewArgs),
     Gap(GapArgs),
     Check(CheckArgs),
+    Matrix(MatrixArgs),
 }
 
 /// Create the initial config file
@@ -102,6 +104,10 @@ struct GapArgs;
 /// Check the items, their connections and the generated index.md files against every contract
 #[derive(Debug, SubcommandArgs)]
 struct CheckArgs;
+
+/// List the test cases, test conditions and risks behind each test asset
+#[derive(Debug, SubcommandArgs)]
+struct MatrixArgs;
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -158,6 +164,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     let mut created = None;
     let mut gap_info = None;
     let mut check_info = None;
+    let mut matrix_info = None;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -266,6 +273,21 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("check", CommandKind::ReadOnly, result)
         }
+        Command::Matrix(MatrixArgs) => {
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(|e| vec![e.into()])
+                .and_then(|file| {
+                    let result = matrix::run(&file);
+                    if matrix_read_config(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(Vec::from).map(|table| {
+                        matrix_info = Some(table);
+                        Vec::new()
+                    })
+                });
+            ("matrix", CommandKind::ReadOnly, result)
+        }
     };
     let (started, offset) = clock;
     let finished = time::read_clock().0;
@@ -276,8 +298,20 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
-    match (created, gap_info, check_info, result) {
-        (Some(item), _, _, Ok(_)) => {
+    match (created, gap_info, check_info, matrix_info, result) {
+        (_, _, _, Some(info), Ok(_)) => {
+            let report = outturn::matrix_report(&run, &info);
+            Output {
+                stdout: if args.json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        (Some(item), _, _, _, Ok(_)) => {
             let report = outturn::created_report(&run, &item.id, item.file);
             Output {
                 stdout: if args.json {
@@ -289,7 +323,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, _, Some(info), Ok(items)) => {
+        (_, _, Some(info), _, Ok(items)) => {
             let report = outturn::check_report(&run, items, &info);
             Output {
                 stdout: if args.json {
@@ -301,7 +335,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, Some(info), _, Ok(items)) => {
+        (_, Some(info), _, _, Ok(items)) => {
             let report = outturn::gap_report(&run, items, &info);
             Output {
                 stdout: if args.json {
@@ -313,7 +347,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, _, _, result) => output_of(&run, kind, result, args.json),
+        (_, _, _, _, result) => output_of(&run, kind, result, args.json),
     }
 }
 
@@ -377,6 +411,19 @@ fn check_read_config<T>(result: &Result<T, CheckError>) -> bool {
             | CheckError::Index(_)
             | CheckError::TestDesign(_)
             | CheckError::Inventory(_),
+        ) => true,
+    }
+}
+
+fn matrix_read_config<T>(result: &Result<T, MatrixError>) -> bool {
+    match result {
+        Err(MatrixError::Generate(error)) => generate_read_config(error),
+        Ok(_)
+        | Err(
+            MatrixError::Load(_)
+            | MatrixError::Unreadable(_)
+            | MatrixError::Inventory(_)
+            | MatrixError::Duplicate(_),
         ) => true,
     }
 }
@@ -638,6 +685,31 @@ impl From<CheckError> for Vec<RunError> {
             }],
             CheckError::Inventory(error) => error.into(),
         }
+    }
+}
+
+/// matrix の誤り。読み飛ばし、一覧の誤り、重複は見つけたものごとの誤りにし、ほかは 1 つの誤りにする。
+impl From<MatrixError> for Vec<RunError> {
+    fn from(error: MatrixError) -> Self {
+        match error {
+            MatrixError::Generate(error) => vec![error.into()],
+            MatrixError::Load(error) => vec![error.into()],
+            MatrixError::Unreadable(error) => error.into(),
+            MatrixError::Inventory(error) => error.into(),
+            MatrixError::Duplicate(error) => error.into(),
+        }
+    }
+}
+
+/// 重複したテスト資産を、資産ごとの `E_INPUT` の誤りにする。文は資産識別子とすべての出どころを名指す。
+impl From<DuplicateAssetError> for Vec<RunError> {
+    fn from(error: DuplicateAssetError) -> Self {
+        let run_error = |asset: DuplicateAsset| RunError {
+            code: CommonCode::Input,
+            message: asset.to_string(),
+            detail: Vec::new(),
+        };
+        error.assets.into_iter().map(run_error).collect()
     }
 }
 
@@ -1059,6 +1131,89 @@ mod tests {
         assert!(errors.iter().all(|e| e.detail.is_empty()), "{errors:?}");
         let error = InventoryError { problems: vec![] };
         assert!(check_read_config(&Err::<(), _>(error.into())));
+    }
+
+    #[test]
+    fn matrix_errors_map_like_the_nested_errors() {
+        let not_found = ConfigError::NotFound {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        };
+        let config = MatrixError::from(GenerateError::Config(not_found));
+        let load = MatrixError::from(LoadError::Model(ModelError::Invalid {
+            message: "x".to_string(),
+        }));
+        let skipped = ["/work/a.md", "/work/b.md"].map(|path| Skipped {
+            path: PathBuf::from(path),
+            reason: "x".to_string(),
+        });
+        let unreadable = MatrixError::from(UnreadableError {
+            skipped: skipped.to_vec(),
+        });
+        let inventory = MatrixError::from(InventoryError {
+            problems: vec![InventoryProblem::NotUtf8 {
+                source_at: Source::File {
+                    index: 0,
+                    path: PathBuf::from("/work/a.tsv"),
+                },
+            }],
+        });
+
+        for (error, read_config, codes) in [
+            (Err(config), false, &[CommonCode::NotFound][..]),
+            (Err(load), true, &[CommonCode::Input]),
+            (Err(unreadable), true, &[CommonCode::Input; 2]),
+            (Err(inventory), true, &[CommonCode::Input]),
+        ] {
+            let result: Result<(), MatrixError> = error;
+            assert_eq!(matrix_read_config(&result), read_config, "{result:?}");
+            let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+            let got: Vec<_> = errors.iter().map(|e| e.code).collect();
+            assert_eq!(got, codes, "{errors:?}");
+        }
+    }
+
+    #[test]
+    fn each_duplicated_asset_maps_to_input_naming_every_source() {
+        let asset = |resource: &str, sources: Vec<Source>| DuplicateAsset {
+            resource: resource.to_string(),
+            sources,
+        };
+        let command = Source::Command {
+            index: 0,
+            command: "sh".to_string(),
+        };
+        let list = |index| Source::File {
+            index,
+            path: PathBuf::from(format!("/work/{index}.tsv")),
+        };
+        let assets = vec![
+            asset("src/a.rs", vec![command, list(0)]),
+            asset("src/b.rs", vec![list(0), list(1)]),
+        ];
+
+        let error = MatrixError::from(DuplicateAssetError { assets });
+        let result: Result<(), MatrixError> = Err(error);
+        assert!(matrix_read_config(&result));
+        let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+
+        let shown: Vec<_> = errors
+            .iter()
+            .map(|e| (e.code, e.message.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (
+                    CommonCode::Input,
+                    "`src/a.rs` is listed by test_asset_commands[0] (`sh`), test_asset_files[0] (/work/0.tsv)"
+                ),
+                (
+                    CommonCode::Input,
+                    "`src/b.rs` is listed by test_asset_files[0] (/work/0.tsv), test_asset_files[1] (/work/1.tsv)"
+                ),
+            ]
+        );
+        assert!(errors.iter().all(|e| e.detail.is_empty()), "{errors:?}");
     }
 
     #[test]
