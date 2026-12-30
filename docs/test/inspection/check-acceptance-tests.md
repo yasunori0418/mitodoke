@@ -38,7 +38,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T21:10:55+09:00"
+  at: "2026-12-30T21:18:17+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:57+09:00"
@@ -89,7 +89,7 @@ verified:
 - [sara の挙動に依る入力の fixture に対して、mitodoke の結果と exit code は固定した期待と一致する](../foundation/sara-dependent-results-match-expectations.md)
 - [check は sara-core が item として返したファイルだけを item として数え、frontmatter の無い文書を item にしない](../foundation/items-are-loader-returned-files.md)
 
-fixture は、どの契約の違反も無く、solution と use_case が人の確認を持つグラフと、その test_case が指す資産 1 つを持つテスト資産の一覧のファイルである。各テストは、その写しの item を書き換えるか、item を足して違反を作る。足す item の
+fixture は、どの契約の違反も無く、solution・use_case・risk が人の確認を持つグラフと、その test_case が指す資産 1 つを持つテスト資産の一覧のファイルである。各テストは、その写しの item を書き換えるか、item を足して違反を作る。足す item の
 ファイル名の順は、ID の順と逆にし、足す use_case には、見直しの義務を試す item を除いて人の確認を持たせる。足す test_case には 1 つずつ別のテスト資産を指させ、その資産を一覧に加える。
 
 | 入力 | 結果 |
@@ -161,6 +161,7 @@ fixture は、どの契約の違反も無く、solution と use_case が人の�
 | コミットした model.yaml が型を持たず、sara.toml が別のディレクトリを走査する fixture で、exit code が 0 と 1 になる実行と、`--base` を渡した実行 | 独自の型の item を読み、その壊れた参照を報告する。どの実行も、`.git` の中を含めて、ファイルを作らず書き換えない |
 | item もテスト資産も 0 件のグラフ | exit code 0 で、対象外に宣言していない品質特性 1 つの報告だけが出る |
 | 別の設定を置いた作業ディレクトリから、相対パスの `--config` で上のディレクトリの設定を指す。同じ所で `--config` を省く | 指した設定を読み、`info.configFile` に絶対パスを記録する。item のパスは設定ファイルのディレクトリからの相対パスになる。省けば作業ディレクトリの設定を読む |
+| git リポジトリの外の作業ディレクトリから、`--config` でリポジトリの中の設定を指し、`--base` を渡す | 設定ファイルのディレクトリのリポジトリでリビジョンを解決し、本文の変わった item を `generated_not_updated` の報告に出す |
 | 設定の無いサブディレクトリ（上のディレクトリにある）、どこにも設定が無い、`--config` が無いファイルを指す | exit code 2、`E_NOTFOUND` で、診断が設定ファイルのパスを名指し、`info` を出さない |
 | 設定の無いディレクトリで `--help` か `-h`（`--json` との組と、後ろに引数の誤りがある組を含む） | 使い方だけを標準出力に出して exit code 0 で終わり、エンベロープを出さない |
 | 知らないオプション（後ろに `--help` がある組を含む）、余分な引数、値の無い `--config` と `--base` | exit code 2 で、診断が原因の引数を名指す。`--json` では `E_INPUT` で、`detail.argument` がその引数になる |
@@ -188,7 +189,7 @@ fixture は、どの契約の違反も無く、solution と use_case が人の�
 - 更新漏れの規則のうち、設定に書いた行の先頭の文字列、コードフェンスの中の行、空白だけの差、対の JSON の追加と削除と
   配列やキーの順だけの差、コミットした改名、`HEAD` より前に分かれたリビジョン。
   [fresh の受け入れテスト](../freshness/fresh-acceptance-tests.md) が同じ契約の実装で確かめる
-- `.gitignore` に一致する item を git が追跡していること。このテストは git を実行しない
+- `.gitignore` に一致する item を git が追跡していること。この組を試すテストは git を実行しない
 - `verify` が「`sara check`」の項目の違反で止まること
 - 1 つの組が失敗と報告の両方の指摘を持つ規則。強さは契約名ごとに 1 つなので、`check` では起きない
 - 必須の値の欠けの指摘で、文書を 1 つに絞れないときの item。走査の根が 1 つなので、`check` では起きない

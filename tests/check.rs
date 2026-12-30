@@ -328,6 +328,11 @@ fn review_name(contract: &str, n: u32) -> String {
     name(prefix, n)
 }
 
+/// `add` が番号 `n` の item を置く相対パス。
+fn added_path(location: &str, n: u32) -> String {
+    format!("docs/{location}/{:03}.md", 999 - n)
+}
+
 /// 本文に行を足す。
 fn append(dir: &Path, path: &str) {
     let content = fs::read_to_string(dir.join(path)).unwrap();
@@ -364,7 +369,7 @@ fn repository_violating_every_later_contract() -> TempDir {
     let dir = graph_violating_every_later_contract();
     git_repository(dir.path());
     let (_, n) = review_numbers().find(|(c, _)| *c == NOT_UPDATED).unwrap();
-    append(dir.path(), &format!("docs/requirements/{:03}.md", 999 - n));
+    append(dir.path(), &added_path("requirements", n));
     dir
 }
 
@@ -2117,6 +2122,22 @@ fn config_option_resolves_paths_from_config_directory() {
 }
 
 #[test]
+fn base_revision_is_read_from_the_repository_of_the_config() {
+    let (dir, _) = repository_breaking_review(NOT_UPDATED, [20]);
+    // 作業ディレクトリは git リポジトリの外にある。
+    let work = tempfile::tempdir().unwrap();
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    let args = [&["--json", "--config", &config, "check"], WITH_BASE].concat();
+
+    let run = mitodoke(work.path(), &args);
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    let label = review_name(NOT_UPDATED, 20);
+    let expected = [(NOT_UPDATED, label.as_str(), "success")];
+    assert_eq!(found(&envelope(&run)), expected);
+}
+
+#[test]
 fn missing_config_exits_two_and_parent_is_not_read() {
     let dir = fixture("check");
     let empty = tempfile::tempdir().unwrap();
@@ -2296,7 +2317,7 @@ fn review_obligations_are_ordered_by_contract_and_id() {
     git_repository(dir.path());
     for (_, n) in numbers().filter(|(c, _)| **c == NOT_UPDATED) {
         for n in [n, n + 2] {
-            append(dir.path(), &format!("docs/requirements/{:03}.md", 999 - n));
+            append(dir.path(), &added_path("requirements", n));
         }
     }
 
@@ -2329,11 +2350,8 @@ fn items_with_unreadable_timestamps_are_left_out_of_review_obligations() {
         )
     };
     // 契約、読めない値を持たせる item、書き換え、その値が反する構造の契約。
-    let case = |contract: &'static str, prefix, n, (from, to), structural| {
-        (contract, prefix, n, from, to, structural)
-    };
-    for (contract, prefix, n, from, to, structural) in [
-        case(
+    for (contract, prefix, n, (from, to), structural) in [
+        (
             "stale_item",
             "REQ",
             22,
@@ -2341,42 +2359,42 @@ fn items_with_unreadable_timestamps_are_left_out_of_review_obligations() {
             "okf_constraint_violation",
         ),
         // 上流の端の item。下流の番号 22 の item も再確認待ちに出ない。
-        case(
+        (
             "stale_item",
             "UC",
             23,
             add_to("stale_after: x\n"),
             "invalid_okf_key",
         ),
-        case(
+        (
             NOT_UPDATED,
             "REQ",
             22,
             add_to(verified_at),
             "invalid_okf_key",
         ),
-        case(
+        (
             "unverified_high_risk",
             "RISK",
             22,
             add_to("stale_after: x\n"),
             "invalid_okf_key",
         ),
-        case(
+        (
             "unverified_validation",
             "UC",
             22,
             (missing, "status: draft\n".to_string()),
             "okf_constraint_violation",
         ),
-        case(
+        (
             "expired_item",
             "REQ",
             22,
             (at, unreadable_at.to_string()),
             "invalid_okf_key",
         ),
-        case(
+        (
             "stale_after_beyond_interval",
             "REQ",
             22,
@@ -2392,7 +2410,7 @@ fn items_with_unreadable_timestamps_are_left_out_of_review_obligations() {
         let path = if n == 22 {
             path
         } else {
-            format!("docs/use-cases/{:03}.md", 999 - n)
+            added_path("use-cases", n)
         };
         replace(dir.path(), &path, &from, &to);
 
@@ -2671,7 +2689,7 @@ fn timestamps_of_review_obligations_are_compared_as_instants() {
         ("2026-12-02T12:00:01+09:00", AT, Some(verified), true),
     ] {
         let (dir, [path]) = repository_breaking_review("stale_item", [20]);
-        let use_case = format!("docs/use-cases/{:03}.md", 999 - 21);
+        let use_case = added_path("use-cases", 21);
         replace(dir.path(), &use_case, "2026-12-02T00:00:00+09:00", upstream);
         replace(dir.path(), &path, AT, generated);
         if let Some(times) = verified {
