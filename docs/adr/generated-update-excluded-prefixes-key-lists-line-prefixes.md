@@ -18,7 +18,7 @@ references:
   - "ADR-df8a7f64-2b0e-44a0-8f89-b07065fdb1b2"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T12:24:05+09:00"
+  at: "2026-12-30T13:14:08+09:00"
 ---
 # 更新漏れの比較で除く行の先頭の文字列は、設定のキー generated_update_excluded_prefixes に並べ、空と重なりを拒む
 

@@ -22,7 +22,7 @@ references:
   - "ADR-626becd1-fffd-40a8-ade3-815d919fc39a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T12:24:05+09:00"
+  at: "2026-12-30T13:14:08+09:00"
 ---
 # 更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する
 

@@ -20,7 +20,7 @@ references:
   - "ADR-f27ed60d-f38b-4187-adb7-5d6a651a89a8"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T12:24:05+09:00"
+  at: "2026-12-30T13:14:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:12+09:00"

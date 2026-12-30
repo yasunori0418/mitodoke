@@ -17,7 +17,7 @@ references:
   - "ADR-08cb2042-fac3-4f07-a767-b86971a28d09"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T12:24:05+09:00"
+  at: "2026-12-30T13:14:08+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:19+09:00"
