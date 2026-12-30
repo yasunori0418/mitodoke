@@ -19,7 +19,7 @@ references:
   - "ADR-b18afd5e-bd8a-4d49-b60c-5ee4b55fbea9"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:18:48+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:34+09:00"

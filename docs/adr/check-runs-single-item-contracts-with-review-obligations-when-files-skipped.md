@@ -17,7 +17,7 @@ references:
   - "ADR-8d944bb2-632e-471c-9cf0-f1b7e8e1f679"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:18:48+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 ---
 # check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる
 
