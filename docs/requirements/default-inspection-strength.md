@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -120,7 +120,7 @@ generated の更新漏れの本文は、frontmatter の外の行とする。fron
 `status`・relation・OKF のキーを含め、本文の変更に数えない。`generated.at` の表記だけを書き換えて同じ時刻を指しているときは、`generated.at` が
 変わっていないとみなす。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、
 対の JSON の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の
-差を数えずに配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出たもの、
+差を数えずに配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、
 改名した `test_condition` のもの、base に無く作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、`check` は構造の契約の違反としてだけ報告して、その
 `test_condition` を更新漏れの判定から外し、`fresh` は exit code 2 で終わる。基準の側の、比べるのに要る対の JSON、item の
 frontmatter、`generated.at` を読めないときと、旧パスを探す ID が基準の側で 2 つのファイルにあるときは、`check` も `fresh` も exit code 2 で

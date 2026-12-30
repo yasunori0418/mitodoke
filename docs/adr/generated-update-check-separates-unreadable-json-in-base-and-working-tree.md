@@ -19,7 +19,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2026-12-30T20:39:05+09:00"
 ---
 # generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする
 
@@ -54,7 +54,8 @@ base との差分で本文が変わったのに `generated.at` が変わって�
   item の frontmatter、`generated.at` を読めないときと、旧パスを探す ID が基準の側で 2 つのファイルにあるときが当たる。
   作業ツリーの側の対の JSON も読めない `test_condition` でも、基準の側の誤りを優先する
 - base と比べる対の JSON は、base に旧パスがあり `deprecated` でない `test_condition` の対の JSON の
-  うち、git の差分に出たもの、改名した `test_condition` のもの、base に無く作業ツリーにあるものとする
+  うち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、改名した
+  `test_condition` のもの、base に無く作業ツリーにあるものとする
 - git が追跡していない対の JSON も、作業ツリーにあれば数える
 - 比べる 2 点は、基準のリビジョンと HEAD の merge-base（`git merge-base <base> HEAD`）のコミットと、
   作業ツリーとする

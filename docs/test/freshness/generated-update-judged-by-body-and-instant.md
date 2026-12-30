@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:36+09:00"
@@ -62,8 +62,8 @@ H1 として除いて見逃す向き、設定に書いた行の先頭の文字�
 - 2 つの条件がどちらも N の変更: `name`・`description`・`status`・relation・OKF のキーの変更、対の JSON の
   キーの順と空白だけの差、中身が同じまま `test_condition` と一緒に改名した対の JSON
 - `generated.at` の表記だけを書き換えて同じ時刻を指すものは、「時刻として変わった」を N とする
-- 作業ツリーの側の対の JSON を読めない: 要件が挙げる種類の対の JSON（git の差分に出たもの、改名した `test_condition`
-  のもの、base に無く作業ツリーにあるもの）をそれぞれ選ぶ。`check` では、同じ `test_condition` の Markdown の本文も変えて
+- 作業ツリーの側の対の JSON を読めない: 要件が挙げる種類の対の JSON（git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、
+  改名した `test_condition` のもの、base に無く作業ツリーにあるもの）をそれぞれ選ぶ。`check` では、同じ `test_condition` の Markdown の本文も変えて
   `generated.at` を据え置き、更新漏れの指摘が出ないことと、ほかの item の更新漏れは挙がることを見る
 - 基準の側を読めない: 対の JSON、item の frontmatter、`generated.at` のそれぞれと、旧パスを探す ID が基準の側で 2 つのファイルに
   あるものを選ぶ。対の JSON は、作業ツリーの側も読めないものも選ぶ。`check` では、強さを報告に下げた設定でも exit code 2 で終わることを見る

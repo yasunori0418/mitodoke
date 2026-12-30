@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -48,8 +48,8 @@ item と削除した item は比べず、改名した item は旧パスの内容
 `test_condition` では、同じ slug の対の JSON の変化も本文の変化に数える。JSON はキーの順と空白の差を
 数えず、配列の順の差は数える。JSON の追加と削除も、git が追跡していない JSON も数え、改名した
 `test_condition` の JSON は旧パスの JSON と比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` で
-ない `test_condition` の対の JSON のうち、git の差分に出たもの、改名した `test_condition` のもの、base に無く
-作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、検査をまとめて実行する手段は違反として報告して、
+ない `test_condition` の対の JSON のうち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、改名した
+`test_condition` のもの、base に無く作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、検査をまとめて実行する手段は違反として報告して、
 その `test_condition` を更新漏れの判定から外し、列挙だけを実行する手段は誤りで終える。基準の側の、比べるのに要るものを
 読めないときは、作業ツリーの側を読めるかに依らず、どちらの手段も誤りで終える。
 
