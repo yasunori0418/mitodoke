@@ -4,7 +4,7 @@ type: adr
 name: "性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る"
 description: "性能の test_case は受け入れテストに置き、item が 10 件と 1000 件の fixture で git と設定のコマンドを呼ぶ回数が等しければ合格とする。2 乗で伸びる向きは、記録した時間を人が見て確かめる。"
 section: risk-test-defect
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -22,7 +22,13 @@ verified:
 ---
 # 性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 性能の test_case を受け入れテストに置き、git と設定のコマンドを呼ばれた回数を数えるコマンドに差し替える → git は `PATH` の先頭に置いた代わりのコマンドで数える決定に変えて [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](performance-judged-by-command-call-counts-with-added-items.md)
+> - item の数が 10 件と 1000 件の 2 つの fixture で、呼ぶ回数が等しければ合格とする → fixture に加える item の数を変えた 2 つの実行で比べる決定に変えて [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](performance-judged-by-command-call-counts-with-added-items.md)
+> - 2 乗で伸びる向きは機械の合否にせず、人が記録した時間を見る → [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](performance-judged-by-command-call-counts-with-added-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [mitodoke 自身のテストのレベルを、単体のテストと受け入れテストの 2 つにする](two-test-levels-unit-and-acceptance.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定

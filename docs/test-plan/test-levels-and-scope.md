@@ -126,5 +126,5 @@ mitodoke 自身の手順書は `tests/manual/procedures/` に、テストチャ�
 - [mitodoke 自身の手順書とテストチャーターを tests/manual/ の下に置く](../adr/own-manual-test-assets-under-tests-manual.md)
 - [現在時刻との境界は、時刻のモジュールの単体のテストで現在時刻を引数で渡して確かめる](../adr/current-time-boundary-checked-by-unit-test.md)
 - [端末の判定を外す環境変数が無いことは網羅せず、2 つの確かめ方に限る](../adr/terminal-override-absence-checked-on-limited-scope.md)
-- [性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts.md)
+- [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts-with-added-items.md)
 - [mitodoke 自身のリポジトリのファイルを読む検査は、テストのレベルの外のリポジトリの検査として dev/tests/ に置く](../adr/repository-checks-outside-test-levels.md)
