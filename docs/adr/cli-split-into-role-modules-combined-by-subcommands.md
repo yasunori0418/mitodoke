@@ -18,8 +18,8 @@ supersedes:
 references:
   - "ADR-00dcae49-a733-482b-8c49-35c6d36bda03"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:51+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:56:29+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:15+09:00"
