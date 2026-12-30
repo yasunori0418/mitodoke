@@ -104,6 +104,9 @@ fn read_base_with(
     }
     let args = [
         "--no-optional-locks",
+        // 更新時刻だけが変わったファイルがあっても、git に index を書き直させない。
+        "-c",
+        "diff.autoRefreshIndex=false",
         "diff",
         "--no-ext-diff",
         "--name-only",
