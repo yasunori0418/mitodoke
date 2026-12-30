@@ -23,9 +23,11 @@ verified:
 
 ## 検証のテーマ
 
-`gap` と `fresh` の結果エンベロープで、文書を表す item が節ごとに文書の ID の順に並ぶことを確かめる。
+`gap` と `fresh` の結果エンベロープで、文書を表す item が節ごとに文書の ID の順に並ぶことと、`fresh` の節が
+見直しの義務の要件の列挙の順に並ぶことを確かめる。
 [check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md)
-は、`gap` と `fresh` の文書を表す item を、節ごとに文書の ID の順に並べることを定める。
+は、`gap` と `fresh` の文書を表す item を、節ごとに文書の ID の順に並べることと、
+`fresh` の節の順を定める。
 
 [結果エンベロープの形がサブコマンドによって食い違う](../../risks/envelope-shape-diverges-across-subcommands.md)
 の向きのうち、「`gap` と `fresh` の文書を表す item が、節ごとに文書の ID の順に並ばない」を拾う。
@@ -37,3 +39,7 @@ verified:
 
 fixture は、文書の ID の順とファイル名の順が食い違う文書で組む。2 つの順が一致する fixture では、ファイル名の
 順に並べる誤りが結果に表れない。
+
+`fresh` と「`fresh` の 6 つの節のすべてに文書の該当がある」の水準の組では、基準のリビジョンを渡して 6 つの節に該当を置き、節が
+[検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
+の見直しの義務の列挙の順に並ぶことを見る。この水準は `fresh` だけと組む。
