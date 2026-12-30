@@ -182,12 +182,12 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `src/contract/freshness.rs` | `Verification` | なし | `by: String`（無いか文字列でなければ空）、`at: Timestamp` |
 | `src/contract/freshness.rs` | `stamps` | `doc: &LoadedDoc` | `Result<Stamps, UnreadableStampsError>` |
 | `src/contract/freshness.rs` | `generated_at` | `frontmatter: &Frontmatter` | `Result<Timestamp, StampError>`（`generated.at` だけを読む。`stamps` と、基準の側を読む更新漏れの契約が使う） |
-| `src/contract/freshness.rs` | `StampError` | なし | 読めない値の理由。`message: String`（「時刻の読み取り」の表の文）を持ち、`Display` はその文になる |
+| `src/contract/freshness.rs` | `StampError` | なし | 読めない値の理由。variant は、時刻として読めないほかの `Shape { message: String }` と、`Timestamp { key: String, source: TimestampError }`。文は「時刻の読み取り」の表の文になる |
 | `src/contract/freshness.rs` | `Stamps::reference_time` | `&self` | `Timestamp`（基準時刻） |
 | `src/contract/freshness.rs` | `Stamps::human_verified_at` | `&self` | `Option<Timestamp>`（最も新しい人の確認の時刻） |
 | `src/contract/freshness.rs` | `readable` | `docs: &[LoadedDoc]` | `Result<(), UnreadableStampsError>`（有効な item だけを調べる） |
 | `src/contract/freshness.rs` | `UnreadableStampsError` | なし | `stamps: Vec<UnreadableStamp>`（1 つ以上） |
-| `src/contract/freshness.rs` | `UnreadableStamp` | なし | 読めない値 1 つ。`id: String`、`path: PathBuf`（絶対パス）、`message: String` |
+| `src/contract/freshness.rs` | `UnreadableStamp` | なし | 読めない値 1 つ。`id: String`、`path: PathBuf`（絶対パス）、`source: StampError` |
 | `src/contract/freshness.rs` | `newer_upstreams` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<(&'a LoadedDoc, Vec<Upstream>)>`（該当する item だけ） |
 | `src/contract/freshness.rs` | `stale_violations` | `newer_upstreams` と同じ | `Vec<Violation<'a>>`（1 の契約） |
 | `src/contract/freshness.rs` | `item_violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`now: &Timestamp` | `Vec<Violation<'a>>`（3〜6 の契約を表の順に） |

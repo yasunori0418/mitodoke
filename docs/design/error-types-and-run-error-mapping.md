@@ -62,9 +62,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### 誤りの文
 
 - `Display` の文は、それだけで診断の 1 行になる文にする
-- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は 2 つある。`InventoryProblem::Command` は、
+- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は 3 つある。`InventoryProblem::Command` は、
   `CommandError` の文の前にテスト資産の一覧の出どころを置く。`GeneratedUpdateError` の `Document` と `GeneratedAt` は、`FrontmatterError` と
-  `StampError` の文の前に基準の側のファイルのパスを置く
+  `StampError` の文の前に基準の側のファイルのパスを置く。`StampError::Timestamp` は、`TimestampError` の文の前に読めないキーを置く
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
 - 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
   frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
@@ -82,9 +82,10 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
   `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
   `MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`FreshError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
-- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`StampError`・`FrontmatterError` など）は、型ごとの `From`
+- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
-  サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
+  サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える。`StampError` と、基準の側の文書の
+  `FrontmatterError` は、契約のモジュールが `UnreadableStamp` か `GeneratedUpdateError` に包んでファイルのパスを添える
 - `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は次の 4 つの写しである
   - `UnreadableError`: 読み飛ばし 1 つを `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、
     `detail` の `path` を絶対パスにする
