@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
+use std::fs;
 use std::io::{self, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::ExitStatusExt;
@@ -17,7 +18,7 @@ use crate::command::Ended;
 pub struct Base {
     /// 選んだファイルの内容。
     pub files: BTreeMap<PathBuf, Vec<u8>>,
-    /// 作業ツリーとの差分に出たパス。git が追跡していないファイルは含まない。
+    /// 作業ツリーとの差分に出たパスから、中身が同じファイルを除いたもの。git が追跡していないファイルは含まない。
     pub changed: BTreeSet<PathBuf>,
 }
 
@@ -50,7 +51,7 @@ pub fn merge_base(working_dir: &Path, revision: &str) -> Result<String, GitError
 /// コミットにある通常のファイルのうち、名前が接尾辞のどれかで終わるものの内容と、作業ツリーとの差分のパスを読む。
 /// 作業ディレクトリの下のファイルだけを見る。
 pub fn read_base(working_dir: &Path, commit: &str, suffixes: &[&str]) -> Result<Base, GitError> {
-    read_base_with(|| git(working_dir), commit, suffixes)
+    read_base_with(|| git(working_dir), working_dir, commit, suffixes)
 }
 
 fn git(working_dir: &Path) -> Command {
@@ -90,6 +91,7 @@ fn merge_base_with(git: impl Fn() -> Command, revision: &str) -> Result<String, 
 
 fn read_base_with(
     git: impl Fn() -> Command,
+    working_dir: &Path,
     commit: &str,
     suffixes: &[&str],
 ) -> Result<Base, GitError> {
@@ -129,10 +131,16 @@ fn read_base_with(
         files.insert(path, content.to_vec());
         rest = after;
     }
-    Ok(Base {
-        files,
-        changed: entries(&diff).map(path_of).collect(),
-    })
+    // 更新時刻かモードだけが変わったファイルは、中身が同じなので除く。作業ツリーの側を読めなければ残す。
+    let same_content = |path: &PathBuf| {
+        let content = files.get(path);
+        content.is_some_and(|base| fs::read(working_dir.join(path)).is_ok_and(|now| now == *base))
+    };
+    let changed = entries(&diff)
+        .map(path_of)
+        .filter(|path| !same_content(path))
+        .collect();
+    Ok(Base { files, changed })
 }
 
 /// git を起動し、標準入力に `input` を書いて、出力と終わり方を受ける。
@@ -233,8 +241,9 @@ fn blob<'a>(object: &str, output: &'a [u8]) -> Result<(&'a [u8], &'a [u8]), Stri
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
+    use std::fs::File;
     use std::os::unix::fs::{PermissionsExt, symlink};
+    use std::time::SystemTime;
 
     use tempfile::TempDir;
 
@@ -410,7 +419,6 @@ mod tests {
             "same.md",
             "日本 語.md",
             "deleted.md",
-            "mode.md",
             "old.md",
             "x.json",
             "x.txt",
@@ -430,16 +438,13 @@ mod tests {
         write(dir.path(), "sub/untracked.md", "");
         write(dir.path(), "outside.md", "changed");
         fs::remove_file(dir.path().join("sub/deleted.md")).unwrap();
-        let mode = dir.path().join("sub/mode.md");
-        fs::set_permissions(&mode, fs::Permissions::from_mode(0o755)).unwrap();
         let sub = dir.path().join("sub");
 
-        let read = read_base_with(|| isolated(&sub), &base, &[".md", ".json"]).unwrap();
+        let read = read_base_with(|| isolated(&sub), &sub, &base, &[".md", ".json"]).unwrap();
 
         let names = [
             "deep/run.md",
             "deleted.md",
-            "mode.md",
             "old.md",
             "same.md",
             "x.json",
@@ -451,18 +456,32 @@ mod tests {
         );
         assert_eq!(read.files[Path::new("日本 語.md")], "日本 語.md".as_bytes());
         assert_eq!(read.files[Path::new("deep/run.md")], b"run");
-        let changed = [
-            "deleted.md",
-            "mode.md",
-            "new.md",
-            "old.md",
-            "x.txt",
-            "日本 語.md",
-        ];
+        let changed = ["deleted.md", "new.md", "old.md", "x.txt", "日本 語.md"];
         assert_eq!(
             read.changed.into_iter().collect::<Vec<_>>(),
             paths(&changed)
         );
+    }
+
+    #[test]
+    fn files_with_the_same_content_are_not_changed_and_the_index_is_not_rewritten() {
+        let dir = repository();
+        for name in ["time.md", "mode.md", "changed.md"] {
+            write(dir.path(), name, name);
+        }
+        let base = commit(dir.path());
+        write(dir.path(), "changed.md", "changed");
+        let mode = fs::Permissions::from_mode(0o755);
+        fs::set_permissions(dir.path().join("mode.md"), mode).unwrap();
+        let time = File::options().write(true).open(dir.path().join("time.md"));
+        time.unwrap().set_modified(SystemTime::UNIX_EPOCH).unwrap();
+        let index = || fs::read(dir.path().join(".git/index")).unwrap();
+        let before = index();
+
+        let read = read_base_with(|| isolated(dir.path()), dir.path(), &base, &[".md"]).unwrap();
+
+        assert_eq!(Vec::from_iter(read.changed), paths(&["changed.md"]));
+        assert!(index() == before, "the index was rewritten");
     }
 
     #[test]
@@ -475,8 +494,8 @@ mod tests {
         }
         let base = commit(dir.path());
 
-        let read = read_base_with(|| isolated(dir.path()), &base, &[".md"]).unwrap();
-        let none = read_base_with(|| isolated(dir.path()), &base, &[".json"]).unwrap();
+        let read = read_base_with(|| isolated(dir.path()), dir.path(), &base, &[".md"]).unwrap();
+        let none = read_base_with(|| isolated(dir.path()), dir.path(), &base, &[".json"]).unwrap();
 
         assert_eq!(read.files.len(), 2000);
         for (n, read) in (0..).zip(read.files.values()) {
@@ -494,7 +513,8 @@ mod tests {
         let path = format!(".git/objects/{}/{}", &object[..2], &object[2..]);
         fs::remove_file(dir.path().join(path)).unwrap();
 
-        let read = |commit: &str| read_base_with(|| isolated(dir.path()), commit, &[".md"]);
+        let read =
+            |commit: &str| read_base_with(|| isolated(dir.path()), dir.path(), commit, &[".md"]);
         let missing = read(&base).unwrap_err();
         let unknown = read(&"0".repeat(40)).unwrap_err();
 
