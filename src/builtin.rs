@@ -78,7 +78,7 @@ pub const PROPAGATING_RELATIONS: [&str; 7] = [
 ];
 
 /// 強さを設定できる契約の名前。`check` の結果の item を並べる順に置き、実装した契約だけを入れる。
-/// 構造の契約は既定で失敗、つながりの欠けの契約は既定で報告にする。
+/// 構造の契約は既定で失敗、つながりの欠けと見直しの義務の契約は既定で報告にする。
 pub const STRUCTURAL_CONTRACTS: &[&str] = &[
     "duplicate_identifier",
     "invalid_metadata",
@@ -111,6 +111,14 @@ pub const CONNECTION_CONTRACTS: &[&str] = &[
     "requirement_under_deprecated_use_case",
     "test_case_under_deprecated_test_plan",
     "quality_characteristic_without_risk",
+];
+pub const REVIEW_OBLIGATION_CONTRACTS: &[&str] = &[
+    "stale_item",
+    "generated_not_updated",
+    "unverified_high_risk",
+    "unverified_validation",
+    "expired_item",
+    "stale_after_beyond_interval",
 ];
 
 /// テスト設計の技法を書くフィールドの名前。
@@ -489,6 +497,7 @@ pub fn inspections() -> impl Iterator<Item = &'static str> {
     STRUCTURAL_CONTRACTS
         .iter()
         .chain(CONNECTION_CONTRACTS)
+        .chain(REVIEW_OBLIGATION_CONTRACTS)
         .copied()
 }
 
