@@ -3,6 +3,7 @@ id: "TC-f869882c-08d9-49f9-a842-8b2161bf6d81"
 type: test_condition
 name: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない"
 description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない"
+technique: decision_table
 status: stable
 mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
@@ -29,13 +30,27 @@ verified:
 
 拾う失敗の向きは、
 [generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る](../../risks/generated-update-omission-misjudged.md)
-の 5 つめの、検査しなかったことを `check` と `fresh` の結果に記録しない向きである。
+の 5 つめの、検査しなかったことを `check` と `fresh` の結果に記録しない向きと、12 個めの、欠けたグラフで基準のリビジョンを渡した
+`check` が、解決できないリビジョンを見逃すか、検査しなかったことを記録しない向きである。
 
 記録の形は、
 [check・gap・fresh の item は契約と文書の組を単位とする](../../requirements/result-item-unit.md)
 が item にせず `result.info` のキー 1 つで表すと定め、
 [結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md)
-がキーを `generated_update_check_skipped`（真偽値）と決め、基準のリビジョンを渡して検査した実行ではこのキーを
-出さないと決めている。この test_condition は、基準のリビジョンを渡さない `check` と `fresh` の `result.info` で、
+がキーを `generated_update_check_skipped`（真偽値）と決めている。基準のリビジョンを渡した実行では、
+このキーを出さない。この test_condition は、基準のリビジョンを渡さない `check` と `fresh` の `result.info` で、
 このキーの値が `true` であることを確かめる。あわせて、基準のリビジョンを渡した `check` と `fresh` の
 `result.info` にこのキーが無いことを確かめ、常にキーを出す誤りを拾う。
+
+## テスト設計
+
+技法はデシジョンテーブルにする。どちらのキーに記録するかが、基準のリビジョンを渡したか、解決できるか、グラフが欠けているか、
+どちらのサブコマンドかの組で決まるからである。条件と規則は、前記の 3 つの要件から取った。`contracts_not_run` は、欠けたグラフで
+働かせなかった契約の名前を並べる `result.info` のキーである。
+
+- `fresh` は欠けたグラフで処理を始めないので、基準のリビジョンに依らず exit code 2 で終わる
+- グラフが欠けている規則では、読み飛ばしたファイルがあるグラフと、検証の前段の違反があるグラフをそれぞれ選ぶ
+- 欠けたグラフで基準のリビジョンを渡さない規則では、`contracts_not_run` に再確認待ちの契約が並び、更新漏れの契約が並ばない
+  ことを見る
+- 解決できない規則では、揃ったグラフと欠けたグラフの両方で `check` を確かめる
+- 記録は、`--json` の `result.info` と text 出力の行の両方で確かめる

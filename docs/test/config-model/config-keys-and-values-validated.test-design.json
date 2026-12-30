@@ -307,7 +307,7 @@
       "name": "inspection_strengths",
       "classes": [
         {
-          "name": "構造の契約とつながりの欠けの契約名に強さを書く（既定と同じ強さを含む）",
+          "name": "構造の契約、つながりの欠け、見直しの義務の契約名に強さを書く（既定と同じ強さを含む）",
           "valid": true
         },
         {
@@ -451,6 +451,35 @@
         },
         {
           "name": "同じ resource を 2 回以上書く",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "generated_update_excluded_prefixes",
+      "classes": [
+        {
+          "name": "1 つ以上の、重ならない文字列の列",
+          "valid": true
+        },
+        {
+          "name": "空白だけの文字列",
+          "valid": true
+        },
+        {
+          "name": "キーを省くか、空の列か null で持つ",
+          "valid": true
+        },
+        {
+          "name": "長さ 0 の文字列",
+          "valid": false
+        },
+        {
+          "name": "同じ文字列の重なり",
+          "valid": false
+        },
+        {
+          "name": "列でない値",
           "valid": false
         }
       ]
