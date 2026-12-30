@@ -539,7 +539,6 @@ fn conforming_graph_exits_zero_and_records_the_skipped_update_check() {
 #[test]
 fn only_structural_violations_fail_by_default() {
     let dir = repository_violating_every_later_contract();
-    // 更新漏れを検査した実行は、どちらの記録のキーも出さない。
     let without_base = check(dir.path(), 1);
     let skipped = json!({"generated_update_check_skipped": true});
     assert_eq!(*info(&without_base), skipped);
@@ -551,6 +550,7 @@ fn only_structural_violations_fail_by_default() {
     let mut kinds: Vec<_> = found(&v).iter().map(|i| i.0).collect();
     kinds.dedup();
     assert_eq!(kinds, CONTRACTS[EARLY..]);
+    // 更新漏れを検査した実行は、どちらの記録のキーも出さない。
     assert_eq!(*info(&v), Value::Null);
     let text = mitodoke(dir.path(), &[&["check"], WITH_BASE].concat()).stdout;
     assert!(!text.contains("generated_update_check_skipped"), "{text}");
