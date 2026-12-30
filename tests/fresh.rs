@@ -123,8 +123,9 @@ fn canonical(dir: &Path) -> String {
 }
 
 /// exit code 2 の結果が、結果を持たず、読んだ設定ファイルを記録することを確かめ、`errors[]` を返す。
-/// text の診断が同じ誤りを 1 行ずつ標準エラーに出すことも確かめる。
+/// text の診断が同じ誤りを 1 行ずつ標準エラーに出すことと、ファイルを書かないことも確かめる。
 fn errors(dir: &TempDir) -> Vec<Value> {
+    let before = snapshot(dir.path());
     let v = fresh(dir, 2);
     assert_eq!(v["command"], "fresh", "{v}");
     assert_eq!(v["results"], json!([]), "{v}");
@@ -141,6 +142,7 @@ fn errors(dir: &TempDir) -> Vec<Value> {
         (text.code, text.stdout.as_str(), text.stderr),
         (Some(2), "", expected)
     );
+    assert_eq!(snapshot(dir.path()), before);
     errors
 }
 
