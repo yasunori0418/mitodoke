@@ -67,6 +67,8 @@ pub fn git(dir: &Path, args: &[&str]) {
     isolate(&mut command, dir);
     let output = command
         .args(["-c", "user.name=test", "-c", "user.email=test@example.com"])
+        // コミットのあとに裏で動く処理が、.git の中のファイルを変えないようにする。
+        .args(["-c", "maintenance.auto=false"])
         .args(args)
         .stdin(Stdio::null())
         .output()
