@@ -4,7 +4,7 @@ type: adr
 name: "frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる"
 description: "frontmatter を YAML として読む層を 1 つ持ち、sara-core が返した item と読み飛ばしたファイルだけを読んで書き込みの entry の文字列を作り、どのサブコマンドもこの 2 つを合わせた 1 つの読み込みの結果を使う。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-215"
     resource: "https://github.com/yasunori0418/mitodoke/issues/215"
@@ -26,7 +26,12 @@ verified:
 ---
 # frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - この層は、sara-core が返した item のファイルと、読み飛ばしたファイルだけを読む → 作業ツリーに限り、更新漏れの検査は基準の側の文書も同じ層で読む決定に変えて [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
+> - そのほかの決定のすべて（entry の文字列を作ること、ファイルを書かないこと、1 つの読み込みの結果を使うこと、別の読み方で読む箇所を作らないこと） → [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-12
 - 関連: [frontmatter を読む層を 1 つ持ち、読み込みを 1 つにまとめる](single-frontmatter-layer-and-unified-loading.md), [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](items-are-files-returned-by-sara-core-loader.md), GitHub Issue #215
 - 起点: issue #215 の計画の grilling（2026-12-12）で確定。frontmatter を読む層を 1 つ持ち、読み込みを 1 つにまとめる ADR を書き直した

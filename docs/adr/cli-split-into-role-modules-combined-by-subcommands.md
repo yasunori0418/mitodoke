@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない](cli-built-as-one-unpublished-crate.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](frontmatter-layer-reads-and-builds-entries.md), [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md), [引数の読み取りに usage-rs を使う](arguments-parsed-by-usage-rs.md), [CLI のモジュールを役割で分け、依存の向きを決める](../design/module-roles-and-dependency-direction.md), GitHub Issue #303
+- 関連: [CLI を workspace に分けない 1 つの crate にし、ライブラリとして公開しない](cli-built-as-one-unpublished-crate.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](frontmatter-layer-reads-working-tree-items-and-base-side-documents.md), [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md), [引数の読み取りに usage-rs を使う](arguments-parsed-by-usage-rs.md), [CLI のモジュールを役割で分け、依存の向きを決める](../design/module-roles-and-dependency-direction.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。CLI を 1 つの crate にして役割ごとのモジュールに分け、frontmatter の書き込みは sara-core を呼ぶモジュールが持つ ADR の「決定」節のうち、モジュールへの役割の割り当てと、サブコマンドのモジュールの決定を書き直した
 
 ## 背景
@@ -38,7 +38,7 @@ CLI の実装の前に、機能をまたぐ構造を決めておかないと、�
 モジュールの分け方の一部は、ほかの ADR が決めている。
 
 - sara-core を使う箇所を 1 つのモジュールに集めることは、[Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md)
-- frontmatter を読む層と、どのサブコマンドも 1 つの読み込みの結果を使うことは、[frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](frontmatter-layer-reads-and-builds-entries.md)
+- frontmatter を読む層と、どのサブコマンドも 1 つの読み込みの結果を使うことは、[frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
 - 組み込みの定義の持ち方と、サブコマンドの引数の型の置き場所は、[組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)
 
 ## 決定

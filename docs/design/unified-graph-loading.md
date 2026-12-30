@@ -59,9 +59,12 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 `stale_after`・`sources`）と宣言の無いキーを含むすべてのキーの値と、区切りの間の文字列を、型を問わずに読む。これらは sara-core が返す item に入らない
 ので、この層の結果を合わせて、構造の契約の検査に渡す。
 
-この層が読むのは、sara-core が item として返したファイルと、sara-core が読み飛ばしたファイルだけである。
+この層が作業ツリーで読むのは、sara-core が item として返したファイルと、sara-core が読み飛ばしたファイルだけである。
 読むファイルをこの 2 つに限るので、item の集合は sara-core の読み込みと同じままになる。読み飛ばした
 ファイルも読むので、なぜ読めないかを示せる。
+
+generated の更新漏れの検査は、git が返した基準の側の文書の frontmatter も、この層で読む。読んだ結果は比べるためだけに使い、item の
+集合に加えない。読み方は [見直しの義務の 6 つの契約を契約のモジュールに置き、基準の側の内容は決まった回数の git で読んで、check と fresh に同じ指摘を返す](review-obligation-contracts-shared-by-check-and-fresh.md) が持つ。
 
 ### 読み飛ばしとモデルを読めないときの扱い
 
@@ -110,7 +113,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 根拠の決定は次の ADR が持つ。
 
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
-- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
+- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](../adr/frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
 - [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](../adr/unreadable-model-exits-without-builtin-fallback.md)
