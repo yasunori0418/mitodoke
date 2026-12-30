@@ -1,4 +1,4 @@
-# fresh の受け入れテストの fixture。どの item も generated.at が同じ時刻で、再確認待ちが無いグラフである。
+# fresh の受け入れテストの fixture。どの item も generated.at が同じ時刻で、見直しの義務に当たる item が無いグラフである。
 # 上流を向く独自の relation を 2 つ持ち、adopts は再確認待ちを伝播させ、traces は伝播させない。
 locations:
   solution: {path: docs/solution, title: Solution}

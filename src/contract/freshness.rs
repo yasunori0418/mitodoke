@@ -7,9 +7,10 @@ use std::path::PathBuf;
 use serde_yaml::Value;
 
 use super::{Subject, Violation};
-use crate::builtin::PROPAGATING_RELATIONS;
+use crate::builtin::{LEVEL, PROPAGATING_RELATIONS, RISK, SOLUTION, USE_CASE};
 use crate::config::Config;
 use crate::frontmatter::Frontmatter;
+use crate::human_id;
 use crate::load::LoadedDoc;
 use crate::outturn::Upstream;
 use crate::sara::DocGraph;
@@ -38,6 +39,15 @@ impl Stamps {
         // `generated.at` より前の時刻は最大にならないので、除かなくてよい。
         let verified = self.verified.iter().map(|v| v.at);
         verified.fold(self.generated_at, Timestamp::max)
+    }
+
+    /// 最も新しい人の確認の時刻。`by` が `human:` で始まり、`generated.at` より前でない `verified` だけを数える。
+    pub fn human_verified_at(&self) -> Option<Timestamp> {
+        let human = self
+            .verified
+            .iter()
+            .filter(|v| v.by.starts_with(human_id::PREFIX) && !self.generated_at.is_after(&v.at));
+        human.map(|v| v.at).max()
     }
 }
 
@@ -265,10 +275,84 @@ pub fn stale_violations<'a>(
         .collect()
 }
 
+/// item 1 つで判定できる 4 つの契約の違反を、契約ごとに文書の ID の順で返す。時刻を読めない item は数えない。
+pub fn item_violations<'a>(
+    config: &Config,
+    docs: &'a [LoadedDoc],
+    now: &Timestamp,
+) -> Vec<Violation<'a>> {
+    let active = docs.iter().filter(|d| d.is_active());
+    let mut read: Vec<_> = active.filter_map(|d| Some((d, stamps(d).ok()?))).collect();
+    read.sort_by_key(|(doc, _)| &doc.doc.id);
+    [
+        unverified_high_risk(&read),
+        unverified_validation(&read),
+        expired_item(&read, now),
+        stale_after_beyond_interval(config, &read),
+    ]
+    .concat()
+}
+
+/// `message` が文を返した item を、契約の違反にして渡された順に返す。
+fn violations_with<'a>(
+    contract: &'static str,
+    read: &[(&'a LoadedDoc, Stamps)],
+    message: impl Fn(&LoadedDoc, &Stamps) -> Option<String>,
+) -> Vec<Violation<'a>> {
+    let found = read.iter().filter_map(|(doc, stamps)| {
+        Some(Violation {
+            contract,
+            subject: Subject::Document(doc),
+            message: message(doc, stamps)?,
+            upstreams: Vec::new(),
+        })
+    });
+    found.collect()
+}
+
+fn unverified_high_risk<'a>(read: &[(&'a LoadedDoc, Stamps)]) -> Vec<Violation<'a>> {
+    violations_with("unverified_high_risk", read, |doc, stamps| {
+        let level = doc.doc.fields.get(LEVEL).map(String::as_str);
+        let high = doc.doc.type_id == RISK && level == Some("high");
+        (high && stamps.human_verified_at().is_none()).then(|| {
+            "is a high risk without a human verification since its generated.at".to_string()
+        })
+    })
+}
+
+fn unverified_validation<'a>(read: &[(&'a LoadedDoc, Stamps)]) -> Vec<Violation<'a>> {
+    violations_with("unverified_validation", read, |doc, stamps| {
+        let validated = [SOLUTION, USE_CASE].contains(&doc.doc.type_id.as_str());
+        (validated && stamps.human_verified_at().is_none())
+            .then(|| "has no human verification since its generated.at".to_string())
+    })
+}
+
+fn expired_item<'a>(read: &[(&'a LoadedDoc, Stamps)], now: &Timestamp) -> Vec<Violation<'a>> {
+    violations_with("expired_item", read, |_, stamps| {
+        let expired = now.is_after(&stamps.stale_after?);
+        expired.then(|| "has a stale_after earlier than the current time".to_string())
+    })
+}
+
+fn stale_after_beyond_interval<'a>(
+    config: &Config,
+    read: &[(&'a LoadedDoc, Stamps)],
+) -> Vec<Violation<'a>> {
+    violations_with("stale_after_beyond_interval", read, |doc, stamps| {
+        let days = *config.stale_after_days.get(&doc.doc.type_id)?;
+        let start = stamps.human_verified_at().unwrap_or(stamps.generated_at);
+        let beyond = stamps.stale_after?.is_after(&start.plus_days(days)?);
+        beyond.then(|| {
+            format!("has a stale_after more than {days} days after its generated.at or latest human verification")
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testutil::loaded;
+    use crate::testutil::{loaded, prepared};
 
     const NOT_TIMESTAMP: &str = "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z, +hh:mm or -hh:mm";
 
@@ -520,5 +604,189 @@ mod tests {
             unread[end].frontmatter = None;
             assert_eq!(newer(&unread, &edges), [], "{end}");
         }
+    }
+
+    /// `verified` の entry。`by` と 1 月の日の組で渡す。
+    fn verified(entries: &[(&str, u32)]) -> String {
+        let entries = entries.iter();
+        let entries = entries.map(|(by, n)| format!("  - {{by: \"{by}\", at: \"{}\"}}\n", day(*n)));
+        format!("verified:\n{}", entries.collect::<String>())
+    }
+
+    /// `generated.at` が 1 月 10 日で、`lines` を持つ item。
+    fn typed(type_id: &str, id: &str, lines: &str) -> LoadedDoc {
+        let generated = format!("generated: {{at: \"{}\"}}\n", day(10));
+        let content = format!("---\nid: {id}\n{generated}{lines}---\n");
+        loaded(type_id, &format!("{id}.md"), &content)
+    }
+
+    #[test]
+    fn human_verified_at_is_the_latest_human_verification_since_generated() {
+        for (entries, expected) in [
+            (&[][..], None),
+            (&[("human:a", 9)], None),
+            (&[("human:a", 10)], Some(10)),
+            (
+                &[("human:a", 12), ("human:b", 16), ("human:a", 14)],
+                Some(16),
+            ),
+            (&[("human:a", 12), ("claude-code/x", 16)], Some(12)),
+            (
+                &[
+                    ("claude-code/x", 12),
+                    ("", 13),
+                    ("Human:a", 14),
+                    ("a human:", 15),
+                ],
+                None,
+            ),
+        ] {
+            let lines = match entries {
+                [] => String::new(),
+                _ => verified(entries),
+            };
+
+            let stamps = stamps(&typed("risk", "RISK-1", &lines)).unwrap();
+
+            let expected = expected.map(|n| at(&day(n)));
+            assert_eq!(stamps.human_verified_at(), expected, "{entries:?}");
+        }
+    }
+
+    /// 1 月 20 日を現在時刻にし、間隔を solution の 5 日だけにしたときの、違反の契約名・ID・文。
+    fn violated(docs: &[LoadedDoc]) -> Vec<(&'static str, &str, String)> {
+        let mut config = prepared().config;
+        config.stale_after_days = BTreeMap::from([("solution".to_string(), 5)]);
+        let violations = item_violations(&config, docs, &at(&day(20)));
+        let found = violations.into_iter().map(|v| {
+            assert_eq!(v.upstreams, []);
+            let Subject::Document(doc) = v.subject else {
+                panic!("not a document: {:?}", v.subject);
+            };
+            (v.contract, doc.doc.id.as_str(), v.message)
+        });
+        found.collect()
+    }
+
+    fn contracts(doc: LoadedDoc) -> Vec<&'static str> {
+        violated(&[doc]).into_iter().map(|(c, _, _)| c).collect()
+    }
+
+    #[test]
+    fn high_risks_solutions_and_use_cases_need_a_human_verification() {
+        for (type_id, lines, expected) in [
+            ("risk", "level: high\n", &["unverified_high_risk"][..]),
+            ("risk", "level: medium\n", &[]),
+            ("risk", "level: low\n", &[]),
+            ("risk", "", &[]),
+            ("solution", "", &["unverified_validation"]),
+            ("use_case", "", &["unverified_validation"]),
+            ("requirement", "level: high\n", &[]),
+        ] {
+            let human = verified(&[("human:a", 10)]);
+            let other = verified(&[("human:a", 9), ("claude-code/x", 12)]);
+
+            let doc = |more: &str| typed(type_id, "A-1", &format!("{lines}{more}"));
+            assert_eq!(contracts(doc("")), expected, "{type_id} {lines}");
+            assert_eq!(contracts(doc(&other)), expected, "{type_id} {lines}");
+            assert_eq!(contracts(doc(&human)), [""; 0], "{type_id} {lines}");
+        }
+    }
+
+    #[test]
+    fn expiry_and_interval_exclude_equal_times() {
+        const EXPIRED: &str = "expired_item";
+        const BEYOND: &str = "stale_after_beyond_interval";
+        let (before, same) = ([("human:a", 9), ("claude-code/x", 18)], [("human:a", 18)]);
+        for (type_id, entries, stale_after, expected) in [
+            // 現在時刻と同じ時刻と、その 1 秒前。
+            ("requirement", &before[..], "2026-01-20T00:00:00Z", &[][..]),
+            ("requirement", &before, "2026-01-19T23:59:59Z", &[EXPIRED]),
+            ("requirement", &before, "2099-01-01T00:00:00Z", &[]),
+            // 起点は 18 日の確認で、間隔の終わりは 23 日。
+            ("solution", &same, "2026-01-23T00:00:00Z", &[]),
+            ("solution", &same, "2026-01-23T00:00:01Z", &[BEYOND]),
+            ("solution", &same, "2026-01-19T00:00:00Z", &[EXPIRED]),
+            // 数える確認が無いので、起点は 10 日の generated.at になる。
+            (
+                "solution",
+                &before,
+                "2026-01-15T00:00:00Z",
+                &["unverified_validation", EXPIRED],
+            ),
+            (
+                "solution",
+                &before,
+                "2026-01-15T00:00:01Z",
+                &["unverified_validation", EXPIRED, BEYOND],
+            ),
+        ] {
+            let lines = format!("{}stale_after: \"{stale_after}\"\n", verified(entries));
+
+            let found = contracts(typed(type_id, "A-1", &lines));
+
+            assert_eq!(found, expected, "{type_id} {stale_after}");
+        }
+    }
+
+    #[test]
+    fn unrepresentable_interval_end_is_not_beyond() {
+        let doc = typed(
+            "solution",
+            "SOL-1",
+            "stale_after: \"9999-12-31T00:00:00Z\"\n",
+        );
+        for (days, expected) in [(1, 1), (u32::MAX, 0)] {
+            let mut config = prepared().config;
+            config.stale_after_days = BTreeMap::from([("solution".to_string(), days)]);
+
+            let found = item_violations(&config, std::slice::from_ref(&doc), &at(&day(20)));
+
+            let beyond = found
+                .iter()
+                .filter(|v| v.contract == "stale_after_beyond_interval");
+            assert_eq!(beyond.count(), expected, "{days}");
+        }
+    }
+
+    #[test]
+    fn item_violations_are_ordered_by_contract_and_id_with_messages() {
+        let late = "stale_after: \"2099-01-01T00:00:00Z\"\n";
+        let past = "stale_after: \"2000-01-01T00:00:00Z\"\n";
+        let mut deprecated = typed("risk", "RISK-0", &format!("level: high\n{past}"));
+        deprecated.doc.status = Some("deprecated".to_string());
+        let mut draft = typed("risk", "RISK-2", &format!("level: high\n{past}"));
+        draft.doc.status = Some("draft".to_string());
+        let mut unread = typed("use_case", "UC-0", "");
+        unread.frontmatter = None;
+        let docs = [
+            typed("solution", "SOL-2", late),
+            typed("use_case", "UC-1", past),
+            draft,
+            typed("solution", "SOL-1", late),
+            typed("risk", "RISK-1", "level: high\n"),
+            deprecated,
+            typed("use_case", "UC-2", "stale_after: 1\n"),
+            unread,
+        ];
+
+        let found = violated(&docs);
+
+        let risk = "is a high risk without a human verification since its generated.at";
+        let validation = "has no human verification since its generated.at";
+        let expired = "has a stale_after earlier than the current time";
+        let beyond = "has a stale_after more than 5 days after its generated.at or latest human verification";
+        let expected = [
+            ("unverified_high_risk", "RISK-1", risk),
+            ("unverified_high_risk", "RISK-2", risk),
+            ("unverified_validation", "SOL-1", validation),
+            ("unverified_validation", "SOL-2", validation),
+            ("unverified_validation", "UC-1", validation),
+            ("expired_item", "RISK-2", expired),
+            ("expired_item", "UC-1", expired),
+            ("stale_after_beyond_interval", "SOL-1", beyond),
+            ("stale_after_beyond_interval", "SOL-2", beyond),
+        ];
+        assert_eq!(found, expected.map(|(c, id, m)| (c, id, m.to_string())));
     }
 }

@@ -270,7 +270,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
             let result = config::locate(working_dir, args.config.as_deref())
                 .map_err(|e| vec![e.into()])
                 .and_then(|file| {
-                    let result = fresh::run(&file);
+                    let result = fresh::run(&file, &clock.0);
                     if fresh_read_config(&result) {
                         info.config_file = Some(file.path.clone());
                     }

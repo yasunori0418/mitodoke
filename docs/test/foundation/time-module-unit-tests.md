@@ -2,18 +2,19 @@
 id: "CASE-21e5b026-e071-447c-9304-8cdbfb5f79e0"
 type: test_case
 name: "時刻のモジュールの単体のテスト"
-description: "時刻のモジュールが、受け付ける形だけを読んで形の違いと存在しない日時を区別し、時刻を時刻として比べ、渡された UTC オフセットで秒までの形を書くことを単体のテストで確かめる"
+description: "時刻のモジュールが、受け付ける形だけを読んで形の違いと存在しない日時を区別し、時刻を時刻として比べ、日数を足し、渡された UTC オフセットで秒までの形を書くことを単体のテストで確かめる"
 resource: "src/time.rs"
 status: stable
 covers:
   - "TC-b4b40a2a-0405-4aa4-8cb1-0ccbcf479670"
   - "TC-53f4ffa6-7145-4e1d-ab39-a6773c68f606"
   - "TC-d1bd90d7-997c-4016-8854-cb5acd0cd9ea"
+  - "TC-aa4caf81-230f-48c4-ade1-bedb462d9512"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-14T19:41:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T17:11:14+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:44+09:00"
@@ -23,10 +24,11 @@ verified:
 
 ## 確かめること
 
-`src/time.rs` の単体のテストは、時刻のモジュールが時刻を読み、比べ、書く規則を確かめる。
+`src/time.rs` の単体のテストは、時刻のモジュールが時刻を読み、比べ、日数を足し、書く規則を確かめる。
 [時刻の読み取りは UTC オフセット付きの ISO 8601 を小数の秒と Z も含めて受け付け、現在時刻より先の generated.at と verified\[\].at を違反にする](timestamp-accepted-formats.md)、
 [時刻は文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じとみなす](timestamp-compared-as-instant.md)、
-[new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く](timestamp-written-in-local-offset.md)
+[new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く](timestamp-written-in-local-offset.md)、
+[fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする](../freshness/expiry-and-interval-overrun-reported.md)
 の条件のうち、時刻のモジュールの関数で区別できるものを確かめる。
 
 | 入力 | 結果 |
@@ -37,6 +39,7 @@ verified:
 | 現在時刻と同じ時刻と、現在時刻の 1 秒後の時刻 | `is_after` は同じ時刻で偽、1 秒後で真になる |
 | オフセットが違い、文字列の順と時刻の順が逆になる 2 つの時刻 | 時刻の順に並ぶ |
 | 表記だけが違う同じ時刻 | 等しい |
+| 0 日、年をまたぐ 90 日、うるう日の前の 1 日、表せない日数を足した時刻 | 24 時間の日数倍だけ後の時刻になり、小数の秒を保つ。表せない日数では値が無い |
 | 小数の秒を持つ時刻と、`+09:00`・`+00:00`・`-03:30` のオフセット | 渡したオフセットを付けた秒までの形で書き、小数の秒を書かない |
 
 現在時刻とオフセットはテストのコードの中の値で渡す。実際の時計を読む関数は、書いた時刻を読み戻せることだけを

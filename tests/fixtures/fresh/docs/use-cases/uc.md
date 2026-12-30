@@ -8,5 +8,8 @@ refines:
 generated:
   by: "claude-code/x"
   at: "2026-01-01T09:00:00+09:00"
+verified:
+  - by: "human:alice"
+    at: "2026-01-01T09:00:00+09:00"
 ---
 # 要求

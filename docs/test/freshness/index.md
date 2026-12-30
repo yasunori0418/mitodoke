@@ -24,5 +24,5 @@
 
 ## テストケース（`test_case`）
 
-* [fresh の受け入れテスト](./fresh-acceptance-tests.md) - fresh が再確認待ちの item を基準時刻より新しい上流とともに失敗の item にして exit code 1 で終わり、読み飛ばしか sara check の項目の違反があるグラフと、有効な item の時刻を読めないグラフでは結果を出さずに exit code 2 で終わり、引数と出力が共通の規則に従うことを、ビルドしたバイナリを実行する受け入れテストで確かめる
-* [鮮度の契約のモジュールの単体のテスト](./freshness-contract-module-unit-tests.md) - 鮮度の契約のモジュールが、有効な item の時刻を読んで読めない値のすべてを理由とともに返し、generated.at と verified から基準時刻を決め、基準時刻より新しい上流を ID と relation の順に並べることを単体のテストで確かめる
+* [fresh の受け入れテスト](./fresh-acceptance-tests.md) - fresh が再確認待ちの item を基準時刻より新しい上流とともに、人の確認の無い item・期限切れ・間隔の超過を節の順に失敗の item にして exit code 1 で終わり、読み飛ばしか sara check の項目の違反があるグラフと、有効な item の時刻を読めないグラフでは結果を出さずに exit code 2 で終わり、引数と出力が共通の規則に従うことを、ビルドしたバイナリを実行する受け入れテストで確かめる
+* [鮮度の契約のモジュールの単体のテスト](./freshness-contract-module-unit-tests.md) - 鮮度の契約のモジュールが、有効な item の時刻を読んで読めない値のすべてを理由とともに返し、generated.at と verified から基準時刻を決め、基準時刻より新しい上流を ID と relation の順に並べ、人の確認の無い item と期限切れと間隔の超過を契約と ID の順に返すことを単体のテストで確かめる
