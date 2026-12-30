@@ -49,6 +49,7 @@ fn test_asset_not_one_to_one<'a>(
         contract: ONE_TO_ONE,
         subject: Subject::TestAsset(resource.to_string()),
         message: "has no active test_case".to_string(),
+        upstreams: Vec::new(),
     });
     let documents = readable_document_violations(ONE_TO_ONE, docs, |doc, _| {
         let Some(resource) = active_resource(doc) else {
@@ -74,6 +75,7 @@ fn test_asset_not_one_to_one<'a>(
         contract: ONE_TO_ONE,
         subject: Subject::File(file.path.clone()),
         message,
+        upstreams: Vec::new(),
     });
     unlinked.chain(documents).chain(mismatched).collect()
 }
@@ -93,6 +95,7 @@ fn duplicate_test_asset<'a>(assets: &[TestAsset]) -> Vec<Violation<'a>> {
             contract: "duplicate_test_asset",
             subject: Subject::TestAsset(asset.resource.clone()),
             message: format!("is listed by {}", Vec::from_iter(sources).join(", ")),
+            upstreams: Vec::new(),
         }
     };
     duplicated.map(violation).collect()

@@ -169,6 +169,7 @@ fn document_violations<'a>(
         contract,
         subject: Subject::Document(doc),
         message: message.to_string(),
+        upstreams: Vec::new(),
     })
     .collect()
 }
@@ -265,6 +266,7 @@ fn quality_characteristic_without_risk<'a>(
             contract: "quality_characteristic_without_risk",
             subject: Subject::Value(c),
             message: "has no active risk and is not excluded in the config file".to_string(),
+            upstreams: Vec::new(),
         })
         .collect()
 }

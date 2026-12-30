@@ -57,6 +57,7 @@ pub const RESOURCE: &str = "resource";
 pub const QUALITY_CHARACTERISTIC: &str = "quality_characteristic";
 
 /// 契約が数える relation の名前。
+pub const REFINES: &str = "refines";
 pub const DERIVES_FROM: &str = "derives_from";
 pub const SATISFIES: &str = "satisfies";
 pub const THREATENS: &str = "threatens";
@@ -64,6 +65,17 @@ pub const MITIGATES: &str = "mitigates";
 pub const COVERS: &str = "covers";
 pub const FOLLOWS: &str = "follows";
 pub const SUPERSEDES: &str = "supersedes";
+
+/// 上流の変更を下流の再確認待ちに伝播させる組み込みの relation。張る側が下流、張られる側が上流になる。
+pub const PROPAGATING_RELATIONS: [&str; 7] = [
+    REFINES,
+    DERIVES_FROM,
+    SATISFIES,
+    THREATENS,
+    MITIGATES,
+    COVERS,
+    FOLLOWS,
+];
 
 /// 強さを設定できる契約の名前。`check` の結果の item を並べる順に置き、実装した契約だけを入れる。
 /// 構造の契約は既定で失敗、つながりの欠けの契約は既定で報告にする。
@@ -222,7 +234,7 @@ pub const TYPES: [TypeDef; 12] = [
         prefix: "UC",
         parent_types: &[SOLUTION],
         fields: &[],
-        allowed_targets: &[("refines", &[SOLUTION])],
+        allowed_targets: &[(REFINES, &[SOLUTION])],
         stale_after_required: false,
     },
     TypeDef {
@@ -381,7 +393,7 @@ pub const TYPES: [TypeDef; 12] = [
 /// 組み込みの 11 組の relation。並びは生成する model.yaml の並び。
 pub const RELATIONS: [RelationDef; 11] = [
     RelationDef {
-        id: "refines",
+        id: REFINES,
         display_name: "Refines",
         inverse: "is_refined_by",
         inverse_display_name: "Is refined by",

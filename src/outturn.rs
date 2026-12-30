@@ -104,6 +104,16 @@ pub enum Change {
     Modify,
 }
 
+/// 再確認待ちの item に添える、基準時刻より新しい上流 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Upstream {
+    pub id: String,
+    /// たどった relation の名前。
+    pub relation: String,
+    /// 上流の `generated.at` の書かれたままの値。
+    pub at: String,
+}
+
 /// 結果の item 1 つ。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResultItem {
