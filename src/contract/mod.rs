@@ -4,6 +4,7 @@
 pub mod connection;
 pub mod freshness;
 pub mod frontmatter;
+pub mod generated_update;
 pub mod item;
 pub mod link;
 pub mod test_asset;

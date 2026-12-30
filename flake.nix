@@ -55,6 +55,7 @@
               # git 依存の hash。outturn の rev を変えたら更新する。
               outputHashes."outturn-0.1.0" = "sha256-L0igcfHMkupEpZntsOCNiaU7T9PndUinIozF/iXAW0s=";
             };
+            nativeCheckInputs = [ pkgs.git ];
             meta.mainProgram = "mitodoke";
           };
         in

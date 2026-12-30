@@ -6,8 +6,9 @@ mod common;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use std::time::SystemTime;
 
-use common::{Run, fixture, mitodoke, mitodoke_env};
+use common::{Run, fixture, git, git_repository, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -81,7 +82,12 @@ fn envelope(run: &Run) -> Value {
 
 /// `fresh --json` を実行し、exit code を確かめてエンベロープを返す。
 fn fresh(dir: &TempDir, code: i32) -> Value {
-    let run = mitodoke(dir.path(), &["--json", "fresh"]);
+    fresh_with(dir.path(), &[], code)
+}
+
+/// `fresh` に引数を足して実行する。
+fn fresh_with(dir: &Path, args: &[&str], code: i32) -> Value {
+    let run = mitodoke(dir, &[&["--json", "fresh"], args].concat());
     assert_eq!(run.code, Some(code), "{run:?}");
     assert!(run.stderr.is_empty(), "{run:?}");
     envelope(&run)
@@ -127,15 +133,20 @@ fn canonical(dir: &Path) -> String {
 /// exit code 2 の結果が、結果を持たず、読んだ設定ファイルを記録することを確かめ、`errors[]` を返す。
 /// text の診断が同じ誤りを 1 行ずつ標準エラーに出すことと、ファイルを書かないことも確かめる。
 fn errors(dir: &TempDir) -> Vec<Value> {
+    errors_with(dir, &[])
+}
+
+/// `fresh` に引数を足して `errors` と同じことを確かめる。
+fn errors_with(dir: &TempDir, args: &[&str]) -> Vec<Value> {
     let before = snapshot(dir.path());
-    let v = fresh(dir, 2);
+    let v = fresh_with(dir.path(), args, 2);
     assert_eq!(v["command"], "fresh", "{v}");
     assert_eq!(v["results"], json!([]), "{v}");
     assert_eq!(v["dryRun"], true, "{v}");
     let config = absolute(dir.path(), "mitodoke.yaml");
     assert_eq!(v["info"], json!({"configFile": config}), "{v}");
     let errors = v["errors"].as_array().unwrap().clone();
-    let text = mitodoke(dir.path(), &["fresh"]);
+    let text = mitodoke(dir.path(), &[&["fresh"], args].concat());
     let expected: String = errors
         .iter()
         .map(|e| format!("error: {}\n", e["message"].as_str().unwrap()))
@@ -159,15 +170,15 @@ fn stamp_error(dir: &TempDir, id: &str, file: &str, reason: &str) -> Value {
 }
 
 /// ディレクトリの下のファイルのすべての、相対パスと中身。
-fn snapshot(dir: &Path) -> BTreeMap<String, String> {
-    fn walk(base: &Path, dir: &Path, found: &mut BTreeMap<String, String>) {
+fn snapshot(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    fn walk(base: &Path, dir: &Path, found: &mut BTreeMap<String, Vec<u8>>) {
         for entry in fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(base, &path, found);
             } else {
                 let name = path.strip_prefix(base).unwrap().display().to_string();
-                found.insert(name, fs::read_to_string(&path).unwrap());
+                found.insert(name, fs::read(&path).unwrap());
             }
         }
     }
@@ -1053,6 +1064,7 @@ fn help_and_argument_errors() {
         (&["fresh", "--nope", "--help"], "--nope"),
         (&["fresh", "extra"], "extra"),
         (&["fresh", "--config"], "--config"),
+        (&["fresh", "--base"], "--base"),
     ] {
         let run = mitodoke(dir.path(), args);
         let json = mitodoke(dir.path(), &[&["--json"], args].concat());
@@ -1066,4 +1078,606 @@ fn help_and_argument_errors() {
         assert_eq!(error["code"], "E_INPUT", "{args:?}");
         assert_eq!(error["detail"]["argument"], cause, "{args:?}");
     }
+}
+
+const TC_JSON: &str = "docs/test/general/tc.test-design.json";
+const DESIGN: &str = r#"{"technique": "x", "factors": ["a", "b"]}"#;
+
+/// 除く行と除かない行を、コードフェンスの内と外に持つ本文。
+const BODY: &str = "
+本文
+
+~~~sh
+# comment
+- Status: fenced
+~~~
+
+# 節
+- Status: open
+  - Status: nested
+";
+
+fn append(dir: &Path, path: &str, text: &str) {
+    let content = fs::read_to_string(dir.join(path)).unwrap();
+    fs::write(dir.join(path), content + text).unwrap();
+}
+
+/// 設計と test_condition が本文を、test_condition が対の JSON も持つ fixture。まだ git リポジトリにしない。
+fn documents() -> TempDir {
+    let dir = fixture("fresh");
+    append(dir.path(), DSG, BODY);
+    append(dir.path(), TC, BODY);
+    fs::write(dir.path().join(TC_JSON), DESIGN).unwrap();
+    dir
+}
+
+/// documents を最初のコミットにしたリポジトリ。
+fn repository() -> TempDir {
+    let dir = documents();
+    git_repository(dir.path());
+    dir
+}
+
+fn commit(dir: &Path) {
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-q", "--allow-empty", "-m", "next"]);
+}
+
+/// ファイルを、ディレクトリを作って動かす。
+fn rename(dir: &Path, from: &str, to: &str) {
+    let to = dir.join(to);
+    fs::create_dir_all(to.parent().unwrap()).unwrap();
+    fs::rename(dir.join(from), to).unwrap();
+}
+
+/// リビジョンと比べた結果が、渡した name の item の更新漏れだけであることを確かめる。
+fn assert_not_updated(dir: &Path, base: &str, labels: &[&str], case: &str) {
+    let run = mitodoke(dir, &["--json", "fresh", "--base", base]);
+    let expected: Vec<_> = labels
+        .iter()
+        .map(|l| ("generated_not_updated", *l))
+        .collect();
+    assert_eq!(found(&envelope(&run)), expected, "{case}: {run:?}");
+    assert_eq!(run.code, Some(i32::from(!labels.is_empty())), "{case}");
+}
+
+#[test]
+fn item_with_changed_body_and_same_generated_at_is_failed_item() {
+    let dir = repository();
+    replace(dir.path(), DSG, "本文", "書き換えた本文");
+    let before = snapshot(dir.path());
+
+    let v = fresh_with(dir.path(), &["--base", "HEAD"], 1);
+    let text = mitodoke(dir.path(), &["fresh", "--base", "HEAD"]);
+    replace(dir.path(), DSG, "書き換えた本文", "本文");
+    let same = fresh_with(dir.path(), &["--base", "HEAD"], 0);
+    let same_text = mitodoke(dir.path(), &["fresh", "--base", "HEAD"]);
+    replace(dir.path(), DSG, "本文", "書き換えた本文");
+
+    let message = "has a changed body but the same generated.at as the base revision";
+    let code = "E_MITODOKE_GENERATED_NOT_UPDATED";
+    assert_eq!(found(&v), [("generated_not_updated", "設計")]);
+    let item = &items(&v)[0];
+    assert_eq!(item["status"], "failed");
+    assert_eq!(item["error"], json!({"code": code, "message": message}));
+    assert_eq!(item["info"], json!({"file": DSG}));
+    assert_eq!(text.code, Some(1), "{text:?}");
+    assert_eq!(
+        text.stdout,
+        format!(
+            "## generated_not_updated\n{}\t設計\t{DSG}\t{code}\t{message}\n",
+            id("DSG", 5)
+        )
+    );
+    assert_eq!(items(&same), &[] as &[Value]);
+    assert_eq!(
+        (same_text.code, same_text.stdout.as_str()),
+        (Some(0), "No findings.\n")
+    );
+    for v in [&v, &same] {
+        assert!(v["results"][0]["result"].get("info").is_none(), "{v}");
+        assert_eq!(v["dryRun"], true);
+    }
+    assert_eq!(snapshot(dir.path()), before);
+}
+
+#[test]
+fn body_lines_other_than_excluded_ones_are_compared() {
+    const STATUS: &str = "generated_update_excluded_prefixes: ['- Status:']\n";
+    for (config, changes, listed) in [
+        ("", &[("本文", "変えた")][..], true),
+        ("", &[("- Status: open", "- Status: closed")], true),
+        ("", &[("# comment", "# changed")], true),
+        ("", &[("# 節", "# 変えた節"), ("本文", "変えた")], true),
+        (STATUS, &[("  - Status: nested", "  - Status: x")], true),
+        (STATUS, &[("- Status: open", "- State: open")], true),
+        ("", &[("# 設計", "# 変えた題")], false),
+        ("", &[("# 節", "# 変えた節")], false),
+        ("", &[("本文\n", "\n本 文\u{3000}\n\n")], false),
+        (STATUS, &[("- Status: open", "- Status: closed")], false),
+        (STATUS, &[("- Status: fenced", "- Status: changed")], false),
+        (
+            "",
+            &[("name: \"設計\"", "name: \"設計\"\ndescription: \"要約\"")],
+            false,
+        ),
+        ("", &[("status: stable", "status: draft")], false),
+        (
+            "",
+            &[(
+                "satisfies:\n",
+                "satisfies:\n  - \"REQ-00000000-0000-4000-8000-000000000020\"\n",
+            )],
+            false,
+        ),
+        (
+            "",
+            &[(
+                "status: stable\n",
+                "status: stable\nverified:\n  - by: \"human:alice\"\n    at: \"2026-01-02T09:00:00+09:00\"\n",
+            )],
+            false,
+        ),
+        ("", &[("本文", "変えた"), (OLD, NEW)], false),
+    ] {
+        let dir = documents();
+        add_requirement(dir.path(), 20, OLD);
+        append(dir.path(), "mitodoke.yaml", config);
+        git_repository(dir.path());
+        for (from, to) in changes {
+            replace(dir.path(), DSG, from, to);
+        }
+
+        let expected: &[&str] = if listed { &["設計"] } else { &[] };
+        assert_not_updated(
+            dir.path(),
+            "HEAD",
+            expected,
+            &format!("{config} {changes:?}"),
+        );
+    }
+}
+
+#[test]
+fn paired_json_is_compared_by_content() {
+    let write = |text: &'static str| move |dir: &Path| fs::write(dir.join(TC_JSON), text).unwrap();
+    let remove = |dir: &Path| fs::remove_file(dir.join(TC_JSON)).unwrap();
+    let nothing = |_: &Path| {};
+    let changed = write(r#"{"technique": "x", "factors": ["a", "c"]}"#);
+    let update = move |dir: &Path| {
+        changed(dir);
+        for path in [TC, "docs/test/general/case.md"] {
+            replace(dir, path, OLD, NEW);
+        }
+    };
+    // 基準のコミットの前にすること、後にすること、挙がるか。
+    type Step<'a> = &'a dyn Fn(&Path);
+    let cases: [(&str, Step, Step, bool); 7] = [
+        ("content", &nothing, &changed, true),
+        (
+            "array order",
+            &nothing,
+            &write(r#"{"technique": "x", "factors": ["b", "a"]}"#),
+            true,
+        ),
+        ("removed", &nothing, &remove, true),
+        ("untracked", &remove, &write(DESIGN), true),
+        (
+            "key order and spaces",
+            &nothing,
+            &write("{\"factors\":[\"a\",\"b\"],\n\"technique\":\"x\"}"),
+            false,
+        ),
+        ("generated.at changed", &nothing, &update, false),
+        ("none on both sides", &remove, &nothing, false),
+    ];
+    for (case, before, after, listed) in cases {
+        let dir = documents();
+        before(dir.path());
+        git_repository(dir.path());
+        after(dir.path());
+
+        let expected: &[&str] = if listed { &["条件"] } else { &[] };
+        assert_not_updated(dir.path(), "HEAD", expected, case);
+    }
+}
+
+#[test]
+fn renamed_item_is_compared_with_the_old_path_of_the_same_id() {
+    let rewritten = "まったく違う内容。\n".repeat(20);
+    for committed in [false, true] {
+        for (case, body, design, expected) in [
+            ("same", BODY, DESIGN, &[][..]),
+            (
+                "rewritten body",
+                rewritten.as_str(),
+                DESIGN,
+                &["設計", "条件"],
+            ),
+            ("changed JSON", BODY, "[]", &["条件"]),
+        ] {
+            let dir = repository();
+            rename(dir.path(), DSG, "docs/design/sub/renamed.md");
+            rename(dir.path(), TC, "docs/test/general/renamed.md");
+            rename(
+                dir.path(),
+                TC_JSON,
+                "docs/test/general/renamed.test-design.json",
+            );
+            for path in ["docs/design/sub/renamed.md", "docs/test/general/renamed.md"] {
+                replace(dir.path(), path, BODY, body);
+            }
+            let json = dir
+                .path()
+                .join("docs/test/general/renamed.test-design.json");
+            fs::write(json, design).unwrap();
+            if committed {
+                commit(dir.path());
+            }
+
+            let base = if committed { "HEAD~1" } else { "HEAD" };
+            assert_not_updated(dir.path(), base, expected, &format!("{case} {committed}"));
+        }
+    }
+}
+
+#[test]
+fn old_path_with_the_markdown_extension_is_read() {
+    let dir = documents();
+    rename(dir.path(), DSG, "docs/design/old.markdown");
+    git_repository(dir.path());
+    rename(dir.path(), "docs/design/old.markdown", DSG);
+    replace(dir.path(), DSG, "本文", "変えた");
+
+    assert_not_updated(dir.path(), "HEAD", &["設計"], "markdown");
+}
+
+#[test]
+fn added_removed_and_deprecated_items_are_left_out() {
+    let dir = documents();
+    let removed = add(dir.path(), "DSG", 20, OLD, &relation("satisfies", "REQ", 3));
+    git_repository(dir.path());
+    fs::remove_file(dir.path().join(removed)).unwrap();
+    let edge = relation("satisfies", "REQ", 3);
+    add(dir.path(), "DSG", 21, OLD, &edge);
+    assert_not_updated(dir.path(), "HEAD", &[], "untracked");
+    commit(dir.path());
+    assert_not_updated(dir.path(), "HEAD~1", &[], "committed");
+
+    replace(dir.path(), DSG, "本文", "変えた");
+    for (status, expected) in [("draft", &["設計"][..]), ("deprecated", &[])] {
+        let content = fs::read_to_string(dir.path().join(DSG)).unwrap();
+        replace(
+            dir.path(),
+            DSG,
+            "status: stable",
+            &format!("status: {status}"),
+        );
+        assert_not_updated(dir.path(), "HEAD", expected, status);
+        fs::write(dir.path().join(DSG), content).unwrap();
+    }
+}
+
+#[test]
+fn working_tree_is_compared_with_the_merge_base() {
+    let dir = documents();
+    append(dir.path(), REQ, BODY);
+    git_repository(dir.path());
+    git(dir.path(), &["checkout", "-q", "-b", "work"]);
+    replace(dir.path(), DSG, "本文", "変えた");
+    commit(dir.path());
+    // 分かれたあとの main の変更は、作業ツリーとの違いに数えない。
+    git(dir.path(), &["checkout", "-q", "main"]);
+    replace(dir.path(), REQ, "本文", "変えた");
+    commit(dir.path());
+    git(dir.path(), &["checkout", "-q", "work"]);
+
+    assert_not_updated(dir.path(), "main", &["設計"], "committed");
+    replace(dir.path(), TC, "本文", "変えた");
+    git(dir.path(), &["add", "-A"]);
+    assert_not_updated(dir.path(), "main", &["設計", "条件"], "staged");
+    assert_not_updated(dir.path(), "HEAD", &["条件"], "staged only");
+}
+
+#[test]
+fn config_directory_below_the_repository_root_is_compared() {
+    let root = tempfile::tempdir().unwrap();
+    let project = root.path().join("project");
+    fs::rename(documents().keep(), &project).unwrap();
+    git_repository(root.path());
+    replace(&project, TC, "本文", "変えた");
+    rename(&project, DSG, "docs/design/renamed.md");
+    replace(&project, "docs/design/renamed.md", "本文", "変えた");
+
+    assert_not_updated(&project, "HEAD", &["設計", "条件"], "project");
+}
+
+#[test]
+fn timestamps_are_compared_as_instants() {
+    const AFTER: bool = true;
+    // 下流と上流の generated.at。文字列の順は、2 つ目と 3 つ目で時刻の順と逆になる。
+    for (downstream, upstream, stale) in [
+        (
+            "2026-01-10T09:00:00+09:00",
+            "2026-01-10T09:00:01+09:00",
+            AFTER,
+        ),
+        ("2026-01-10T09:00:00+09:00", "2026-01-10T01:00:00Z", AFTER),
+        ("2026-01-10T01:00:00Z", "2026-01-10T09:00:00+09:00", !AFTER),
+        ("2026-01-10T00:00:00Z", "2026-01-10T09:00:00+09:00", !AFTER),
+    ] {
+        let dir = fixture("fresh");
+        add_requirement(dir.path(), 20, upstream);
+        add(
+            dir.path(),
+            "DSG",
+            21,
+            downstream,
+            &relation("satisfies", "REQ", 20),
+        );
+
+        let v = fresh(&dir, i32::from(stale));
+
+        let expected: &[&str] = if stale { &["追加 DSG 21"] } else { &[] };
+        assert_eq!(labels(&v), expected, "{downstream} {upstream}");
+    }
+
+    // verified の 2 つの時刻は、文字列では 09:00 が、時刻では 03:00Z が後になる。上流はその間に置く。
+    for times in [
+        ["2026-01-10T09:00:00+09:00", "2026-01-10T03:00:00Z"],
+        ["2026-01-10T03:00:00Z", "2026-01-10T09:00:00+09:00"],
+    ] {
+        for (upstream, stale) in [
+            ("2026-01-10T10:00:00+09:00", !AFTER),
+            ("2026-01-10T12:00:01+09:00", AFTER),
+        ] {
+            let dir = fixture("fresh");
+            add_requirement(dir.path(), 20, upstream);
+            let lines = relation("satisfies", "REQ", 20) + &verified("human:alice", &times);
+            add(dir.path(), "DSG", 21, OLD, &lines);
+
+            let v = fresh(&dir, i32::from(stale));
+
+            let expected: &[&str] = if stale { &["追加 DSG 21"] } else { &[] };
+            assert_eq!(labels(&v), expected, "{times:?} {upstream}");
+        }
+    }
+
+    // fixture の generated.at は 2026-01-01T09:00:00+09:00 である。
+    for (at, listed) in [
+        ("2026-01-01T00:00:00Z", true),
+        ("2025-12-31T20:30:00.000-03:30", true),
+        ("2026-01-01T09:00:01+09:00", false),
+        ("2026-01-01T01:00:00Z", false),
+        ("2026-01-01T09:00:00Z", false),
+    ] {
+        let dir = repository();
+        replace(dir.path(), DSG, "本文", "変えた");
+        replace(dir.path(), DSG, OLD, at);
+
+        let v = fresh_with(dir.path(), &["--base", "HEAD"], i32::from(listed));
+
+        let expected: &[_] = if listed {
+            &[("generated_not_updated", "設計")]
+        } else {
+            &[]
+        };
+        assert_eq!(found(&v), expected, "{at}");
+    }
+}
+
+#[test]
+fn not_updated_section_follows_the_stale_section() {
+    let dir = graph_with_every_section();
+    let paths = [52, 51].map(|n| add(dir.path(), "DSG", n, OLD, &relation("satisfies", "REQ", 3)));
+    git_repository(dir.path());
+    for path in paths {
+        append(dir.path(), &path, "本文\n");
+    }
+
+    let v = fresh_with(dir.path(), &["--base", "main"], 1);
+
+    let mut expected = SECTIONS
+        .map(|(contract, _, prefix, ns)| (contract, prefix, ns))
+        .to_vec();
+    expected.insert(1, ("generated_not_updated", "DSG", [51, 52]));
+    let expected: Vec<_> = expected
+        .iter()
+        .flat_map(|(contract, prefix, ns)| ns.map(|n| (*contract, format!("追加 {prefix} {n}"))))
+        .collect();
+    let found: Vec<_> = found(&v)
+        .into_iter()
+        .map(|(k, l)| (k, l.to_string()))
+        .collect();
+    assert_eq!(found, expected);
+}
+
+/// 共通コードと文だけを持つ誤り 1 つであることを確かめる。
+fn assert_error(errors: &[Value], code: &str, message: &str) {
+    assert_eq!(errors, [json!({"code": code, "message": message})]);
+}
+
+#[test]
+fn revisions_that_cannot_be_compared_exit_two_and_are_named() {
+    let dir = repository();
+    // 見直しが要る item があっても、結果を出さない。
+    replace(dir.path(), RISK, OLD, NEW);
+    for revision in ["nosuch", "HEAD^{tree}", "", "--all"] {
+        let message = format!("cannot resolve the base revision `{revision}` to a commit");
+        let option = format!("--base={revision}");
+        assert_error(&errors_with(&dir, &[&option]), "E_NOTFOUND", &message);
+    }
+
+    git(dir.path(), &["checkout", "-q", "--orphan", "other"]);
+    commit(dir.path());
+    let message = "the base revision `main` has no merge base with HEAD";
+    assert_error(
+        &errors_with(&dir, &["--base", "main"]),
+        "E_NOTFOUND",
+        message,
+    );
+}
+
+#[test]
+fn git_that_cannot_run_or_finds_no_repository_exits_two_as_io_error() {
+    let outside = documents();
+    let errors = errors_with(&outside, &["--base", "HEAD"]);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0]["code"], "E_IO");
+    let message = errors[0]["message"].as_str().unwrap();
+    assert!(
+        message.starts_with("git rev-parse failed: not a git repository"),
+        "{message}"
+    );
+
+    let dir = repository();
+    let empty = tempfile::tempdir().unwrap();
+    let path = [("PATH", empty.path().to_str().unwrap())];
+    let run = mitodoke_env(dir.path(), &["--json", "fresh", "--base", "HEAD"], &path);
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(&run);
+    assert_eq!(v["results"], json!([]));
+    assert_eq!(v["errors"][0]["code"], "E_IO");
+    let message = v["errors"][0]["message"].as_str().unwrap();
+    assert!(message.starts_with("cannot run git: "), "{message}");
+    // 基準のリビジョンを渡さない実行は git を起動しない。
+    let run = mitodoke_env(dir.path(), &["fresh"], &path);
+    assert_eq!(run.code, Some(0), "{run:?}");
+}
+
+#[test]
+fn base_given_twice_is_an_argument_error_before_the_config_is_searched() {
+    let dir = repository();
+    let empty = tempfile::tempdir().unwrap();
+    for second in ["HEAD", "main"] {
+        for dir in [dir.path(), empty.path()] {
+            let args = ["fresh", "--base", "HEAD", "--base", second];
+            let text = mitodoke(dir, &args);
+            let json = mitodoke(dir, &[&["--json"], &args[..]].concat());
+
+            assert_eq!((text.code, text.stdout.as_str()), (Some(2), ""));
+            assert_eq!(text.stderr, "error: --base is given more than once\n");
+            assert_eq!(json.code, Some(2), "{json:?}");
+            let v = envelope(&json);
+            assert_eq!(v["results"], json!([]));
+            assert!(v.get("info").is_none(), "{v}");
+            assert_eq!(
+                v["errors"],
+                json!([{
+                    "code": "E_INPUT",
+                    "message": "--base is given more than once",
+                    "detail": {"argument": "--base"},
+                }])
+            );
+        }
+    }
+}
+
+#[test]
+fn unreadable_base_side_exits_two_and_names_the_file() {
+    let broken_json = |dir: &Path| fs::write(dir.join(TC_JSON), "{").unwrap();
+    let still_broken_json = |dir: &Path| fs::write(dir.join(TC_JSON), "[").unwrap();
+    let fixed_json = |dir: &Path| fs::write(dir.join(TC_JSON), DESIGN).unwrap();
+    let broken_yaml = |dir: &Path| replace(dir, DSG, "status: stable", "status: [");
+    let fixed_yaml = |dir: &Path| replace(dir, DSG, "status: [", "status: stable");
+    let no_time = |dir: &Path| replace(dir, DSG, &generated(), "");
+    let timed = |dir: &Path| {
+        replace(
+            dir,
+            DSG,
+            "status: stable\n",
+            &format!("status: stable\n{}", generated()),
+        );
+        replace(dir, DSG, "本文", "変えた");
+    };
+    let copied = |dir: &Path| {
+        fs::create_dir(dir.join("notes")).unwrap();
+        fs::copy(dir.join(DSG), dir.join("notes/copy.md")).unwrap();
+    };
+    let renamed = |dir: &Path| rename(dir, DSG, "docs/design/renamed.md");
+    let json_message = format!("{TC_JSON} at the merge base is not JSON: ");
+    let duplicate = format!(
+        "{} is in more than one file at the merge base: {DSG}, notes/copy.md",
+        id("DSG", 5)
+    );
+    // 基準のコミットの前にすること、後にすること、誤りの文の先頭。
+    type Step<'a> = &'a dyn Fn(&Path);
+    let cases: [(Step, Step, &str); 5] = [
+        (&broken_json, &fixed_json, &json_message),
+        (&broken_json, &still_broken_json, &json_message),
+        (
+            &broken_yaml,
+            &fixed_yaml,
+            "cannot read docs/design/dsg.md at the merge base: cannot read the frontmatter as YAML: ",
+        ),
+        (
+            &no_time,
+            &timed,
+            "docs/design/dsg.md at the merge base has no generated",
+        ),
+        (&copied, &renamed, &duplicate),
+    ];
+    for (before, after, message) in cases {
+        let dir = documents();
+        before(dir.path());
+        git_repository(dir.path());
+        after(dir.path());
+
+        let errors = errors_with(&dir, &["--base", "HEAD"]);
+
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0]["code"], "E_INPUT");
+        let got = errors[0]["message"].as_str().unwrap();
+        assert!(got.starts_with(message), "{got}");
+    }
+}
+
+#[test]
+fn unreadable_base_json_with_the_same_content_is_not_compared() {
+    let dir = documents();
+    let json = dir.path().join(TC_JSON);
+    fs::write(&json, "{").unwrap();
+    git_repository(dir.path());
+    // 中身は同じで、更新時刻だけが変わる。
+    let file = fs::File::options().write(true).open(&json).unwrap();
+    file.set_modified(SystemTime::UNIX_EPOCH).unwrap();
+    let before = snapshot(dir.path());
+
+    assert_not_updated(dir.path(), "HEAD", &[], "only the modification time");
+
+    assert!(snapshot(dir.path()) == before, "a file was written");
+}
+
+#[test]
+fn every_unreadable_working_tree_json_exits_two_in_id_order() {
+    const RENAMED: &str = "docs/test/general/renamed.test-design.json";
+    const FIRST: &str = "docs/test/general/z.test-design.json";
+    let dir = documents();
+    // z は、fixture の test_condition より ID が前で、対の JSON を基準の側に持たない。
+    let content = fs::read_to_string(dir.path().join(TC)).unwrap();
+    let content = content.replace(&id("TC", 7), &id("TC", 6));
+    fs::write(dir.path().join("docs/test/general/z.md"), content).unwrap();
+    git_repository(dir.path());
+    fs::write(dir.path().join(TC_JSON), "{").unwrap();
+    let message = |path: &str| format!("{} is not JSON: ", absolute(dir.path(), path));
+    let assert_paths = |paths: &[&str]| {
+        let errors = errors_with(&dir, &["--base", "HEAD"]);
+        assert_eq!(errors.len(), paths.len(), "{errors:?}");
+        for (error, path) in errors.iter().zip(paths) {
+            assert_eq!(error["code"], "E_INPUT");
+            let got = error["message"].as_str().unwrap();
+            assert!(got.starts_with(&message(path)), "{got}");
+            assert_eq!(error["detail"], json!({"path": absolute(dir.path(), path)}));
+        }
+    };
+
+    assert_paths(&[TC_JSON]);
+    fs::write(dir.path().join(FIRST), "").unwrap();
+    assert_paths(&[FIRST, TC_JSON]);
+    rename(dir.path(), TC, "docs/test/general/renamed.md");
+    rename(dir.path(), TC_JSON, RENAMED);
+    assert_paths(&[FIRST, RENAMED]);
+
+    // 基準のリビジョンを渡さない実行は、対の JSON を読まない。
+    assert_eq!(labels(&fresh(&dir, 0)), [""; 0]);
 }

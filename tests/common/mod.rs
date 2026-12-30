@@ -1,5 +1,5 @@
 //! 受け入れテストの補助。fixture を一時ディレクトリに写してビルドしたバイナリを実行する補助と、
-//! 疑似端末で実行する補助を持つ。
+//! 疑似端末で実行する補助と、テストの中で git を呼ぶ補助を持つ。
 
 use std::fs::{self, File};
 use std::io::Read;
@@ -44,6 +44,46 @@ fn copy_tree(from: &Path, to: &Path) {
 /// `generated.by` を渡す環境変数。実行する補助はどれも、テストが渡さない限りこれを消す。
 pub const GENERATED_BY_ENV: &str = "MITODOKE_GENERATED_BY";
 
+/// 子プロセスの作業ディレクトリを `dir` にし、git が自分のリポジトリと利用者の設定を読まない環境変数にする。
+fn isolate(command: &mut Command, dir: &Path) {
+    for (key, _) in std::env::vars_os() {
+        if key.to_string_lossy().starts_with("GIT_") {
+            command.env_remove(key);
+        }
+    }
+    command
+        .current_dir(dir)
+        .env_remove("XDG_CONFIG_HOME")
+        .env("HOME", dir)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir());
+}
+
+/// `dir` で git を実行し、成功を確かめる。
+#[allow(dead_code, reason = "only the tests of the base revision call git")]
+pub fn git(dir: &Path, args: &[&str]) {
+    let mut command = Command::new("git");
+    isolate(&mut command, dir);
+    let output = command
+        .args(["-c", "user.name=test", "-c", "user.email=test@example.com"])
+        // コミットのあとに裏で動く処理が、.git の中のファイルを変えないようにする。
+        .args(["-c", "maintenance.auto=false"])
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .expect("start git");
+    assert!(output.status.success(), "git {args:?}: {output:?}");
+}
+
+/// `dir` を git リポジトリにし、いまのファイルのすべてをブランチ `main` の最初のコミットにする。
+#[allow(dead_code, reason = "only the tests of the base revision call git")]
+pub fn git_repository(dir: &Path) {
+    git(dir, &["init", "-q", "-b", "main"]);
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-q", "-m", "base"]);
+}
+
 /// `dir` を作業ディレクトリにして mitodoke を実行する。標準入力は空にし、標準出力と標準エラーはパイプで受ける。
 pub fn mitodoke(dir: &Path, args: &[&str]) -> Run {
     mitodoke_env(dir, args, &[])
@@ -51,9 +91,10 @@ pub fn mitodoke(dir: &Path, args: &[&str]) -> Run {
 
 /// `mitodoke` に環境変数を足して実行する。
 pub fn mitodoke_env(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
-    let output = Command::new(BIN)
+    let mut command = Command::new(BIN);
+    isolate(&mut command, dir);
+    let output = command
         .args(args)
-        .current_dir(dir)
         .env_remove(GENERATED_BY_ENV)
         .envs(env.iter().copied())
         .stdin(Stdio::null())
@@ -88,9 +129,10 @@ pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)
     assert_eq!(rc, 0, "openpty: {}", std::io::Error::last_os_error());
     // SAFETY: openpty が成功したので 2 つの fd は開いていて、ほかに持ち主がいない。
     let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) };
-    let mut child = Command::new(program)
+    let mut command = Command::new(program);
+    isolate(&mut command, dir);
+    let mut child = command
         .args(args)
-        .current_dir(dir)
         .env_remove(GENERATED_BY_ENV)
         .envs(env.iter().copied())
         .stdin(Stdio::from(slave.try_clone().expect("clone slave")))
@@ -98,6 +140,8 @@ pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)
         .stderr(Stdio::piped())
         .spawn()
         .expect("start program");
+    // Command が持つ slave を閉じないと、読む側が終わりを受け取らない。
+    drop(command);
     let reader = std::thread::spawn(move || {
         let mut master = File::from(master);
         let mut buf = Vec::new();
