@@ -83,6 +83,8 @@ generated:
 - `check` は `readable` を通さない。契約の関数は、`stamps` が誤りを返した item を違反にせず、その item を端に持つ辺も比べない。frontmatter を
   読めなかった文書も同じに扱う
 
+frontmatter を読めなかった文書（`LoadedDoc::frontmatter` が `None`）を渡すと、`stamps` は `has no readable frontmatter` の誤り 1 つを返す。
+
 ### たどる relation
 
 - 組み込みの定義の `PROPAGATING_RELATIONS`（`refines`・`derives_from`・`satisfies`・`threatens`・`mitigates`・`covers`・`follows`）と、設定の
@@ -167,8 +169,9 @@ JSON は、比べるものだけをこのモジュールが読む。
 
 - 作業ツリーの側の対の JSON を読めない item は、対の JSON が違うものとして基準の側を最後まで調べてから `unreadable` に入れる。両方の側を
   読めないときは、基準の側の誤りになる
-- 旧パスを探すとき、基準の側で frontmatter を読めないファイルは、`id:` で始まる行が探す ID を持つときだけ、同じ ID のファイルに数える。
-  ほかのファイルの frontmatter の誤りでは止めない
+- 旧パスを探すとき、基準の側で frontmatter を読めないファイルは、`id:` で始まり、残りから前後の空白と引用符を除いた値が探す ID と等しい行を
+  持つときだけ、同じ ID のファイルに数える。見る行は、先頭の `---` の行から次の `---` の行（無ければ文書の終わり）までとする。ほかのファイルの
+  frontmatter の誤りでは止めない
 
 ### 公開の関数と型
 
@@ -210,7 +213,7 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `GeneratedUpdateError::Document { path, message }` | `cannot read <path> at the merge base: <message>` | `E_INPUT` |
 | `GeneratedUpdateError::GeneratedAt { path, message }` | `<path> at the merge base <時刻の読み取りの表の文>` | `E_INPUT` |
 | `GeneratedUpdateError::Read { path, source }`（作業ツリーの側の対の JSON の入出力の失敗） | `cannot read <path>: <io の文>` | `io::ErrorKind` から選ぶ |
-| `GitError::UnknownRevision { revision }`（1 が exit code 1 で終わる） | ``cannot resolve the base revision `<revision>` to a commit`` | `E_NOTFOUND` |
+| `GitError::UnknownRevision { revision }`（1 が標準エラーに何も出さずに 0 以外で終わるか、コミットの ID 1 つでない出力を返す） | ``cannot resolve the base revision `<revision>` to a commit`` | `E_NOTFOUND` |
 | `GitError::NoMergeBase { revision }`（2 が exit code 1 で終わる） | ``the base revision `<revision>` has no merge base with HEAD`` | `E_NOTFOUND` |
 | `GitError::Run { source }`（git を起動できないか、パイプの読み書きに失敗した） | `cannot run git: <io の文>` | `E_IO` |
 | `GitError::Failed { command, message }`（ほかの終わり方と、読めない出力） | `git <command> failed: <message>` | `E_IO` |
@@ -218,7 +221,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 - 基準の側のパスは、設定ファイルのあるディレクトリからの相対パスで書く。作業ツリーの側のパスは絶対パスで書く
 - `command` は git のサブコマンドの名前とする。`message` は、標準エラーの最初の行から `fatal: ` を除いた文とし、標準エラーが空なら
   終わり方（`exited with status <n>` など）とする
-- git リポジトリでないディレクトリでは、1 が exit code 128 で終わるので `Failed` になる。コミットの無いブランチの上では、2 が 128 で終わるので、同じく
+- git リポジトリでないディレクトリでは、1 が標準エラーに文を出して exit code 128 で終わるので `Failed` になる。解決できないリビジョンでは、
+  `HEAD@{99999}` のように 128 で終わるものも標準エラーは空になり、`^HEAD` は `^` の付いた ID を出して 0 で終わる。コミットの無いブランチの上では、2 が 128 で終わるので、同じく
   `Failed` になる
 
 ### 単体のテスト
@@ -226,7 +230,9 @@ JSON は、比べるものだけをこのモジュールが読む。
 - `src/contract/freshness.rs` は、手で組み立てた `LoadedDoc` と辺の列を非公開の関数に渡して確かめる
 - `src/contract/generated_update.rs` は、手で組み立てた `Base` と一時ディレクトリの JSON で確かめる
 - `src/git.rs` は、一時ディレクトリに作った git リポジトリで確かめる。作り方は [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](acceptance-test-execution.md) の
-  「git リポジトリ」に従う
+  「git リポジトリ」に従う。公開の関数は、git の `Command` を作る関数を引数に受ける非公開の関数を呼ぶだけにし、テストはそこへ、環境変数を整えた
+  `Command` を作る関数を渡す。リポジトリの根の下のディレクトリを `working_dir` に渡し、`files` と `changed` のパスがどちらもそこからの相対に
+  なることと、リビジョンの誤りの区別に `^HEAD` と `HEAD@{99999}` を使うことも確かめる
 
 ## 出典
 
