@@ -408,6 +408,7 @@ mod tests {
             "日本 語.md",
             "deleted.md",
             "mode.md",
+            "old.md",
             "x.json",
             "x.txt",
         ] {
@@ -420,6 +421,7 @@ mod tests {
         symlink("same.md", dir.path().join("sub/link.md")).unwrap();
         let base = commit(dir.path());
         write(dir.path(), "sub/日本 語.md", "changed");
+        call(dir.path(), &["mv", "sub/old.md", "sub/new.md"]);
         commit(dir.path());
         write(dir.path(), "sub/x.txt", "changed");
         write(dir.path(), "sub/untracked.md", "");
@@ -435,6 +437,7 @@ mod tests {
             "deep/run.md",
             "deleted.md",
             "mode.md",
+            "old.md",
             "same.md",
             "x.json",
             "日本 語.md",
@@ -445,7 +448,14 @@ mod tests {
         );
         assert_eq!(read.files[Path::new("日本 語.md")], "日本 語.md".as_bytes());
         assert_eq!(read.files[Path::new("deep/run.md")], b"run");
-        let changed = ["deleted.md", "mode.md", "x.txt", "日本 語.md"];
+        let changed = [
+            "deleted.md",
+            "mode.md",
+            "new.md",
+            "old.md",
+            "x.txt",
+            "日本 語.md",
+        ];
         assert_eq!(
             read.changed.into_iter().collect::<Vec<_>>(),
             paths(&changed)
