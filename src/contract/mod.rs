@@ -59,7 +59,11 @@ impl Violation<'_> {
             strength,
             message: self.message,
         };
-        ResultItem::contract(self.contract, target, vec![finding])
+        let item = ResultItem::contract(self.contract, target, vec![finding])?;
+        Some(ResultItem {
+            upstreams: self.upstreams,
+            ..item
+        })
     }
 }
 

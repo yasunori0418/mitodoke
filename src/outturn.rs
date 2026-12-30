@@ -121,6 +121,8 @@ pub struct ResultItem {
     pub target: Target,
     pub findings: Vec<Finding>,
     pub change: Option<Change>,
+    /// 再確認待ちの item の `info` に置く上流。ほかの item では空にする。
+    pub upstreams: Vec<Upstream>,
 }
 
 impl ResultItem {
@@ -131,6 +133,7 @@ impl ResultItem {
             target,
             findings,
             change: None,
+            upstreams: Vec::new(),
         })
     }
 
@@ -149,6 +152,7 @@ impl ResultItem {
                 message: message.to_string(),
             }],
             change: Some(change),
+            upstreams: Vec::new(),
         }
     }
 
@@ -162,6 +166,7 @@ impl ResultItem {
                 message: "is not a generated file".to_string(),
             }],
             change: None,
+            upstreams: Vec::new(),
         }
     }
 
@@ -172,6 +177,7 @@ impl ResultItem {
             target: Target::File { path },
             findings: Vec::new(),
             change: Some(change),
+            upstreams: Vec::new(),
         }
     }
 }
@@ -577,6 +583,28 @@ pub fn check_report(run: &Run, items: Vec<ResultItem>, info: &CheckInfo) -> Repo
     built
 }
 
+/// `fresh` の、item にしない情報。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FreshInfo {
+    /// 基準のリビジョンを渡さなかったので、更新漏れを検査しなかったか。
+    pub generated_update_check_skipped: bool,
+}
+
+/// `fresh` の結果を組み立てる。更新漏れを検査しなかった実行だけ、そのことを `results[].result.info` に置き、
+/// text では item の後ろに 1 行で続ける。
+pub fn fresh_report(run: &Run, items: Vec<ResultItem>, info: &FreshInfo) -> Report {
+    if !info.generated_update_check_skipped {
+        return report(run, CommandKind::ReadOnly, items, None);
+    }
+    let key = "generated_update_check_skipped";
+    let result_info = Map::from_iter([(key.to_string(), Value::Bool(true))]);
+    let mut built = report(run, CommandKind::ReadOnly, items, Some(result_info));
+    if built.exit_code != 2 {
+        let _ = writeln!(built.text, "{key}: true");
+    }
+    built
+}
+
 /// 入力や環境の誤りで終わる実行のエンベロープを組み立てる。`results[]` は空で、exit code は 2 になる。
 /// `dryRun` は、サブコマンドの種類が決まっていればその値、決まる前は真にする。
 pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>) -> Report {
@@ -653,6 +681,7 @@ fn merge_same_items(items: Vec<ResultItem>) -> Vec<ResultItem> {
             Some(&i) => {
                 merged[i].findings.extend(item.findings);
                 merged[i].change = merged[i].change.or(item.change);
+                merged[i].upstreams.extend(item.upstreams);
             }
             None => {
                 index.insert(key, merged.len());
@@ -693,7 +722,7 @@ fn file_of(target: &Target) -> String {
 
 /// 汎用の text 出力を作る。item を `kind` ごとにまとめ、`kind` が初めて現れた順に並べる。
 /// 行はタブで区切った `key`・`label`・`file`・コード・メッセージで、指摘 1 つを 1 行にする。
-/// 指摘の無い item は `file` までを書く。`changes[]` を出す種類では `## changes` の節を加える。
+/// 指摘の無い item は `file` までを書き、上流は item の行の下に字下げして並べる。`changes[]` を出す種類では `## changes` の節を加える。
 fn text_of(items: &[ResultItem], kind: CommandKind) -> String {
     if items.is_empty() {
         return "No findings.\n".to_string();
@@ -733,6 +762,9 @@ fn text_of(items: &[ResultItem], kind: CommandKind) -> String {
                     code_of(&item.kind, f.strength),
                     f.message
                 );
+            }
+            for u in &item.upstreams {
+                let _ = writeln!(out, "\t{}\t{}\t{}", u.id, u.relation, u.at);
             }
         }
     }
@@ -782,10 +814,15 @@ fn item_of(id: String, item: &ResultItem) -> outturn::Item {
         })
         .collect();
     let info = match &item.target {
-        Target::Document { file, .. } => Some(Value::Object(Map::from_iter([(
-            "file".to_string(),
-            Value::String(path_string(file)),
-        )]))),
+        Target::Document { file, .. } => {
+            let mut info = json!({"file": path_string(file)});
+            if !item.upstreams.is_empty() {
+                let upstream =
+                    |u: &Upstream| json!({"id": u.id, "relation": u.relation, "at": u.at});
+                info["upstreams"] = item.upstreams.iter().map(upstream).collect();
+            }
+            Some(info)
+        }
         Target::File { .. } | Target::Value { .. } => None,
     };
     outturn::Item {
@@ -1557,6 +1594,7 @@ mod tests {
             },
             findings: vec![finding(Strength::Failure, "docs/index.md is out of date")],
             change: None,
+            upstreams: Vec::new(),
         };
         let changed = ResultItem::file(PathBuf::from("docs/index.md"), Change::Modify);
 
@@ -1843,6 +1881,87 @@ mod tests {
             report.to_text(),
             "No findings.\ngenerated_update_check_skipped: true\n"
         );
+    }
+
+    fn upstream(id: &str) -> Upstream {
+        Upstream {
+            id: id.to_string(),
+            relation: "derives_from".to_string(),
+            at: "2026-12-30T10:00:00Z".to_string(),
+        }
+    }
+
+    /// 上流を 2 つ持つ item と、上流の無い item。
+    fn stale_items(strength: Strength) -> Vec<ResultItem> {
+        let item = |id, upstreams| {
+            let findings = vec![finding(strength, "a")];
+            let item = ResultItem::contract("stale_item", doc(id), findings).unwrap();
+            ResultItem { upstreams, ..item }
+        };
+        vec![
+            item("REQ-001", vec![upstream("UC-001"), upstream("UC-002")]),
+            item("REQ-002", Vec::new()),
+        ]
+    }
+
+    #[test]
+    fn upstreams_are_in_item_info_with_either_strength() {
+        for strength in [Strength::Failure, Strength::Report] {
+            let items: Vec<_> = stale_items(strength).iter().map(item_json).collect();
+
+            let row =
+                |id| json!({"id": id, "relation": "derives_from", "at": "2026-12-30T10:00:00Z"});
+            let upstreams = json!([row("UC-001"), row("UC-002")]);
+            assert_eq!(items[0]["info"]["upstreams"], upstreams, "{strength:?}");
+            assert!(items[0]["info"]["file"].is_string(), "{strength:?}");
+            assert!(items[1]["info"].get("upstreams").is_none(), "{strength:?}");
+        }
+    }
+
+    #[test]
+    fn fresh_report_appends_skipped_check_after_items_and_their_upstreams() {
+        let info = FreshInfo {
+            generated_update_check_skipped: true,
+        };
+
+        let stale = fresh_report(&run("fresh"), stale_items(Strength::Failure), &info);
+        let empty = fresh_report(&run("fresh"), Vec::new(), &info);
+
+        assert_eq!((stale.exit_code(), empty.exit_code()), (1, 0));
+        let v = json(&stale);
+        assert_eq!(v["dryRun"], true);
+        let result = &v["results"][0]["result"];
+        assert_eq!(
+            result["info"],
+            json!({"generated_update_check_skipped": true})
+        );
+        assert!(result.get("changes").is_none(), "{v}");
+        let text = stale.to_text();
+        let lines: Vec<_> = text.lines().collect();
+        assert_eq!(lines.len(), 6, "{text}");
+        assert_eq!(lines[0], "## stale_item");
+        assert!(lines[1].starts_with("REQ-001\t"), "{text}");
+        assert_eq!(lines[2], "\tUC-001\tderives_from\t2026-12-30T10:00:00Z");
+        assert_eq!(lines[3], "\tUC-002\tderives_from\t2026-12-30T10:00:00Z");
+        assert!(lines[4].starts_with("REQ-002\t"), "{text}");
+        assert_eq!(lines[5], "generated_update_check_skipped: true");
+        assert_eq!(
+            empty.to_text(),
+            "No findings.\ngenerated_update_check_skipped: true\n"
+        );
+    }
+
+    #[test]
+    fn fresh_report_omits_info_when_the_update_check_ran() {
+        let info = FreshInfo {
+            generated_update_check_skipped: false,
+        };
+
+        let report = fresh_report(&run("fresh"), Vec::new(), &info);
+
+        let result = &json(&report)["results"][0]["result"];
+        assert!(result.get("info").is_none(), "{result}");
+        assert_eq!(report.to_text(), "No findings.\n");
     }
 
     #[test]
