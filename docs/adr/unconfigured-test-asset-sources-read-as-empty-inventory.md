@@ -13,7 +13,7 @@ justifies:
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
 references:
   - "ADR-701e68e1-f08e-4a6a-ade1-eccf26751f8e"
-  - "ADR-180c342c-e984-4599-9917-8e81cf7a9979"
+  - "ADR-ec85f440-0a5f-49fe-9230-7b012d67bd57"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-28T20:24:22+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-28
-- 関連: [テスト資産の出どころと除外は、test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに書く](test-asset-commands-files-and-exclusions-as-three-keys.md), [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](check-runs-only-single-item-contracts-when-files-skipped.md), GitHub Issue #356
+- 関連: [テスト資産の出どころと除外は、test_asset_commands・test_asset_files・test_asset_exclusions の 3 つのキーに書く](test-asset-commands-files-and-exclusions-as-three-keys.md), [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md), GitHub Issue #356
 - 起点: issue #356 の計画の grilling（2026-12-28）で確定
 
 ## 背景

@@ -96,7 +96,7 @@ verified:
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
 - [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](../adr/gap-and-fresh-items-ordered-by-id.md)
-- [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-then-key.md)
+- [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-with-review-obligations-last.md)
 - [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](../adr/sara-findings-placed-on-declaring-document-cycle-members-and-files.md)
 - [ID が重複した文書の違反は、どの契約でもファイルを表す item にする](../adr/violations-of-documents-with-duplicate-ids-keyed-by-file-path.md)
 - [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](../adr/paired-json-violations-placed-on-same-slug-test-condition.md)

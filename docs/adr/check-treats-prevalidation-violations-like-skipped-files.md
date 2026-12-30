@@ -4,7 +4,7 @@ type: adr
 name: "check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する"
 description: "check は、ID の重複か必須のフィールドの空の値があるグラフでは、その違反と item 1 つで判定できる契約の指摘だけを出し、ほかの契約は働かせずに、その契約の名前を結果の情報に記録する。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -24,7 +24,14 @@ verified:
 ---
 # check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 前段の違反と、item 1 つで判定できる契約の指摘を出す → [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](prevalidation-violations-limit-check-like-skipped-files.md)
+> - item 1 つで判定できる契約は、読み飛ばしたファイルがあるときの 7 項目と同じである → 数を書かずに同じ範囲とする決定に変えて [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](prevalidation-violations-limit-check-like-skipped-files.md)
+> - ほかの契約は働かせず、その名前を記録する → [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](prevalidation-violations-limit-check-like-skipped-files.md)
+> - 前段の 2 つの契約の強さは設定で変えられる → [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](prevalidation-violations-limit-check-like-skipped-files.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](check-runs-only-single-item-contracts-when-files-skipped.md), [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](sara-check-violations-stop-gap-fresh-and-verify.md), [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](contract-name-per-sara-validation-kind.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定

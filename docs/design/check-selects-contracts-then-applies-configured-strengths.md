@@ -166,14 +166,14 @@ text の行は、汎用の text 出力のあとに、この順に 1 行ずつ続
 
 根拠の決定は次の ADR が持つ。
 
-- [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)
-- [check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する](../adr/check-treats-prevalidation-violations-like-skipped-files.md)
+- [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
+- [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](../adr/prevalidation-violations-limit-check-like-skipped-files.md)
 - [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける](../adr/contract-functions-return-findings-without-strength.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
 - [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](../adr/sara-findings-placed-on-declaring-document-cycle-members-and-files.md)
 - [ID が重複した文書の違反は、どの契約でもファイルを表す item にする](../adr/violations-of-documents-with-duplicate-ids-keyed-by-file-path.md)
-- [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-then-key.md)
+- [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-with-review-obligations-last.md)
 - [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
 - [1:1 と重複の契約を働かせないグラフでは、テスト資産の一覧を読まない](../adr/test-asset-inventory-not-read-on-partial-graph.md)
 - [check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる](../adr/contracts-not-run-recorded-in-result-info.md)

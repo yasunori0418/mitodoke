@@ -4,7 +4,7 @@ type: adr
 name: "check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる"
 description: "check は、読み飛ばしたファイルが 1 つでもあれば、item 1 つで判定できる 7 つの契約だけを働かせ、ほかの item やファイルが要る契約は働かせずに、その契約の名前を結果の情報に記録する。"
 section: inspection
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -22,7 +22,13 @@ verified:
 ---
 # check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 働かせるのは、構造の契約の 7 項目である → 見直しの義務の 4 つを加える決定に変えて [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
+> - 構造の契約のほかの項目と、つながりの欠けは働かせない → [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
+> - 働かせなかった契約の名前を、結果の情報に記録する → [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](scan-skips-fail-check-and-block-graph-commands.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定
