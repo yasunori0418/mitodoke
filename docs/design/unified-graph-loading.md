@@ -10,7 +10,7 @@ satisfies:
   - "REQ-3fbd69bb-e638-40c2-b586-521e702b31d3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:36:37+09:00"
+  at: "2026-12-30T17:50:00+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-24T23:33:17+09:00"
@@ -71,7 +71,7 @@ frontmatter を YAML として読む層を 1 つ持つ。この層は、OKF の�
 
 | 起きたこと | `check` | ドキュメントグラフを読み込むほかのサブコマンド |
 |---|---|---|
-| ファイルを読み飛ばした | 読み飛ばしたファイルを、専用のコードを付けた `failed` の item で表し、exit 1 で終える | `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` は、処理を始めずに入力の誤りとして exit 2 で終える。`new` と `verify` は書き込みを拒む。`index` は `--check` でも止まる。誤りは読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、すべてを並べる |
+| ファイルを読み飛ばした | 読み飛ばしたファイルを、専用のコードを付けた `failed` の item で表し、exit 1 で終える | `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` は、処理を始めずに入力の誤りとして exit 2 で終える。`new` と `verify` は書き込みを拒む。`index` は `--check` でも止まる。誤りは読み飛ばしたファイル 1 つを `E_INPUT` の誤り 1 つにし、すべてをファイルのパスの順に並べる |
 | 「`sara check`」の項目に違反した | 違反を、構造の契約の違反として、強さの設定に従って item で報告する | `gap`・`fresh`・`verify` は、処理を始めずに入力の誤りとして exit 2 で終える。違反 1 つを `E_INPUT` の誤り 1 つにし、すべてを並べる。`new`・`index`・`matrix`・`export` は、この違反では止めない |
 | モデルを読めない、またはモデルの install が失敗した | exit 2 で終える | exit 2 で終える |
 
