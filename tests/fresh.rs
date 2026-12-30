@@ -411,7 +411,8 @@ fn graph_with_stale_items() -> TempDir {
         (22, "2026-01-01T00:00:00Z"),
         (23, "2026-01-01T08:59:59+09:00"),
     ] {
-        add(dir.path(), "UC", n, at, &relation("refines", "SOL", 1));
+        let lines = relation("refines", "SOL", 1) + &verified("human:alice", &[at]);
+        add(dir.path(), "UC", n, at, &lines);
     }
     let edges = |name: &str, targets: &[u32]| {
         let targets = targets

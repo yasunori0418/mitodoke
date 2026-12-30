@@ -5,6 +5,7 @@ use crate::contract::freshness::{self, UnreadableStampsError};
 use crate::generate::{self, GenerateError};
 use crate::load::{self, LoadError, UnreadableError, ViolationError};
 use crate::outturn::{FreshInfo, ResultItem, Strength};
+use crate::time::Timestamp;
 
 /// 設定かモデルか item を読めないか、グラフが sara check の項目に違反しているか、有効な item の時刻を読めない。
 #[derive(Debug, thiserror::Error)]
@@ -29,13 +30,16 @@ pub struct Freshness {
 }
 
 /// 設定から組み立てたモデルで item を読み、有効な item の時刻を確かめてから、見直しが要る item を返す。
-pub fn run(file: &ConfigFile) -> Result<Freshness, FreshError> {
+/// `now` より前の `stale_after` を期限切れにする。
+pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Freshness, FreshError> {
     let prepared = generate::prepare(file)?;
     let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
     let conforming = load::conforming(load::readable(loaded)?)?;
-    let (docs, graph) = (&conforming.docs, &conforming.graph);
+    let (config, docs) = (&prepared.config, &conforming.docs);
     freshness::readable(docs)?;
-    let items = freshness::stale_violations(&prepared.config, docs, graph)
+    let mut violations = freshness::stale_violations(config, docs, &conforming.graph);
+    violations.extend(freshness::item_violations(config, docs, now));
+    let items = violations
         .into_iter()
         .filter_map(|violation| violation.into_item(file, Strength::Failure))
         .collect();

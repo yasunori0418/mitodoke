@@ -7,5 +7,8 @@ stale_after: "2099-01-01T00:00:00+09:00"
 generated:
   by: "claude-code/x"
   at: "2026-01-01T09:00:00+09:00"
+verified:
+  - by: "human:alice"
+    at: "2026-01-01T09:00:00+09:00"
 ---
 # 解決策
