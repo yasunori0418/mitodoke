@@ -19,7 +19,7 @@ references:
   - "ADR-a32f9609-41df-4091-8cfd-c2481795179a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:14:08+09:00"
+  at: "2026-12-30T13:18:48+09:00"
 ---
 # generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする
 

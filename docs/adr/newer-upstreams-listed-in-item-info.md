@@ -17,7 +17,7 @@ references:
   - "ADR-017d042e-623c-4dff-a19f-8a29707bf285"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:14:08+09:00"
+  at: "2026-12-30T13:18:48+09:00"
 ---
 # 再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる
 
