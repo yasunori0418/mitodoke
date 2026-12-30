@@ -6,6 +6,7 @@ mod common;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use std::time::SystemTime;
 
 use common::{Run, fixture, git, git_repository, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
@@ -1629,6 +1630,22 @@ fn unreadable_base_side_exits_two_and_names_the_file() {
         let got = errors[0]["message"].as_str().unwrap();
         assert!(got.starts_with(message), "{got}");
     }
+}
+
+#[test]
+fn unreadable_base_json_with_the_same_content_is_not_compared() {
+    let dir = documents();
+    let json = dir.path().join(TC_JSON);
+    fs::write(&json, "{").unwrap();
+    git_repository(dir.path());
+    // 中身は同じで、更新時刻だけが変わる。
+    let file = fs::File::options().write(true).open(&json).unwrap();
+    file.set_modified(SystemTime::UNIX_EPOCH).unwrap();
+    let before = snapshot(dir.path());
+
+    assert_not_updated(dir.path(), "HEAD", &[], "only the modification time");
+
+    assert!(snapshot(dir.path()) == before, "a file was written");
 }
 
 #[test]
