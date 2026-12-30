@@ -39,7 +39,8 @@ verified:
 | 契約のモジュールに共通の型と関数 | `src/contract/mod.rs` |
 | つながりの欠けのモジュール | `src/contract/connection.rs` |
 
-構造の契約のファイルは [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が持つ。
+構造の契約のファイルは [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](structural-contracts-judged-per-item-or-on-whole-graph.md) が、見直しの義務のファイルは
+[見直しの義務の 6 つの契約を契約のモジュールに置き、基準の側の内容は決まった回数の git で読んで、check と fresh に同じ指摘を返す](review-obligation-contracts-shared-by-check-and-fresh.md) が持つ。
 
 ### 契約の関数
 
@@ -106,8 +107,8 @@ verified:
 | ファイル | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|---|
 | `src/contract/mod.rs` | `Subject<'a>` | なし | 契約に反したもの。`Document(&'a LoadedDoc)`、`Value(&'static str)`、文書の ID で表せないファイルの `File(PathBuf)`（絶対パス）、テスト資産の `TestAsset(String)`（資産識別子） |
-| `src/contract/mod.rs` | `Violation<'a>` | なし | 指摘 1 つ。`contract: &'static str`、`subject: Subject<'a>`、`message: String` を持つ |
-| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>`（`File` のパスは、設定ファイルのあるディレクトリからの相対パスにする。その外のファイルは絶対パスのまま。`TestAsset` は、資産識別子を値に持つ `Target::Value` にする） |
+| `src/contract/mod.rs` | `Violation<'a>` | なし | 指摘 1 つ。`contract: &'static str`、`subject: Subject<'a>`、`message: String`、`upstreams: Vec<Upstream>`（再確認待ちの契約が添える上流。ほかの契約では空）を持つ |
+| `src/contract/mod.rs` | `Violation::into_item` | `self`、`file: &ConfigFile`、`strength: Strength` | `Option<ResultItem>`（`File` のパスは、設定ファイルのあるディレクトリからの相対パスにする。その外のファイルは絶対パスのまま。`TestAsset` は、資産識別子を値に持つ `Target::Value` にする。`upstreams` は、順を保って `ResultItem` に渡す） |
 | `src/contract/mod.rs` | `file_of` | `doc: &LoadedDoc`、`file: &ConfigFile` | `PathBuf`（設定ファイルのあるディレクトリからの相対パス。その外の文書は絶対パスのまま） |
 | `src/contract/connection.rs` | `violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<Violation<'a>>` |
 | `src/contract/connection.rs` | `summary` | `docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Summary<'a>` |

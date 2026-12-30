@@ -76,20 +76,25 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 として書く。サブコマンドは同じ誤りの型の写しを自分で書かず、`src/cli.rs` の写しを使う。例外は、原因のファイルの
 パスを自分で持たない誤りの型である。
 
-- 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError` の `RunError` への写しと、
+- 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError`・
+  `GitError`・`GeneratedUpdateError` の `RunError` への写しと、
   `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
-  `MatrixError`・`DuplicateAssetError` の `Vec<RunError>` への写しである。
+  `MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`FreshError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
   サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
-- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は次の 2 つの写しである
+- `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は次の 4 つの写しである
   - `UnreadableError`: 読み飛ばし 1 つを `E_INPUT` の誤り 1 つにし、`message` を `cannot read <絶対パス>: <読み飛ばしの理由>`、
     `detail` の `path` を絶対パスにする
   - `ViolationError`: 「`sara check`」の項目の違反 1 つを `E_INPUT` の誤り 1 つにし、`message` を
     `<契約名>: <ID> (<絶対パス>): <sara-core の文>`、`detail` の `contract` を契約名、`path` を絶対パスにする。ファイルの分からない
     違反では、文のパスと `detail` の `path` を置かない。ID が複数あるときと無いときの文は
     [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ
+  - `UnreadableStampsError`: 読めない値 1 つを `E_INPUT` の誤り 1 つにし、順を保つ。`message` を `<ID> (<絶対パス>): <値の文>`、`detail` の
+    `path` を絶対パスにする
+  - `UnreadableDesignsError`: 読めない対の JSON 1 つを `E_INPUT` の誤り 1 つにし、順を保つ。`message` を
+    `<絶対パス> is not JSON: <理由>`、`detail` の `path` を絶対パスにする
 - `InventoryError` は、`InventoryProblem` 1 つを誤り 1 つにし、順を保つ。`message` は `InventoryProblem` の文で、出どころと行番号は文が
   名指すので `detail` を置かない
 - `DuplicateAssetError` は、重複した資産（`DuplicateAsset`）1 つを `E_INPUT` の誤り 1 つにし、順を保つ。`message` は `DuplicateAsset` の文で、
@@ -102,7 +107,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
 `io::Error` を持つ variant の共通コードは、`io::ErrorKind` から選ぶ。選ぶ関数は `src/cli.rs` に非公開で 1 つ
-置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドの失敗は例外で、起動できないときも `io::ErrorKind` に依らず
+置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドと git の失敗は例外で、起動できないときも `io::ErrorKind` に依らず
 `E_IO` にする。
 
 | `io::ErrorKind` | 共通コード |
@@ -143,11 +148,18 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `InventoryProblem::NotUtf8`（コマンドの出力か一覧のファイルの中身が UTF-8 でない） | `E_INPUT` |
 | `InventoryProblem::Columns`・`EmptyResource`・`EmptyKind`（列の数が 3 でない行、資産識別子か種別が空の行） | `E_INPUT` |
 | `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
-| `CheckError::Generate`・`Load`・`Index`・`Inventory` | 入れ子の誤りの写しのとおり |
+| `CheckError::Generate`・`Load`・`Index`・`Inventory`・`Git`・`GeneratedUpdate` | 入れ子の誤りの写しのとおり |
+| `GitError::UnknownRevision`（基準のリビジョンを解決できない）・`NoMergeBase`（`HEAD` との merge-base が無い） | `E_NOTFOUND` |
+| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗） | `E_IO` |
+| `GeneratedUpdateError::DuplicateId`・`Design`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
+| `GeneratedUpdateError::Read`（作業ツリーの側の対の JSON の入出力の失敗） | `io::ErrorKind` から選ぶ |
+| `UnreadableStampsError`（有効な item の読めない時刻。`fresh` だけ） | 読めない値ごとに `E_INPUT` |
+| `UnreadableDesignsError`（作業ツリーの側の読めない対の JSON。`fresh` だけ） | 対の JSON ごとに `E_INPUT` |
+| `FreshError` のどの variant も | 入れ子の誤りの写しのとおり |
 | `CheckError::TestDesign`（対の JSON のディレクトリかファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `DuplicateAssetError`（`matrix` が読んだ一覧のテスト資産の重複） | 重複した資産ごとに `E_INPUT` |
 | `MatrixError::Generate`・`Load`・`Unreadable`・`Inventory`・`Duplicate` | 入れ子の誤りの写しのとおり |
-| `new` の `--` の前の `--by` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
+| `new` の `--` の前の `--by` の 2 回の指定、`check` と `fresh` の `--base` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典
 

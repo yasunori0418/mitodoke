@@ -88,7 +88,7 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions`・`generated_update_excluded_prefixes` を持つ |
 | `Config::strength_of` | `&self`、契約名 `&str` | `Strength`（`check` でその契約の指摘に働く強さ） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ既定の表） |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
@@ -110,6 +110,7 @@ derive、誤りの文面は、実装のときに決める。
 |---|---|---|
 | `Timestamp` | なし | 読んだ時刻。`Eq` と `Ord` は時刻として比べる |
 | `Timestamp::is_after` | `&self`、`now: &Timestamp` | `bool`（`now` より厳密に後のときだけ真） |
+| `Timestamp::plus_days` | `&self`、`days: u32` | `Option<Timestamp>`（24 時間の `days` 倍だけ後の時刻。表せなければ `None`） |
 | `LocalOffset` | なし | 書くときに使う UTC オフセット |
 | `LocalOffset::east_seconds` | `i32` | `Option<Self>` |
 | `TimestampError` | なし | variant は `Format` と `OutOfRange` |
@@ -180,7 +181,8 @@ variant の文は [構造の契約を契約のモジュールに置き、item 1 
 | `Finding` | なし | 指摘 1 つ。`strength` と `message` を持つ |
 | `Target` | なし | item の対象。`Document { id, name, file }`・`File { path }`・`Value { value }` |
 | `Change` | なし | `Add`・`Modify` |
-| `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change` を持つ |
+| `Upstream` | なし | 再確認待ちの item に添える上流 1 つ。`id: String`、`relation: String`、`at: String`（書かれたままの値）を持つ |
+| `ResultItem` | なし | item 1 つ。`kind`、`target`、`findings`、`change`、`upstreams: Vec<Upstream>`（再確認待ちのほかは空）を持つ |
 | `ResultItem::contract` | 契約名、`Target`、`Finding` の列 | `Option<Self>`（契約と対象の組の item。指摘が無ければ `None`） |
 | `ResultItem::file` | 書いたファイルのパス、`Change` | `Self`（`kind` が `file` の item） |
 | `ResultItem::outdated_file` | 差分のあるファイルのパス、`Change`、`Strength` | `Self`（`kind` が `outdated_file` で、渡した強さの指摘を持つ item） |
@@ -198,8 +200,10 @@ variant の文は [構造の契約を契約のモジュールに置き、item 1 
 | `ReachRate` | なし | 到達率 1 つ。`type_id: &'static str`、`total: usize`、`reached: usize`、`ratio: f64` を持つ |
 | `GapInfo` | なし | `gap` の情報の一覧と到達率。`exempt`・`exempt_quality`・`human_judgement`（`Vec<ListedDocument>`）と `reach`（`Vec<ReachRate>`）を持つ |
 | `gap_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &GapInfo` | `Report`（`gap` の結果。`GapInfo` を `result.info` に置き、text では item の節のあとに出す） |
-| `CheckInfo` | なし | `check` の、item にしない情報。`contracts_not_run: Vec<&'static str>`（働かせなかった契約の名前。空ならすべて働かせた）を持つ |
-| `check_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &CheckInfo` | `Report`（`check` の結果。`CheckInfo` と、更新漏れを検査しなかったことを `result.info` に置き、text では item のあとに 1 行ずつ出す） |
+| `CheckInfo` | なし | `check` の、item にしない情報。`contracts_not_run: Vec<&'static str>`（欠けたグラフで働かせなかった契約の名前）と `generated_update_check_skipped: bool`（基準のリビジョンを渡さなかったか）を持つ |
+| `check_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &CheckInfo` | `Report`（`check` の結果。`CheckInfo` のうち、空でない `contracts_not_run` と、真の `generated_update_check_skipped` を `result.info` に置き、text では item のあとに 1 行ずつ出す） |
+| `FreshInfo` | なし | `fresh` の、item にしない情報。`generated_update_check_skipped: bool`（`CheckInfo` と同じ）を持つ |
+| `fresh_report` | `run: &Run`、`items: Vec<ResultItem>`、`info: &FreshInfo` | `Report`（`fresh` の結果。`FreshInfo` の扱いは `check_report` と同じ） |
 | `MatrixCondition` | なし | 対応表の test_condition 1 つ。`document: ListedDocument`、`risks: Vec<ListedDocument>` を持つ |
 | `MatrixCase` | なし | 対応表の test_case 1 つ。`document: ListedDocument`、`test_conditions: Vec<MatrixCondition>` を持つ |
 | `MatrixAsset` | なし | 設定で外していない資産 1 つ。`resource: String`、`kind: String`、`tests: Vec<String>`、`test_cases: Vec<MatrixCase>` を持つ |
@@ -217,7 +221,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap` と `fresh`）、有効な item の読めない時刻（`fresh`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
 | 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
 | ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
@@ -232,7 +236,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 トップレベルの `info` のキーは `configFile`（読んだ設定ファイルの絶対パス）・`generatedByEnv`（環境変数
 `MITODOKE_GENERATED_BY` から取った値）・`humanId`（設定のコマンドの出力から作った人の識別子）にする。値のある
 キーだけを出し、すべて無ければ `info` を出さない。文書を表す item の `info` のキー `file` に、設定ファイルの
-あるディレクトリからの相対パスを置く。キャメルケースにするのは、このトップレベルの `info` のキーだけである。
+あるディレクトリからの相対パスを置く。再確認待ちの item の `info` には、キー `upstreams` に、`id`・`relation`・`at` を持つ要素の配列も置く。キャメルケースにするのは、このトップレベルの `info` のキーだけである。
 `result.info` のキーの書き方は、そのキーを出すサブコマンドが決める。
 
 ### エンベロープの細部
@@ -254,9 +258,11 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 - item を `kind` ごとにまとめ、`kind` が初めて現れた順に並べる。見出しは `## <kind>` にする
 - item 1 つを 1 行にし、タブで区切って `key`・`label`・`file`・コード・メッセージの順に書く。指摘の無い item は
   `key`・`label`・`file` までを書く。warnings が複数ある item は warning ごとに 1 行にする
+- `upstreams` を持つ item の行の下に、上流を 1 行ずつ、タブの字下げに続けて `id`・`relation`・`at` のタブ区切りで書く
 - `changes[]` は `## changes` の見出しと、`add\t<パス>`・`modify\t<パス>` の行で書く
 - item も changes も無い結果は `No findings.` の 1 行にする。例外は `matrix` で、この行を出さない
-- `result.info` の中身は出さない。例外は `gap`・`check`・`matrix` である。`check` は `check_report` が 2 行までを続け、行の形は
+- `result.info` の中身は出さない。例外は `gap`・`fresh`・`check`・`matrix` である。`fresh` は `fresh_report` が 1 行までを続け、行の形は
+  [fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする](fresh-checks-premises-then-reports-review-obligations.md) が持つ。`check` は `check_report` が 2 行までを続け、行の形は
   [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。`gap` は `gap_report` が情報の一覧と到達率の節を続け、節の順と行は
   [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ。`matrix` は `matrix_report` が
   汎用の text 出力の代わりに対応表の節を出し、節の順と行は
@@ -281,15 +287,20 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<NewError> for Vec<RunError>` | `NewError` | `Vec<RunError>`（`new` の誤りの写し。読み飛ばしはファイルごとに 1 つ） |
 | `From<ViolationError> for Vec<RunError>` | `ViolationError` | `Vec<RunError>`（「`sara check`」の項目の違反の写し。違反 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 | `From<GapError> for Vec<RunError>` | `GapError` | `Vec<RunError>`（`gap` の誤りの写し。読み飛ばしはファイルごとに、違反は違反ごとに 1 つ） |
+| `From<UnreadableStampsError> for Vec<RunError>` | `UnreadableStampsError` | `Vec<RunError>`（有効な item の読めない時刻の写し。読めない値 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<UnreadableDesignsError> for Vec<RunError>` | `UnreadableDesignsError` | `Vec<RunError>`（作業ツリーの側の読めない対の JSON の写し。JSON 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<GitError> for RunError` | `GitError` | `RunError`（git の誤りの写し） |
+| `From<GeneratedUpdateError> for RunError` | `GeneratedUpdateError` | `RunError`（基準の側の読めないものと、対の JSON の入出力の失敗の写し） |
+| `From<FreshError> for Vec<RunError>` | `FreshError` | `Vec<RunError>`（`fresh` の誤りの写し。入れ子の誤りの写しのとおり） |
 | `From<CheckError> for Vec<RunError>` | `CheckError` | `Vec<RunError>`（`check` の誤りの写し） |
 | `From<InventoryError> for Vec<RunError>` | `InventoryError` | `Vec<RunError>`（テスト資産の一覧の誤りの写し。見つけた誤り 1 つを誤り 1 つにし、順を保つ） |
 | `From<MatrixError> for Vec<RunError>` | `MatrixError` | `Vec<RunError>`（`matrix` の誤りの写し。入れ子の誤りの写しのとおり） |
 | `From<DuplicateAssetError> for Vec<RunError>` | `DuplicateAssetError` | `Vec<RunError>`（テスト資産の重複の写し。重複した資産 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`check`・`matrix` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`fresh`・`check`・`matrix` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
 `TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
-`MatrixError`・`DuplicateAssetError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`GitError`・`GeneratedUpdateError`・`FreshError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
 `Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
@@ -328,11 +339,16 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `Run` | なし | 実行の結果。`code`、`stdout`、`stderr` を持つ |
 | `fixture` | `name: &str` | `tempfile::TempDir`（`tests/fixtures/<名前>/` を写した一時ディレクトリ） |
 | `mitodoke` | `dir: &Path`、`args: &[&str]` | `Run` |
+| `git` | `dir: &Path`、`args: &[&str]` | `String`（git の標準出力。失敗すればテストを止める） |
+| `git_repository` | `dir: &Path` | `String`（`dir` を git リポジトリにし、すべてのファイルを入れた最初のコミットの ID） |
+| `CountedGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド。`path: OsString`（代わりのコマンドを先頭に置いた `PATH` の値）を持つ |
+| `CountedGit::new` | なし | `Self` |
+| `CountedGit::calls` | `&self` | `usize`（呼ばれた回数） |
 | `in_pty` | `program: &Path`、`args: &[&str]`、`dir: &Path` | `Run`（疑似端末で実行した結果） |
 | `sh` | なし | `PathBuf`（疑似端末で動かすシェルのパス） |
 
 受け入れテストは Rust の統合テストとして `tests/` に置き、fixture は `tests/fixtures/<名前>/` に置く。`openpty`
-の unsafe は `in_pty` に閉じる。疑似端末の補助を確かめるテストは `tests/cli.rs` に置く。
+の unsafe は `in_pty` に閉じる。git の補助と、git に渡す環境は [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](acceptance-test-execution.md) が持つ。疑似端末の補助を確かめるテストは `tests/cli.rs` に置く。
 
 ### 誤りの文の言語
 
@@ -342,8 +358,6 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 ### サブコマンドが加えるもの
 
 - サブコマンドの登録と、サブコマンドごとの引数の型
-- `fresh` の `result.info` の text 出力と、見出しを `kind` と別の題にすること（`src/outturn.rs` に
-  加える）
 
 ## 出典
 
@@ -355,6 +369,8 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](../adr/config-read-only-from-working-directory-without-config-option.md)
 - [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
 - [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)
+- [再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる](../adr/newer-upstreams-listed-in-item-info.md)
+- [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](../adr/update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
 - [文書を表す item には、どのサブコマンドでも、設定ファイルのあるディレクトリからの文書のパスを添える](../adr/document-items-carry-config-relative-file-path.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)

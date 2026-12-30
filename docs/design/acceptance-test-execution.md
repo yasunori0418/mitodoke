@@ -61,9 +61,25 @@ fixture は `tests/fixtures/<名前>/` に置く。ルートの flake はパッ�
 | `fixture` | `tests/fixtures/<名前>/` を一時ディレクトリに写して返す。テストは写しを作業ディレクトリにし、元の fixture を書き換えない |
 | `mitodoke` | ビルドしたバイナリ（`BIN`）を、渡した作業ディレクトリと引数で実行する。標準入力は空にし、標準出力と標準エラーはパイプで受けて、exit code と一緒に返す |
 | `in_pty` | 標準入力と標準出力を疑似端末にしてプログラムを実行し、標準エラーはパイプで受ける。標準出力には端末に出た文字が CRLF のまま入る |
+| `git`・`git_repository` | テストの中で git を呼ぶ。`git_repository` は、渡したディレクトリを git リポジトリにして最初のコミットを作る |
+| `CountedGit` | 呼ばれるたびにファイルへ 1 行を書き加えてから本物の git を起動するコマンドを、一時ディレクトリに置く。`PATH` の先頭に加えて実行し、行数を数える |
 | `sh` | 子プロセスの標準入力と標準出力が端末かを確かめるのに使うシェル |
 
 fixture は自分の `mitodoke.yaml` を持ち、実物の `docs/model.yaml` を重ねない。
+
+### git リポジトリ
+
+基準のリビジョンを使うテストは、`fixture` が返した一時ディレクトリを `git init` で git リポジトリにし、比べるコミットをテストの中で作る。fixture には
+`.git` を置かない。git を呼ぶ単体のテストも、一時ディレクトリに同じ条件で作る。
+
+自分のリポジトリと利用者の設定に依らないように、テストが呼ぶ git と、バイナリを実行する補助は、子プロセスの環境変数を次のとおりにする。
+
+- `GIT_` で始まる環境変数と `XDG_CONFIG_HOME` を除き、`HOME` をその一時ディレクトリにする
+- `GIT_CONFIG_NOSYSTEM=1` と `GIT_CONFIG_GLOBAL=/dev/null` を渡す
+- `GIT_CEILING_DIRECTORIES` に一時ディレクトリの親を渡し、上のディレクトリの git リポジトリを探させない
+
+既定のブランチの名前は `git init -b main` で、コミットの名前とメールアドレスは `-c` で渡す。ビルドの check は、テストの実行に使う入力として git を
+持つ。
 
 ### 疑似端末
 
@@ -97,7 +113,7 @@ sandbox では、ビルドの標準入力と標準出力は端末でないが、
 | 部分 | 状態 |
 |---|---|
 | `--json` の出力のサンプルを schema に照らす check | まだ無い。結果を受け渡すサブコマンド（`export`）と outturn への適合の検証を作るときに加える |
-| git と設定のコマンドを、呼ばれた回数を数えるテスト用のコマンドに差し替えること | 差し替える補助はまだ無い。git を呼ぶ検査を作るときに加える。`gap` は git も設定のコマンドも呼ばない。基準のリビジョンを受けない `check` は、git を呼ばず、設定の列挙のコマンドを呼ぶ。その回数は、呼ばれるたびにファイルへ 1 行を書き加える `sh -c` のコマンドを fixture の `test_asset_commands` に書き、実行のあとの行数で数える |
+| git と設定のコマンドを、呼ばれた回数を数えるテスト用のコマンドに差し替えること | git は `CountedGit` で数える。git を呼ぶのは、基準のリビジョンを渡した `check` と `fresh` だけである。設定のコマンドのうち列挙のコマンドは `check` が呼び、`gap` と `fresh` は設定のコマンドを呼ばない。列挙のコマンドの回数は、呼ばれるたびにファイルへ 1 行を書き加える `sh -c` のコマンドを fixture の `test_asset_commands` に書き、実行のあとの行数で数える |
 | sara の挙動を確かめた実験の入力 | `tests/check.rs` が持つ。`check` の fixture の写しを、テストの中で実験の入力の形に書き換え、それを実験の入力の fixture とする |
 
 ## 出典
@@ -105,3 +121,5 @@ sandbox では、ビルドの標準入力と標準出力は端末でないが、
 根拠の決定は次の ADR が持つ。
 
 - [受け入れテストを統合テストとして置き、ビルドの check で流す](../adr/acceptance-tests-as-integration-tests-run-by-build-check.md)
+- [基準のリビジョンを使う受け入れテストは、一時ディレクトリに git リポジトリを作り、自分のリポジトリと利用者の設定に依らない](../adr/base-revision-tests-create-temporary-git-repository.md)
+- [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts-with-added-items.md)
