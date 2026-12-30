@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use crate::frontmatter::{self, Frontmatter};
 use crate::sara::{self, Doc, DocGraph, Finding, GraphError, ModelError, Skipped};
 
-/// 読み飛ばしたファイルがあるので、グラフを読むサブコマンドを始めない。`skipped` は読み飛ばしのすべてである。
+/// 読み飛ばしたファイルがあるので、グラフを読むサブコマンドを始めない。`skipped` は読み飛ばしのすべてで、パスの順に並ぶ。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("cannot read {} files under the scan root", skipped.len())]
 pub struct UnreadableError {
@@ -91,12 +91,11 @@ pub fn load(model_yaml: &str, source: &Path, roots: &[PathBuf]) -> Result<Loaded
 /// `check` のほかのグラフを読むサブコマンドは、読み込みの直後にこれを通す。
 pub fn readable(loaded: Loaded) -> Result<Loaded, UnreadableError> {
     if loaded.skipped.is_empty() {
-        Ok(loaded)
-    } else {
-        Err(UnreadableError {
-            skipped: loaded.skipped,
-        })
+        return Ok(loaded);
     }
+    let mut skipped = loaded.skipped;
+    skipped.sort_by(|a, b| a.path.cmp(&b.path));
+    Err(UnreadableError { skipped })
 }
 
 /// sara check の項目の違反が 1 つも無ければ item とグラフを返し、あれば違反のすべてを誤りにする。
@@ -409,7 +408,7 @@ mod tests {
     }
 
     #[test]
-    fn readable_reports_every_skipped_file() {
+    fn readable_reports_every_skipped_file_in_path_order() {
         let unknown = "---\nid: \"REQ-002\"\ntype: nosuch\nname: \"型が不明\"\n---\n";
         let unclosed = "---\nid: \"REQ-003\"\ntype: requirement\nname: \"閉じが無い\"\n";
         let dir = write_files(&[
@@ -417,13 +416,14 @@ mod tests {
             ("unknown-type.md", unknown),
             ("unclosed.md", unclosed),
         ]);
-        let loaded = load_dir(&dir);
-        let skipped = loaded.skipped.clone();
+        let mut loaded = load_dir(&dir);
+        loaded.skipped.sort_by(|a, b| b.path.cmp(&a.path));
 
         let error = readable(loaded).unwrap_err();
 
-        assert_eq!(error.skipped, skipped);
-        assert_eq!(error.skipped.len(), 2, "{:?}", error.skipped);
+        let paths: Vec<_> = error.skipped.iter().map(|s| s.path.clone()).collect();
+        let expected = ["unclosed.md", "unknown-type.md"].map(|name| dir.path().join(name));
+        assert_eq!(paths, expected);
         assert_eq!(error.to_string(), "cannot read 2 files under the scan root");
     }
 

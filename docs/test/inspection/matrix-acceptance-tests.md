@@ -24,7 +24,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T23:12:59+09:00"
+  at: "2026-12-30T17:50:00+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-30T00:36:45+09:00"
@@ -72,7 +72,7 @@ fixture は、「`sara check`」の項目の違反が無いグラフと、その
 | 2 つのコマンドと 2 つのファイル | 1 つの一覧にまとまり、資産識別子の順に並ぶ |
 | 壊れた参照、接続漏れ、空の `stale_after`、ID の重複のどれかを持つグラフ | fixture のグラフと同じ対応表が出る。`gap` は、これらのグラフでは exit code 2 になり、fixture のグラフではならない |
 | 同じ ID の test_case・test_condition・risk を 2 つずつ持つグラフ。test_case の片方は `covers` を持たず、もう 1 つの同じ ID の test_case は一覧に無い資産を指す | 同じ ID の文書がすべて `file` の順に載る。どの test_case も同じ `covers` の先を持つ |
-| `resource` の無い test_case と、一覧に無い `section` の risk と、呼ばれた跡を残して失敗するコマンド | exit code 2 で、読み飛ばした 2 つのファイルの `E_INPUT` の誤りだけが出て、跡が残らない |
+| `resource` の無い test_case と、一覧に無い `section` の risk と、呼ばれた跡を残して失敗するコマンド | exit code 2 で、読み飛ばした 2 つのファイルの `E_INPUT` の誤りだけがパスの順に出て、跡が残らない |
 | コミットした model.yaml が型を持たず、sara.toml が別のディレクトリを走査する fixture | exit code 0 で、ファイルを作らず書き換えない |
 | item も資産も 0 件のグラフと、出どころを 1 つも書かない設定 | exit code 0 で 3 つの一覧が空になり、text 出力は `## assets` の 1 行になる |
 | 有効な test_case が 2 本あるグラフと、出どころを 1 つも書かない設定 | どちらの test_case も `test_cases_without_asset` に載り、ほかの 2 つの一覧は空になる |
