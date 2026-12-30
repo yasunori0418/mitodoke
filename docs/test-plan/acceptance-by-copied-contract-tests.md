@@ -57,6 +57,9 @@ fixture と同じ期待で確かめる。
   `failed` の item で確かめる。`key` は文書の ID、`label` は文書の `name` で、品質特性の節ではどちらも特性の
   値である。`exempt`・`exempt_quality`・`human_judgement`・`reach` は `result.info` の下で確かめる。`kind` の
   名前の値は、`gap` を実装する子の epic が決める
+- `fresh` の節の配列の期待も、`result.info` のキーでなく、節ごとに別の契約名の `kind` を持つ、`status` が `failed` の item で
+  確かめる。`key` は文書の ID、`label` は文書の `name` である。`stale` の要素の `upstreams` の期待は、その item の
+  `info.upstreams` で確かめる
 - `- ステータス:` の行だけを変えた item を挙げない期待は、fixture の設定の除く行の一覧に `- ステータス:` を
   書いたうえで確かめる
 - 固定した現在時刻に依る期限切れの期待は、fixture の `stale_after` を実際の現在時刻から十分離して確かめる
