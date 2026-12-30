@@ -17,7 +17,7 @@ supersedes:
   - "ADR-fe666db8-5b9b-48f1-adbc-c886343829f7"
   - "ADR-3e50bc72-cfe5-4b61-9e1c-bc3640321e4f"
 references:
-  - "ADR-8d65cace-335b-4a62-a28d-8e0e42d3a874"
+  - "ADR-7622d793-a5fa-4fdf-bab7-554e90ccae14"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:39:17+09:00"
@@ -29,13 +29,13 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md), [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](own-docs-exclude-status-line-from-update-check.md), GitHub Issue #303
+- 関連: [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md), [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](own-docs-exclude-status-line-from-update-check.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。更新漏れの比較で固定で除く行は H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める ADR と、更新漏れの比較で除く H1 の行は、コードフェンスの外の行に限る ADR を書き直した
 
 ## 背景
 
 generated の更新漏れの検査は、frontmatter の外の行を基準の側と比べ、本文が変わったかを判定する
-（[generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)）。
+（[generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)）。
 この比較には、変わっても `generated` を更新しない行がある。どの行を差に数えないかを決める必要がある。
 
 文書の冒頭に状態を写す行のように、1 つの製品の文書の書式に合わせた行もある。コードフェンスの中には、シェルの

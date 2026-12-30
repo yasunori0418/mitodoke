@@ -16,7 +16,7 @@ justifies:
 supersedes:
   - "ADR-996af7b5-ed7c-4bb6-826f-0de50052f53e"
 references:
-  - "ADR-8d65cace-335b-4a62-a28d-8e0e42d3a874"
+  - "ADR-7622d793-a5fa-4fdf-bab7-554e90ccae14"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:37:29+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md), GitHub Issue #303
+- 関連: [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。item に生成者・確認の記録・期限のフィールドを持たせる ADR の「決定」節のうち `generated.at` の意味の決定を書き直した
 
 ## 背景
@@ -52,7 +52,7 @@ item を誰がいつ書いたかは、`generated` の `by` と `at` で表す。
 使えなくなるためである。
 
 本文の変更と `generated` の更新が揃っているかは、規約と、更新漏れの検査で守る。検査で何を比べるかは
-[generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+[generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
 が決める。
 
 ## 棄却した代替案

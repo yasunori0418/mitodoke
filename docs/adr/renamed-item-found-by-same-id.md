@@ -13,7 +13,7 @@ justifies:
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
   - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
 references:
-  - "ADR-8d65cace-335b-4a62-a28d-8e0e42d3a874"
+  - "ADR-7622d793-a5fa-4fdf-bab7-554e90ccae14"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:39:09+09:00"
@@ -25,13 +25,13 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md), GitHub Issue #183
+- 関連: [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景
 
 generated の更新漏れの検査は、基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない
-item を挙げる。[generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md) は、新しく足した item と削除した item を対象にせず、改名した item は旧パスの内容と
+item を挙げる。[generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md) は、新しく足した item と削除した item を対象にせず、改名した item は旧パスの内容と
 比べると決めている。ただし、改名した item の旧パスを何で見つけるかは決めていなかった。
 
 写した契約テストは、コミットした改名と、作業ツリーでファイルを動かしただけで git が追跡していない改名の

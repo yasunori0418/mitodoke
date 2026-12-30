@@ -15,7 +15,7 @@ supersedes:
   - "ADR-7829cc77-2eb9-484d-b3ef-e05af78ffd37"
 references:
   - "ADR-718b1fbb-5b38-445a-a25d-a7248ea6c32a"
-  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
+  - "ADR-b18afd5e-bd8a-4d49-b60c-5ee4b55fbea9"
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-6"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-28
-- 関連: [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #356
+- 関連: [テスト資産の列挙は内蔵せず、設定のコマンドかコミットしたファイルから読む](test-assets-listed-by-configured-sources.md), [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #356
 - 起点: issue #356 の計画の grilling（2026-12-28）で確定。テスト資産の一覧を作れないときは、check と matrix が exit 2 で終える ADR を書き直した
 
 ## 背景
