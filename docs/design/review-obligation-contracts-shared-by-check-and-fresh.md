@@ -23,7 +23,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T14:13:39+09:00"
+  at: "2026-12-30T20:00:19+09:00"
 ---
 # 見直しの義務の 6 つの契約を契約のモジュールに置き、基準の側の内容は決まった回数の git で読んで、check と fresh に同じ指摘を返す
 
@@ -105,7 +105,7 @@ git は次の表のとおりに呼ぶ。作業ディレクトリは設定ファ�
 | 1 | `merge_base` | `git rev-parse --verify --quiet --end-of-options <リビジョン>^{commit}` | 基準のリビジョンのコミット |
 | 2 | `merge_base` | `git merge-base <コミット> HEAD` | 比べる相手のコミット |
 | 3 | `read_base` | `git ls-tree -r -z <コミット>` | 基準の側のファイルのパスとオブジェクトの ID |
-| 4 | `read_base` | `git --no-optional-locks diff --no-ext-diff --name-only --no-renames --relative -z <コミット> --` | 作業ツリーとの差分に出たパス |
+| 4 | `read_base` | `git --no-optional-locks -c diff.autoRefreshIndex=false diff --no-ext-diff --name-only --no-renames --relative -z <コミット> --` | 作業ツリーとの差分に出たパス |
 | 5 | `read_base` | `git cat-file --batch` | 3 で選んだすべてのファイルの内容 |
 
 呼ぶ回数は item の数に依らない。
@@ -120,7 +120,9 @@ git は次の表のとおりに呼ぶ。作業ディレクトリは設定ファ�
   `.md`・`.markdown`・`.test-design.json` を渡す。3 で選んだファイルが無くても 5 を呼ぶ
 - 5 は、オブジェクトの ID を 1 行に 1 つ標準入力に書き、答えを順に読む。片方のパイプが埋まって両方が止まらないように、書く側を別のスレッドに
   する。オブジェクトが無い答え（`missing`）は exit code 0 でも返るので、git の失敗として扱う
-- 4 は、コミットしていない変更とモードだけの変更を含み、git が追跡していないファイルを含まない。ロックのファイルを書かない
+- 4 は、コミットしていない変更とモードだけの変更を含み、git が追跡していないファイルを含まない。ロックのファイルを書かない。
+  `diff.autoRefreshIndex=false` は、更新時刻だけが変わったファイルがあっても、git に index を書き直させないために渡す。更新時刻だけが変わった
+  ファイルも差分のパスに出るが、中身は同じなので、比べるものを読めるかぎり更新漏れの判定は変わらず、git を呼ぶ回数も変わらない
 - 標準出力と標準エラーはパイプで受け、環境変数に `LC_ALL=C` を加える。シェルは通さない
 
 ### 更新漏れの判定
