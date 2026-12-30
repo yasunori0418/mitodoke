@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use common::{Run, fixture, mitodoke};
+use common::{Run, fixture, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -41,6 +41,8 @@ fn add(dir: &Path, prefix: &str, n: u32, at: &str, lines: &str) -> String {
         "ADR" => ("adr", "adr"),
         "DSG" => ("design", "design"),
         "REQ" => ("requirements", "requirement"),
+        "RISK" => ("risks", "risk"),
+        "SOL" => ("solution", "solution"),
         "SPEC" => ("specs", "spec"),
         "UC" => ("use-cases", "use_case"),
         _ => panic!("no location for {prefix}"),
@@ -332,17 +334,18 @@ fn edge_written_from_the_upstream_side_is_the_same_edge() {
 
 /// 渡した時刻の `verified` の entry。actor はどれも `by` にする。
 fn verified(by: &str, times: &[&str]) -> String {
-    let entries: String = times
-        .iter()
-        .map(|at| format!("  - by: \"{by}\"\n    at: \"{at}\"\n"))
-        .collect();
+    let entries: String = times.iter().map(|at| verification(by, at)).collect();
     format!("verified:\n{entries}")
+}
+
+/// `verified` の要素 1 つ。
+fn verification(by: &str, at: &str) -> String {
+    format!("  - by: \"{by}\"\n    at: \"{at}\"\n")
 }
 
 #[test]
 fn upstream_is_compared_with_the_reference_time() {
     // 下流の generated.at は 10 日。最も新しい確認は先頭にも末尾にも置かない。
-    let day = |n: u32| format!("2026-01-{n:02}T09:00:00+09:00");
     let days = |ns: &[u32]| ns.iter().map(|n| day(*n)).collect::<Vec<_>>();
     for by in ["human:alice", "claude-code/x"] {
         for (verified_days, upstream, expected) in [
@@ -483,6 +486,359 @@ fn text_shows_upstreams_under_each_item_and_skipped_check_last() {
          generated_update_check_skipped: true\n"
     );
     assert_eq!(run.stdout, expected);
+}
+
+/// 1 月の `n` 日の時刻。
+fn day(n: u32) -> String {
+    format!("2026-01-{n:02}T09:00:00+09:00")
+}
+
+/// actor と 1 月の日の組の `verified` の entry。組が無ければ空にする。
+fn verified_on(entries: &[(&str, u32)]) -> String {
+    if entries.is_empty() {
+        return String::new();
+    }
+    let entries = entries.iter().map(|(by, n)| verification(by, &day(*n)));
+    format!("verified:\n{}", entries.collect::<String>())
+}
+
+fn stale_after(at: &str) -> String {
+    format!("stale_after: \"{at}\"\n")
+}
+
+/// 渡した level の risk の行。
+fn risk(level: &str) -> String {
+    let edge = relation("threatens", "REQ", 3);
+    format!(
+        "section: general\nlikelihood: {level}\nimpact: {level}\nlevel: {level}\nquality_characteristic: reliability\n{edge}"
+    )
+}
+
+/// 型ごとの `stale_after` の間隔を設定に足す。
+fn set_intervals(dir: &Path, intervals: &str) {
+    let path = dir.join("mitodoke.yaml");
+    let config = fs::read_to_string(&path).unwrap();
+    fs::write(path, format!("{config}stale_after_days: {intervals}\n")).unwrap();
+}
+
+/// 結果の item の `kind` と `label` の組。
+fn found(v: &Value) -> Vec<(&str, &str)> {
+    items(v)
+        .iter()
+        .map(|i| (i["kind"].as_str().unwrap(), i["label"].as_str().unwrap()))
+        .collect()
+}
+
+/// 結果の item の `kind`。どれも同じ `label` の item であることを確かめる。
+fn kinds<'a>(v: &'a Value, label: &str) -> Vec<&'a str> {
+    let found = found(v).into_iter().map(|(kind, found)| {
+        assert_eq!(found, label, "{v}");
+        kind
+    });
+    found.collect()
+}
+
+const PAST: &str = "2000-01-01T00:00:00+09:00";
+const FUTURE: &str = "2099-01-01T00:00:00+09:00";
+
+#[test]
+fn human_verification_is_counted_by_actor_and_time() {
+    let derives = relation("derives_from", "UC", 2);
+    let refines = relation("refines", "SOL", 1);
+    for (prefix, lines, status, contract) in [
+        ("RISK", risk("high"), "stable", Some("unverified_high_risk")),
+        (
+            "SOL",
+            stale_after(FUTURE),
+            "stable",
+            Some("unverified_validation"),
+        ),
+        (
+            "UC",
+            refines.clone(),
+            "stable",
+            Some("unverified_validation"),
+        ),
+        ("RISK", risk("medium"), "stable", None),
+        ("RISK", risk("low"), "stable", None),
+        ("REQ", derives, "stable", None),
+        ("RISK", risk("high"), "deprecated", None),
+        ("UC", refines, "deprecated", None),
+    ] {
+        // generated.at は 10 日。
+        for (entries, counted) in [
+            (&[][..], false),
+            (&[("human:alice", 9)], false),
+            (&[("claude-code/x", 12)], false),
+            (&[("human:alice", 9), ("claude-code/x", 12)], false),
+            (&[("human:alice", 10)], true),
+            (&[("human:alice", 12), ("claude-code/x", 14)], true),
+        ] {
+            let dir = fixture("fresh");
+            let lines = format!("{lines}{}", verified_on(entries));
+            let path = add(dir.path(), prefix, 20, &day(10), &lines);
+            let status_line = format!("status: {status}");
+            replace(dir.path(), &path, "status: stable", &status_line);
+            let expected: Vec<_> = contract.filter(|_| !counted).into_iter().collect();
+
+            let v = fresh(&dir, i32::from(!expected.is_empty()));
+
+            let label = format!("追加 {prefix} 20");
+            assert_eq!(kinds(&v, &label), expected, "{lines} {status}");
+        }
+    }
+}
+
+#[test]
+fn expiry_is_reported_for_any_type_and_overrun_only_for_types_with_interval() {
+    const EXPIRED: &str = "expired_item";
+    const BEYOND: &str = "stale_after_beyond_interval";
+    let design = relation("satisfies", "REQ", 3);
+    let requirement = relation("derives_from", "UC", 2);
+    for (prefix, edge, at, expected) in [
+        // spec は間隔を持たず、design の間隔は 5 日、requirement の間隔は 100 年を超える。
+        ("SPEC", &requirement, Some(PAST), &[EXPIRED][..]),
+        ("SPEC", &requirement, Some(FUTURE), &[]),
+        (
+            "DSG",
+            &design,
+            Some("2026-01-20T09:00:00+09:00"),
+            &[EXPIRED, BEYOND],
+        ),
+        ("DSG", &design, Some(PAST), &[EXPIRED]),
+        ("DSG", &design, Some(FUTURE), &[BEYOND]),
+        ("REQ", &requirement, Some(FUTURE), &[]),
+        ("DSG", &design, None, &[]),
+    ] {
+        let dir = fixture("fresh");
+        set_intervals(dir.path(), "{design: 5, requirement: 40000}");
+        let lines = edge.clone() + &at.map(stale_after).unwrap_or_default();
+        add(dir.path(), prefix, 20, &day(10), &lines);
+
+        let v = fresh(&dir, i32::from(!expected.is_empty()));
+
+        let label = format!("追加 {prefix} 20");
+        assert_eq!(kinds(&v, &label), expected, "{prefix} {at:?}");
+    }
+}
+
+#[test]
+fn interval_starts_at_the_latest_counted_verification_or_generated() {
+    // generated.at は 10 日、間隔は 5 日。数えない要素や最新でない要素を起点にすると、結果が逆になる日を選ぶ。
+    for (entries, until, beyond) in [
+        (&[][..], 15, false),
+        (&[], 16, true),
+        (&[("human:alice", 5)], 12, false),
+        (&[("human:alice", 12), ("claude-code/x", 20)], 20, true),
+        (
+            &[("human:alice", 12), ("human:bob", 18), ("human:alice", 14)],
+            21,
+            false,
+        ),
+        (
+            &[("human:alice", 12), ("human:bob", 18), ("human:alice", 14)],
+            24,
+            true,
+        ),
+    ] {
+        let dir = fixture("fresh");
+        set_intervals(dir.path(), "{design: 5}");
+        let lines = [
+            relation("satisfies", "REQ", 3),
+            stale_after(&day(until)),
+            verified_on(entries),
+        ];
+        add(dir.path(), "DSG", 20, &day(10), &lines.concat());
+
+        let v = fresh(&dir, 1);
+
+        let mut expected = vec!["expired_item"];
+        if beyond {
+            expected.push("stale_after_beyond_interval");
+        }
+        assert_eq!(kinds(&v, "追加 DSG 20"), expected, "{entries:?} {until}");
+    }
+}
+
+#[test]
+fn obligations_of_one_item_count_only_active_items() {
+    let design = |at| relation("satisfies", "REQ", 3) + &stale_after(at);
+    for (contract, prefix, lines) in [
+        ("unverified_high_risk", "RISK", risk("high")),
+        ("unverified_validation", "SOL", stale_after(FUTURE)),
+        ("unverified_validation", "UC", relation("refines", "SOL", 1)),
+        ("expired_item", "DSG", design(PAST)),
+        ("stale_after_beyond_interval", "DSG", design(FUTURE)),
+    ] {
+        for (status, code) in [("draft", 1), ("stable", 1), ("deprecated", 0)] {
+            let dir = fixture("fresh");
+            set_intervals(dir.path(), "{design: 5}");
+            let path = add(dir.path(), prefix, 20, OLD, &lines);
+            let status_line = format!("status: {status}");
+            replace(dir.path(), &path, "status: stable", &status_line);
+
+            let v = fresh(&dir, code);
+
+            let expected = if code == 1 { &[contract][..] } else { &[] };
+            let label = format!("追加 {prefix} 20");
+            assert_eq!(kinds(&v, &label), expected, "{contract} {status}");
+        }
+    }
+}
+
+/// 基準のリビジョンの要らない 5 つの節に、2 つずつの item が当たるグラフ。
+fn graph_with_every_section() -> TempDir {
+    let dir = fixture("fresh");
+    set_intervals(dir.path(), "{design: 5}");
+    add_requirement(dir.path(), 40, NEW);
+    let design = relation("satisfies", "REQ", 3) + &stale_after(FUTURE);
+    let spec = relation("derives_from", "UC", 2) + &stale_after(PAST);
+    for (prefix, first, lines) in [
+        ("DSG", 41, relation("satisfies", "REQ", 40)),
+        ("RISK", 43, risk("high")),
+        ("UC", 45, relation("refines", "SOL", 1)),
+        ("SPEC", 47, spec),
+        ("DSG", 49, design),
+    ] {
+        for n in [first, first + 1] {
+            add(dir.path(), prefix, n, OLD, &lines);
+        }
+    }
+    dir
+}
+
+/// 5 つの節の契約名と指摘の文と、`graph_with_every_section` で当たる item。節の順に並べる。
+const SECTIONS: [(&str, &str, &str, [u32; 2]); 5] = [
+    (
+        "stale_item",
+        "has upstream items with a newer generated.at",
+        "DSG",
+        [41, 42],
+    ),
+    (
+        "unverified_high_risk",
+        "is a high risk without a human verification since its generated.at",
+        "RISK",
+        [43, 44],
+    ),
+    (
+        "unverified_validation",
+        "has no human verification since its generated.at",
+        "UC",
+        [45, 46],
+    ),
+    (
+        "expired_item",
+        "has a stale_after earlier than the current time",
+        "SPEC",
+        [47, 48],
+    ),
+    (
+        "stale_after_beyond_interval",
+        "has a stale_after more than 5 days after its generated.at or latest human verification",
+        "DSG",
+        [49, 50],
+    ),
+];
+
+#[test]
+fn items_are_ordered_by_section_and_id_and_failed_with_their_contract() {
+    let dir = graph_with_every_section();
+    let before = snapshot(dir.path());
+
+    let v = fresh(&dir, 1);
+
+    assert_eq!(snapshot(dir.path()), before);
+    let mut items = items(&v).iter();
+    for (contract, message, prefix, numbers) in SECTIONS {
+        for n in numbers {
+            let item = items.next().unwrap();
+            assert_eq!(item["kind"], contract, "{v}");
+            assert_eq!(item["label"], format!("追加 {prefix} {n}"), "{v}");
+            assert_eq!(item["status"], "failed", "{item}");
+            let code = format!("E_MITODOKE_{}", contract.to_uppercase());
+            assert_eq!(item["error"], json!({"code": code, "message": message}));
+            assert!(item.get("warnings").is_none(), "{item}");
+            let file = item["info"]["file"].as_str().unwrap();
+            assert!(file.ends_with(&format!("/{}.md", 999 - n)), "{item}");
+            let upstreams = item["info"].get("upstreams");
+            assert_eq!(upstreams.is_some(), contract == "stale_item", "{item}");
+        }
+    }
+    assert_eq!(items.next(), None);
+}
+
+#[test]
+fn config_option_resolves_paths_from_config_directory() {
+    let dir = fixture("fresh");
+    let path = add(dir.path(), "RISK", 20, OLD, &risk("high"));
+    let work = dir.path().join("work");
+    fs::create_dir(&work).unwrap();
+    // 作業ディレクトリの設定を読めば誤りになる。
+    fs::write(work.join("mitodoke.yaml"), "unknown: 1\n").unwrap();
+
+    let run = mitodoke(&work, &["--json", "--config", "../mitodoke.yaml", "fresh"]);
+
+    assert_eq!(run.code, Some(1), "{run:?}");
+    let v = envelope(&run);
+    assert_eq!(v["workingDirectory"], canonical(&work));
+    let config = absolute(dir.path(), "mitodoke.yaml");
+    assert_eq!(v["info"], json!({"configFile": config}));
+    assert_eq!(found(&v), [("unverified_high_risk", "追加 RISK 20")]);
+    assert_eq!(items(&v)[0]["info"], json!({"file": path}));
+
+    let own = mitodoke(&work, &["--json", "fresh"]);
+
+    assert_eq!(own.code, Some(2), "{own:?}");
+    let v = envelope(&own);
+    assert_eq!(v["info"]["configFile"], absolute(&work, "mitodoke.yaml"));
+}
+
+#[test]
+fn missing_config_exits_two_and_parent_is_not_read() {
+    let dir = fixture("fresh");
+    let empty = tempfile::tempdir().unwrap();
+    let sub = dir.path().join("docs");
+    for dir in [sub.as_path(), empty.path()] {
+        let text = mitodoke(dir, &["fresh"]);
+        let json = mitodoke(dir, &["--json", "fresh"]);
+
+        assert_eq!(text.code, Some(2), "{text:?}");
+        assert!(text.stdout.is_empty(), "{text:?}");
+        let path = absolute(dir, "mitodoke.yaml");
+        assert!(text.stderr.contains(&path), "{text:?}");
+        assert_eq!(json.code, Some(2), "{json:?}");
+        let v = envelope(&json);
+        assert_eq!(v["errors"][0]["code"], "E_NOTFOUND");
+        assert_eq!(v["results"], json!([]));
+        assert!(v.get("info").is_none(), "{v}");
+    }
+}
+
+#[test]
+fn text_output_and_diagnostics_stay_english_under_other_locales() {
+    let failed = graph_with_every_section();
+    let complete = fixture("fresh");
+    let unreadable = fixture("fresh");
+    replace(unreadable.path(), DSG, &generated(), "");
+    for (dir, args) in [
+        (&failed, &["fresh"][..]),
+        (&complete, &["fresh"]),
+        (&unreadable, &["fresh"]),
+        (&complete, &["fresh", "--help"]),
+    ] {
+        let run_in = |locale| {
+            let env = ["LANG", "LC_ALL", "LANGUAGE"].map(|key| (key, locale));
+            let run = mitodoke_env(dir.path(), args, &env);
+            (run.code, run.stdout, run.stderr)
+        };
+        let c = run_in("C");
+        for locale in ["ja_JP.UTF-8", "de_DE.UTF-8"] {
+            assert_eq!(run_in(locale), c, "{args:?} {locale}");
+        }
+        let text = (c.1 + &c.2).replace("追加", "");
+        assert!(text.is_ascii(), "{args:?}: {text}");
+    }
 }
 
 const NOT_TIMESTAMP: &str = "not a timestamp of the form YYYY-MM-DDTHH:MM:SS with an optional fraction and Z, +hh:mm or -hh:mm";
