@@ -11,9 +11,13 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 use crate::check::{self, CheckError};
 use crate::config::{self, ConfigError};
 use crate::contract::freshness::{UnreadableStamp, UnreadableStampsError};
+use crate::contract::generated_update::{
+    GeneratedUpdateError, UnreadableDesign, UnreadableDesignsError,
+};
 use crate::fresh::{self, FreshError};
 use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
+use crate::git::GitError;
 use crate::human_id::HumanIdError;
 use crate::index::{self, IndexError};
 use crate::init::{self, TemplateError};
@@ -106,7 +110,11 @@ struct GapArgs;
 
 /// Report items that need another review
 #[derive(Debug, SubcommandArgs)]
-struct FreshArgs;
+struct FreshArgs {
+    /// The revision to compare with, to report items whose body changed without a new generated.at
+    #[usage(long, var, value_name = "revision")]
+    base: Vec<String>,
+}
 
 /// Check the items, their connections and the generated index.md files against every contract
 #[derive(Debug, SubcommandArgs)]
@@ -266,19 +274,19 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("gap", CommandKind::ReadOnly, result)
         }
-        Command::Fresh(FreshArgs) => {
-            let result = config::locate(working_dir, args.config.as_deref())
-                .map_err(|e| vec![e.into()])
-                .and_then(|file| {
-                    let result = fresh::run(&file, &clock.0);
-                    if fresh_read_config(&result) {
-                        info.config_file = Some(file.path.clone());
-                    }
-                    result.map_err(Vec::from).map(|freshness| {
-                        fresh_info = Some(freshness.info);
-                        freshness.items
-                    })
-                });
+        Command::Fresh(fresh_args) => {
+            let result = single_base(&fresh_args.base).and_then(|base| {
+                let file = config::locate(working_dir, args.config.as_deref())
+                    .map_err(|e| vec![e.into()])?;
+                let result = fresh::run(&file, &clock.0, base);
+                if fresh_read_config(&result) {
+                    info.config_file = Some(file.path.clone());
+                }
+                result.map_err(Vec::from).map(|freshness| {
+                    fresh_info = Some(freshness.info);
+                    freshness.items
+                })
+            });
             ("fresh", CommandKind::ReadOnly, result)
         }
         Command::Check(CheckArgs) => {
@@ -393,6 +401,18 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     }
 }
 
+/// `--base` の値を返す。2 回書いた `--base` は、同じ値でも引数の誤りにする。
+fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
+    match base {
+        [_, _, ..] => Err(vec![RunError {
+            code: CommonCode::Input,
+            message: "--base is given more than once".to_string(),
+            detail: vec![("argument".to_string(), "--base".to_string())],
+        }]),
+        base => Ok(base.first().map(String::as_str)),
+    }
+}
+
 /// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
 fn generate_read_config(error: &GenerateError) -> bool {
     match error {
@@ -452,7 +472,10 @@ fn fresh_read_config<T>(result: &Result<T, FreshError>) -> bool {
             FreshError::Load(_)
             | FreshError::Unreadable(_)
             | FreshError::Violation(_)
-            | FreshError::Stamps(_),
+            | FreshError::Stamps(_)
+            | FreshError::Git(_)
+            | FreshError::GeneratedUpdate(_)
+            | FreshError::Designs(_),
         ) => true,
     }
 }
@@ -710,7 +733,55 @@ impl From<FreshError> for Vec<RunError> {
             FreshError::Unreadable(error) => error.into(),
             FreshError::Violation(error) => error.into(),
             FreshError::Stamps(error) => error.into(),
+            FreshError::Git(error) => vec![error.into()],
+            FreshError::GeneratedUpdate(error) => vec![error.into()],
+            FreshError::Designs(error) => error.into(),
         }
+    }
+}
+
+/// 比べるコミットを決められなければ `E_NOTFOUND`、git の失敗は起動の誤りの種類に依らず `E_IO` にする。
+impl From<GitError> for RunError {
+    fn from(error: GitError) -> Self {
+        let code = match &error {
+            GitError::UnknownRevision { .. } | GitError::NoMergeBase { .. } => CommonCode::NotFound,
+            GitError::Run { .. } | GitError::Failed { .. } => CommonCode::Io,
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
+impl From<GeneratedUpdateError> for RunError {
+    fn from(error: GeneratedUpdateError) -> Self {
+        let code = match &error {
+            GeneratedUpdateError::DuplicateId { .. }
+            | GeneratedUpdateError::Design { .. }
+            | GeneratedUpdateError::NotUtf8 { .. }
+            | GeneratedUpdateError::Document { .. }
+            | GeneratedUpdateError::GeneratedAt { .. } => CommonCode::Input,
+            GeneratedUpdateError::Read { source, .. } => code_of_io(source.kind()),
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
+/// 作業ツリーの側の読めない対の JSON を、ファイルごとの `E_INPUT` の誤りにする。
+impl From<UnreadableDesignsError> for Vec<RunError> {
+    fn from(error: UnreadableDesignsError) -> Self {
+        let run_error = |design: UnreadableDesign| RunError {
+            code: CommonCode::Input,
+            message: design.to_string(),
+            detail: vec![("path".to_string(), design.path.display().to_string())],
+        };
+        error.designs.into_iter().map(run_error).collect()
     }
 }
 
@@ -1123,6 +1194,123 @@ mod tests {
         assert_eq!(codes(&load), [CommonCode::Input]);
         assert_eq!(codes(&unreadable), [CommonCode::Input; 2]);
         assert_eq!(unreadable[1].message, "cannot read /work/b.md: x");
+    }
+
+    #[test]
+    fn base_revision_errors_of_fresh_map_by_cause() {
+        use crate::contract::freshness::StampError;
+        use crate::frontmatter::FrontmatterError;
+
+        let path = PathBuf::from("docs/a.md");
+        let revision = "main".to_string();
+        let git = |error: GitError| FreshError::from(error);
+        let update = |error: GeneratedUpdateError| FreshError::from(error);
+        let read = |kind: io::ErrorKind| {
+            update(GeneratedUpdateError::Read {
+                path: path.clone(),
+                source: kind.into(),
+            })
+        };
+        let ids = GeneratedUpdateError::DuplicateId {
+            id: "TC-1".to_string(),
+            paths: vec![path.clone(), PathBuf::from("docs/b.md")],
+        };
+        let design = GeneratedUpdateError::Design {
+            path: path.clone(),
+            message: "x".to_string(),
+        };
+        let document = GeneratedUpdateError::Document {
+            path: path.clone(),
+            source: FrontmatterError::NotMapping,
+        };
+        let generated_at = GeneratedUpdateError::GeneratedAt {
+            path: path.clone(),
+            source: StampError::Shape {
+                message: "has no generated".to_string(),
+            },
+        };
+        for (error, code, cause) in [
+            (
+                git(GitError::UnknownRevision {
+                    revision: revision.clone(),
+                }),
+                CommonCode::NotFound,
+                "`main`",
+            ),
+            (
+                git(GitError::NoMergeBase { revision }),
+                CommonCode::NotFound,
+                "`main`",
+            ),
+            (
+                git(GitError::Run {
+                    source: io::ErrorKind::NotFound.into(),
+                }),
+                CommonCode::Io,
+                "git",
+            ),
+            (
+                git(GitError::Failed {
+                    command: "diff",
+                    message: "x".to_string(),
+                }),
+                CommonCode::Io,
+                "git diff",
+            ),
+            (update(ids), CommonCode::Input, "docs/a.md, docs/b.md"),
+            (update(design), CommonCode::Input, "docs/a.md"),
+            (
+                update(GeneratedUpdateError::NotUtf8 { path: path.clone() }),
+                CommonCode::Input,
+                "docs/a.md",
+            ),
+            (update(document), CommonCode::Input, "docs/a.md"),
+            (update(generated_at), CommonCode::Input, "docs/a.md"),
+            (
+                read(io::ErrorKind::PermissionDenied),
+                CommonCode::Permission,
+                "docs/a.md",
+            ),
+            (
+                read(io::ErrorKind::IsADirectory),
+                CommonCode::Io,
+                "docs/a.md",
+            ),
+        ] {
+            let message = error.to_string();
+            let result = Err::<(), _>(error);
+            assert!(fresh_read_config(&result), "{message}");
+
+            let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+
+            assert_eq!(errors.len(), 1, "{message}");
+            assert_eq!(errors[0].code, code, "{message}");
+            assert_eq!(errors[0].message, message);
+            assert!(message.contains(cause), "{message}");
+            assert!(errors[0].detail.is_empty(), "{message}");
+        }
+    }
+
+    #[test]
+    fn each_unreadable_working_tree_json_maps_to_input_naming_its_path() {
+        let designs = ["/work/b.test-design.json", "/work/a.test-design.json"];
+        let error = FreshError::from(UnreadableDesignsError {
+            designs: designs
+                .map(|path| UnreadableDesign {
+                    path: PathBuf::from(path),
+                    message: "x".to_string(),
+                })
+                .to_vec(),
+        });
+
+        let errors = Vec::<RunError>::from(error);
+
+        let expected = designs.map(|path| RunError {
+            code: CommonCode::Input,
+            message: format!("{path} is not JSON: x"),
+            detail: vec![("path".to_string(), path.to_string())],
+        });
+        assert_eq!(errors, expected);
     }
 
     #[test]
