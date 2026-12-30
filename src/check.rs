@@ -1,12 +1,14 @@
-//! サブコマンド `check`。構造の契約とつながりの欠けをまとめて調べ、契約ごとの強さの指摘にする。
+//! サブコマンド `check`。構造の契約とつながりの欠けと見直しの義務をまとめて調べ、契約ごとの強さの指摘にする。
 //! 読み飛ばしか検証の前段の違反があるグラフでは、ほかの item が要る契約を働かせず、その名前を記録する。
 
 use std::collections::BTreeMap;
 
 use crate::builtin;
 use crate::config::ConfigFile;
-use crate::contract::{self, Subject, Violation, connection, frontmatter, item, link};
+use crate::contract::generated_update::{self, BASE_SUFFIXES, GeneratedUpdateError};
+use crate::contract::{self, Subject, Violation, connection, freshness, frontmatter, item, link};
 use crate::generate::{self, GenerateError};
+use crate::git::{self, GitError};
 use crate::index::{self, IndexError};
 use crate::inventory::{self, InventoryError};
 use crate::load::{self, LoadError, Loaded, LoadedDoc};
@@ -15,7 +17,8 @@ use crate::sara::{self, Finding, SaraKind, Skipped};
 use crate::test_design::{self, TestDesignReadError};
 use crate::time::Timestamp;
 
-/// 設定かモデルを読めないか、比べるファイルを読めないか、テスト資産の一覧を作れない。
+/// 設定かモデルを読めないか、比べるファイルを読めないか、テスト資産の一覧を作れないか、
+/// 基準のリビジョンと比べられない。
 #[derive(Debug, thiserror::Error)]
 pub enum CheckError {
     #[error(transparent)]
@@ -28,6 +31,10 @@ pub enum CheckError {
     TestDesign(#[from] TestDesignReadError),
     #[error(transparent)]
     Inventory(#[from] InventoryError),
+    #[error(transparent)]
+    Git(#[from] GitError),
+    #[error(transparent)]
+    GeneratedUpdate(#[from] GeneratedUpdateError),
 }
 
 /// 違反の item と、働かせなかった契約の記録。
@@ -38,7 +45,7 @@ pub struct Checked {
 }
 
 /// item 1 つで判定できる契約。読み飛ばしか検証の前段の違反があっても働かせる。
-const SINGLE_ITEM_CONTRACTS: [&str; 7] = [
+const SINGLE_ITEM_CONTRACTS: [&str; 11] = [
     "malformed_frontmatter",
     "misplaced_id",
     "mismatched_risk_level",
@@ -46,33 +53,51 @@ const SINGLE_ITEM_CONTRACTS: [&str; 7] = [
     "invalid_okf_key",
     "okf_constraint_violation",
     "misplaced_item",
+    "unverified_high_risk",
+    "unverified_validation",
+    "expired_item",
+    "stale_after_beyond_interval",
 ];
+
+/// 基準のリビジョンを渡した実行だけが働かせる契約。
+const NEEDS_BASE: &str = "generated_not_updated";
 
 /// 検証の前段が見つける違反の種類。1 つでもあると、読み込みの結果はグラフを持たない。
 const EARLY_KINDS: [SaraKind; 2] = [SaraKind::DuplicateIdentifier, SaraKind::InvalidMetadata];
 
 /// 設定から組み立てたモデルで item を読み、働かせられる契約をすべて調べる。
-/// `now` より後の `generated.at` と `verified` の `at` を違反にする。
-pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
+/// `now` より後の `generated.at` と `verified` の `at` と、`now` より前の `stale_after` を違反にする。
+/// 基準のリビジョン `base` は、更新漏れを検査できないグラフでも解決できることを確かめる。
+pub fn run(file: &ConfigFile, now: &Timestamp, base: Option<&str>) -> Result<Checked, CheckError> {
     let prepared = generate::prepare(file)?;
     let config = &prepared.config;
     let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
+    let merge_base = base.map(|revision| git::merge_base(&file.dir, revision));
+    let merge_base = merge_base.transpose()?;
     let docs = loaded.docs.as_slice();
     let by_id = by_id(docs);
 
     let model = sara::model_schema();
     let mut violations = frontmatter::violations(&model, now, docs);
     violations.extend(item::violations(file, config, &model, docs));
+    violations.extend(freshness::item_violations(config, docs, now));
     let mut found = Vec::new();
     if loaded.skipped.is_empty() {
         violations.extend(sara_violations(&loaded.findings, file, docs, &by_id));
         if let Some(graph) = &loaded.graph {
             violations.extend(link::violations(docs, graph));
             violations.extend(connection::violations(config, docs, graph));
+            violations.extend(freshness::stale_violations(config, docs, graph));
             let strength = config.strength_of(OUTDATED_FILE);
             found.extend(index::differences(file, config, docs, strength)?);
             let designs = test_design::read(file, config, docs)?;
             violations.extend(contract::test_design::violations(docs, &designs));
+            if let Some(commit) = &merge_base {
+                let base = git::read_base(&file.dir, commit, &BASE_SUFFIXES)?;
+                // 作業ツリーの読めない対の JSON は、対の JSON の契約が違反にする。
+                let update = generated_update::violations(file, config, docs, &base)?;
+                violations.extend(update.violations);
+            }
             let assets = inventory::read(file, config)?;
             let asset_violations = contract::test_asset::violations(file, config, docs, &assets);
             violations.extend(asset_violations);
@@ -89,11 +114,11 @@ pub fn run(file: &ConfigFile, now: &Timestamp) -> Result<Checked, CheckError> {
 
     let mut items = unreadable(&loaded.skipped, file);
     items.extend(found);
-    let contracts_not_run = contracts_not_run(&loaded);
-    Ok(Checked {
-        items,
-        info: CheckInfo { contracts_not_run },
-    })
+    let info = CheckInfo {
+        contracts_not_run: contracts_not_run(&loaded, base.is_some()),
+        generated_update_check_skipped: base.is_none(),
+    };
+    Ok(Checked { items, info })
 }
 
 type ById<'a> = BTreeMap<&'a str, Vec<&'a LoadedDoc>>;
@@ -115,14 +140,17 @@ fn subject_of<'a>(doc: &'a LoadedDoc, by_id: &ById) -> Subject<'a> {
     }
 }
 
-/// 働かせなかった契約の名前を、結果の item を並べる順に返す。
-fn contracts_not_run(loaded: &Loaded) -> Vec<&'static str> {
+/// グラフが欠けているので働かせなかった契約の名前を、結果の item を並べる順に返す。
+/// 更新漏れの契約は、基準のリビジョンを渡した実行でだけ並べる。
+fn contracts_not_run(loaded: &Loaded, has_base: bool) -> Vec<&'static str> {
     let readable = loaded.skipped.is_empty();
     let runs = |name: &str| {
         let early = EARLY_KINDS.iter().any(|k| k.contract_name() == name);
         SINGLE_ITEM_CONTRACTS.contains(&name) || readable && (early || loaded.graph.is_some())
     };
-    builtin::inspections().filter(|name| !runs(name)).collect()
+    builtin::inspections()
+        .filter(|name| !runs(name) && (has_base || *name != NEEDS_BASE))
+        .collect()
 }
 
 /// 読み飛ばしたファイルの item を `key` の順に返す。強さの設定に依らず失敗にする。
