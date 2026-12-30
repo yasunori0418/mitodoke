@@ -192,7 +192,9 @@ impl<'b> BaseSide<'b> {
         // 読めないファイルが ID を含めば、旧パスかを決められないので、読めないことを誤りにする。
         let holds_id = |content: &[u8]| content.windows(id.len()).any(|w| w == id.as_bytes());
         match ids.unreadable.iter().find(|(_, content)| holds_id(content)) {
-            Some((path, _)) => self.document(path).map(|_| None),
+            Some((path, _)) => Err(self
+                .document(path)
+                .expect_err("a document that could not be read stays unreadable")),
             None => Ok(None),
         }
     }
@@ -547,6 +549,9 @@ mod tests {
             twice.error(),
             "DSG-1 is in more than one file at the merge base: a.md, notes/old.markdown"
         );
+        // 同じパスが基準の側にあれば、ID では探さない。
+        let same_path = renamed("変えた").base("docs/new.md", content("DSG-1", AT, "変えた"));
+        assert_eq!(same_path.found(), [""; 0]);
     }
 
     #[test]
@@ -660,6 +665,13 @@ mod tests {
         let message = error.designs[0].to_string();
         let expected = format!("{} is not JSON: EOF", path.display());
         assert!(message.starts_with(&expected), "{message}");
+
+        // generated.at が変わっていても、読めないことは変わらない。
+        let mut later = condition().json(JSON, "{");
+        let updated = content("TC-1", LATER, "本文");
+        later.docs.clear();
+        let later = later.doc("test_condition", "t.md", &updated);
+        assert_eq!(later.update().unwrap().unreadable.len(), 1);
 
         let both = condition().base(JSON, "[").json(JSON, "{").changed(JSON);
         assert!(
