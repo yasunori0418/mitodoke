@@ -38,7 +38,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T21:18:17+09:00"
+  at: "2026-12-30T21:30:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:57+09:00"
@@ -76,7 +76,7 @@ verified:
 - [組み込みの名前を条件に持つ契約は組み込みの型の item だけに働き、型と置き場所の一致を含むそれ以外の契約は独自の型の item にも働く](../config-model/contract-scope-for-custom-types.md) の、範囲の節に挙げる水準のほか
 - [check は構造の契約を、status が deprecated の item にも有効な item と同じく働かせる](structural-contracts-apply-to-deprecated-items.md) の、`index.md` の差分とテスト資産の 2 つの契約を除く構造の契約 18 個の代表の違反
 - [生成したモデルが risk の section に許す値は設定の区分の一覧と一致し、一覧に無い section の値を持つ risk は誤りとして報告される](../config-model/section-values-follow-test-categories.md) の、`check` で読む規則と、`gap` が読み飛ばしで止まること
-- [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](inspection-time-scales-linearly-with-graph.md) の、`check` が設定の列挙のコマンドを呼ぶ回数と、人が見る所要時間の記録
+- [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](inspection-time-scales-linearly-with-graph.md) の、`check` と `check --base` が git と設定の列挙のコマンドを呼ぶ回数と、人が見る所要時間の記録
 - [テスト資産の一覧の各行は、資産識別子・種別・テスト名のタブ区切りとして読まれ、手順書とテストチャーターの種別がほかの資産と区別される](inventory-line-read-as-id-kind-and-name.md) の、`check` で、範囲の節に挙げる水準のほか
 - [テスト資産の一覧はすべての出どころを合わせて外した資産を除いた 1 つの一覧になり、同じ資産識別子が 2 か所以上の出どころから出れば失敗になる](inventory-merges-sources-and-fails-on-duplicates.md) の、`check` のすべての規則
 - [外した資産を除くすべてのテスト資産は resource で自身を指す test_case をちょうど 1 本持ち、matrix の対応表に載る](test-case-and-asset-one-to-one.md) の、`check` のすべてのクラス
@@ -154,6 +154,7 @@ fixture は、どの契約の違反も無く、solution・use_case・risk が人
 | 走査の範囲に置いた、frontmatter の無い文書と、本文にだけ `type:` を書いた文書 2 つ（地の文に書いたものと、H1 の後ろの `---` の間に書いたもの）。後の 2 つは、宣言の無いキーと省略形の ID も本文に持つ | exit code 0 で item が無い |
 | 上のグラフに `.git` を置いてリポジトリの形にし、宣言の無いキーを持つ item を `.gitignore` に一致させたもの | その item の `undeclared_frontmatter_key` だけが出る |
 | fixture に加える item を 10 件と 1000 件にしたグラフ。requirement と、それを覆い軽減される risk を半分ずつ加える。一覧は、呼ばれるたびにファイルへ 1 行を書き足すコマンドで列挙する | exit code 0 で item が無い。どちらの実行でも、書き足された行は 1 行だけである。それぞれの所要時間を標準エラーに書き、合否に使わない |
+| fixture に item を 10 件と 1000 件加えて最初のコミットにしたグラフ。requirement と、対の JSON を持つ test_condition を半分ずつ加え、作業ツリーで requirement を改名して本文を変え、test_condition の本文と対の JSON を変える。git は、`PATH` の先頭に置いた、呼ばれるたびに 1 行を記録してから本物の git を起動するコマンドで数え、一覧は上と同じコマンドで列挙する | `--base` を渡すと、exit code 0 で、加えた item のすべてが `generated_not_updated` の報告になる。git を呼ぶ回数は 2 つの実行で等しく、列挙のコマンドはどちらでも 1 回だけ呼ぶ。それぞれの所要時間を標準エラーに書き、合否に使わない。`--base` を渡さなければ git を呼ばない |
 | 実行を始めた時刻と同じ秒の `generated.at` と `verified` の `at` | exit code 0 で item が無い |
 | 同じ ID の 2 つの requirement の片方だけが宣言の無いキーを持つグラフと、同じ ID の 2 つの use_case の片方だけが人の確認を持たないグラフ | ID の重複がファイルごとに、宣言の無いキーか `unverified_validation` が、それに当たるファイルだけに出る |
 | 無い `index.md`、内容の違う `index.md`、生成の対象に無い `index.md` | `failed` の item がパスの順に並び、文が `does not exist`・`differs from the generated content`・`is not a generated file` になる |
@@ -185,7 +186,6 @@ fixture は、どの契約の違反も無く、solution・use_case・risk が人
 - 区切りが `-` でない UUID の ID の形の独自の型と、置き場所を設定に持たない独自の型の item を `docs/test/` の下に置いたもの。
   どちらも [item 単体の契約のモジュールの単体のテスト](item-contract-module-unit-tests.md) が持つ
 - 独自の型の item が反する「`sara check`」の契約のうち、`orphan_item` と `broken_reference` のほか
-- `check --base` と `fresh --base` が git を呼ぶ回数と所要時間
 - 更新漏れの規則のうち、設定に書いた行の先頭の文字列、コードフェンスの中の行、空白だけの差、対の JSON の追加と削除と
   配列やキーの順だけの差、コミットした改名、`HEAD` より前に分かれたリビジョン。
   [fresh の受け入れテスト](../freshness/fresh-acceptance-tests.md) が同じ契約の実装で確かめる
