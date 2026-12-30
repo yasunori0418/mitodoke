@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:51:10+09:00"
+  at: "2026-12-30T16:49:24+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -49,6 +49,8 @@ verified:
 | 3 つの一覧に行を持つ対応表を `matrix_report` に渡す | 結果の `info` が 3 つのキーを持ち、test_case・test_condition・risk が入れ子になり、該当の無い列は空の配列になる。`items` は空で、`dryRun` は真、exit code は 0 になる |
 | `matrix_report` に行のある対応表と空の対応表を渡す | text 出力が 3 つの節を並べ、対応する文書を字下げした行にする。空の対応表では `## assets` の 1 行だけになり、`No findings.` を出さない |
 | 働かせなかった契約の名前がある `check` の情報と、名前の無い情報を `check_report` に渡す | 結果の `info` が `generated_update_check_skipped` の真を持ち、`contracts_not_run` は名前があるときだけ渡した順の列になる。text 出力が item の節か `No findings.` のあとに同じキーの行を 1 行ずつ続け、報告の指摘だけなら exit code は 0 になる |
+| 上流を持つ再確認待ちの item と空の列を、更新漏れを検査しなかった情報とともに `fresh_report` に渡す | 結果の `info` が `generated_update_check_skipped` の真を持つ。text 出力が item の行の下に上流を字下げした行で並べ、最後に同じキーの行を続ける。item が無ければ `No findings.` のあとに続ける |
+| 更新漏れを検査した情報を `fresh_report` に渡す | 結果が `info` を持たず、text 出力に行を続けない |
 | 読むだけの種類（`ReadOnly`）で、変更を持つ item を渡す | `dryRun` が真で、`changes[]` を出さない |
 | 入力や環境の誤りで exit code 2 で終わる | `results[]` が空になり、誤りがトップレベルの `errors[]` に共通コードで置かれる |
 | exit code 2 で、サブコマンドの種類が決まっている実行と決まる前の実行 | `command` と `dryRun` は、決まっていればそのサブコマンドの値、決まる前は `mitodoke` と真になる |
@@ -74,6 +76,7 @@ verified:
 | 同じ `kind` と `key` の item を複数渡す | 最初の位置に 1 つにまとまり、指摘は現れた順に並ぶ。`kind` が違えば別の item のまま残る |
 | item を ID の順と違う順で渡す | item は渡された順のまま並ぶ |
 | 文書の item | `id` が `kind` と文書の ID から outturn の導出で作られ、`label` が文書の `name`、`info.file` が設定ファイルのあるディレクトリからの相対パスになる |
+| 上流を持つ item と持たない item を、失敗と報告のそれぞれの強さで渡す | どちらの強さでも、上流を持つ item の `info` だけが `upstreams` に `id`・`relation`・`at` の列を持つ |
 | 失敗の指摘がある結果、報告の指摘だけの結果、exit code 2 の結果 | exit code がそれぞれ 1・0・2 になる |
 | 複数の `kind` の item を持つ結果 | text 出力が `kind` の初めて現れた順に `## <kind>` の見出しを置き、指摘 1 つをタブで区切った 1 行に書く |
 | 書いたファイルの item を持つ結果 | text 出力の item の行が `file` の列までになり、`## changes` の節に `add` と `modify` の行が並ぶ |
