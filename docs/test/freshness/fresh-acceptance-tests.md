@@ -17,7 +17,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T16:49:24+09:00"
+  at: "2026-12-30T16:54:53+09:00"
 ---
 
 # fresh の受け入れテスト
@@ -37,11 +37,11 @@ generated:
 
 fixture は、どの item の `generated.at` も同じ時刻で、再確認待ちが無いグラフである。上流を向く独自の relation を 2 つ持ち、片方だけを
 `propagating_relations` で宣言している。各テストは、その写しの item を書き換えるか、item を足して入力を作る。足す item のファイル名の順は、
-ID の順と逆にする。
+ID の順と逆にする。exit code が 0・1・2 になる実行のそれぞれで、ファイルを作らず書き換えないことを確かめる。
 
 | 入力 | 結果 |
 |---|---|
-| 新しい上流の無いグラフ | exit code 0 で item が無く、`dryRun` は真、`changes[]` を出さない。`result.info` は `generated_update_check_skipped` の真だけを持ち、ファイルを書かない |
+| 新しい上流の無いグラフ | exit code 0 で item が無く、`dryRun` は真、`changes[]` を出さない。`result.info` は `generated_update_check_skipped` の真だけを持つ |
 | risk だけを新しくしたグラフ | exit code 1 で、test_condition が `stale_item` の `failed` の item 1 つになる。`error` は `E_MITODOKE_STALE_ITEM` のコードと指摘の文、`info` は `file` と、`id`・`relation`・`at` を持つ `upstreams` になる |
 | fixture の item を 1 つずつ新しくしたグラフ（9 通り） | 組み込みの 7 つの relation と、宣言した独自の relation で直接指す item だけが、その relation の名前とともに出る。下流の下流は出ない |
 | `justifies`・`depends_on`・`supersedes`・`references` と、宣言していない独自の relation の先だけが新しいグラフ | 該当にならない |
