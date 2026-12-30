@@ -37,7 +37,7 @@ high の risk と solution と use_case だけであることを確かめる。
 ## テスト設計
 
 技法はデシジョンテーブルにする。数えるかは、要素の `by` と `at` の 2 つの条件の組で決まり、
-報告するかは、これに item の対象の型の条件を加えた組で決まる。
+報告するかは、これに、要素を 1 つでも持つかと、item の対象の型の条件を加えた組で決まる。
 
 条件と規則は、fresh の要件の仕様の 1 つめ、2 つめ、4 つめの項目と、OKF に重ねる制約の要件の数え方の規則から
 取った。`human:` 以外の actor の `verified` を受け付けて人の確認に数えないことは、
@@ -46,5 +46,5 @@ high の risk と solution と use_case だけであることを確かめる。
 では数える要素と数えない要素を同じ item に混ぜて、起点が数えた要素から決まることを確かめる。
 
 - 対象の型が Y の規則では、`level` が high の risk、solution、use_case をそれぞれ選ぶ。`verified` を 1 つも持たない item も、
-  数える要素が無い item として選び、報告することを見る
+  要素を持たない規則で選び、報告することを見る
 - 対象の型が N の規則では、`level` が medium か low の risk、requirement のようなほかの型の item、`deprecated` の high の risk を選ぶ

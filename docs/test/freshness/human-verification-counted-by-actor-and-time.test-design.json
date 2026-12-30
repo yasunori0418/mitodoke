@@ -1,6 +1,7 @@
 {
   "technique": "decision_table",
   "conditions": [
+    "item が verified の要素を 1 つ以上持つ",
     "verified の要素の by が human: で始まる",
     "その要素の at が generated.at 以降である",
     "item が、level が high の risk、solution、use_case のどれかで、有効である"
@@ -9,28 +10,37 @@
     "人の確認に数え、間隔の起点の候補にする",
     "人の確認に数えず、構造の契約の違反にもしない",
     "数える要素がほかに無ければ、人の確認の無い item として報告する",
+    "人の確認の無い item として報告する",
     "人の確認の無い item として報告しない"
   ],
   "rules": [
     {
-      "when": { "verified の要素の by が human: で始まる": "Y", "その要素の at が generated.at 以降である": "Y", "item が、level が high の risk、solution、use_case のどれかで、有効である": "-" },
+      "when": { "item が verified の要素を 1 つ以上持つ": "Y", "verified の要素の by が human: で始まる": "Y", "その要素の at が generated.at 以降である": "Y", "item が、level が high の risk、solution、use_case のどれかで、有効である": "-" },
       "then": ["人の確認に数え、間隔の起点の候補にする", "人の確認の無い item として報告しない"]
     },
     {
-      "when": { "verified の要素の by が human: で始まる": "N", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "Y" },
+      "when": { "item が verified の要素を 1 つ以上持つ": "Y", "verified の要素の by が human: で始まる": "N", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "Y" },
       "then": ["人の確認に数えず、構造の契約の違反にもしない", "数える要素がほかに無ければ、人の確認の無い item として報告する"]
     },
     {
-      "when": { "verified の要素の by が human: で始まる": "N", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "N" },
+      "when": { "item が verified の要素を 1 つ以上持つ": "Y", "verified の要素の by が human: で始まる": "N", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "N" },
       "then": ["人の確認に数えず、構造の契約の違反にもしない", "人の確認の無い item として報告しない"]
     },
     {
-      "when": { "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "N", "item が、level が high の risk、solution、use_case のどれかで、有効である": "Y" },
+      "when": { "item が verified の要素を 1 つ以上持つ": "Y", "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "N", "item が、level が high の risk、solution、use_case のどれかで、有効である": "Y" },
       "then": ["人の確認に数えず、構造の契約の違反にもしない", "数える要素がほかに無ければ、人の確認の無い item として報告する"]
     },
     {
-      "when": { "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "N", "item が、level が high の risk、solution、use_case のどれかで、有効である": "N" },
+      "when": { "item が verified の要素を 1 つ以上持つ": "Y", "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "N", "item が、level が high の risk、solution、use_case のどれかで、有効である": "N" },
       "then": ["人の確認に数えず、構造の契約の違反にもしない", "人の確認の無い item として報告しない"]
+    },
+    {
+      "when": { "item が verified の要素を 1 つ以上持つ": "N", "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "Y" },
+      "then": ["人の確認の無い item として報告する"]
+    },
+    {
+      "when": { "item が verified の要素を 1 つ以上持つ": "N", "verified の要素の by が human: で始まる": "-", "その要素の at が generated.at 以降である": "-", "item が、level が high の risk、solution、use_case のどれかで、有効である": "N" },
+      "then": ["人の確認の無い item として報告しない"]
     }
   ]
 }
