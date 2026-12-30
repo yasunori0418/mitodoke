@@ -16,6 +16,7 @@ mod fresh;
 mod frontmatter;
 mod gap;
 mod generate;
+mod git;
 mod human_id;
 mod index;
 mod init;
