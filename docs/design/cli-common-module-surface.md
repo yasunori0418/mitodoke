@@ -339,6 +339,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `Run` | なし | 実行の結果。`code`、`stdout`、`stderr` を持つ |
 | `fixture` | `name: &str` | `tempfile::TempDir`（`tests/fixtures/<名前>/` を写した一時ディレクトリ） |
 | `mitodoke` | `dir: &Path`、`args: &[&str]` | `Run` |
+| `mitodoke_env` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]` | `Run`（`mitodoke` に環境変数を足して実行した結果） |
 | `git` | `dir: &Path`、`args: &[&str]` | `String`（git の標準出力。失敗すればテストを止める） |
 | `git_repository` | `dir: &Path` | `String`（`dir` を git リポジトリにし、すべてのファイルを入れた最初のコミットの ID） |
 | `CountedGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド。`path: String`（代わりのコマンドを先頭に置いた `PATH` の値。`mitodoke_env` の環境変数に渡す）を持つ |

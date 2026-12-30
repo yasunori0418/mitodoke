@@ -165,14 +165,14 @@ JSON は、比べるものだけをこのモジュールが読む。
 |---|---|
 | 同じ ID のファイルが 2 つ以上ある | 旧パスを ID で探すとき |
 | 対の JSON を JSON として読めない | 対の JSON を比べるとき |
-| Markdown が UTF-8 でないか、frontmatter を読めない | 本文を比べるときと、`generated.at` を読むとき |
+| Markdown が UTF-8 でないか、frontmatter を読めない | 旧パスを ID で探すとき、本文を比べるとき、`generated.at` を読むとき |
 | `generated.at` が無いか、時刻として読めない | 本文か対の JSON が違うとき |
 
 - 作業ツリーの側の対の JSON を読めない item は、対の JSON が違うものとして基準の側を最後まで調べてから `unreadable` に入れる。両方の側を
   読めないときは、基準の側の誤りになる
-- 旧パスを探すとき、基準の側で frontmatter を読めないファイルは、`id:` で始まり、残りから前後の空白と引用符を除いた値が探す ID と等しい行を
-  持つときだけ、同じ ID のファイルに数える。見る行は、先頭の `---` の行から次の `---` の行（無ければ文書の終わり）までとする。ほかのファイルの
-  frontmatter の誤りでは止めない。この行は、止めるかを決めるためだけに見て、値を比べるのには使わない
+- 旧パスを探すとき、同じ ID のファイルは、基準の側で frontmatter を読めたファイルからだけ探す。1 つも無く、frontmatter を読めないファイルの中身の
+  どこかに探す ID の文字列があれば、そのファイルが旧パスかを決められないので、Markdown を読めない誤りにする。ほかのファイルの frontmatter の誤りでは
+  止めない
 
 ### 公開の関数と型
 
@@ -181,6 +181,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `src/contract/freshness.rs` | `Stamps` | なし | `generated_at: Timestamp`、`verified: Vec<Verification>`、`stale_after: Option<Timestamp>` |
 | `src/contract/freshness.rs` | `Verification` | なし | `by: String`（無いか文字列でなければ空）、`at: Timestamp` |
 | `src/contract/freshness.rs` | `stamps` | `doc: &LoadedDoc` | `Result<Stamps, UnreadableStampsError>` |
+| `src/contract/freshness.rs` | `generated_at` | `frontmatter: &Frontmatter` | `Result<Timestamp, StampError>`（`generated.at` だけを読む。`stamps` と、基準の側を読む更新漏れの契約が使う） |
+| `src/contract/freshness.rs` | `StampError` | なし | 読めない値の理由。`message: String`（「時刻の読み取り」の表の文）を持ち、`Display` はその文になる |
 | `src/contract/freshness.rs` | `Stamps::reference_time` | `&self` | `Timestamp`（基準時刻） |
 | `src/contract/freshness.rs` | `Stamps::human_verified_at` | `&self` | `Option<Timestamp>`（最も新しい人の確認の時刻） |
 | `src/contract/freshness.rs` | `readable` | `docs: &[LoadedDoc]` | `Result<(), UnreadableStampsError>`（有効な item だけを調べる） |
@@ -212,9 +214,9 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `GeneratedUpdateError::DuplicateId { id, paths }` | `<id> is in more than one file at the merge base: <path>, <path>` | `E_INPUT` |
 | `GeneratedUpdateError::Design { path, message }` | `<path> at the merge base is not JSON: <message>` | `E_INPUT` |
 | `GeneratedUpdateError::Document { path, message }` | `cannot read <path> at the merge base: <message>` | `E_INPUT` |
-| `GeneratedUpdateError::GeneratedAt { path, message }` | `<path> at the merge base <時刻の読み取りの表の文>` | `E_INPUT` |
+| `GeneratedUpdateError::GeneratedAt { path, source: StampError }` | `<path> at the merge base <StampError の文>` | `E_INPUT` |
 | `GeneratedUpdateError::Read { path, source }`（作業ツリーの側の対の JSON の入出力の失敗） | `cannot read <path>: <io の文>` | `io::ErrorKind` から選ぶ |
-| `GitError::UnknownRevision { revision }`（1 が標準エラーに何も出さずに 0 以外で終わるか、コミットの ID 1 つでない出力を返す） | ``cannot resolve the base revision `<revision>` to a commit`` | `E_NOTFOUND` |
+| `GitError::UnknownRevision { revision }`（1 が、exit code 1 で終わる、標準エラーに何も出さずに 128 で終わる、コミットの ID 1 つでない出力を返す、のどれか） | ``cannot resolve the base revision `<revision>` to a commit`` | `E_NOTFOUND` |
 | `GitError::NoMergeBase { revision }`（2 が exit code 1 で終わる） | ``the base revision `<revision>` has no merge base with HEAD`` | `E_NOTFOUND` |
 | `GitError::Run { source }`（git を起動できないか、パイプの読み書きに失敗した） | `cannot run git: <io の文>` | `E_IO` |
 | `GitError::Failed { command, message }`（ほかの終わり方と、読めない出力） | `git <command> failed: <message>` | `E_IO` |
@@ -222,9 +224,10 @@ JSON は、比べるものだけをこのモジュールが読む。
 - 基準の側のパスは、設定ファイルのあるディレクトリからの相対パスで書く。作業ツリーの側のパスは絶対パスで書く
 - `command` は git のサブコマンドの名前とする。`message` は、標準エラーの最初の行から `fatal: ` を除いた文とし、標準エラーが空なら
   終わり方（`exited with status <n>` など）とする
-- git リポジトリでないディレクトリでは、1 が標準エラーに文を出して exit code 128 で終わるので `Failed` になる。解決できないリビジョンでは、
-  `HEAD@{99999}` のように 128 で終わるものも標準エラーは空になり、`^HEAD` は `^` の付いた ID を出して 0 で終わる。コミットの無いブランチの上では、2 が 128 で終わるので、同じく
-  `Failed` になる
+- git リポジトリでないディレクトリでは、1 が標準エラーに文を出して exit code 128 で終わるので `Failed` になる。コミットの無いブランチの上では、
+  2 が 128 で終わるので、同じく `Failed` になる
+- 解決できないリビジョンの多くは、1 が exit code 1 で終わる。`HEAD^{tree}` のようにコミットを指さないものは、標準エラーに文を出すが 1 で終わる。
+  `HEAD@{99999}` は標準エラーが空のまま 128 で、`^HEAD` は `^` の付いた ID を出して 0 で終わる
 
 ### 単体のテスト
 
@@ -233,7 +236,7 @@ JSON は、比べるものだけをこのモジュールが読む。
 - `src/git.rs` は、一時ディレクトリに作った git リポジトリで確かめる。作り方は [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](acceptance-test-execution.md) の
   「git リポジトリ」に従う。公開の関数は、git の `Command` を作る関数を引数に受ける非公開の関数を呼ぶだけにし、テストはそこへ、環境変数を整えた
   `Command` を作る関数を渡す。リポジトリの根の下のディレクトリを `working_dir` に渡し、`files` と `changed` のパスがどちらもそこからの相対に
-  なることと、リビジョンの誤りの区別に `^HEAD` と `HEAD@{99999}` を使うことも確かめる
+  なることと、リビジョンの誤りの区別に、無い名前と `HEAD^{tree}`・`HEAD@{99999}`・`^HEAD` を使うことも確かめる
 
 ## 出典
 
