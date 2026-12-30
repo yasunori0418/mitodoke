@@ -4,7 +4,7 @@ type: adr
 name: "基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す"
 description: "基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査しなかったことを result.info の真偽値のキー generated_update_check_skipped（値は true）で記録し、検査した実行ではこのキーを出さない。text 出力は同じ結果から 1 行を出す。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -23,7 +23,13 @@ verified:
 ---
 # 基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 基準のリビジョンを渡さない実行で、`generated_update_check_skipped` を `true` にし、item にしない → [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+> - 基準のリビジョンを渡して検査した実行では、キーを出さない → 渡したが検査しなかった実行でも出さない決定に変えて [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+> - text 出力は、同じ結果から 1 行を出す → [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
