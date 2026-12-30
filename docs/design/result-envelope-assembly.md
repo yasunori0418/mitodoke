@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2026-12-30T14:13:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -81,10 +81,12 @@ git のコミットで依存し、outturn にタグができたらタグに切�
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず `result.info` に置く
 - 基準のリビジョンを渡さない `check` と `fresh` は、generated の更新漏れを検査しなかったことを、item にせず
   `result.info` のキー `generated_update_check_skipped` で記録する。値は真偽値で、検査しなかったときは `true`
-  にする。基準のリビジョンを渡して検査した実行では、このキーを出さない。text 出力は、同じ結果から、検査
+  にする。基準のリビジョンを渡した実行では、欠けたグラフで検査しなかったときも、このキーを出さない。text 出力は、同じ結果から、検査
   しなかったことを述べる 1 行を出す
 - `check` は、欠けたグラフで働かせなかった契約の名前を、item にせず `result.info` のキー `contracts_not_run` で記録する。
-  値は契約名の列で、順は item の並びと同じにする。すべての契約を働かせた実行では、このキーを出さない
+  値は契約名の列で、順は item の並びと同じにする。更新漏れの契約は、基準のリビジョンを渡したときだけ並べる。並べる契約が無い実行では、このキーを出さない
+- 再確認待ちの item は、基準時刻より新しい上流を、item の `info` のキー `upstreams` に、`id`・`relation`・`at` を持つ要素の配列で置く。
+  失敗の item でも報告の item でも同じ場所に置き、ほかの契約の item はこのキーを出さない
 - `matrix` の対応表は、対応の付かないものも含めて item にせず `result.info` に置く。`items` は常に空で、`status` は常に `success` になる
 
 ### kind とコードの書き方
@@ -118,7 +120,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
   トップレベルの `info` に記録する。`MITODOKE_GENERATED_BY` と `--by` の両方があるときは `--by` の値を使い、
   環境変数から値を取らないので、環境変数の値は `info` に記録しない
 - トップレベルの `info` に置くこれらのキーは、outturn のフィールドに合わせてキャメルケースにする。`result.info` のキーには
-  この規則を当てず、`gap`・`check`・`matrix` のキーはスネークケースにする
+  この規則を当てず、`gap`・`fresh`・`check`・`matrix` のキーはスネークケースにする
 
 ### text 出力の言語
 
@@ -129,7 +131,11 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](gap-reports-connections-and-reach.md) が持つ。
 
 `check` の text 出力は、item のあとに `contracts_not_run: <契約名>, <契約名>` と `generated_update_check_skipped: true` を 1 行ずつ、
-この順に出す。`contracts_not_run` のキーを出さない実行では、その行も出さない。
+この順に出す。キーを出さない実行では、その行も出さない。
+
+`fresh` の text 出力は、item の見出しを `kind` のままにし、item のあとに `generated_update_check_skipped: true` の 1 行を、キーを出す実行だけで出す。
+再確認待ちの item の行の下には、`check` でも `fresh` でも、上流を 1 行ずつ字下げして出す。形は
+[fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする](fresh-checks-premises-then-reports-review-obligations.md) が持つ。
 
 `matrix` の text 出力は、`result.info` に置いた対応表だけを出す。形は
 [matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md) が持つ。
@@ -142,6 +148,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](../adr/update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+- [再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる](../adr/newer-upstreams-listed-in-item-info.md)
 - [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)

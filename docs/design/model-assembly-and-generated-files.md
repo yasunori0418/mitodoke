@@ -21,7 +21,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:35:47+09:00"
+  at: "2026-12-30T14:13:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:19+09:00"
@@ -67,7 +67,8 @@ verified:
 | `TEST_ROOT` | `docs/test` |
 | `STATUS`・`STALE_AFTER`・`SECTION`・`LIKELIHOOD`・`IMPACT`・`LEVEL`・`TERM_NAME_PREFIX`・`ID_FORMAT` | `&str` |
 | `RISK_EXEMPT`・`INFRASTRUCTURE_EXEMPT`・`HUMAN_JUDGEMENT`・`QUALITY_CHARACTERISTIC`・`TECHNIQUE`・`RESOURCE` | `&str`。契約が読むフィールドの名前 |
-| `DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS`・`SUPERSEDES` | `&str`。契約が数える relation の名前 |
+| `REFINES`・`DERIVES_FROM`・`SATISFIES`・`THREATENS`・`MITIGATES`・`COVERS`・`FOLLOWS`・`SUPERSEDES` | `&str`。契約が数える relation の名前 |
+| `PROPAGATING_RELATIONS` | `[&str; 7]`。再確認待ちを伝播させる組み込みの relation。`SUPERSEDES` を除く上の 7 つをこの順に並べたもの |
 | `QUALITY_CHARACTERISTICS` | `[&str; 9]`。risk の品質特性の値を model.yaml の enum の順に並べたもの |
 | `SCORE_VALUES` | high・medium・low |
 | `OKF_KEYS`・`SARA_KEYS` | frontmatter で OKF と sara が読むキー |
@@ -83,11 +84,12 @@ verified:
 | `DEFAULT_RISK_MATRIX` | 既定の導出表の 9 行 |
 | `STRUCTURAL_CONTRACTS` | `&[&str]`。強さを設定できる構造の契約の名前。先頭に「`sara check`」の項目の 8 つを `duplicate_identifier`・`invalid_metadata`・`broken_reference`・`circular_reference`・`invalid_relationship`・`redundant_relationship`・`orphan_item`・`invalid_id` の順に置き、ほかを要件の列挙の順に続ける |
 | `CONNECTION_CONTRACTS` | `&[&str]`。つながりの欠けの契約の名前。`gap` の節の順に並べる |
-| `inspections` | `impl Iterator<Item = &'static str>`。上の 2 つの列をこの順につないだもの。`check` の item の並びの順になる |
+| `REVIEW_OBLIGATION_CONTRACTS` | `&[&str]`。見直しの義務の契約の名前。`fresh` の節の順に並べる |
+| `inspections` | `impl Iterator<Item = &'static str>`。上の 3 つの列をこの順につないだもの。`check` の item の並びの順になる |
 | `type_def` | 型の名前から `Option<&'static TypeDef>` |
 | `is_relation` | 組み込みの relation の名前か。逆の relation の名前も真にする |
 
-2 つの契約名の列には、実装した契約の名前だけを入れる。設定の検証は、この列に無い名前を拒む。
+3 つの契約名の列には、実装した契約の名前だけを入れる。設定の検証は、この列に無い名前を拒む。
 
 ### モデルの組み立て
 

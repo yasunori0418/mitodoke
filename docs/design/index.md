@@ -8,6 +8,7 @@
 * [設定ファイルのキーと読み込みの検証](./config-file-keys-and-validation.md) - mitodoke.yaml のトップレベルのキー、キーごとの形と拒む規則、読み込みと検証のステップの関数、設定のモジュールが外へ公開する関数と型を決める
 * [つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](./connection-contracts-shared-by-check-and-gap.md) - 契約のモジュールの形と、つながりの欠けの 8 つの契約名・該当の条件・指摘の文、数える辺、免除の欄の読み方、情報の一覧と到達率、外へ公開する関数と型を決める
 * [誤りの型の書き方と、入力や環境の誤りへの写し](./error-types-and-run-error-mapping.md) - 誤りの型を thiserror の derive で書き、自分の誤りの型を入れ子で持ち、入力や環境の誤りへの写しをサブコマンドに共通の 1 か所に誤りの型ごとに書く規則と、誤りの variant から共通コードへの表を決める
+* [fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする](./fresh-checks-premises-then-reports-review-obligations.md) - fresh の引数と処理の順、読めない時刻で止める誤り、節の順、上流を並べる info と text の行、更新漏れを検査しなかったことの記録、外へ公開する関数と型、誤りの型と共通コードを決める
 * [gap は読み込みの前提を確かめてから契約を呼び、欠けを失敗の item に、一覧と到達率を result.info と text に出す](./gap-reports-connections-and-reach.md) - gap の引数と処理の順、失敗の強さの item と exit code、result.info のキー、text 出力の節の順と行、sara check の項目の違反で止まるときの誤り、外へ公開する関数と型と共通コードを決める
 * [人の識別子を取るコマンドを段の列として設定から読み、シェルを通さずに実行して出力を検査する](./human-id-command-run-as-stages-without-shell.md) - 設定の human_id_command の段を前から順に直接起動して前の段の標準出力を次の段の標準入力につなぎ、最後の段の出力から人の識別子を作る共通のモジュールの関数・型・誤りを決める
 * [index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する](./index-files-assembled-from-config-and-loaded-items.md) - index の処理の順、生成する index.md の集合と載せる item、本文と 1 行の組み立て、ファイルとの比べ方と書き込み、--check の報告、誤りの型と文と共通コードを決める
@@ -17,6 +18,7 @@
 * [new は検査を通した起票を、実行時に差し替えた雛形と sara-core の起票で書く](./new-item-written-through-sara-core-init-with-runtime-template.md) - new の引数と区切りの後のオプションの読み方、検査の順と拒む規則、置き場所の照合、generated.by の出どころ、書く内容と差し替える雛形、sara-core の起票による書き込み、誤りの型と文と共通コードを決める
 * [対の JSON は、technique の値で選んだ型に読み、読めないことと Schema に合わないことを区別して返す](./paired-json-read-into-type-chosen-by-technique.md) - 対の JSON を探すディレクトリ、JSON として読んでから technique の値で選んだ型に読む手順、6 つの技法の構造体と値の型、derive だけでは受け付ける形の塞ぎ方、外へ公開する関数と型を決める
 * [結果エンベロープを outturn のモジュールで組み立てる](./result-envelope-assembly.md) - outturn のモジュールが outturn の crate を使って結果エンベロープを組み立て、subject・item と警告・kind とコード・changes と dryRun と label・info への記録を決まった形にし、text 出力もその結果から英語で作る
+* [見直しの義務の 6 つの契約を契約のモジュールに置き、基準の側の内容は決まった回数の git で読んで、check と fresh に同じ指摘を返す](./review-obligation-contracts-shared-by-check-and-fresh.md) - 見直しの義務の 6 つの契約名・該当の条件・指摘の文、人の確認と基準時刻の数え方、たどる relation、更新漏れの比べ方と除く行、git の呼び方と回数、外へ公開する関数と型、誤りの型と共通コードを決める
 * [sara-core を使う箇所を 1 つのモジュールに集める](./sara-core-confined-to-one-module.md) - CLI は sara-core を crate として組み込み、sara-core を呼ぶ箇所を CLI の中の 1 つのモジュールに集める
 * [sara-core を呼ぶモジュールが包む関数と外へ渡す型](./sara-core-module-surface.md) - sara-core を呼ぶモジュール・frontmatter の層・読み込みを 1 つにまとめるモジュールが外へ公開する関数と型を、引数・戻り値・中で呼ぶ sara-core の関数で決める
 * [構造の契約を契約のモジュールに置き、item 1 つで判定できる契約と、ほかの item かファイルが要る契約に分ける](./structural-contracts-judged-per-item-or-on-whole-graph.md) - 構造の契約の 13 個の契約名と置くファイル、契約ごとの違反の条件と指摘の英語の文、ID の走査と level の導出の手順、契約の関数の入力、外へ公開する関数と型、単体のテストの方法を決める

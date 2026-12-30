@@ -19,10 +19,10 @@ justifies:
   - "DSG-1d1676d2-b5e1-4115-a0ab-6b6054e45d1b"
 references:
   - "ADR-ecb1a16e-20d9-4842-a56b-f7b6a86d8b82"
-  - "ADR-25065d13-0bf8-468f-833c-10eab8f00c93"
+  - "ADR-a98e9f22-f145-482e-8838-0ee5e2218482"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:52+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T14:13:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:28+09:00"
@@ -33,7 +33,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-14
-- 関連: [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](cli-split-into-role-modules-combined-by-subcommands.md), [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](frontmatter-layer-reads-and-builds-entries.md), [sara-core を呼ぶモジュールが包む関数と外へ渡す型](../design/sara-core-module-surface.md), GitHub Issue #215, GitHub Issue #236
+- 関連: [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](cli-split-into-role-modules-combined-by-subcommands.md), [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](frontmatter-layer-reads-working-tree-items-and-base-side-documents.md), [sara-core を呼ぶモジュールが包む関数と外へ渡す型](../design/sara-core-module-surface.md), GitHub Issue #215, GitHub Issue #236
 - 起点: issue #215 の計画の grilling（2026-12-14）で確定
 
 ## 背景

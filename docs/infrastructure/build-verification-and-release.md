@@ -14,7 +14,7 @@ satisfies:
   - "DSG-e6af0d04-58c4-4c32-83d9-7b0d02fb0dab"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T18:52:52+09:00"
+  at: "2026-12-30T14:13:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:07:47+09:00"
@@ -50,7 +50,7 @@ mitodoke の CLI をビルドし、マージ前に検証し、リリースする
 | [バージョンは一次情報 1 か所から導き、タグとリリースノートは自動で作る](../quality/version-from-single-source-with-automated-tags.md) | 今は無い。バージョンもタグも無い |
 | [sara は配る CLI の版が上がるときに組み込む版も上げ、同じタグに揃える](../quality/sara-version-upgrade-policy.md) | `Cargo.lock` が sara-core を 0.13.0 に固定し、`.tack/pins.lock.json` の nur が入れる sara の CLI も 0.13.0 である。2 つの版が揃っていることを確かめる仕組みは無い |
 | [workflow は最小権限の permissions を宣言し、外部の action はコミット SHA で固定する](../quality/workflows-least-privilege-and-pinned-actions.md) | `.github/workflows/check.yml` は先頭で `permissions: contents: read` を宣言し、checkout は `persist-credentials: false` で資格情報を残さない。外部の action はコミット SHA で固定している |
-| [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](../design/acceptance-test-execution.md) | 受け入れテストを Rust の統合テストとして `tests/` に置き、ルートの flake の `checks.build` がパッケージのビルドの `cargo test` で流す。CI の `flake-check` job が 3 つのプラットフォームでこの check を流す。`--json` の出力を schema に照らす check は無い |
+| [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](../design/acceptance-test-execution.md) | 受け入れテストを Rust の統合テストとして `tests/` に置き、ルートの flake の `checks.build` がパッケージのビルドの `cargo test` で流す。CI の `flake-check` job が 3 つのプラットフォームでこの check を流す。基準のリビジョンを使うテストが一時ディレクトリに git リポジトリを作るので、`checks.build` は git を使い、パッケージの定義の `nativeCheckInputs` が git を入れる。`--json` の出力を schema に照らす check は無い |
 
 ## 今の状態
 

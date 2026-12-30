@@ -13,7 +13,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:36:37+09:00"
+  at: "2026-12-30T14:13:39+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:43:03+09:00"
@@ -221,7 +221,7 @@ frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`r
 `Loaded` は走査の結果を非公開の欄に持ち、`Loaded::unchecked_graph` はそこから `build_graph` で検証しないグラフを作る。
 検証の前段で止まってグラフが無い読み込みでも、読めた item のすべてからグラフを作る。`new` が起票の直前に、
 `matrix` が対応表を作る前に呼び、ほかのサブコマンドは呼ばない。
-frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`Doc` のファイルは 1 度だけ読み、同じ文字列から
+読み込みで frontmatter の層が読むのは、`Doc` と `Skipped` のファイルだけである。`Doc` のファイルは 1 度だけ読み、同じ文字列から
 frontmatter と本文を取る。ファイルを読めなければ本文は無しにする。`LoadedDoc::is_active` は、`status` が
 `deprecated` でないことを判定する。
 
@@ -244,7 +244,7 @@ frontmatter 無しで残し、同じパスを読み飛ばしにも加える。it
 - [CLI を役割ごとのモジュールに分け、サブコマンドのモジュールはそれを組み合わせるだけにする](../adr/cli-split-into-role-modules-combined-by-subcommands.md)
 - [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](../adr/new-writes-item-through-sara-core-init-with-runtime-template.md)
 - [new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる](../adr/new-numbers-ids-by-type-id-format-with-existing-items-graph.md)
-- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめる](../adr/frontmatter-layer-reads-and-builds-entries.md)
+- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](../adr/frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
 - [frontmatter の区切りの切り出しを sara-core に委ね、frontmatter の層は sara-core を呼ぶモジュールの関数を呼ぶ](../adr/frontmatter-delimiters-extracted-through-sara-core.md)
 - [Rust で書き、sara-core を crate として組み込む](../adr/rust-cli-embedding-sara-core.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
