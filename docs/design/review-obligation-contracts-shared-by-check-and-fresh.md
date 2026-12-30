@@ -170,8 +170,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 
 - 作業ツリーの側の対の JSON を読めない item は、対の JSON が違うものとして基準の側を最後まで調べてから `unreadable` に入れる。両方の側を
   読めないときは、基準の側の誤りになる
-- 旧パスを探すとき、同じ ID のファイルは、基準の側で frontmatter を読めたファイルからだけ探す。1 つも無く、frontmatter を読めないファイルの中身の
-  どこかに探す ID の文字列があれば、そのファイルが旧パスかを決められないので、Markdown を読めない誤りにする。ほかのファイルの frontmatter の誤りでは
+- 旧パスを探すとき、同じ ID のファイルは、基準の側で frontmatter を読めたファイルからだけ探す。1 つも無く、frontmatter を読めないファイル（UTF-8 でない
+  ファイルを含む）の中身のどこかに、バイト列として探す ID があれば、そのファイルが旧パスかを決められないので、Markdown を読めない誤りにする。ほかのファイルの frontmatter の誤りでは
   止めない
 
 ### 公開の関数と型
@@ -213,7 +213,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `UnreadableDesignsError` | JSON 1 つを誤り 1 つにし、`<path> is not JSON: <message>` | `E_INPUT` |
 | `GeneratedUpdateError::DuplicateId { id, paths }` | `<id> is in more than one file at the merge base: <path>, <path>` | `E_INPUT` |
 | `GeneratedUpdateError::Design { path, message }` | `<path> at the merge base is not JSON: <message>` | `E_INPUT` |
-| `GeneratedUpdateError::Document { path, message }` | `cannot read <path> at the merge base: <message>` | `E_INPUT` |
+| `GeneratedUpdateError::NotUtf8 { path }` | `cannot read <path> at the merge base: not UTF-8 text` | `E_INPUT` |
+| `GeneratedUpdateError::Document { path, source: FrontmatterError }` | `cannot read <path> at the merge base: <FrontmatterError の文>` | `E_INPUT` |
 | `GeneratedUpdateError::GeneratedAt { path, source: StampError }` | `<path> at the merge base <StampError の文>` | `E_INPUT` |
 | `GeneratedUpdateError::Read { path, source }`（作業ツリーの側の対の JSON の入出力の失敗） | `cannot read <path>: <io の文>` | `io::ErrorKind` から選ぶ |
 | `GitError::UnknownRevision { revision }`（1 が、exit code 1 で終わる、標準エラーに何も出さずに 128 で終わる、コミットの ID 1 つでない出力を返す、のどれか） | ``cannot resolve the base revision `<revision>` to a commit`` | `E_NOTFOUND` |

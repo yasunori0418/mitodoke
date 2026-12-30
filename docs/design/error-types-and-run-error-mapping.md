@@ -62,8 +62,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### 誤りの文
 
 - `Display` の文は、それだけで診断の 1 行になる文にする
-- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は `InventoryProblem::Command` で、
-  `CommandError` の文の前にテスト資産の一覧の出どころを置く
+- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は 2 つある。`InventoryProblem::Command` は、
+  `CommandError` の文の前にテスト資産の一覧の出どころを置く。`GeneratedUpdateError` の `Document` と `GeneratedAt` は、`FrontmatterError` と
+  `StampError` の文の前に基準の側のファイルのパスを置く
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
 - 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
   frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
@@ -81,7 +82,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
   `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
   `MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`FreshError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
-- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
+- 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`StampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
   サブコマンドでなく生成のモジュールが `GenerateError::Custom` に包んで設定ファイルのパスを添える
 - `RunError` の `message` には誤りの `Display` の文を置き、`detail` は置かない。例外は次の 4 つの写しである
@@ -151,7 +152,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `CheckError::Generate`・`Load`・`Index`・`Inventory`・`Git`・`GeneratedUpdate` | 入れ子の誤りの写しのとおり |
 | `GitError::UnknownRevision`（基準のリビジョンを解決できない）・`NoMergeBase`（`HEAD` との merge-base が無い） | `E_NOTFOUND` |
 | `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗） | `E_IO` |
-| `GeneratedUpdateError::DuplicateId`・`Design`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
+| `GeneratedUpdateError::DuplicateId`・`Design`・`NotUtf8`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
 | `GeneratedUpdateError::Read`（作業ツリーの側の対の JSON の入出力の失敗） | `io::ErrorKind` から選ぶ |
 | `UnreadableStampsError`（有効な item の読めない時刻。`fresh` だけ） | 読めない値ごとに `E_INPUT` |
 | `UnreadableDesignsError`（作業ツリーの側の読めない対の JSON。`fresh` だけ） | 対の JSON ごとに `E_INPUT` |
