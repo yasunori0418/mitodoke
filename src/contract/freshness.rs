@@ -284,50 +284,70 @@ pub fn item_violations<'a>(
     let active = docs.iter().filter(|d| d.is_active());
     let mut read: Vec<_> = active.filter_map(|d| Some((d, stamps(d).ok()?))).collect();
     read.sort_by_key(|(doc, _)| &doc.doc.id);
-    let mut found = Vec::new();
-    for (contract, message) in ITEM_CONTRACTS {
-        found.extend(read.iter().filter_map(|(doc, stamps)| {
-            Some(Violation {
-                contract,
-                subject: Subject::Document(doc),
-                message: message(config, doc, stamps, now)?,
-                upstreams: Vec::new(),
-            })
-        }));
-    }
-    found
+    [
+        unverified_high_risk(&read),
+        unverified_validation(&read),
+        expired_item(&read, now),
+        stale_after_beyond_interval(config, &read),
+    ]
+    .concat()
 }
 
-/// 契約に反した item の指摘の文を返す。反していなければ `None` を返す。
-type ItemMessage = fn(&Config, &LoadedDoc, &Stamps, &Timestamp) -> Option<String>;
+/// `message` が文を返した item を、契約の違反にして渡された順に返す。
+fn violations_with<'a>(
+    contract: &'static str,
+    read: &[(&'a LoadedDoc, Stamps)],
+    message: impl Fn(&LoadedDoc, &Stamps) -> Option<String>,
+) -> Vec<Violation<'a>> {
+    let found = read.iter().filter_map(|(doc, stamps)| {
+        Some(Violation {
+            contract,
+            subject: Subject::Document(doc),
+            message: message(doc, stamps)?,
+            upstreams: Vec::new(),
+        })
+    });
+    found.collect()
+}
 
-/// item 1 つで判定できる契約の名前と判定。違反を並べる順に置く。
-const ITEM_CONTRACTS: [(&str, ItemMessage); 4] = [
-    ("unverified_high_risk", |_, doc, stamps, _| {
+fn unverified_high_risk<'a>(read: &[(&'a LoadedDoc, Stamps)]) -> Vec<Violation<'a>> {
+    violations_with("unverified_high_risk", read, |doc, stamps| {
         let level = doc.doc.fields.get(LEVEL).map(String::as_str);
         let high = doc.doc.type_id == RISK && level == Some("high");
         (high && stamps.human_verified_at().is_none()).then(|| {
             "is a high risk without a human verification since its generated.at".to_string()
         })
-    }),
-    ("unverified_validation", |_, doc, stamps, _| {
+    })
+}
+
+fn unverified_validation<'a>(read: &[(&'a LoadedDoc, Stamps)]) -> Vec<Violation<'a>> {
+    violations_with("unverified_validation", read, |doc, stamps| {
         let validated = [SOLUTION, USE_CASE].contains(&doc.doc.type_id.as_str());
         (validated && stamps.human_verified_at().is_none())
             .then(|| "has no human verification since its generated.at".to_string())
-    }),
-    ("expired_item", |_, _, stamps, now| {
+    })
+}
+
+fn expired_item<'a>(read: &[(&'a LoadedDoc, Stamps)], now: &Timestamp) -> Vec<Violation<'a>> {
+    violations_with("expired_item", read, |_, stamps| {
         let expired = now.is_after(&stamps.stale_after?);
         expired.then(|| "has a stale_after earlier than the current time".to_string())
-    }),
-    ("stale_after_beyond_interval", |config, doc, stamps, _| {
+    })
+}
+
+fn stale_after_beyond_interval<'a>(
+    config: &Config,
+    read: &[(&'a LoadedDoc, Stamps)],
+) -> Vec<Violation<'a>> {
+    violations_with("stale_after_beyond_interval", read, |doc, stamps| {
         let days = *config.stale_after_days.get(&doc.doc.type_id)?;
         let start = stamps.human_verified_at().unwrap_or(stamps.generated_at);
         let beyond = stamps.stale_after?.is_after(&start.plus_days(days)?);
         beyond.then(|| {
             format!("has a stale_after more than {days} days after its generated.at or latest human verification")
         })
-    }),
-];
+    })
+}
 
 #[cfg(test)]
 mod tests {
