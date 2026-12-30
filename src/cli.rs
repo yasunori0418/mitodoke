@@ -118,7 +118,11 @@ struct FreshArgs {
 
 /// Check the items, their connections and the generated index.md files against every contract
 #[derive(Debug, SubcommandArgs)]
-struct CheckArgs;
+struct CheckArgs {
+    /// The revision to compare with, to report items whose body changed without a new generated.at
+    #[usage(long, var, value_name = "revision")]
+    base: Vec<String>,
+}
 
 /// List the test cases, test conditions and risks behind each test asset
 #[derive(Debug, SubcommandArgs)]
@@ -289,19 +293,19 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
             });
             ("fresh", CommandKind::ReadOnly, result)
         }
-        Command::Check(CheckArgs) => {
-            let result = config::locate(working_dir, args.config.as_deref())
-                .map_err(|e| vec![e.into()])
-                .and_then(|file| {
-                    let result = check::run(&file, &clock.0);
-                    if check_read_config(&result) {
-                        info.config_file = Some(file.path.clone());
-                    }
-                    result.map_err(Vec::from).map(|checked| {
-                        check_info = Some(checked.info);
-                        checked.items
-                    })
-                });
+        Command::Check(check_args) => {
+            let result = single_base(&check_args.base).and_then(|base| {
+                let file = config::locate(working_dir, args.config.as_deref())
+                    .map_err(|e| vec![e.into()])?;
+                let result = check::run(&file, &clock.0, base);
+                if check_read_config(&result) {
+                    info.config_file = Some(file.path.clone());
+                }
+                result.map_err(Vec::from).map(|checked| {
+                    check_info = Some(checked.info);
+                    checked.items
+                })
+            });
             ("check", CommandKind::ReadOnly, result)
         }
         Command::Matrix(MatrixArgs) => {
@@ -488,7 +492,9 @@ fn check_read_config<T>(result: &Result<T, CheckError>) -> bool {
             CheckError::Load(_)
             | CheckError::Index(_)
             | CheckError::TestDesign(_)
-            | CheckError::Inventory(_),
+            | CheckError::Inventory(_)
+            | CheckError::Git(_)
+            | CheckError::GeneratedUpdate(_),
         ) => true,
     }
 }
@@ -835,6 +841,8 @@ impl From<CheckError> for Vec<RunError> {
                 detail: Vec::new(),
             }],
             CheckError::Inventory(error) => error.into(),
+            CheckError::Git(error) => vec![error.into()],
+            CheckError::GeneratedUpdate(error) => vec![error.into()],
         }
     }
 }
@@ -1420,7 +1428,24 @@ mod tests {
         })
         .into();
 
+        let git = CheckError::from(GitError::UnknownRevision {
+            revision: "main".to_string(),
+        });
+        let update = CheckError::from(GeneratedUpdateError::NotUtf8 {
+            path: PathBuf::from("docs/a.md"),
+        });
+
         let codes = |errors: &[RunError]| errors.iter().map(|e| e.code).collect::<Vec<_>>();
+        for (error, code, cause) in [
+            (git, CommonCode::NotFound, "`main`"),
+            (update, CommonCode::Input, "docs/a.md"),
+        ] {
+            let result = Err::<(), _>(error);
+            assert!(check_read_config(&result), "{result:?}");
+            let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+            assert_eq!(codes(&errors), [code]);
+            assert!(errors[0].message.contains(cause), "{errors:?}");
+        }
         assert_eq!(codes(&config), [CommonCode::NotFound]);
         assert_eq!(codes(&load), [CommonCode::Input]);
         assert_eq!(codes(&index), [CommonCode::Permission]);

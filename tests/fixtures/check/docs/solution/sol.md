@@ -6,6 +6,9 @@ status: stable
 generated:
   by: "human:a"
   at: "2026-12-01T00:00:00+09:00"
+verified:
+  - by: "human:a"
+    at: "2026-12-01T00:00:00+09:00"
 stale_after: "2099-01-01T00:00:00+09:00"
 ---
 # 解決策

@@ -190,9 +190,11 @@ pub struct Config {
 }
 
 impl Config {
-    /// `check` でその契約の指摘に働く強さ。設定に無ければ、つながりの欠けの契約は報告、ほかは失敗にする。
+    /// `check` でその契約の指摘に働く強さ。設定に無ければ、つながりの欠けと見直しの義務の契約は報告、ほかは失敗にする。
     pub fn strength_of(&self, inspection: &str) -> Strength {
-        let default = if builtin::CONNECTION_CONTRACTS.contains(&inspection) {
+        let reported = builtin::CONNECTION_CONTRACTS.contains(&inspection)
+            || builtin::REVIEW_OBLIGATION_CONTRACTS.contains(&inspection);
+        let default = if reported {
             Strength::Report
         } else {
             Strength::Failure
@@ -2595,7 +2597,7 @@ test_categories: [general]
     #[test]
     fn inspection_strengths_override_the_default_of_the_named_inspection_only() {
         let config = parse(&with(
-            "inspection_strengths: {orphan_item: report, unmitigated_risk: failure, invalid_id: failure}\n",
+            "inspection_strengths: {orphan_item: report, unmitigated_risk: failure, invalid_id: failure, expired_item: failure}\n",
         ))
         .unwrap();
 
@@ -2605,8 +2607,29 @@ test_categories: [general]
             ("invalid_id", Strength::Failure),
             ("broken_reference", Strength::Failure),
             ("uncovered_test_condition", Strength::Report),
+            ("generated_not_updated", Strength::Report),
+            ("expired_item", Strength::Failure),
         ] {
             assert_eq!(config.strength_of(inspection), strength, "{inspection}");
+        }
+    }
+
+    #[test]
+    fn review_obligations_can_be_set_and_are_reported_by_default() {
+        for name in [
+            "stale_item",
+            "generated_not_updated",
+            "unverified_high_risk",
+            "unverified_validation",
+            "expired_item",
+            "stale_after_beyond_interval",
+        ] {
+            let default = parse(&with("")).unwrap();
+            let text = with(&format!("inspection_strengths: {{{name}: failure}}\n"));
+            let failing = parse(&text).unwrap();
+
+            assert_eq!(default.strength_of(name), Strength::Report, "{name}");
+            assert_eq!(failing.strength_of(name), Strength::Failure, "{name}");
         }
     }
 

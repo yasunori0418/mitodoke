@@ -560,12 +560,14 @@ fn document_json(document: &ListedDocument) -> Value {
 /// `check` の、item にしない情報。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckInfo {
-    /// 読み飛ばしか検証の前段の違反があるので働かせなかった契約の名前。空ならすべて働かせた。
+    /// 読み飛ばしか検証の前段の違反があるので働かせなかった契約の名前。
     pub contracts_not_run: Vec<&'static str>,
+    /// 基準のリビジョンを渡さなかったので、更新漏れを検査しなかったか。
+    pub generated_update_check_skipped: bool,
 }
 
 /// `check` の結果を組み立てる。働かせなかった契約と、更新漏れの検査を飛ばしたことを `results[].result.info` に置き、
-/// text では item の後ろに 1 行ずつ続ける。すべての契約を働かせた実行では、契約の行もキーも出さない。
+/// text では item の後ろに 1 行ずつ続ける。記録するものが無ければ、キーも行も出さない。
 pub fn check_report(run: &Run, items: Vec<ResultItem>, info: &CheckInfo) -> Report {
     let mut result_info = Map::new();
     let mut text = String::new();
@@ -574,9 +576,12 @@ pub fn check_report(run: &Run, items: Vec<ResultItem>, info: &CheckInfo) -> Repo
         let names = info.contracts_not_run.join(", ");
         let _ = writeln!(text, "contracts_not_run: {names}");
     }
-    result_info.insert("generated_update_check_skipped".into(), Value::Bool(true));
-    text.push_str("generated_update_check_skipped: true\n");
-    let mut built = report(run, CommandKind::ReadOnly, items, Some(result_info));
+    if info.generated_update_check_skipped {
+        result_info.insert("generated_update_check_skipped".into(), Value::Bool(true));
+        text.push_str("generated_update_check_skipped: true\n");
+    }
+    let result_info = (!result_info.is_empty()).then_some(result_info);
+    let mut built = report(run, CommandKind::ReadOnly, items, result_info);
     if built.exit_code != 2 {
         built.text.push_str(&text);
     }
@@ -1848,6 +1853,7 @@ mod tests {
         )];
         let info = CheckInfo {
             contracts_not_run: vec!["broken_reference", "orphan_item"],
+            generated_update_check_skipped: true,
         };
 
         let report = check_report(&run("check"), items, &info);
@@ -1869,6 +1875,7 @@ mod tests {
     fn check_report_omits_contracts_not_run_when_every_contract_ran() {
         let info = CheckInfo {
             contracts_not_run: Vec::new(),
+            generated_update_check_skipped: true,
         };
 
         let report = check_report(&run("check"), Vec::new(), &info);
@@ -1881,6 +1888,29 @@ mod tests {
             report.to_text(),
             "No findings.\ngenerated_update_check_skipped: true\n"
         );
+    }
+
+    #[test]
+    fn check_report_omits_skipped_check_when_the_base_was_given() {
+        for contracts_not_run in [vec![], vec!["stale_item", "generated_not_updated"]] {
+            let info = CheckInfo {
+                contracts_not_run,
+                generated_update_check_skipped: false,
+            };
+
+            let report = check_report(&run("check"), Vec::new(), &info);
+
+            let result = &json(&report)["results"][0]["result"];
+            let (expected, line) = if info.contracts_not_run.is_empty() {
+                (None, "")
+            } else {
+                let names = json!({"contracts_not_run": info.contracts_not_run});
+                let line = "contracts_not_run: stale_item, generated_not_updated\n";
+                (Some(names), line)
+            };
+            assert_eq!(result.get("info"), expected.as_ref());
+            assert_eq!(report.to_text(), format!("No findings.\n{line}"));
+        }
     }
 
     fn upstream(id: &str) -> Upstream {
