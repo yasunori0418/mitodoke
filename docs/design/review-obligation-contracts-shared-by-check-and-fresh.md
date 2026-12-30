@@ -127,8 +127,9 @@ git は次の表のとおりに呼ぶ。作業ディレクトリは設定ファ�
 
 `generated_update::violations` は、時刻を読める有効な item を文書の ID の順に 1 つずつ、次の順で調べる。
 
-1. 旧パスを決める。基準の側に同じパスがあれば、そのパスにする。無ければ、frontmatter の `id` が同じ基準の側の Markdown のファイルにする。1 つも
-   無い item は新しく足した item として外し、2 つ以上あれば誤りにする
+1. 旧パスを決める。基準の側に同じパスがあれば、そのパスにする。無ければ、frontmatter の `id` が同じ基準の側の Markdown のファイルにする。探す
+   範囲は、設定ファイルのあるディレクトリの下のすべての Markdown とし、置き場所の外の写しも数える。1 つも無い item は新しく足した item として
+   外し、2 つ以上あれば誤りにする
 2. test_condition では、対の JSON を比べる。比べるのは、旧パスが今のパスと違うもの、作業ツリーの側の JSON が差分に出たもの、基準の側に無く
    作業ツリーにあるものとする。どれにも当たらない JSON は読まない
 3. 旧パスが今のパスと違うか、Markdown が差分に出ていれば、本文を比べる。どちらでもなければ、本文は同じとする
@@ -171,7 +172,7 @@ JSON は、比べるものだけをこのモジュールが読む。
   読めないときは、基準の側の誤りになる
 - 旧パスを探すとき、基準の側で frontmatter を読めないファイルは、`id:` で始まり、残りから前後の空白と引用符を除いた値が探す ID と等しい行を
   持つときだけ、同じ ID のファイルに数える。見る行は、先頭の `---` の行から次の `---` の行（無ければ文書の終わり）までとする。ほかのファイルの
-  frontmatter の誤りでは止めない
+  frontmatter の誤りでは止めない。この行は、止めるかを決めるためだけに見て、値を比べるのには使わない
 
 ### 公開の関数と型
 
@@ -259,5 +260,6 @@ JSON は、比べるものだけをこのモジュールが読む。
 - [更新漏れの比較で除く行の先頭の文字列は、設定のキー generated_update_excluded_prefixes に並べ、空と重なりを拒む](../adr/generated-update-excluded-prefixes-key-lists-line-prefixes.md)
 - [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
+- [frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む](../adr/frontmatter-layer-reads-working-tree-items-and-base-side-documents.md)
 - [実行中に呼ぶ外部のプロセスは、git と設定のコマンドだけにする](../adr/external-processes-limited-to-git-and-configured-commands.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)
