@@ -4,6 +4,7 @@ mod cli;
 mod command;
 mod config;
 mod contract;
+mod fresh;
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "no callers until subcommands start using it")

@@ -132,6 +132,7 @@ fn unreadable(skipped: &[Skipped], file: &ConfigFile) -> Vec<ResultItem> {
             contract: skip.contract_name(),
             subject: Subject::File(skip.path.clone()),
             message: format!("cannot be read: {}", skip.reason),
+            upstreams: Vec::new(),
         };
         violation.into_item(file, Strength::Failure)
     };
@@ -162,6 +163,7 @@ fn sara_violations<'a>(
             contract: finding.kind.contract_name(),
             subject,
             message: finding.message.clone(),
+            upstreams: Vec::new(),
         };
         subjects.into_iter().map(violation).collect::<Vec<_>>()
     };

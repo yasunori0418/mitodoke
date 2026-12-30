@@ -2,6 +2,7 @@
 //! 強さは呼ぶ側が決め、違反を結果の item にするときに渡す。
 
 pub mod connection;
+pub mod freshness;
 pub mod frontmatter;
 pub mod item;
 pub mod link;
@@ -13,7 +14,7 @@ use std::path::PathBuf;
 use crate::config::ConfigFile;
 use crate::frontmatter::Frontmatter;
 use crate::load::LoadedDoc;
-use crate::outturn::{Finding, ResultItem, Strength, Target};
+use crate::outturn::{Finding, ResultItem, Strength, Target, Upstream};
 
 /// 契約に反したもの。
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +34,8 @@ pub struct Violation<'a> {
     pub contract: &'static str,
     pub subject: Subject<'a>,
     pub message: String,
+    /// 再確認待ちの違反に添える、基準時刻より新しい上流。ほかの契約では空にする。
+    pub upstreams: Vec<Upstream>,
 }
 
 impl Violation<'_> {
@@ -56,7 +59,11 @@ impl Violation<'_> {
             strength,
             message: self.message,
         };
-        ResultItem::contract(self.contract, target, vec![finding])
+        let item = ResultItem::contract(self.contract, target, vec![finding])?;
+        Some(ResultItem {
+            upstreams: self.upstreams,
+            ..item
+        })
     }
 }
 
@@ -74,6 +81,7 @@ fn readable_document_violations<'a>(
                 contract,
                 subject: Subject::Document(doc),
                 message,
+                upstreams: Vec::new(),
             })
         })
         .collect()

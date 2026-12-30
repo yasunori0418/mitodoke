@@ -39,6 +39,7 @@ pub fn violations<'a>(docs: &'a [LoadedDoc], designs: &[DesignFile]) -> Vec<Viol
                 contract: CONTRACT,
                 subject: Subject::File(path.to_path_buf()),
                 message,
+                upstreams: Vec::new(),
             })
     }));
     found

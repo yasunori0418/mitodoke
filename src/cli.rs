@@ -10,6 +10,8 @@ use usage_rs::{Args as SubcommandArgs, Cli, Error as ArgError, Subcommands};
 
 use crate::check::{self, CheckError};
 use crate::config::{self, ConfigError};
+use crate::contract::freshness::{UnreadableStamp, UnreadableStampsError};
+use crate::fresh::{self, FreshError};
 use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
 use crate::human_id::HumanIdError;
@@ -53,6 +55,7 @@ enum Command {
     Index(IndexArgs),
     New(NewArgs),
     Gap(GapArgs),
+    Fresh(FreshArgs),
     Check(CheckArgs),
     Matrix(MatrixArgs),
 }
@@ -100,6 +103,10 @@ struct NewArgs {
 /// Report missing connections between items and how far the items are connected
 #[derive(Debug, SubcommandArgs)]
 struct GapArgs;
+
+/// Report items that need another review
+#[derive(Debug, SubcommandArgs)]
+struct FreshArgs;
 
 /// Check the items, their connections and the generated index.md files against every contract
 #[derive(Debug, SubcommandArgs)]
@@ -163,6 +170,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     let mut info = RunInfo::default();
     let mut created = None;
     let mut gap_info = None;
+    let mut fresh_info = None;
     let mut check_info = None;
     let mut matrix_info = None;
     let (command, kind, result) = match args.command {
@@ -258,6 +266,21 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("gap", CommandKind::ReadOnly, result)
         }
+        Command::Fresh(FreshArgs) => {
+            let result = config::locate(working_dir, args.config.as_deref())
+                .map_err(|e| vec![e.into()])
+                .and_then(|file| {
+                    let result = fresh::run(&file);
+                    if fresh_read_config(&result) {
+                        info.config_file = Some(file.path.clone());
+                    }
+                    result.map_err(Vec::from).map(|freshness| {
+                        fresh_info = Some(freshness.info);
+                        freshness.items
+                    })
+                });
+            ("fresh", CommandKind::ReadOnly, result)
+        }
         Command::Check(CheckArgs) => {
             let result = config::locate(working_dir, args.config.as_deref())
                 .map_err(|e| vec![e.into()])
@@ -298,8 +321,15 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
-    match (created, gap_info, check_info, matrix_info, result) {
-        (_, _, _, Some(info), Ok(_)) => {
+    match (
+        created,
+        gap_info,
+        fresh_info,
+        check_info,
+        matrix_info,
+        result,
+    ) {
+        (_, _, _, _, Some(info), Ok(_)) => {
             let report = outturn::matrix_report(&run, &info);
             Output {
                 stdout: if args.json {
@@ -311,7 +341,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (Some(item), _, _, _, Ok(_)) => {
+        (Some(item), _, _, _, _, Ok(_)) => {
             let report = outturn::created_report(&run, &item.id, item.file);
             Output {
                 stdout: if args.json {
@@ -323,7 +353,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, _, Some(info), _, Ok(items)) => {
+        (_, _, _, Some(info), _, Ok(items)) => {
             let report = outturn::check_report(&run, items, &info);
             Output {
                 stdout: if args.json {
@@ -335,7 +365,19 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, Some(info), _, _, Ok(items)) => {
+        (_, _, Some(info), _, _, Ok(items)) => {
+            let report = outturn::fresh_report(&run, items, &info);
+            Output {
+                stdout: if args.json {
+                    report.to_json()
+                } else {
+                    report.to_text()
+                },
+                stderr: String::new(),
+                exit_code: report.exit_code(),
+            }
+        }
+        (_, Some(info), _, _, _, Ok(items)) => {
             let report = outturn::gap_report(&run, items, &info);
             Output {
                 stdout: if args.json {
@@ -347,7 +389,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 exit_code: report.exit_code(),
             }
         }
-        (_, _, _, _, result) => output_of(&run, kind, result, args.json),
+        (_, _, _, _, _, result) => output_of(&run, kind, result, args.json),
     }
 }
 
@@ -399,6 +441,19 @@ fn gap_read_config<T>(result: &Result<T, GapError>) -> bool {
     match result {
         Err(GapError::Generate(error)) => generate_read_config(error),
         Ok(_) | Err(GapError::Load(_) | GapError::Unreadable(_) | GapError::Violation(_)) => true,
+    }
+}
+
+fn fresh_read_config<T>(result: &Result<T, FreshError>) -> bool {
+    match result {
+        Err(FreshError::Generate(error)) => generate_read_config(error),
+        Ok(_)
+        | Err(
+            FreshError::Load(_)
+            | FreshError::Unreadable(_)
+            | FreshError::Violation(_)
+            | FreshError::Stamps(_),
+        ) => true,
     }
 }
 
@@ -643,6 +698,31 @@ impl From<GapError> for Vec<RunError> {
             GapError::Unreadable(error) => error.into(),
             GapError::Violation(error) => error.into(),
         }
+    }
+}
+
+/// fresh の誤り。読み飛ばし、sara check の項目の違反、読めない時刻は見つけたものごとの誤りにし、ほかは 1 つの誤りにする。
+impl From<FreshError> for Vec<RunError> {
+    fn from(error: FreshError) -> Self {
+        match error {
+            FreshError::Generate(error) => vec![error.into()],
+            FreshError::Load(error) => vec![error.into()],
+            FreshError::Unreadable(error) => error.into(),
+            FreshError::Violation(error) => error.into(),
+            FreshError::Stamps(error) => error.into(),
+        }
+    }
+}
+
+/// 有効な item の読めない時刻を、値ごとの `E_INPUT` の誤りにする。文は ID とファイルとキーを名指す。
+impl From<UnreadableStampsError> for Vec<RunError> {
+    fn from(error: UnreadableStampsError) -> Self {
+        let run_error = |stamp: UnreadableStamp| RunError {
+            code: CommonCode::Input,
+            message: stamp.to_string(),
+            detail: vec![("path".to_string(), stamp.path.display().to_string())],
+        };
+        error.stamps.into_iter().map(run_error).collect()
     }
 }
 
@@ -1043,6 +1123,92 @@ mod tests {
         assert_eq!(codes(&load), [CommonCode::Input]);
         assert_eq!(codes(&unreadable), [CommonCode::Input; 2]);
         assert_eq!(unreadable[1].message, "cannot read /work/b.md: x");
+    }
+
+    #[test]
+    fn fresh_errors_map_like_the_nested_errors() {
+        use crate::contract::freshness::StampError;
+        use crate::time::TimestampError;
+
+        let config = FreshError::from(GenerateError::Config(ConfigError::NotFound {
+            path: PathBuf::from("/work/mitodoke.yaml"),
+        }));
+        let load = FreshError::from(LoadError::Model(ModelError::Invalid {
+            message: "x".to_string(),
+        }));
+        let skipped = ["/work/a.md", "/work/b.md"].map(|path| Skipped {
+            path: PathBuf::from(path),
+            reason: "x".to_string(),
+        });
+        let unreadable = FreshError::from(UnreadableError {
+            skipped: skipped.to_vec(),
+        });
+        let findings = vec![Finding {
+            kind: SaraKind::OrphanItem,
+            message: "x".to_string(),
+            ids: vec!["REQ-1".to_string()],
+            file: None,
+        }];
+        let violation = FreshError::from(ViolationError { findings });
+        let stamp = |id: &str, source| UnreadableStamp {
+            id: id.to_string(),
+            path: PathBuf::from(format!("/work/{id}.md")),
+            source,
+        };
+        let shape = StampError::Shape {
+            message: "has no generated".to_string(),
+        };
+        let timestamp = StampError::Timestamp {
+            key: "stale_after".to_string(),
+            source: TimestampError::OutOfRange,
+        };
+        let stamps = FreshError::from(UnreadableStampsError {
+            stamps: vec![stamp("REQ-1", shape), stamp("REQ-2", timestamp)],
+        });
+
+        for (error, read_config, code, messages) in [
+            (
+                config,
+                false,
+                CommonCode::NotFound,
+                &["config file not found: /work/mitodoke.yaml"][..],
+            ),
+            (load, true, CommonCode::Input, &["x"]),
+            (
+                unreadable,
+                true,
+                CommonCode::Input,
+                &["cannot read /work/a.md: x", "cannot read /work/b.md: x"],
+            ),
+            (
+                violation,
+                true,
+                CommonCode::Input,
+                &["orphan_item: REQ-1: x"],
+            ),
+            (
+                stamps,
+                true,
+                CommonCode::Input,
+                &[
+                    "REQ-1 (/work/REQ-1.md): has no generated",
+                    "REQ-2 (/work/REQ-2.md): has a stale_after that is not an existing date and time",
+                ],
+            ),
+        ] {
+            let paths = matches!(error, FreshError::Stamps(_));
+            let result: Result<(), FreshError> = Err(error);
+            assert_eq!(fresh_read_config(&result), read_config, "{result:?}");
+            let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+            let got: Vec<_> = errors.iter().map(|e| e.message.as_str()).collect();
+            assert_eq!(got, messages);
+            assert!(errors.iter().all(|e| e.code == code), "{errors:?}");
+            if paths {
+                let detail = |path: &str| vec![("path".to_string(), path.to_string())];
+                assert_eq!(errors[0].detail, detail("/work/REQ-1.md"));
+                assert_eq!(errors[1].detail, detail("/work/REQ-2.md"));
+            }
+        }
     }
 
     #[test]
