@@ -509,6 +509,7 @@ mod tests {
             test_asset_commands: Vec::new(),
             test_asset_files: Vec::new(),
             test_asset_exclusions: Vec::new(),
+            generated_update_excluded_prefixes: Vec::new(),
         }
     }
 

@@ -134,6 +134,11 @@ stale_after_days:
 # test_asset_exclusions:
 #   - resource: tests/common/mod.rs
 #     reason: Helpers shared by the tests. It holds no test of its own.
+
+# Lines that start with one of these strings do not count as a change of the body when an item is
+# checked for a change without an update of its generated.at.
+# generated_update_excluded_prefixes:
+#   - "- Status:"
 "#;
 
 /// 初期の設定ファイルを書けない。パスは絶対パスである。
@@ -379,5 +384,6 @@ mod tests {
             config.test_asset_exclusions[0].resource,
             "tests/common/mod.rs"
         );
+        assert_eq!(config.generated_update_excluded_prefixes, ["- Status:"]);
     }
 }

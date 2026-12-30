@@ -185,6 +185,8 @@ pub struct Config {
     pub test_asset_files: Vec<PathBuf>,
     /// テスト資産の一覧から外す資産の宣言。空なら外す資産は無い。
     pub test_asset_exclusions: Vec<TestAssetExclusion>,
+    /// 更新漏れの比較で除く行の、先頭の文字列。書かれたままの文字列で、空なら除く行は無い。
+    pub generated_update_excluded_prefixes: Vec<String>,
 }
 
 impl Config {
@@ -265,6 +267,7 @@ struct RawConfig {
     test_asset_commands: Option<Vec<Vec<RawCommandStage>>>,
     test_asset_files: Option<Vec<PathBuf>>,
     test_asset_exclusions: Option<Vec<TestAssetExclusion>>,
+    generated_update_excluded_prefixes: Option<Vec<String>>,
 }
 
 /// 設定に書く強さの綴り。
@@ -325,6 +328,7 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_test_asset_commands)
         .and_then(fold_test_asset_files)
         .and_then(check_test_asset_exclusions)
+        .and_then(check_generated_update_excluded_prefixes)
 }
 
 /// 文字列の欄と、キーに書く型の名前と契約名を調べ、YAML が数値・真偽値・null として読む値を拒む。
@@ -384,6 +388,10 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
         let at = format!("test_asset_exclusions[{i}]");
         check_texts(exclusion, &["resource", "reason"], &at)?;
     }
+    check_text_list(
+        root.get("generated_update_excluded_prefixes"),
+        "generated_update_excluded_prefixes",
+    )?;
     root.get("custom").map_or(Ok(()), check_custom_texts)
 }
 
@@ -530,6 +538,9 @@ fn config_of(raw: RawConfig) -> Config {
             .collect(),
         test_asset_files: raw.test_asset_files.unwrap_or_default(),
         test_asset_exclusions: raw.test_asset_exclusions.unwrap_or_default(),
+        generated_update_excluded_prefixes: raw
+            .generated_update_excluded_prefixes
+            .unwrap_or_default(),
     }
 }
 
@@ -1210,6 +1221,22 @@ fn check_test_asset_exclusions(config: Config) -> Result<Config, Problem> {
     Ok(config)
 }
 
+/// 更新漏れの比較で除く行の先頭の文字列が、どれも空でなく、重ならないことを確かめる。
+fn check_generated_update_excluded_prefixes(config: Config) -> Result<Config, Problem> {
+    let mut seen = BTreeSet::new();
+    for (i, prefix) in config.generated_update_excluded_prefixes.iter().enumerate() {
+        if prefix.is_empty() {
+            return invalid(format!("generated_update_excluded_prefixes[{i}] is empty"));
+        }
+        if !seen.insert(prefix) {
+            return invalid(format!(
+                "generated_update_excluded_prefixes has `{prefix}` more than once"
+            ));
+        }
+    }
+    Ok(config)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1437,6 +1464,7 @@ test_categories: [general]
         assert!(config.test_asset_commands.is_empty());
         assert!(config.test_asset_files.is_empty());
         assert!(config.test_asset_exclusions.is_empty());
+        assert!(config.generated_update_excluded_prefixes.is_empty());
     }
 
     #[test]
@@ -1450,6 +1478,7 @@ test_categories: [general]
             + "test_asset_commands:\n  - - {command: git, args: [ls-files]}\n    - {command: sort, args: ~}\n  - [{command: list-manuals}]\n"
             + "test_asset_files: [./docs/./assets.tsv/, manuals.tsv]\n"
             + "test_asset_exclusions:\n  - {resource: ./src/x.rs, reason: Generated}\n  - {reason: ' ', resource: src/x.rs}\n"
+            + "generated_update_excluded_prefixes: ['- Status:', ' ', '- Date:']\n"
             + SEVERITY
             + SPEC
             + SPECIFIED_BY
@@ -1529,6 +1558,10 @@ test_categories: [general]
                 }
             })
         );
+        assert_eq!(
+            config.generated_update_excluded_prefixes,
+            ["- Status:", " ", "- Date:"]
+        );
         assert_eq!(config.custom.additions[0].type_id, "risk");
         assert_eq!(config.custom.item_types.len(), 1);
         let matrix = config.risk_matrix.unwrap();
@@ -1557,6 +1590,8 @@ test_categories: [general]
             "inspection_strengths: {}\n",
             "test_asset_commands:\ntest_asset_files:\ntest_asset_exclusions:\n",
             "test_asset_commands: []\ntest_asset_files: []\ntest_asset_exclusions: []\n",
+            "generated_update_excluded_prefixes:\n",
+            "generated_update_excluded_prefixes: []\n",
         ] {
             assert_eq!(parse(&with(extra)).unwrap(), absent, "{extra}");
         }
@@ -1865,6 +1900,10 @@ test_categories: [general]
                 with("test_asset_exclusions: [{resource: '', reason: r}]\n"),
                 "test_asset_exclusions[0] has an empty resource",
             ),
+            (
+                with("generated_update_excluded_prefixes: ['']\n"),
+                "generated_update_excluded_prefixes[0] is empty",
+            ),
         ] {
             assert_invalid(parse(&text), needle);
         }
@@ -2013,6 +2052,10 @@ test_categories: [general]
                 with("test_asset_exclusions: [{resource: a, reason: r, by: x}]\n"),
                 "unknown field `by`",
             ),
+            (
+                with("generated_update_excluded_prefixes: '- Status:'\n"),
+                "invalid type",
+            ),
             (with("stale_after_days: {solution: 1.5}\n"), "invalid type"),
             (with("stale_after_days: {solution: -1}\n"), "expected u32"),
             (with("stale_after_days: {solution: '90'}\n"), "invalid type"),
@@ -2035,7 +2078,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 18] = [
+    const TEXT_FIELDS: [TextField; 19] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -2165,6 +2208,11 @@ test_categories: [general]
                 ))
             },
             |c| &c.test_asset_exclusions[1].reason,
+        ),
+        (
+            "generated_update_excluded_prefixes[1]",
+            |v| with(&format!("generated_update_excluded_prefixes: [a, {v}]\n")),
+            |c| &c.generated_update_excluded_prefixes[1],
         ),
     ];
 
@@ -2631,6 +2679,33 @@ test_categories: [general]
             ),
         ] {
             assert_eq!(check(declared), Err(Problem::Invalid(message.to_string())));
+        }
+    }
+
+    #[test]
+    fn generated_update_excluded_prefixes_are_distinct_and_not_empty() {
+        let check = |prefixes: &str| {
+            check_generated_update_excluded_prefixes(draft(&with(&format!(
+                "generated_update_excluded_prefixes: {prefixes}\n"
+            ))))
+        };
+
+        let accepted = check("['a', ' a', 'a ', ' ', '  ']").unwrap();
+        assert_eq!(
+            accepted.generated_update_excluded_prefixes,
+            ["a", " a", "a ", " ", "  "]
+        );
+        for (prefixes, message) in [
+            (
+                "['a', '', 'a']",
+                "generated_update_excluded_prefixes[1] is empty",
+            ),
+            (
+                "['- Status:', 'b', '- Status:', '']",
+                "generated_update_excluded_prefixes has `- Status:` more than once",
+            ),
+        ] {
+            assert_eq!(check(prefixes), Err(Problem::Invalid(message.to_string())));
         }
     }
 
