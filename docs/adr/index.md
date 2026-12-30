@@ -47,6 +47,7 @@
 
 ## 機械検証と鮮度
 
+* [基準の側の内容は 1 回の git の起動でまとめて読み、git を呼ぶ回数を item の数に依らなくする](./base-side-contents-read-by-one-git-process.md) - generated の更新漏れの検査は、基準の側のファイルの内容を git cat-file --batch の 1 回の起動でまとめて読み、git を呼ぶ回数を item の数に依らなくする。 (stable)
 * [鮮度は上流の relation を辿って下流へ伝播させる](./freshness-propagates-along-upstream-relations.md) - 下流の item の基準時刻より上流の generated.at が新しければ、上流の relation のうち justifies を除く 7 種を辿って下流を再検証待ちとして挙げる (stable)
 * [実物のグラフの未カバーは CI で一覧にし、job は失敗にしない](./gap-on-own-graph-reported-in-ci.md) - CI の sara job で実物のグラフへ sara-gap を実行し、未カバーの一覧をログと job のサマリーに出す。該当ありでは job を失敗にせず、実行の失敗か見出しの欠落だけで失敗にする。 (stable)
 * [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](./generated-update-check-separates-unreadable-json-in-base-and-working-tree.md) - 基準のリビジョンと HEAD の merge-base のコミットと作業ツリーを比べ、frontmatter の外の行と test_condition の対の JSON を本文に数える。読めない対の JSON は、作業ツリーの側だけを check の構造の契約の違反にし、基準の側は入力の誤りにする。 (stable)
@@ -119,6 +120,7 @@
 * [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](./acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md) - 単体の報告のサブコマンドが該当ありで exit code 1 を返すことと、check が強さの設定に従って失敗か報告かを決めることを別に扱い、受け入れテストは前者を確かめる。 (stable)
 * [受け入れテストは fixture だけに依り、実物のモデルを重ねない](./acceptance-tests-depend-on-fixtures-only.md) - mitodoke の受け入れテストの fixture は自分の mitodoke.yaml を持って実物の docs/model.yaml を重ねず、実物の文書は mitodoke 自身の文書に対する mitodoke check で別に確かめる。 (stable)
 * [追加した採点の軸の値の読み方は適用先の製品が自身の規範に書く](./added-axis-reading-in-product-norm.md) - 追加した採点の軸の値をどう選ぶかは mitodoke の規範に持たず、軸を追加した製品が自身の規範に書く。 (stable)
+* [基準のリビジョンを使う受け入れテストは、一時ディレクトリに git リポジトリを作り、自分のリポジトリと利用者の設定に依らない](./base-revision-tests-create-temporary-git-repository.md) - 基準のリビジョンを使う受け入れテストは、fixture を写した一時ディレクトリに git init し、自分のリポジトリの .git、HOME、利用者の git の設定に依らない。 (stable)
 * [自動検証の形骸化は守っていた対象の impact を引き継ぎ、引き継ぎ元をリンクで名指しする](./check-decay-inherits-guarded-impact.md) - 自動検証が何も確かめなくなる risk の impact は、その検証が守っていた退行の impact を引き継ぎ、引き継ぎ元をリンクで名指しする。 (stable)
 * [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](./conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md) - 写した契約テストの期待のうち要件と食い違うものは、開発用の script と契約テストを変えずに、テスト計画に 1 件ずつ挙げて読み替える。 (stable)
 * [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](./copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md) - 写した契約テストを CLI の受け入れテストにし、CLI のサブコマンドを写した fixture と同じ期待で確かめる。どの種類の期待を引き継ぐかは、期待の種類ごとの表で決める。 (stable)
@@ -371,6 +373,7 @@
 * [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](./paired-json-violations-placed-on-same-slug-test-condition.md) - テスト設計の対の JSON の違反は、同じ slug の test_condition があれば technique の有無に依らずその文書の item にし、無ければ JSON のファイルを表す item にする。 (stable)
 * [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](./quality-characteristic-items-keyed-by-enum-value.md) - 有効な risk を持たない品質特性を表す item は、key と label の両方を、モデルの enum にある品質特性の値にする。 (stable)
 * [check・gap・fresh の item を契約 × 文書の単位にする](./result-items-per-contract-and-document.md) - check・gap・fresh の結果は、1 つの文書が 1 つの契約に反したことを item 1 つで表し、kind を契約の名前、key を文書の ID にして、成り立った組は item にしない。 (stable)
+* [見直しの義務の契約名は、見直しが要る状態を表す名前にする](./review-obligation-contracts-named-by-state.md) - 見直しの義務の 6 つの契約名を、item の見直しが要る状態を表す名前にし、写した script の JSON のキーをそのまま使わない。 (stable)
 * [入力や環境の誤りへの写しは、サブコマンドに共通の 1 か所に誤りの型ごとに書く](./run-error-mapping-written-once-per-error-type.md) - 各モジュールの誤りから入力や環境の誤り（exit code 2 の誤り）への写しを、サブコマンドに共通の 1 か所に誤りの型ごとの変換として書き、今ある誤りの型の写しは単体のテストで共通コードを固定する。 (stable)
 * [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](./sara-findings-placed-on-declaring-document-cycle-members-and-files.md) - check は、壊れた参照と不正な relation を relation を張る側の文書の item、冗長な relation を逆向きの名前で書いた側の文書の item、循環を循環に入る文書ごとの item、ID の重複を同じ ID を持つファイルごとの item、文書を 1 つに絞れない指摘をファイルの item にする。 (stable)
 * [構造の契約の契約名は、列挙の 1 項目に 1 つ、違反の状態を表す名前にする](./structural-contracts-named-by-violation-state.md) - 構造の契約の「sara check」のほかの項目に契約名を 1 つずつ置き、違反の状態を表す名前にして、index.md の差分には index --check と同じ outdated_file を使う。 (stable)

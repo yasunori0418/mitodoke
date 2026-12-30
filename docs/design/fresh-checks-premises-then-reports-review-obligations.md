@@ -23,7 +23,7 @@ depends_on:
   - "DSG-ba614ade-8866-4b49-9568-02e476dd8c4b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:35:54+09:00"
+  at: "2026-12-30T13:40:08+09:00"
 ---
 # fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする
 
