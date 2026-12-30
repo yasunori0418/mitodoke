@@ -1,7 +1,7 @@
 //! 時刻の読み書きと比較。受け付ける書式、書く書式、時刻としての比べ方をここに置く。
 //! 現在時刻とローカルの UTC オフセットは引数で受け、実際の時計を読むのは `read_clock` だけにする。
 
-use chrono::{DateTime, FixedOffset, Local, SecondsFormat};
+use chrono::{DateTime, FixedOffset, Local, SecondsFormat, TimeDelta};
 
 /// UTC オフセット付きの時刻。比較と等価は時刻としての前後で決まり、表記の違いを問わない。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -11,6 +11,12 @@ impl Timestamp {
     /// `now` より厳密に後の時刻か。`now` と同じ時刻は偽を返す。
     pub fn is_after(&self, now: &Timestamp) -> bool {
         self > now
+    }
+
+    /// 24 時間の `days` 倍だけ後の時刻。表せなければ `None` を返す。
+    pub fn plus_days(&self, days: u32) -> Option<Timestamp> {
+        let days = TimeDelta::days(days.into());
+        self.0.checked_add_signed(days).map(Timestamp)
     }
 }
 
@@ -179,6 +185,23 @@ mod tests {
         assert_eq!([utc, tokyo].iter().max(), Some(&utc));
         assert_eq!(at("2026-12-14T00:00:00Z"), tokyo);
         assert_eq!(at("2026-12-13T20:30:00-03:30"), tokyo);
+    }
+
+    #[test]
+    fn plus_days_adds_whole_days_or_none_when_out_of_range() {
+        let start = at("2026-12-14T23:30:00.5+09:00");
+
+        assert_eq!(start.plus_days(0), Some(start));
+        assert_eq!(
+            start.plus_days(90),
+            Some(at("2027-03-14T14:30:00.5Z")),
+            "across a month and a year"
+        );
+        assert_eq!(
+            at("2028-02-28T00:00:00Z").plus_days(1),
+            Some(at("2028-02-29T00:00:00Z"))
+        );
+        assert_eq!(start.plus_days(u32::MAX), None);
     }
 
     #[test]
