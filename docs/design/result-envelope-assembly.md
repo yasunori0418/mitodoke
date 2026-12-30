@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:36:37+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -141,8 +141,7 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 - [outturn の Rust の crate を outturn の側に作って使う](../adr/outturn-rust-crate-provided-by-outturn.md)
 - [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
-- [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
-- [check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる](../adr/contracts-not-run-recorded-in-result-info.md)
+- [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](../adr/update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
 - [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)

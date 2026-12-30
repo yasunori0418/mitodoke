@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:39:51+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:33+09:00"
@@ -20,7 +20,7 @@ verified:
 
 ## 検証のテーマ
 
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
 の、有効な item が判定に使う `generated.at`・`verified[].at`・`stale_after` を時刻として読めないとき、
 `generated` が無いとき、`verified` がリストでないときに、`fresh` が処理を始めずに exit code 2 で終わることを
 確かめる。`deprecated` の item がこれらの値を持っても、`fresh` が止まらないことも確かめる。

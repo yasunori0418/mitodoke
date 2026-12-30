@@ -4,7 +4,7 @@ type: adr
 name: "generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える"
 description: "基準のリビジョンと HEAD の merge-base のコミットと作業ツリーを比べ、frontmatter の外の行と test_condition の対の JSON が変わったのに generated.at が変わっていない item を更新漏れとして挙げ、基準のリビジョンが無ければ検査せずにそのことを記録する。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-181"
     resource: "https://github.com/yasunori0418/mitodoke/issues/181"
@@ -38,7 +38,12 @@ verified:
 ---
 # generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - base と比べる対の JSON を読めないとき、`check` は構造の契約の違反とし、`fresh` は exit code 2 で終える → 作業ツリーの側に限り、基準の側は `check` も `fresh` も exit code 2 で終える決定に変えて [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
+> - そのほかの決定のすべて（時刻を比べないこと、本文に数える範囲、対の JSON の比べ方、比べる 2 点、除く行の参照先、新規・削除・改名の扱い、報告に留めること、基準のリビジョンが無い実行） → [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-06
 - 関連: [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](generated-update-check-body-includes-specification-and-paired-json.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md), [テスト設計の因子を、test_condition と同じ slug の対の JSON に置く](test-design-factors-in-paired-json.md), GitHub Issue #181, GitHub Issue #160, GitHub Issue #113, GitHub Issue #74
 - 起点: issue #181 の grilling（2026-12-06）で確定。generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える ADR を書き直した

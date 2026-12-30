@@ -24,7 +24,7 @@ threatens:
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:26+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -69,7 +69,7 @@ verified:
   組み込みの型の置き場所の欠け、空か絶対か `..` を含むパス、同じか入れ子になるパス、空の題
 - [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../requirements/term-name-languages.md):
   使えない文字を含むか、空か、重なる言語の値
-- [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md):
+- [fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md):
   1 未満か整数でない間隔
 - [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):
   設定に書いた risk の `section` の値と、同じ型の中で重なる `section` の値、空の値、空の見出し
@@ -82,7 +82,9 @@ verified:
   宣言の誤り
 - [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md):
   強さを設定できる契約名でない名前（読み飛ばしの契約名と、まだ実装していない検査の名前を含む）、同じ名前の重なり、失敗と
-  報告のほかの強さを書いた設定。綴りを誤った契約名を受け付けると、書いた強さが働かず、既定の強さのまま検査する
+  報告のほかの強さを書いた設定。綴りを誤った契約名を受け付けると、書いた強さが働かず、既定の強さのまま検査する。
+  更新漏れの比較で除く行の先頭の文字列の、長さ 0 の文字列と、同じ文字列の重なり。長さ 0 の文字列を受け付けると、どの行も比較から
+  除かれ、frontmatter の外の行の変更による更新漏れを 1 つも報告しない
 - [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../requirements/test-asset-inventory-sources.md):
   段の列の列でないか、段を 1 つも持たないコマンド、空か絶対か `..` を含む一覧のファイルのパス、`resource` か `reason` を欠くか
   長さ 0 で書いた除外、同じ `resource` を重ねた除外

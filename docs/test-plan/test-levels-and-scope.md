@@ -7,8 +7,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:43:28+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:11+09:00"
@@ -64,9 +64,11 @@ mitodoke 自身のリポジトリのファイルを読む検査は、どちら�
   `new` が拒むこと
 - 判定のモジュールの単体のテストで、判定の入力が標準入力と標準出力の端末の判定だけであること
 
-性能の test_case は受け入れテストのレベルに置き、git と設定のコマンドを、呼ばれた回数を数えるテスト用のコマンド
-に差し替える。item が 10 件の fixture と 1000 件の fixture で、`check` と `fresh --base` がそのコマンドを呼ぶ回数
-が等しければ合格とする。item の数の 2 乗で伸びる向きは機械の合否にせず、その実行で記録した時間を人が見て確かめる。
+性能の test_case は受け入れテストのレベルに置く。ほかの受け入れテストが使う fixture に、テストの中で item を 10 件加えた
+実行と 1000 件加えた実行で、`check`・`check --base`・`fresh --base` のそれぞれが git と設定のコマンドを呼ぶ回数が
+等しければ合格とする。呼ぶ回数は、
+呼ばれたことを記録するテスト用のコマンドで数える。git は、`PATH` の先頭に置いた代わりのコマンドが、記録してから本物の git を
+起動する。item の数の 2 乗で伸びる向きは機械の合否にせず、その実行で記録した時間を人が見て確かめる。
 
 ### 受け入れテストの fixture
 
@@ -126,5 +128,5 @@ mitodoke 自身の手順書は `tests/manual/procedures/` に、テストチャ�
 - [mitodoke 自身の手順書とテストチャーターを tests/manual/ の下に置く](../adr/own-manual-test-assets-under-tests-manual.md)
 - [現在時刻との境界は、時刻のモジュールの単体のテストで現在時刻を引数で渡して確かめる](../adr/current-time-boundary-checked-by-unit-test.md)
 - [端末の判定を外す環境変数が無いことは網羅せず、2 つの確かめ方に限る](../adr/terminal-override-absence-checked-on-limited-scope.md)
-- [性能は受け入れテストで外部のコマンドを呼ぶ回数で合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts.md)
+- [性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る](../adr/performance-judged-by-command-call-counts-with-added-items.md)
 - [mitodoke 自身のリポジトリのファイルを読む検査は、テストのレベルの外のリポジトリの検査として dev/tests/ に置く](../adr/repository-checks-outside-test-levels.md)

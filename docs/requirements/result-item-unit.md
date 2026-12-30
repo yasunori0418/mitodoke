@@ -9,7 +9,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:23+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:14+09:00"
@@ -40,9 +40,10 @@ verified:
 - 有効な risk を持たない品質特性を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、
   品質特性の値（モデルの enum の値）にする
 - テスト資産を表す item の `key` と `label` は、文書の ID を持たない item の規則によらず、資産識別子にする
-- `gap` と `fresh` の文書を表す item は、節ごとに、文書の ID の順に並べる
+- `gap` と `fresh` の文書を表す item は、節ごとに、文書の ID の順に並べる。`fresh` の節は、見直しの義務の要件の列挙の順に並べる
+- 再確認待ちの item は、添える上流を item の `info` のキー `upstreams` に持つ
 - `check` の item は、契約の順に並べる。順は、読み飛ばし、構造の契約の「`sara check`」の項目の契約、構造の契約のほかの
-  項目（要件の列挙の順）、つながりの欠け（`gap` の節の順）とする。同じ契約の中は `key` の順に並べ、有効な risk を
+  項目（要件の列挙の順）、つながりの欠け（`gap` の節の順）、見直しの義務（要件の列挙の順）とする。同じ契約の中は `key` の順に並べ、有効な risk を
   持たない品質特性だけは、`gap` と同じくモデルの enum の順に並べる
 - item は、`subject.name` が `documents` の、`results[]` のただ 1 つの要素に置く。`check`・`gap`・
   `fresh` は読むだけのサブコマンドなので、`dryRun` を `true` にし、`changes[]` を出さない
@@ -78,9 +79,12 @@ verified:
   行が持つ文書のファイルのパスも、設定ファイルのあるディレクトリからの相対パスにする。`check` は、これらの一覧と
   到達率を、`result.info` にも text 出力にも出さない
 - `check` が欠けたグラフで働かせなかった契約の名前は、item にせず、結果の情報に 1 つのキーで記録する。値は契約名の列で、
-  item の並びと同じ順にする。すべて働かせた実行では、キーを出さない。text 出力は、同じ結果から 1 行を出す
+  item の並びと同じ順にする。並べる契約が無い実行では、キーを出さない。text 出力は、同じ結果から 1 行を出す
 - 基準のリビジョンを渡さない `check` と `fresh` で、generated の更新漏れを検査しなかったことは、item に
   せず、`result.info` のキー 1 つで記録する。text 出力は、同じ結果から 1 行を出す
+- 基準のリビジョンを渡さない実行で働かせない更新漏れの契約は、グラフが欠けていても、働かせなかった契約の名前に並べない。
+  基準のリビジョンを渡した `check` が欠けたグラフで更新漏れを検査しなかったときは、働かせなかった契約の名前に並べ、更新漏れを
+  検査しなかったことのキーは出さない
 
 指摘に付けるコードは
 [契約の違反と報告は E_MITODOKE_ と W_MITODOKE_ のコードで表す](error-and-warning-codes.md) が定める。
@@ -94,9 +98,10 @@ verified:
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
-- [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](../adr/skipped-update-check-recorded-in-result-info.md)
+- [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](../adr/update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
 - [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](../adr/gap-and-fresh-items-ordered-by-id.md)
-- [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-then-key.md)
+- [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](../adr/check-items-ordered-by-contract-with-review-obligations-last.md)
+- [再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる](../adr/newer-upstreams-listed-in-item-info.md)
 - [check は、sara の指摘を、relation を張る側の文書、循環に入る文書ごと、ID が重複したファイルごとの item にする](../adr/sara-findings-placed-on-declaring-document-cycle-members-and-files.md)
 - [ID が重複した文書の違反は、どの契約でもファイルを表す item にする](../adr/violations-of-documents-with-duplicate-ids-keyed-by-file-path.md)
 - [対の JSON の違反は、同じ slug の test_condition があればその文書の item に、無ければ JSON のファイルの item にする](../adr/paired-json-violations-placed-on-same-slug-test-condition.md)

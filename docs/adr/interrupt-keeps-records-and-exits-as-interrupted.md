@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 references:
-  - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
+  - "ADR-b18afd5e-bd8a-4d49-b60c-5ee4b55fbea9"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T20:50:54+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:42+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), GitHub Issue #183
+- 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景

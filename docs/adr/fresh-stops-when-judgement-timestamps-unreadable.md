@@ -13,7 +13,7 @@ justifies:
   - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T20:50:54+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:01+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる](exit-code-rule-shared-with-unreadable-paired-json-following-strength.md), GitHub Issue #183
+- 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景

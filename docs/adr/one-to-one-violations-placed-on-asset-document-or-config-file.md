@@ -15,12 +15,12 @@ references:
   - "ADR-6f2020c5-dc77-44c6-8471-1bd2f72f1f48"
   - "ADR-2b4bb97f-93d4-4e99-b715-552d32a99c43"
   - "ADR-0bc3232e-0011-4063-8502-8f144fbf6576"
-  - "ADR-a6e03059-ada2-4fd2-a21f-0487c265061c"
+  - "ADR-5571f87e-d344-4cde-a136-a116da3c9adf"
   - "ADR-3ec80a6d-cc67-41da-91b9-07a4125816fc"
   - "ADR-2a8529b3-13a9-4e23-b996-aa777414fe2d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:22+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T00:38:39+09:00"
@@ -29,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-28
-- 関連: [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](envelope-changes-dry-run-label-and-path-keys.md), [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](quality-characteristic-items-keyed-by-enum-value.md), [check の item は、契約の順に並べ、同じ契約の中は key の順に並べる](check-items-ordered-by-contract-then-key.md), [一覧に無い資産の除外と、test_case を持つ資産の除外は、構造の契約の 1:1 の項目の違反として数える](exclusion-mismatches-counted-under-one-to-one.md), [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md), GitHub Issue #356
+- 関連: [check・gap・fresh の item を契約 × 文書の単位にする](result-items-per-contract-and-document.md), [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](envelope-changes-dry-run-label-and-path-keys.md), [有効な risk を持たない品質特性を表す item は、key と label を品質特性の値にする](quality-characteristic-items-keyed-by-enum-value.md), [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](check-items-ordered-by-contract-with-review-obligations-last.md), [一覧に無い資産の除外と、test_case を持つ資産の除外は、構造の契約の 1:1 の項目の違反として数える](exclusion-mismatches-counted-under-one-to-one.md), [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](active-items-counted-in-gap-fresh-and-one-to-one.md), GitHub Issue #356
 - 起点: issue #356 の計画の grilling（2026-12-28）で確定
 
 ## 背景

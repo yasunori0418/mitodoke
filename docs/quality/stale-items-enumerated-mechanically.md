@@ -7,8 +7,8 @@ status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:39:18+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -44,14 +44,14 @@ frontmatter の外の行から、コードフェンスの外の `# ` で始ま�
 [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 が持つ。新しく足した
 item と削除した item は比べず、改名した item は旧パスの内容と比べる。この範囲にした理由と、時刻を
-比べない理由は [generated の更新漏れは PR の差分で確かめる](../adr/generated-update-checked-in-pr-diff.md) が持つ。
+比べない理由は [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md) が持つ。
 `test_condition` では、同じ slug の対の JSON の変化も本文の変化に数える。JSON はキーの順と空白の差を
 数えず、配列の順の差は数える。JSON の追加と削除も、git が追跡していない JSON も数え、改名した
 `test_condition` の JSON は旧パスの JSON と比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` で
-ない `test_condition` の対の JSON のうち、git の差分に出たもの、改名した `test_condition` のもの、base に無く
-作業ツリーにあるもの）を JSON として読めないときは、列挙を誤りで終える。対の JSON を数える理由は
-[generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
-が持つ。
+ない `test_condition` の対の JSON のうち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、改名した
+`test_condition` のもの、base に無く作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、検査をまとめて実行する手段は違反として報告して、
+その `test_condition` を更新漏れの判定から外し、列挙だけを実行する手段は誤りで終える。基準の側の、比べるのに要るものを
+読めないときは、作業ツリーの側を読めるかに依らず、どちらの手段も誤りで終える。
 
 `stale_after` の時刻が現在時刻より前の有効な item（`status` が `deprecated` でないもの。`draft` を含む）は、[期限切れ](../ubiquitous-language/expired.md)として
 列挙する。期限切れは上流の変更ではなく時間の経過だけで生じ、解けるのは人が `stale_after` を先の時刻に
@@ -79,7 +79,6 @@ item と削除した item は比べず、改名した item は旧パスの内容
 
 根拠の決定は次の ADR も持つ。
 
-- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
-- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+- [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
 - [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 - [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](../adr/own-docs-exclude-status-line-from-update-check.md)

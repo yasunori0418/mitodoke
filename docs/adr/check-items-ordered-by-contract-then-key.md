@@ -4,7 +4,7 @@ type: adr
 name: "check の item は、契約の順に並べ、同じ契約の中は key の順に並べる"
 description: "check の item を、読み飛ばし、sara check の 8 つの契約、構造の契約のほかの項目、つながりの欠けの順に並べ、同じ契約の中は key の順、品質特性はモデルの enum の順に並べる。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -23,7 +23,12 @@ verified:
 ---
 # check の item は、契約の順に並べ、同じ契約の中は key の順に並べる
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - item を契約の順に並べ、読み飛ばし・sara check の 8 つの契約・構造の契約のほかの項目・つながりの欠けの順にする → 見直しの義務を最後に加える決定に変えて [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](check-items-ordered-by-contract-with-review-obligations-last.md)
+> - 同じ契約の中は key の順に、品質特性はモデルの enum の順に並べる → [check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる](check-items-ordered-by-contract-with-review-obligations-last.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](gap-and-fresh-items-ordered-by-id.md), [sara の検証の種類ごとに契約名を割り当て、kind とコードを契約名から導く](contract-name-per-sara-validation-kind.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定

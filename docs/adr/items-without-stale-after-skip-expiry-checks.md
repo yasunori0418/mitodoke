@@ -14,8 +14,8 @@ justifies:
 references:
   - "ADR-518a3910-4e6e-4e41-9ece-f6f4ea7b1700"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:19+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:16+09:00"
@@ -43,7 +43,7 @@ verified:
 `stale_after` を持たない item は、期限切れと間隔の超過のどちらでも検査しない。型に間隔を設定していても
 同じである。
 
-規範は [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
+規範は [fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
 が定める。
 
 ## 根拠

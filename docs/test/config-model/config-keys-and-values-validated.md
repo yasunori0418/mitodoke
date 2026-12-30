@@ -9,7 +9,7 @@ mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:28+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:38+09:00"
@@ -36,15 +36,15 @@ verified:
 [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../../requirements/type-locations-in-config.md)、
 [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../../requirements/test-categories-from-config.md)、
 [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../../requirements/term-name-languages.md)、
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)、
 [組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md)、
 [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md)、
 [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md)、
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)、
 [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../../requirements/test-asset-inventory-sources.md) が、置き場所・区分の一覧の
-有無・言語の値・間隔・section・独自の型のフィールドの名前・識別子のコマンドの段・対象外の品質特性の宣言・検査の強さ・テスト資産の
-出どころと除外の規則を定める。
+有無・言語の値・間隔・section・独自の型のフィールドの名前・識別子のコマンドの段・対象外の品質特性の宣言・検査の強さ・更新漏れの
+比較で除く行の先頭の文字列・テスト資産の出どころと除外の規則を定める。
 
 拾う失敗の向きは [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md) の、キーの綴りの誤りや規則に反する値を受け付け、
 誤った前提で検査や生成をする向きである。区分の一覧の形は
@@ -68,7 +68,7 @@ verified:
 
 文字列の欄（置き場所のパスと題、区分、言語、section の値と見出し、導出表の軸と行の値、伝播を宣言する relation、キーに書く型の
 名前、識別子のコマンドの段の `command` と `args`、対象外の品質特性の宣言の特性と理由、検査の強さの契約名と強さ、列挙のコマンドの
-段の `command` と `args`、一覧のファイルのパス、テスト資産の除外の `resource` と `reason`）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
+段の `command` と `args`、一覧のファイルのパス、テスト資産の除外の `resource` と `reason`、更新漏れの比較で除く行の先頭の文字列）の値の型は、欄ごとに test_case を選ぶ。導出表・区分の一覧・伝播の宣言も、値の型だけはここで確かめる。無効のクラスでは、
 診断の文が YAML の読んだ種類（数値・真偽値・null）を名指し、引用符で囲むよう案内することも確かめる。引用符の無い数値は、64 ビットに
 収まる値、64 ビットに収まらず 128 ビットに収まる整数、128 ビットにも収まらない整数を 1 つずつ選ぶ。2 つ目の整数の診断の文は、
 種類の代わりに、YAML のライブラリが読めない理由を名指す。導出表の行の値のように、文字列として読めてもほかの規則で拒まれる欄が
@@ -76,10 +76,14 @@ verified:
 独自の定義の中の文字列の欄は [mitodoke.yaml は、sara の model.yaml として成り立つ独自の型・relation・フィールドの書き方を YAML のタグを含めて受け付け、成り立たない書き方を誤りとして拒む](custom-definitions-in-model-yaml-syntax.md)
 が確かめる。
 
-検査の強さの「契約名に強さを書く」のクラスでは、構造の契約とつながりの欠けの契約名を 1 つ以上ずつ選び、既定と違う強さと、既定と
-同じ強さの両方を書く。同じ契約名の重なりは、因子「キーの有無と全体の形」の「YAML のキーが重なる」のクラスで選ぶ。受け付けた
+検査の強さの「契約名に強さを書く」のクラスでは、構造の契約、つながりの欠け、見直しの義務の契約名を 1 つ以上ずつ選び、既定と違う強さと、既定と
+同じ強さの両方を書く。「まだ実装していない検査の名前」のクラスは、当たる名前が無い間は展開しない。同じ契約名の重なりは、因子「キーの有無と全体の形」の「YAML のキーが重なる」のクラスで選ぶ。受け付けた
 強さで `check` の結果が変わることは
 [check は指摘ごとに、その検査の強さの設定か既定の強さで失敗か報告かを決め、単体の gap と fresh は該当をすべて失敗にする](../../test/inspection/check-applies-strength-per-inspection.md)
+が確かめる。
+
+更新漏れの比較で除く行の先頭の文字列は、受け付けと拒否だけをここで確かめる。受け付けた文字列の当て方は
+[generated の更新漏れは、本文に数える範囲が変わり generated.at が時刻として変わっていない item だけを挙げる](../freshness/generated-update-judged-by-body-and-instant.md)
 が確かめる。
 
 同じ列挙のコマンドか同じ一覧のファイルを 2 回書いた設定は、受け付けることだけをここで確かめる。その資産が重複になることは

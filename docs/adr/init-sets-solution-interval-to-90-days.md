@@ -14,8 +14,8 @@ justifies:
 references:
   - "ADR-518a3910-4e6e-4e41-9ece-f6f4ea7b1700"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:28:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:52:58+09:00"
@@ -45,7 +45,7 @@ verified:
 `mitodoke init` が作る設定ファイルは、`solution` の `stale_after` の間隔を 90 日にする。
 
 設定ファイルの中のキーの名前は、ほかの設定と同じく要件には書かない。間隔の規範は
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
 が定める。
 
 ## 根拠

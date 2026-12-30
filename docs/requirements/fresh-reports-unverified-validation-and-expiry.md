@@ -1,15 +1,15 @@
 ---
 id: "REQ-f27d4510-f215-403e-beda-b39fa824e368"
 type: requirement
-name: "fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する"
-description: "mitodoke fresh は人の確認の無い有効な solution と use_case、stale_after の期限切れ、stale_after の間隔の超過を見直しの義務として報告する。"
+name: "fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する"
+description: "mitodoke fresh は人の確認の無い有効な high の risk と solution と use_case、stale_after の期限切れ、stale_after の間隔の超過を見直しの義務として報告する。"
 section: inspection
 status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-16T09:25:35+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:25+09:00"
@@ -22,12 +22,13 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:06+09:00"
 ---
-# fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する
+# fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する
 
 ## 仕様
 
 `mitodoke fresh` は、見直しの義務として次を報告する。
 
+- 人の確認の無い、`level` が high の有効な `risk` を報告する
 - 人の確認の無い有効な `solution` と `use_case` を報告する。[人の確認](../ubiquitous-language/human-verification.md)は、`by` が `human:` で始まり、`at` が `generated.at` 以降の `verified` の要素とする
 - `stale_after` が現在時刻より前の有効な item を、[期限切れ](../ubiquitous-language/expired.md)として報告する
 - 日数 N の間隔を設定した型の有効な item のうち、`stale_after` が「起点 + N 日」より先のものを報告する。起点は `generated.at` 以降の最新の `human:` の `verified` の時刻で、無ければ `generated.at` とする。間隔を設定していない型は検査しない

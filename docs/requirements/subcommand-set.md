@@ -11,8 +11,8 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:39:18+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -58,20 +58,22 @@ verified:
 - `check` は、構造の契約・つながりの欠け・見直しの義務の検査をまとめて実行し、指摘ごとに失敗にするか報告にするかを設定の強さで決める
 - 既定の text 出力の見出しと、診断の文は、英語にする。item の `name` と `description` は、書かれた言語のまま出す。言語を切り替える仕組みは持たない
 
+基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
 リビジョンを解決できないときと、merge-base が無いときは、exit code 2 で終わる。
 generated の更新漏れの本文は、frontmatter の外の行とする。frontmatter のキーの変更は、`name`・`description`・
 `status`・relation・OKF のキーを含め、本文の変更に数えない。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、対の JSON
 の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の差を数えずに
-配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出たもの、
-改名した `test_condition` のもの、base に無く作業ツリーにあるもの）を JSON として読めないときは、`check` は構造の契約の
-違反として報告し（exit code 1）、`fresh` は exit code 2 で終わる。git が
-追跡していない対の JSON も、
-作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と比べる。基準の
+配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、
+改名した `test_condition` のもの、base に無く作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、`check` は構造の契約の違反としてだけ報告して、その
+`test_condition` を更新漏れの判定から外し、`fresh` は exit code 2 で終わる。基準の側の、比べるのに要る対の JSON、item の
+frontmatter、`generated.at` を読めないときと、旧パスを探す ID が基準の側で 2 つのファイルにあるときは、`check` も `fresh` も exit code 2 で
+終わる。両方の側を読めないときは、基準の側の誤りを優先する。git が追跡していない対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と比べる。基準の
 リビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較では、`# ` で始まる H1 の行と、
 空白だけの差を常に除く。コードフェンスの中の行は、`# ` で始まっていても H1 の行とみなさず、比較から除かない。そのほかに除く行は、設定に書いた行の先頭の文字列の一覧のどれかで始まる行と
-する。一覧の既定は空にする。
+する。一覧の既定は空にする。文字列は、行頭の空白を除かない行の先頭と比べ、コードフェンスの中の行にも当てる。長さ 0 の
+文字列と、同じ文字列の重なりは、不正な設定として拒む。空白だけの文字列は受け付ける。
 
 新しく足した item と削除した item は、generated の更新漏れの対象にしない。改名した item は旧パスの内容と比べる。
 base に同じパスが無い item は、同じ ID を持つ base のファイルを旧パスとし、同じ ID を持つファイルが base に
@@ -84,7 +86,9 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 
 - [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
-- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+- [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
+- [基準のリビジョンは check と fresh の --base で渡し、2 回書いた --base は引数の誤りにする](../adr/base-revision-option-taken-by-check-and-fresh.md)
+- [更新漏れの比較で除く行の先頭の文字列は、設定のキー generated_update_excluded_prefixes に並べ、空と重なりを拒む](../adr/generated-update-excluded-prefixes-key-lists-line-prefixes.md)
 - [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 - [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)

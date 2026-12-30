@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:24:23+09:00"
+  at: "2026-12-30T20:39:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -113,25 +113,32 @@ exit code 2 で終わる。
 - stale_after の期限切れ
 - stale_after の間隔の超過
 
+基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
 リビジョンを解決できないときと、merge-base が無いときは、exit code 2 で終わる。
 generated の更新漏れの本文は、frontmatter の外の行とする。frontmatter のキーの変更は、`name`・`description`・
 `status`・relation・OKF のキーを含め、本文の変更に数えない。`generated.at` の表記だけを書き換えて同じ時刻を指しているときは、`generated.at` が
 変わっていないとみなす。`test_condition` では、対の JSON も本文に含める。対の JSON の中身の変化と、
 対の JSON の追加と削除は、Markdown が変わっていなくても本文の変更に数える。対の JSON はキーの順と空白の
-差を数えずに配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出たもの、
-改名した `test_condition` のもの、base に無く作業ツリーにあるもの）を JSON として読めないときは、`check` は
-構造の契約の違反として報告し（exit code 1）、`fresh` は exit code 2 で終わる。git が追跡していない
-対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
+差を数えずに配列の順の差を数えて比べる。base と比べる対の JSON（base に旧パスがあり `deprecated` でない `test_condition` の対の JSON のうち、git の差分に出て、基準の側と作業ツリーの側の中身がバイト列として違うもの、
+改名した `test_condition` のもの、base に無く作業ツリーにあるもの）のうち、作業ツリーの側を JSON として読めないときは、`check` は構造の契約の違反としてだけ報告して、その
+`test_condition` を更新漏れの判定から外し、`fresh` は exit code 2 で終わる。基準の側の、比べるのに要る対の JSON、item の
+frontmatter、`generated.at` を読めないときと、旧パスを探す ID が基準の側で 2 つのファイルにあるときは、`check` も `fresh` も exit code 2 で
+終わる。両方の側を読めないときは、基準の側の誤りを優先する。git が追跡していない対の JSON も、作業ツリーにあれば数える。改名した `test_condition` の対の JSON は旧パスの対の JSON と
 比べる。基準のリビジョンを渡さない実行では、generated の更新漏れの検査をしない。`check` と
 `fresh` は、検査しなかったことを結果に記録する。frontmatter の外の行の比較では、`# ` で始まる H1 の行と、
 空白だけの差を常に除く。コードフェンスの中の行は、`# ` で始まっていても H1 の行とみなさず、比較から除かない。そのほかに除く行は、設定に書いた行の先頭の文字列の一覧のどれかで始まる行と
-する。一覧の既定は空にする。
+する。一覧の既定は空にする。文字列は、行頭の空白を除かない行の先頭と比べ、コードフェンスの中の行にも当てる。長さ 0 の
+文字列と、同じ文字列の重なりは、不正な設定として拒む。空白だけの文字列は受け付ける。
 
 新しく足した item と削除した item は、generated の更新漏れの対象にしない。改名した item は旧パスの内容と比べる。
 base に同じパスが無い item は、同じ ID を持つ base のファイルを旧パスとし、同じ ID を持つファイルが base に
 無ければ新しく足した item とする。Markdown と対の JSON を一緒に改名して中身が同じなら、本文が変わったと
 みなさない。
+
+`check` は、有効な item の `generated.at`・`verified[].at`・`stale_after` のどれかを時刻として読めないとき、`generated` が
+無いとき、`verified` がリストでないときに、その item を見直しの義務の判定で数えない。その item を端に持つ辺も、再確認待ちの
+判定で比べない。これらの誤りは、構造の契約の違反として報告する。
 
 `human_judgement` を持つ test_condition の一覧は、人が判断する範囲を示す情報で、3 つの分類のどれにも
 当たらない。
@@ -205,7 +212,7 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
 - 検証の前段の違反（ID の重複と、必須のフィールドの空の値）があるとき。前段の違反と、item 1 つで判定できる契約の
   指摘を出す
 
-item 1 つで判定できる契約は、構造の契約の次の 7 項目とする。
+item 1 つで判定できる契約は、構造の契約の次の 7 項目と、見直しの義務の次の 4 つとする。
 
 - frontmatter の形
 - ID の置き場所
@@ -214,8 +221,15 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - OKF のキーの形と値
 - OKF に重ねる制約のうち構造の契約として検査するもの
 - 型と置き場所の一致
+- 人の確認が無い high の risk
+- 人の確認が無い有効な solution と use_case
+- stale_after の期限切れ
+- stale_after の間隔の超過
 
-構造の契約のほかの項目と、つながりの欠けは働かせない。働かせなかった契約の名前は、結果の情報に 1 つのキーで記録する。
+構造の契約のほかの項目と、つながりの欠けと、見直しの義務の再確認待ちと generated の更新漏れは働かせない。働かせなかった契約の
+名前は、結果の情報に 1 つのキーで記録する。更新漏れの契約は、基準のリビジョンを渡したときだけ、このキーに記録する。渡された
+基準のリビジョンは、更新漏れを検査しなくても確かめ、解決できないか、`HEAD` との merge-base が無ければ exit code 2 で終わる。
+
 前段の違反の強さも設定で変えられるので、報告に下げた設定では、働かせなかった契約があっても exit code 0 で終わることがある。
 
 ## 出典
@@ -233,11 +247,14 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 - [status を OKF の 3 値にし、deprecated でない item を有効な item とする](../adr/status-three-okf-values-with-draft-counted-as-active.md)
 - [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
 - [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](../adr/scan-skips-fail-check-and-block-graph-commands.md)
-- [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-only-single-item-contracts-when-files-skipped.md)
-- [check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する](../adr/check-treats-prevalidation-violations-like-skipped-files.md)
+- [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
+- [check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる](../adr/prevalidation-violations-limit-check-like-skipped-files.md)
+- [check は、判定に使う時刻を読めない有効な item を、見直しの義務の判定で数えない](../adr/review-obligations-leave-out-items-with-unreadable-timestamps.md)
 - [有効な item だけを gap・fresh・check の 1:1 で数え、構造の契約のほかの項目は deprecated の item にも働かせる](../adr/active-items-counted-in-gap-fresh-and-one-to-one.md)
 - [generated の更新漏れの検査は、merge-base との差分で、frontmatter の specification とテスト設計の対の JSON も本文に数える](../adr/generated-update-check-body-includes-specification-and-paired-json.md)
-- [generated の更新漏れの検査は、merge-base との差分で、frontmatter の外の行とテスト設計の対の JSON を本文に数える](../adr/generated-update-check-body-is-non-frontmatter-lines-and-paired-json.md)
+- [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
+- [基準のリビジョンは check と fresh の --base で渡し、2 回書いた --base は引数の誤りにする](../adr/base-revision-option-taken-by-check-and-fresh.md)
+- [更新漏れの比較で除く行の先頭の文字列は、設定のキー generated_update_excluded_prefixes に並べ、空と重なりを拒む](../adr/generated-update-excluded-prefixes-key-lists-line-prefixes.md)
 - [更新漏れの比較で固定で除く行はコードフェンスの外の H1 と空白だけの差にし、ほかに除く行は設定の行の先頭の文字列で決める](../adr/update-check-excludes-unfenced-h1-whitespace-and-configured-prefixes.md)
 - [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](../adr/renamed-item-found-by-same-id.md)
 - [基準のリビジョンを解決できないか merge-base が無いときは、exit 2 で終える](../adr/unresolvable-base-revision-exits-as-input-error.md)
@@ -247,7 +264,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目とす�
 新しく足した検査の要件は次の item が持つ。
 
 - [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](gap-reports-upstream-and-quality-characteristic-gaps.md)
-- [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](fresh-reports-unverified-validation-and-expiry.md)
+- [fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](fresh-reports-unverified-validation-and-expiry.md)
 - [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](test-case-link-contract.md)
 - [宣言の無い frontmatter のキーは構造の契約の違反とする](undeclared-frontmatter-keys.md)
 - [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](okf-key-inspection.md)

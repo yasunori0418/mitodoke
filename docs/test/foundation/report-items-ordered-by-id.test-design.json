@@ -12,7 +12,8 @@
       "name": "節",
       "classes": [
         { "name": "1 つの節に文書の該当が 2 件以上ある", "valid": true },
-        { "name": "2 つ以上の節に文書の該当がある", "valid": true }
+        { "name": "2 つ以上の節に文書の該当がある", "valid": true },
+        { "name": "fresh の 6 つの節のすべてに文書の該当がある", "valid": true }
       ]
     }
   ]

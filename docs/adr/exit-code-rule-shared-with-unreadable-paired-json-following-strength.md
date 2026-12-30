@@ -4,7 +4,7 @@ type: adr
 name: "exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる"
 description: "exit code の 0・1・2 の意味と 1 を返す場合と --help の扱いを、すべてのサブコマンドに共通の 1 つの規則として要件 1 本に置き、check では読み飛ばしを強さの設定に依らず 1、読めない対の JSON を既定の強さで 1 とする。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -22,7 +22,13 @@ verified:
 ---
 # exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、読めない対の JSON の exit code は強さの設定に従わせる
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `check` は、読めない対の JSON を構造の契約の違反として報告し、強さの設定に従わせる → 作業ツリーの側に限り、基準の側は 2 で終える決定に変えて [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md)
+> - 2 は入力や環境の誤りで、結果を出さず、ファイルを書かずに終わる → 当たる誤りに、基準の側の内容を読めないことを加える決定に変えて [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md)
+> - そのほかの決定のすべて（規則を要件 1 本に書くこと、0 と 1 の意味、`--help` の扱い、「拒む」と書いた要件、1 を返さないサブコマンド、読み飛ばし、2 に当たる誤りの個別の規則の置き場所） → [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](subcommands-define-inputs-outputs-and-exit-codes.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), [読み飛ばしは check を失敗させ、グラフを読むほかのサブコマンドを止める](scan-skips-fail-check-and-block-graph-commands.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定。exit code の規則をすべてのサブコマンドに共通の規則として要件に置き、使い方の表示を成功として扱う ADR を書き直した

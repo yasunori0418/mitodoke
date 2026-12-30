@@ -1,0 +1,67 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "判定に使う値の形",
+      "classes": [
+        {
+          "name": "generated.at・verified[].at・stale_after を時刻として読め、verified がリストである",
+          "valid": true
+        },
+        {
+          "name": "generated が無い",
+          "valid": false
+        },
+        {
+          "name": "generated.at を時刻として読めない",
+          "valid": false
+        },
+        {
+          "name": "verified がリストでない",
+          "valid": false
+        },
+        {
+          "name": "verified[].at を時刻として読めない",
+          "valid": false
+        },
+        {
+          "name": "stale_after を時刻として読めない",
+          "valid": false
+        }
+      ]
+    },
+    {
+      "name": "値を読めれば当たるはずの見直しの義務",
+      "classes": [
+        {
+          "name": "上流の変更による再確認待ち（下流の端）",
+          "valid": true
+        },
+        {
+          "name": "上流の変更による再確認待ち（上流の端）",
+          "valid": true
+        },
+        {
+          "name": "generated の更新漏れ",
+          "valid": true
+        },
+        {
+          "name": "人の確認が無い high の risk",
+          "valid": true
+        },
+        {
+          "name": "人の確認が無い solution か use_case",
+          "valid": true
+        },
+        {
+          "name": "stale_after の期限切れ",
+          "valid": true
+        },
+        {
+          "name": "stale_after の間隔の超過",
+          "valid": true
+        }
+      ]
+    }
+  ]
+}

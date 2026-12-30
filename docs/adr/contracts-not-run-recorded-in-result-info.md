@@ -4,7 +4,7 @@ type: adr
 name: "check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる"
 description: "check は、欠けたグラフで働かせなかった契約の名前を result.info の contracts_not_run に item の並びの順で並べ、text 出力には 1 行で出し、すべて働かせた実行ではキーを出さない。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-336"
     resource: "https://github.com/yasunori0418/mitodoke/issues/336"
@@ -25,7 +25,13 @@ verified:
 ---
 # check は、働かせなかった契約の名前を result.info の contracts_not_run に並べる
 
-- ステータス: stable
+> **廃止（2026-12-30）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 働かせなかった契約の名前を `contracts_not_run` に item の並びと同じ順で並べる → 基準のリビジョンを渡さない実行の更新漏れの契約を並べない決定に変えて [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+> - すべての契約を働かせた実行では、キーを出さない → 並べる契約が無い実行では出さない決定に変えて [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+> - text 出力の 2 つの行の形と順 → [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-25
 - 関連: [check は、読み飛ばしたファイルがあるとき、item 1 つで判定できる契約だけを働かせる](check-runs-only-single-item-contracts-when-files-skipped.md), [check は、検証の前段の違反があるグラフを、読み飛ばしたファイルがあるときと同じ範囲の契約で検査する](check-treats-prevalidation-violations-like-skipped-files.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), [gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す](gap-text-shows-info-sections-after-items.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定

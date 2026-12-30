@@ -15,10 +15,10 @@ supersedes:
   - "ADR-79c6a5d6-ee56-4516-a61b-98c611da9082"
 references:
   - "ADR-480f0022-6e15-47fe-a4a6-ecfbb264f488"
-  - "ADR-e2dbdd69-660f-44ed-9dbc-090797ffb5ae"
+  - "ADR-36a75f02-d577-4831-910f-8cf60eb34f68"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:34+09:00"
+  at: "2026-12-30T13:22:36+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:40:13+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-23
-- 関連: [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md), [基準のリビジョンが無い実行で更新漏れを検査しなかったことは、result.info のキー 1 つで表す](skipped-update-check-recorded-in-result-info.md), GitHub Issue #217
+- 関連: [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](gap-info-sections-and-reach-in-result-info-not-items.md), [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](update-check-skip-and-contracts-not-run-recorded-in-result-info.md), GitHub Issue #217
 - 起点: issue #217 の計画の grilling（2026-12-23）で確定。作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する ADR の「決定」節のうち、`info` のキーの綴りの決定を、暗黙の入力の記録に限る形に書き直した
 
 ## 背景
