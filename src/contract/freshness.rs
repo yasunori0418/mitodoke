@@ -86,27 +86,21 @@ fn read_stamps(frontmatter: Option<&Frontmatter>) -> Result<Stamps, Vec<StampErr
     let Some(fm) = frontmatter else {
         return Err(vec![shape("has no readable frontmatter")]);
     };
-    let mut errors = Vec::new();
-    let generated_at = generated_at(fm).map_err(|e| errors.push(e)).ok();
-    let mut verified = Vec::new();
-    for verification in verifications(fm) {
-        match verification {
-            Ok(verification) => verified.push(verification),
-            Err(error) => errors.push(error),
-        }
-    }
+    let generated_at = generated_at(fm);
+    let verified = verifications(fm);
     let stale_after = given(fm.stale_after.as_ref()).map(|v| timestamp(Some(v), "stale_after"));
-    let stale_after = stale_after.transpose().unwrap_or_else(|error| {
-        errors.push(error);
-        None
-    });
-    match generated_at {
-        Some(generated_at) if errors.is_empty() => Ok(Stamps {
+    match (generated_at, verified, stale_after.transpose()) {
+        (Ok(generated_at), Ok(verified), Ok(stale_after)) => Ok(Stamps {
             generated_at,
             verified,
             stale_after,
         }),
-        _ => Err(errors),
+        (generated_at, verified, stale_after) => Err(generated_at
+            .err()
+            .into_iter()
+            .chain(verified.err().into_iter().flatten())
+            .chain(stale_after.err())
+            .collect()),
     }
 }
 
@@ -120,25 +114,37 @@ pub fn generated_at(frontmatter: &Frontmatter) -> Result<Timestamp, StampError> 
     timestamp(generated.get("at"), "generated.at")
 }
 
-/// `verified` の要素を書かれた順に読む。リストでなければ誤り 1 つになる。
-fn verifications(fm: &Frontmatter) -> Vec<Result<Verification, StampError>> {
+/// `verified` の要素を書かれた順に読む。読めない要素があれば、そのすべてを誤りにする。
+fn verifications(fm: &Frontmatter) -> Result<Vec<Verification>, Vec<StampError>> {
     let Some(verified) = given(fm.verified.as_ref()) else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let Some(elements) = verified.as_sequence() else {
-        return vec![Err(shape("has a verified that is not a list"))];
+        return Err(vec![shape("has a verified that is not a list")]);
     };
-    let read = |(n, element): (usize, &Value)| {
-        if !element.is_mapping() {
-            return Err(shape(&format!("has a verified[{n}] that is not a mapping")));
+    let (mut verified, mut errors) = (Vec::new(), Vec::new());
+    for (n, element) in elements.iter().enumerate() {
+        match verification(n, element) {
+            Ok(verification) => verified.push(verification),
+            Err(error) => errors.push(error),
         }
-        let by = element.get("by").and_then(Value::as_str);
-        Ok(Verification {
-            by: by.unwrap_or_default().to_string(),
-            at: timestamp(element.get("at"), &format!("verified[{n}].at"))?,
-        })
-    };
-    elements.iter().enumerate().map(read).collect()
+    }
+    if errors.is_empty() {
+        Ok(verified)
+    } else {
+        Err(errors)
+    }
+}
+
+fn verification(n: usize, element: &Value) -> Result<Verification, StampError> {
+    if !element.is_mapping() {
+        return Err(shape(&format!("has a verified[{n}] that is not a mapping")));
+    }
+    let by = element.get("by").and_then(Value::as_str);
+    Ok(Verification {
+        by: by.unwrap_or_default().to_string(),
+        at: timestamp(element.get("at"), &format!("verified[{n}].at"))?,
+    })
 }
 
 /// 値が null でなければ返す。
