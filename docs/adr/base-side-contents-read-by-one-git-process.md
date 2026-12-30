@@ -17,7 +17,7 @@ references:
   - "ADR-7622d793-a5fa-4fdf-bab7-554e90ccae14"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:56:29+09:00"
+  at: "2026-12-30T14:00:57+09:00"
 ---
 # 基準の側の内容は 1 回の git の起動でまとめて読み、git を呼ぶ回数を item の数に依らなくする
 
