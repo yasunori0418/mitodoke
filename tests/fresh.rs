@@ -1321,6 +1321,17 @@ fn renamed_item_is_compared_with_the_old_path_of_the_same_id() {
 }
 
 #[test]
+fn old_path_with_the_markdown_extension_is_read() {
+    let dir = documents();
+    rename(dir.path(), DSG, "docs/design/old.markdown");
+    git_repository(dir.path());
+    rename(dir.path(), "docs/design/old.markdown", DSG);
+    replace(dir.path(), DSG, "本文", "変えた");
+
+    assert_not_updated(dir.path(), "HEAD", &["設計"], "markdown");
+}
+
+#[test]
 fn added_removed_and_deprecated_items_are_left_out() {
     let dir = documents();
     let removed = add(dir.path(), "DSG", 20, OLD, &relation("satisfies", "REQ", 3));
