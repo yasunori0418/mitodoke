@@ -2,6 +2,7 @@
 
 ## テスト条件（`test_condition`）
 
+* [check は、判定に使う時刻を読めない有効な item を見直しの義務の判定で数えず、構造の契約の違反としてだけ報告する](./check-leaves-out-items-with-unreadable-timestamps-from-review-obligations.md) - check は、判定に使う時刻を読めない有効な item を見直しの義務の判定で数えず、構造の契約の違反としてだけ報告する
 * [fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする](./expiry-and-interval-overrun-reported.md) - fresh は、stale_after が現在時刻より前の item を期限切れとし、間隔を設定した型の item だけで、起点に間隔を加えた時刻より先の stale_after を間隔の超過とする
 * [fresh はすべての節で、有効な item と両端が有効な辺だけを数える](./fresh-counts-only-active-items.md) - fresh はすべての節で、有効な item と両端が有効な辺だけを数える
 * [fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる](./fresh-stops-on-unreadable-timestamps.md) - fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる

@@ -18,7 +18,7 @@ references:
   - "ADR-36a75f02-d577-4831-910f-8cf60eb34f68"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:34+09:00"
+  at: "2026-12-30T12:24:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:40:13+09:00"

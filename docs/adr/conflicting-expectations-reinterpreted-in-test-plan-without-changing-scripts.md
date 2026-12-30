@@ -16,8 +16,8 @@ supersedes:
 references:
   - "ADR-36a75f02-d577-4831-910f-8cf60eb34f68"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:20:33+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T12:24:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:18+09:00"

@@ -16,7 +16,7 @@ references:
   - "ADR-ec85f440-0a5f-49fe-9230-7b012d67bd57"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T12:18:01+09:00"
+  at: "2026-12-30T12:24:05+09:00"
 ---
 # check は、判定に使う時刻を読めない有効な item を、見直しの義務の判定で数えない
 

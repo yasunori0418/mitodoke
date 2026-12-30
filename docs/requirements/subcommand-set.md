@@ -11,8 +11,8 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:39:18+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-30T12:24:05+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
