@@ -5,10 +5,11 @@ mod common;
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::{self, Write as _};
 use std::path::Path;
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 
-use common::{Run, fixture, git, git_repository, mitodoke, mitodoke_env};
+use common::{CountingGit, Run, fixture, git, git_repository, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -45,6 +46,7 @@ fn add(dir: &Path, prefix: &str, n: u32, at: &str, lines: &str) -> String {
         "RISK" => ("risks", "risk"),
         "SOL" => ("solution", "solution"),
         "SPEC" => ("specs", "spec"),
+        "TC" => ("test/general", "test_condition"),
         "UC" => ("use-cases", "use_case"),
         _ => panic!("no location for {prefix}"),
     };
@@ -1680,4 +1682,54 @@ fn every_unreadable_working_tree_json_exits_two_in_id_order() {
 
     // 基準のリビジョンを渡さない実行は、対の JSON を読まない。
     assert_eq!(labels(&fresh(&dir, 0)), [""; 0]);
+}
+
+/// git を呼ぶ回数は、本文か対の JSON を変えた item と改名した item の数に依らない。
+/// 所要時間は合否に使わず、伸び方を人が見て判断する。成功したテストの出力を隠されないよう、標準エラーに直接書く。
+#[test]
+fn git_calls_are_the_same_and_elapsed_time_is_recorded_for_two_graph_sizes() {
+    let git = CountingGit::new();
+    let calls = [10, 1000].map(|count| {
+        let dir = fixture("fresh");
+        let path = dir.path();
+        // requirement と、対の JSON を持つ test_condition を半分ずつ加える。
+        let added: Vec<_> = (100..100 + count / 2)
+            .map(|n| {
+                let requirement = add_requirement(path, n, OLD);
+                let condition = add(path, "TC", n, OLD, &relation("mitigates", "RISK", 6));
+                let design = condition.replace(".md", ".test-design.json");
+                fs::write(path.join(&design), DESIGN).unwrap();
+                (requirement, condition, design)
+            })
+            .collect();
+        git_repository(path);
+        for (requirement, condition, design) in &added {
+            append(path, requirement, BODY);
+            rename(
+                path,
+                requirement,
+                &requirement.replace(".md", "-renamed.md"),
+            );
+            append(path, condition, BODY);
+            fs::write(path.join(design), "[]").unwrap();
+        }
+
+        let started = Instant::now();
+        let (run, calls) = git.mitodoke(path, &["--json", "fresh", "--base", "HEAD"]);
+        let elapsed = started.elapsed().as_millis();
+
+        assert_eq!(run.code, Some(1), "{run:?}");
+        let v = envelope(&run);
+        let kinds: Vec<_> = found(&v).into_iter().map(|(kind, _)| kind).collect();
+        assert_eq!(kinds, vec!["generated_not_updated"; added.len() * 2]);
+        writeln!(
+            io::stderr(),
+            "fresh --base with {count} added items: {elapsed} ms"
+        )
+        .unwrap();
+        calls
+    });
+
+    assert!(calls[0] > 0, "git was not called");
+    assert_eq!(calls[0], calls[1]);
 }

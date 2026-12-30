@@ -9,7 +9,7 @@ use std::io::{self, Write as _};
 use std::path::Path;
 use std::time::Instant;
 
-use common::{Run, fixture, git, git_repository, mitodoke, mitodoke_env};
+use common::{CountingGit, Run, fixture, git, git_repository, mitodoke, mitodoke_env};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -1915,15 +1915,26 @@ fn only_files_returned_by_the_loader_are_items() {
     assert_failed(path, &[("undeclared_frontmatter_key", &label)]);
 }
 
+/// 一覧を、呼ばれるたびに 1 行を記録するコマンドで列挙する設定にする。
+fn set_counted_listing(dir: &Path) {
+    let script = "echo run >> calls; cat test-assets.tsv";
+    let command = format!("[{{command: sh, args: [-c, '{script}']}}]");
+    set_sources(dir, &format!("test_asset_commands: [{command}]"));
+}
+
+/// 列挙のコマンドが呼ばれた回数。
+fn listing_calls(dir: &Path) -> usize {
+    let calls = fs::read_to_string(dir.join("calls")).unwrap();
+    calls.lines().count()
+}
+
 /// 列挙のコマンドを呼ぶ回数は、item の数に依らず 1 回になる。
 /// 所要時間は合否に使わず、伸び方を人が見て判断する。成功したテストの出力を隠されないよう、標準エラーに直接書く。
 #[test]
 fn listing_command_runs_once_and_elapsed_time_is_recorded_for_two_graph_sizes() {
     for count in [10, 1000] {
         let dir = fixture("check");
-        let script = "echo run >> calls; cat test-assets.tsv";
-        let command = format!("[{{command: sh, args: [-c, '{script}']}}]");
-        set_sources(dir.path(), &format!("test_asset_commands: [{command}]"));
+        set_counted_listing(dir.path());
         // 辺の突き合わせも伸びるよう、requirement と、それを覆い軽減される risk を半分ずつ加える。
         for n in 100..100 + count / 2 {
             add(dir.path(), "REQ", n, &relation("derives_from", "UC", 2));
@@ -1938,10 +1949,66 @@ fn listing_command_runs_once_and_elapsed_time_is_recorded_for_two_graph_sizes() 
         let elapsed = started.elapsed().as_millis();
 
         assert_eq!(found(&v), []);
-        let calls = fs::read_to_string(dir.path().join("calls")).unwrap();
-        assert_eq!(calls.lines().count(), 1, "{count} added items");
+        assert_eq!(listing_calls(dir.path()), 1, "{count} added items");
         writeln!(io::stderr(), "check with {count} added items: {elapsed} ms").unwrap();
     }
+}
+
+/// git と列挙のコマンドを呼ぶ回数は、本文か対の JSON を変えた item と改名した item の数に依らない。
+/// 所要時間は合否に使わず、標準エラーに直接書く。
+#[test]
+fn git_calls_are_the_same_and_elapsed_time_is_recorded_for_two_graph_sizes() {
+    let git = CountingGit::new();
+    let changed_design = DECISION_TABLE.replace("\"a\"", "\"b\"");
+    let calls = [10, 1000].map(|count| {
+        let dir = fixture("check");
+        let path = dir.path();
+        set_counted_listing(path);
+        // requirement と、対の JSON を持つ test_condition を半分ずつ加える。
+        let added: Vec<_> = (100..100 + count / 2)
+            .map(|n| {
+                let requirement = add(path, "REQ", n, &exempt_requirement());
+                let mitigates = relation("mitigates", "RISK", 6);
+                let covered = relation("is_covered_by", "CASE", 8);
+                let lines = format!("technique: decision_table\n{mitigates}{covered}");
+                let condition = add(path, "TC", n, &lines);
+                let design = condition.replace(".md", ".test-design.json");
+                fs::write(path.join(&design), DECISION_TABLE).unwrap();
+                (requirement, condition, design)
+            })
+            .collect();
+        git_repository(path);
+        for (requirement, condition, design) in &added {
+            append(path, requirement);
+            let renamed = requirement.replace(".md", "-renamed.md");
+            fs::rename(path.join(requirement), path.join(renamed)).unwrap();
+            append(path, condition);
+            fs::write(path.join(design), &changed_design).unwrap();
+        }
+        index(path);
+
+        let started = Instant::now();
+        let (run, calls) = git.mitodoke(path, &[&["--json", "check"], WITH_BASE].concat());
+        let elapsed = started.elapsed().as_millis();
+
+        assert_eq!(run.code, Some(0), "{run:?}");
+        let v = envelope(&run);
+        let contracts: Vec<_> = found(&v).into_iter().map(|(c, _, _)| c).collect();
+        assert_eq!(contracts, vec![NOT_UPDATED; added.len() * 2]);
+        assert_eq!(listing_calls(path), 1, "{count} added items");
+        writeln!(
+            io::stderr(),
+            "check --base with {count} added items: {elapsed} ms"
+        )
+        .unwrap();
+        // 基準のリビジョンを渡さない実行は git を呼ばない。
+        let (run, without_base) = git.mitodoke(path, &["check"]);
+        assert_eq!((run.code, without_base), (Some(0), 0), "{run:?}");
+        calls
+    });
+
+    assert!(calls[0] > 0, "git was not called");
+    assert_eq!(calls[0], calls[1]);
 }
 
 #[test]

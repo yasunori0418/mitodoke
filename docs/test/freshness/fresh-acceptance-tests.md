@@ -25,11 +25,12 @@ covers:
   - "TC-d6c541e3-cdb3-407b-8010-0f2e25a5a963"
   - "TC-53f4ffa6-7145-4e1d-ab39-a6773c68f606"
   - "TC-efbbcaa3-fb21-41ac-94a3-b8f8127cd058"
+  - "TC-8aa386b1-50a6-4278-bda5-82f3f5c9d8c8"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T21:10:55+09:00"
+  at: "2026-12-30T21:38:05+09:00"
 ---
 
 # fresh の受け入れテスト
@@ -58,6 +59,7 @@ generated:
 - [指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる](../foundation/finding-code-and-status-follow-strength.md) の、失敗の指摘を持つ組と、成り立った組
 - [時刻は文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じとみなす](../foundation/timestamp-compared-as-instant.md)
 - [exit code 2 で終わるときの診断の文は、原因のオプション・環境変数・ファイルのパス・ref を名指す](../foundation/input-error-diagnostic-names-its-cause.md) の、オプションと、ファイルのパスと、ref の class
+- [check と fresh は git と設定のコマンドを文書の数に依らない回数だけ呼び、検査の時間は item の数にほぼ比例して伸びる](../inspection/inspection-time-scales-linearly-with-graph.md) の、`fresh --base` が git を呼ぶ回数と、人が見る所要時間の記録
 
 fixture は、どの item の `generated.at` も同じ時刻で、見直しの義務に当たる item が無いグラフである。solution と use_case は、
 `generated.at` と同じ時刻の人の確認を持つ。上流を向く独自の relation を 2 つ持ち、片方だけを
@@ -106,6 +108,7 @@ ID の順と逆にする。基準のリビジョンを渡すテストは、写�
 | 基準の側の対の JSON、frontmatter、`generated` を読めないもの、旧パスを探す ID が 2 つのファイルにあるもの、両側とも読めず中身の違う対の JSON | exit code 2 で、`E_INPUT` の誤り 1 つが基準の側のファイルを名指す |
 | 両側とも読めない対の JSON で、中身が同じで更新時刻だけが変わったもの | 比べないので、該当なしの exit code 0 で終わる。`.git` の中を含めてファイルを書かない |
 | 作業ツリーの側の読めない対の JSON（差分に出たもの、改名したもの、基準の側に無いもの） | exit code 2 で、すべてが test_condition の ID の順に `E_INPUT` の誤りになり、`detail.path` が絶対パスになる。`--base` の無い実行は止まらない |
+| fixture に item を 10 件と 1000 件加えて最初のコミットにしたグラフ。requirement と、対の JSON を持つ test_condition を半分ずつ加え、作業ツリーで requirement を改名して本文を変え、test_condition の本文と対の JSON を変える。git は、`PATH` の先頭に置いた、呼ばれるたびに 1 行を記録してから本物の git を起動するコマンドで数える | 加えた item のすべてが `generated_not_updated` の item になり、git を呼ぶ回数が 2 つの実行で等しい。それぞれの所要時間を標準エラーに書き、合否に使わない |
 | `--config` が無いファイルを指す、不正な設定を指す | exit code 2 で、`E_NOTFOUND` と `E_INPUT` の誤りが設定ファイルのパスを名指す。読めた設定ファイルだけを `info.configFile` に記録する |
 | 作業ディレクトリにも不正な設定がある実行で、`--config` が上のディレクトリの設定を指す | 指した設定で検査し、`info.file` はその設定のあるディレクトリからの相対パスになる。`--config` を省くと作業ディレクトリの設定の誤りで終わる |
 | 作業ディレクトリに設定が無い（上のディレクトリにある、どこにも無い） | exit code 2 で、`E_NOTFOUND` の誤りが作業ディレクトリの設定ファイルのパスを名指す |
@@ -115,9 +118,8 @@ ID の順と逆にする。基準のリビジョンを渡すテストは、写�
 
 ## 範囲
 
-この test_case が確かめるのは、6 つの節と、`fresh` が結果を出さずに終わる条件だけである。次のものは範囲の外とする。
+この test_case が確かめるのは、6 つの節と、`fresh` が結果を出さずに終わる条件と、`fresh --base` が git を呼ぶ回数だけである。次のものは範囲の外とする。
 
-- git を呼ぶ回数と所要時間
 - 環境変数が原因の誤り。`fresh` は環境変数を読まない
 - 指摘の強さの設定。単体の `fresh` は強さの設定を読まない
 - モデルを読めないこと。独自の定義の誤りは、設定の検証が先に拒む
