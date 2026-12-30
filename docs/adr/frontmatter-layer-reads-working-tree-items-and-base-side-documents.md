@@ -20,7 +20,7 @@ references:
   - "ADR-6148aa84-0ec8-4109-80cf-ff48493173c0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T14:07:45+09:00"
+  at: "2026-12-30T14:13:39+09:00"
 ---
 # frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む
 
