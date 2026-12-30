@@ -69,7 +69,7 @@ verified:
   組み込みの型の置き場所の欠け、空か絶対か `..` を含むパス、同じか入れ子になるパス、空の題
 - [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../requirements/term-name-languages.md):
   使えない文字を含むか、空か、重なる言語の値
-- [fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md):
+- [fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md):
   1 未満か整数でない間隔
 - [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../requirements/model-and-sara-toml-generated-from-config.md):
   設定に書いた risk の `section` の値と、同じ型の中で重なる `section` の値、空の値、空の見出し

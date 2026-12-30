@@ -33,7 +33,7 @@ verified:
 
 ## リスク
 
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../requirements/fresh-reports-unverified-validation-and-expiry.md)
 の報告で、数える `verified` か期限の起点を誤る懸念である。失敗の向きは次の 5 つある。
 
 - `human:` 以外の actor の `verified` を人の確認に数え、人の確認の無い solution と use_case を見逃す

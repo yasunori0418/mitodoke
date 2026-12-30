@@ -36,7 +36,7 @@ verified:
 [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../../requirements/type-locations-in-config.md)、
 [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../../requirements/test-categories-from-config.md)、
 [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](../../requirements/term-name-languages.md)、
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)、
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)、
 [組み込みの定義は設定で削除も変更もできない](../../requirements/builtin-definitions-immutable.md)、
 [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../../requirements/human-id-command.md)、

@@ -22,7 +22,7 @@ verified:
 
 ## 検証のテーマ
 
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
 のとおり、`fresh` が `stale_after` が現在時刻より前の有効な item を期限切れとし、間隔を設定した型の有効な
 item だけで、起点に間隔の日数を加えた時刻より先の `stale_after` を間隔の超過とすることを確かめる。起点の
 決め方は

@@ -22,7 +22,7 @@ verified:
 
 ## 検証のテーマ
 
-[fresh は、人の確認の無い solution と use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
+[fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](../../requirements/fresh-reports-unverified-validation-and-expiry.md)
 の人の確認の定義で、`by` が `human:` で始まり、`at` が `generated.at` 以降（同じ時刻を含む）の
 `verified` の要素だけを人の確認に数え、期限の間隔の起点もその要素から決めることを確かめる。あわせて、
 [OKF の定義に重ねて 5 つの制約を持つ](../../requirements/constraints-on-top-of-okf.md)
