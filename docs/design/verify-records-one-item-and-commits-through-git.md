@@ -51,7 +51,7 @@ generated:
 |---|---|---|---|
 | `-i` と `<item>`・`-m`・`-f`・`-e` の併用、`-m`・`-f`・`-e` のうち 2 つ以上の併用 | usage-rs（`group` と `conflicts`） | usage-rs の文 | usage-rs が名指す引数の名前 |
 | 同じオプションの 2 回の指定。短い形と長い形を 1 回ずつ書いたものを含む | usage-rs（`VerifyArgs` の `args_override_self = false`） | 同じ | 同じ |
-| 値の無い `-m` と `-f`。続く引数が `-` で始まるとき（`-m "-x"`）も、値が無いものとする | usage-rs | 同じ | 長い形のオプション |
+| 値の無い `-m` と `-f`。続く引数が `-` で始まるとき（`-m "-x"`）も、値が無いものとする。`-` 1 文字だけは値として読む | usage-rs | 同じ | 長い形のオプション |
 | 未知のオプション（`--all` を含む） | usage-rs | 同じ | 書かれたオプション |
 | `<item>` も `-i` も無い | `src/cli.rs` | `verify needs an item or --interactive` | `item` |
 | `-i` と `--json` の併用 | `src/cli.rs` | `--interactive cannot be used with --json` | `--json` |
@@ -88,7 +88,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - 確認の問いとエディタの画面は、`run` が途中で端末に出す。結果は `src/cli.rs` が最後に出す
 - 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が 130 か SIGINT で終われば（`GitError::Interrupted`）、
   対象のファイルを `git::uncommitted` でもう一度調べる。未コミットの変更が無ければコミットは済んでいるので、成功として `Outcome::Recorded` を
-  返す。あれば、書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す。調べる git が失敗したら、コミットの失敗と同じに扱う
+  返す。あれば、書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す。調べる git が失敗したら、コミットの失敗と同じに扱い、
+  `VerifyError::Commit` の `source` に調べる git の誤りを入れる
 - 2 からあとは、SIGINT を受けても `mitodoke` は終わらない。続けるかは、子の終わり方だけで決める。識別子のコマンドが SIGINT で終われば、
   コマンドの失敗になる
 
@@ -226,7 +227,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 
 `path` は、断りの無いものは絶対パスで書く。`src/verify.rs` は受け入れテスト `tests/verify.rs` で確かめ、
 問いの節の切り出しとコメントの整形だけは、文字列を受ける非公開の関数にして単体のテストでも確かめる。`record_verification` と git の 2 つの関数は
-それぞれのモジュールの単体のテストで確かめる。
+それぞれのモジュールの単体のテストで確かめる。同じ秒の記録し直し、調べ直しの git の失敗、書き戻しの失敗は、受け入れテストで起こせなければ、
+`src/verify.rs` の単体のテストで確かめる。
 
 ## 出典
 

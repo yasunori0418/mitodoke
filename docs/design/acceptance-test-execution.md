@@ -86,7 +86,7 @@ fixture は自分の `mitodoke.yaml` を持ち、実物の `docs/model.yaml` を
   ディレクトリの下にあるときも、同じ値にする
 
 既定のブランチの名前は `git init -b main` で、コミットの名前とメールアドレスは、一時ディレクトリのリポジトリの設定
-（`user.name`・`user.email`）に書く。mitodoke が起動する git にも効かせるためで、`git::commit` の単体のテストも同じにする。ビルドの check は、テストの実行に使う入力として git を
+（`user.name`・`user.email`）に書く。コミットのあとに裏で動く処理を止める `maintenance.auto=false` も同じ設定に書く。mitodoke が起動する git にも効かせるためで、`git::commit` の単体のテストも同じにする。ビルドの check は、テストの実行に使う入力として git を
 持つ。
 
 ### 疑似端末
