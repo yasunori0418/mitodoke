@@ -68,7 +68,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 順 | 処理 | 使う関数 | 止める誤り |
 |---|---|---|---|
 | 1 | 設定ファイルを選び、端末からの実行かを調べる（`src/cli.rs` が呼ぶ） | `config::locate`、`terminal::current_run_is_terminal` | 設定ファイルが無い |
-| 2 | 端末からの実行であることを確かめ、SIGINT を受け始める | `Dialogue::start` | `NotTerminal`、SIGINT を登録できない |
+| 2 | 端末からの実行であることを確かめる | なし | `NotTerminal` |
 | 3 | 設定を読んで検証し、モデルを組み立てる | `generate::prepare` | 不正な設定 |
 | 4 | 人の識別子を取る | `human_id::human_id` | 識別子のコマンドの誤り |
 | 5 | item を読み、読み飛ばしと「`sara check`」の項目の違反が無いことを確かめる | `load::load`、`load::readable`、`load::conforming` | 読み込みの誤り、読み飛ばし、違反 |
@@ -79,8 +79,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 10 | 対象のファイルに未コミットの変更が無いことを確かめる | `git::uncommitted` | git の誤り、`Uncommitted` |
 | 11 | `-f` があれば、コメントのファイルを読む | なし | `Comment`、`CommentNotUtf8` |
 | 12 | `solution` と `use_case` なら、確認の問いを標準エラーに書く | なし | 標準エラーに書けない |
-| 13 | 現在時刻を取る。`-e` があれば、そのあとにエディタを開いてコメントを受ける | `time::read_clock`、`Dialogue::edit` | エディタの失敗 |
-| 14 | 対象のファイルを読み直し、9 で読んだ中身と同じことを確かめてから、記録を書く | `time::write`、9 と同じ関数 | `Changed`、読み書きの失敗 |
+| 13 | 現在時刻を取る。`-e` があれば、そのあとに SIGINT を受け始め、エディタを開いてコメントを受ける | `time::read_clock`、`Dialogue::start`、`Dialogue::edit` | SIGINT を登録できない、エディタの失敗 |
+| 14 | 対象のファイルを読み直し、9 で読んだ中身と同じことを確かめる。`-e` が無ければここで SIGINT を受け始め、記録を書く | `time::write`、`Dialogue::start`、9 と同じ関数 | `Changed`、SIGINT を登録できない、読み書きの失敗 |
 | 15 | 対象のファイルをコミットする | `git::commit` | コミットの失敗 |
 
 - 設定を読む前に終わる 2 では、`info` の `configFile` を記録しない。4 を通った実行は、そのあとで失敗しても `humanId` を記録する
@@ -90,8 +90,9 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
   対象のファイルを `git::uncommitted` でもう一度調べる。未コミットの変更が無ければコミットは済んでいるので、成功として `Outcome::Recorded` を
   返す。あれば、書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す。調べる git が失敗したら、コミットの失敗と同じに扱い、
   `VerifyError::Commit` の `source` に調べる git の誤りを入れる
-- 2 からあとは、SIGINT を受けても `mitodoke` は終わらない。続けるかは、子の終わり方だけで決める。識別子のコマンドが SIGINT で終われば、
-  コマンドの失敗になる
+- SIGINT を受け始めるのは、記録を書く直前（`-e` があればエディタを開く直前）からにする。それまでの SIGINT は既定の動作のままで、
+  `mitodoke` は何も書かずにその場で終わり、`--json` でもエンベロープを出さない。受け始めたあとは SIGINT を受けても終わらず、続けるかは
+  子（エディタか git）の終わり方だけで決める
 
 ### `<item>` の解決
 

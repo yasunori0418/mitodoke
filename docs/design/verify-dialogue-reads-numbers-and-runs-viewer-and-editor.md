@@ -31,7 +31,7 @@ generated:
 
 ### 処理の順
 
-`verify::interact` が次の順に進める。1 は [verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) の「処理の順」の 2〜5 と 8 を、2 の SIGINT の受け始めを除いて同じ順で行い、
+`verify::interact` が次の順に進める。1 は [verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) の「処理の順」の 2〜5 と 8 を同じ順で行い、
 対話を始める前に止まるものはそこで終える。
 
 1. 端末からの実行、設定、人の識別子、読み込み、有効な item の時刻を確かめる
