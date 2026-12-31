@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:10+09:00"
 ---
 # 更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する
 
