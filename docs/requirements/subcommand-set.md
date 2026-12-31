@@ -32,6 +32,8 @@ verified:
     at: "2026-12-20T12:21:04+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T23:28:11+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:13+09:00"
 ---
 # サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする
 
