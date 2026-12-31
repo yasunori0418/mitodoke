@@ -34,6 +34,8 @@ verified:
     at: "2026-12-20T23:29:10+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-28T17:49:21+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:54+09:00"
 ---
 # exit code、--json、--check、英語の text 出力がサブコマンドによって食い違う
 
