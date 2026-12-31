@@ -20,7 +20,7 @@ references:
   - "ADR-0afee61a-fe8c-4f56-8da5-1156875e9d78"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:36:05+09:00"
+  at: "2027-01-01T02:37:06+09:00"
 ---
 # verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く
 
@@ -49,7 +49,7 @@ generated:
 [verify の対話は、ビューアの設定が無ければ item の中身を stdout に出し、エディタの設定が無ければ空のコメントで記録する](missing-viewer-prints-item-and-missing-editor-records-empty-comment.md)、
 書く時刻は
 [verified の at には、人が記録すると決めた時点の時刻を書く](verified-at-written-with-time-of-recording.md)、
-コミットの形は
+コミットの形と、コミットに失敗したときの exit code は
 [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
 が決める。
 
