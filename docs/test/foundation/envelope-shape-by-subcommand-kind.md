@@ -38,8 +38,8 @@ exit code 2 で終わるときは、その例外として、誤りをトップ�
 の向きのうち、次の 3 つを拾う。どれも「サブコマンドの種類と、exit code 2 か 130 で終わるかどうかからエンベロープの
 外形が決まる」という 1 つの規則に当たる。
 
-- exit code 2 で終わる実行を除いて、`results[]` の要素が 1 つでないか、`subject.name` が `documents` でない。
-  exit code 2 で終わる実行では、`results[]` が空でないか、誤りがトップレベルの `errors[]` に無い
+- exit code 2 か 130 で終わる実行を除いて、`results[]` の要素が 1 つでないか、`subject.name` が `documents` でない。
+  exit code 2 か 130 で終わる実行では、`results[]` が空でないか、誤りがトップレベルの `errors[]` に無い
 - `dryRun` の値が、ファイルを書くサブコマンド、`index` と `model` の `--check`、読むだけのサブコマンドの区別と
   合わない
 - 読むだけのサブコマンドが `changes[]` を出すか、ファイルを書くサブコマンドが `add` と `modify` を並べない

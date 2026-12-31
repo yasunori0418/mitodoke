@@ -491,6 +491,7 @@
         { "name": "args を省くか null にする", "valid": true },
         { "name": "キーを省くか null で持つ", "valid": true },
         { "name": "command を欠く", "valid": false },
+        { "name": "空の command", "valid": false },
         { "name": "段の列など、対応でない値", "valid": false },
         { "name": "列でない args", "valid": false },
         { "name": "定めていないキー", "valid": false }

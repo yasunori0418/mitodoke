@@ -53,7 +53,7 @@ verified:
 ### ビューアとエディタ
 
 - item の表示に使うビューアと、コメントの入力に使うエディタは、`mitodoke.yaml` のトップレベルのキー `viewer_command` と `editor_command` で設定できる。どちらのキーも省ける
-- 値は、`command` と、省ける `args` を持つ対応 1 つにする（例 `viewer_command: {command: less, args: [-R]}`）
+- 値は、`command` と、省ける `args` を持つ対応 1 つにする（例 `viewer_command: {command: less, args: [-R]}`）。`command` を欠く値、空の `command`、定めていないキーを持つ値は、不正な設定として拒む
 - コマンドはシェルを介さずに起動し、開くファイルの絶対パスを引数の最後に足す。標準入力・標準出力・標準エラーは端末をそのまま渡し、作業ディレクトリは `mitodoke` を実行したディレクトリにする
 - `viewer_command` が無ければ、item のファイルの中身をそのまま標準出力に出す。`editor_command` が無ければ、エディタを開かず、コメントを空として記録する。環境変数 `EDITOR` と `PAGER` は読まない
 - 無いキーごとに、`warning:` で始まる英語の警告 1 行を、対話の前に 1 回だけ標準エラーに出す。エディタの警告は、記録を 1 件も選ばない対話でも出す

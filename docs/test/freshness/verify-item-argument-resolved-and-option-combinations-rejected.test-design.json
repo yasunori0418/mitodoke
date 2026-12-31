@@ -33,7 +33,8 @@
         { "name": "2 つ以上の併用", "valid": false },
         { "name": "同じオプションを 2 回書く", "valid": false },
         { "name": "-i との併用", "valid": false },
-        { "name": "-f に - を渡す", "valid": false }
+        { "name": "-f に - を渡す", "valid": false },
+        { "name": "-f に無いか読めないファイルを渡す", "valid": false }
       ]
     },
     {

@@ -13,6 +13,7 @@ threatens:
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
   - "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
+  - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T02:50:35+09:00"
@@ -41,8 +42,11 @@ verified:
 - [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../requirements/human-id-command.md)
   が破れ、空・複数行・`"`・`\` を含む出力や、失敗したコマンドの出力を `human:<id>` に書く
 - [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
-  の対話で、人が確認した item と別の item に確認を書く。`mitodoke verify <item>` で、`<item>` が指す item の解決を
-  誤り、別の item に確認を書く向きと、引数の形やオプションの併用の誤りを拒まずに記録する向きを含む
+  の対話で、人が確認した item と別の item に確認を書く。
+  [verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
+  の `<item>` の解決を誤って別の item に確認を書く向きと、同じ要件のオプションの併用か、
+  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+  の引数の形の誤りを、拒まずに記録する向きを含む
 - 同じ要件と、[verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
   の item を渡した実行が破れ、記録した item を、記録と別の変更を含めてコミットするか、記録したのに
   コミットしないまま終わる。中断を選んだとき、割り込みで中断したとき、対話を始めたあとに失敗したときに、
