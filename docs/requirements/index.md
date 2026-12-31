@@ -42,7 +42,7 @@
 * [verify は端末での人の入力があるときだけ人の確認を記録する](./human-verification-recording.md) - mitodoke verify は、端末で人が確認を入力したときだけ human:<id> と現在時刻を記録し、端末からの実行でないときは拒む。
 * [index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](./index-md-shape.md) - index が生成する index.md の集合、1 行の形、節の分け方と並び、末尾の節、止まる条件を、設定の表と item の frontmatter から決まる形で定める。
 * [init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](./init-creates-config-file-only.md) - mitodoke init は、初期の mitodoke.yaml だけを作り、型ごとの置き場所のディレクトリを作らず、書く先にすでにあるものは上書きせずに拒み、文書管理の規範を適用先の製品へ複製しない。
-* [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](./interactive-verification-walk.md) - item を指定しない mitodoke verify は、対話で枝を選ばせ、上流から順に item を表示して人の確認を記録し、表示のビューアとコメントのエディタを mitodoke.yaml で設定できるようにする。
+* [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](./interactive-verification-walk.md) - mitodoke verify -i は、対話で枝を選ばせ、上流から順に item を表示して人の確認を記録し、表示のビューアとコメントのエディタを mitodoke.yaml で設定できるようにする。
 * [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](./new-field-options.md) - new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け取り、型に無いオプションと使えない値を拒み、name が無ければ slug を name にして、検査に違反しない frontmatter と name の見出しだけの本文を書く。
 * [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](./new-location-check.md) - mitodoke new は置き場所を引数で受け取り、設定の型ごとの置き場所と合わない起票を拒む。
 * [new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す](./new-prints-id-and-file.md) - new は ID を型の ID の書式に従って採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行でこの順に出す。

@@ -14,8 +14,8 @@ threatens:
   - "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:38:24+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:01:41+09:00"

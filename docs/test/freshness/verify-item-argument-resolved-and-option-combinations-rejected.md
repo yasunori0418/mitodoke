@@ -9,7 +9,7 @@ mitigates:
   - "RISK-4a3f5500-55ca-4930-9bc9-34bfa416b055"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:48:37+09:00"
+  at: "2027-01-01T02:50:35+09:00"
 ---
 # verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む
 

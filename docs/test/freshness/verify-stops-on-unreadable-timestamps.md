@@ -9,7 +9,7 @@ mitigates:
   - "RISK-59e34329-93d8-4f98-bc15-b90fa3c3633c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:48:38+09:00"
+  at: "2027-01-01T02:50:35+09:00"
 ---
 # verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる
 
