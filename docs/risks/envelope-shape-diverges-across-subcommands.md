@@ -51,8 +51,9 @@ verified:
 と [check・gap・fresh の item は契約と文書の組を単位とする](../requirements/result-item-unit.md) から外れる
 懸念である。食い違う形は次のものを指す。
 
-- exit code 2 で終わる実行を除いて、`results[]` の要素が 1 つでない、または `subject.name` が `documents` で
-  ない。exit code 2 で終わる実行では、`results[]` が空でないか、誤りがトップレベルの `errors[]` に無い
+- exit code 2 か、人の割り込みの exit code 130 で終わる実行を除いて、`results[]` の要素が 1 つでない、または
+  `subject.name` が `documents` でない。exit code 2 か 130 で終わる実行では、`results[]` が空でないか、誤りが
+  トップレベルの `errors[]` に無い
 - `dryRun` の値が、ファイルを書くサブコマンド（false）、`index` と `model` の `--check`（true）、読むだけの
   サブコマンド（true）の区別と合わない
 - 読むだけのサブコマンドが `changes[]` を出すか、ファイルを書くサブコマンドが `add` と `modify` を並べない

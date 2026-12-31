@@ -92,7 +92,7 @@ verified:
   段の列の列でないか、段を 1 つも持たないコマンド、空か絶対か `..` を含む一覧のファイルのパス、`resource` か `reason` を欠くか
   長さ 0 で書いた除外、同じ `resource` を重ねた除外
 - [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md):
-  `command` と `args` を持つ対応でないか、`command` を欠くか空にするか、定めていないキーを持つ `viewer_command` と `editor_command`
+  `command` と `args` を持つ対応でないか、`args` だけを持って `command` を欠くか、`command` を空にするか、定めていないキーを持つ `viewer_command` と `editor_command`
 
 どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
 `level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。組み込みの値の

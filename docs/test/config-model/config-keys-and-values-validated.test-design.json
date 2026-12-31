@@ -489,8 +489,8 @@
       "classes": [
         { "name": "command と args を持つ対応 1 つ", "valid": true },
         { "name": "args を省くか null にする", "valid": true },
-        { "name": "キーを省くか null で持つ", "valid": true },
-        { "name": "command を欠く", "valid": false },
+        { "name": "キーを省くか、空の対応か null で持つ", "valid": true },
+        { "name": "args だけを持ち、command を欠く対応", "valid": false },
         { "name": "空の command", "valid": false },
         { "name": "段の列など、対応でない値", "valid": false },
         { "name": "列でない args", "valid": false },
