@@ -15,15 +15,16 @@ justifies:
 references:
   - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
   - "ADR-05ab6fb0-899b-46e7-a853-82ed1b6857ff"
+  - "ADR-e4acde59-4291-468b-970e-7ff38f93032f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:22:06+09:00"
+  at: "2027-01-01T01:24:38+09:00"
 ---
 # verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), GitHub Issue #408
+- 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [solution と use_case は、確認の問いに人が答える妥当性確認でカバーする](upper-layers-validated-by-review-questions.md), [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定
 
 ## 背景

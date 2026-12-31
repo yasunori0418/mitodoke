@@ -16,14 +16,14 @@ references:
   - "ADR-20c65e6c-1cd5-47d5-a955-2a977d9b95ee"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:22:06+09:00"
+  at: "2027-01-01T01:24:39+09:00"
 ---
 # verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える
 
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [fresh は、有効な item の判定に使う時刻を読めないとき、処理を始めずに終える](fresh-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`stale_after` を読めない item と、`generated` が無い item と、 `verified` がリストでない item でも止める点は、計画の実行中の裁定（2027-01-01）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`stale_after` を読めない item と、`generated` が無い item と、`verified` がリストでない item でも止める点は、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
@@ -50,7 +50,7 @@ exit code 2 で終わる。
 ## 根拠
 
 - 時刻を読めないか、時刻を持つキーが無いか形が違うまま続けると、確認済みの item かを誤って判定する
-- 止める範囲を `fresh` と同じにすれば、`fresh` が止まるグラフで `verify` だけが動くことが無い。`stale_after` は確認済みかの
+- 止める範囲を `fresh` と同じにすれば、時刻を読めないために `fresh` が止まるグラフで `verify` だけが動くことが無い。`stale_after` は確認済みかの
   判定に使わないが、`fresh` と範囲を分けないために含める
 - 当たる item をすべて並べれば、人は 1 回の実行で直す所を知れる
 

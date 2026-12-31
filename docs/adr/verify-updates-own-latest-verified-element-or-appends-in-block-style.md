@@ -16,15 +16,16 @@ supersedes:
 references:
   - "ADR-207b5e06-79c2-405f-a88e-6cac7392f926"
   - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
+  - "ADR-e4acde59-4291-468b-970e-7ff38f93032f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:22:06+09:00"
+  at: "2027-01-01T01:24:38+09:00"
 ---
 # verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #408
+- 関連: [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定。verify は verified の末尾に要素を足すだけにする ADR を書き直した
 
 ## 背景
