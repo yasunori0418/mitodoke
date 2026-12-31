@@ -84,7 +84,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 15 | 対象のファイルをコミットする | `git::commit` | コミットの失敗 |
 
 - 設定を読む前に終わる 2 では、`info` の `configFile` を記録しない。4 を通った実行は、そのあとで失敗しても `humanId` を記録する
-- 現在時刻は 13 で 1 度だけ取って書く。エンベロープの `startedAt` は使わない
+- `at` に書く時刻は 13 で取る。9 の時刻は形を確かめるためだけに使い、書かない。エンベロープの `startedAt` は使わない
 - 確認の問いとエディタの画面は、`run` が途中で端末に出す。結果は `src/cli.rs` が最後に出す
 - 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が SIGINT で終われば（`GitError::Interrupted`）、
   書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す
@@ -135,7 +135,9 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 型ごとの確認の問いは、`src/verify.rs` の非公開の関数が、有効な `quality` のうち `review_question_for` がその型を指すものから、
 `quality` の ID の順に取り出す。`run` と `interact` は同じ関数を使う。
 
-- 節は行の形だけで決める。`## 仕様` だけの最初の行の次から、`## ` で始まる次の行の前までとし、コードフェンスは見分けない
+- 節は行の形だけで決める。`## 仕様` だけの最初の行の次から、`## ` で始まる次の行の前までとし、コードフェンスは見分けない。節の中の小節は含める
+- `## 仕様` の行が無ければ、H1 を含む本文の全体を問いにする
+- どちらも、前後の空行を除く
 - 問い 1 本は、`Review questions: <quality の name>` の行、空行、問いの本文、空行の順に出す
 
 ### git の呼び方
@@ -218,7 +220,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | `Commit { path, source: GitError }` | `cannot commit <path>: <GitError の文>` | `E_IO` |
 | `Restore { path, cause, source }`（書き戻しの失敗。`cause` は元の失敗の文） | `<cause>; cannot restore <path>: <io の文>` | `io::ErrorKind` から選ぶ |
 
-`path` は、断りの無いものは絶対パスで書く。`src/verify.rs` は受け入れテスト `tests/verify.rs` で、`record_verification` と git の 2 つの関数は
+`path` は、断りの無いものは絶対パスで書く。`src/verify.rs` は受け入れテスト `tests/verify.rs` で確かめ、
+問いの節の切り出しとコメントの整形だけは、文字列を受ける非公開の関数にして単体のテストでも確かめる。`record_verification` と git の 2 つの関数は
 それぞれのモジュールの単体のテストで確かめる。
 
 ## 出典
@@ -239,6 +242,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - [同じ型を指す確認の問いが複数あるときは、quality の ID の順につないで出す](../adr/review-questions-shown-in-id-order.md)
 - [verify は、status が deprecated の quality が持つ確認の問いを表示しない](../adr/deprecated-review-questions-not-shown.md)
 - [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](../adr/verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+- [verify の割り込みは、crate の signal-hook で受ける](../adr/interrupt-signal-received-through-signal-hook.md)
+- [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](../adr/interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
 - [verify は git を直接起動せず、git のモジュールの関数だけを通して呼ぶ](../adr/verify-calls-git-only-through-git-module.md)
 - [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors-and-interruption.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)

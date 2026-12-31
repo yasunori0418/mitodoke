@@ -35,7 +35,7 @@ verified:
 見直しの義務の 6 つの契約と、更新漏れの契約が比べる基準の側の内容の読み方を決める。`check` と `fresh` は、同じ契約をこのモジュールの
 同じ実装で判定する。契約の関数の形と `Violation` は [つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](connection-contracts-shared-by-check-and-gap.md) が、`fresh` の手順は
 [fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする](fresh-checks-premises-then-reports-review-obligations.md) が、`check` の手順は [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。
-この設計の表に無い関数と型は、モジュールの外へ公開しない。
+この設計の表に無い関数と型は、ほかの設計の公開の項目の表にあるものを除き、モジュールの外へ公開しない。
 
 | 役割 | ファイル |
 |---|---|
@@ -97,7 +97,8 @@ frontmatter を読めなかった文書（`LoadedDoc::frontmatter` が `None`）
 - 上流 1 つは `Upstream` にし、上流の ID、relation の名前、上流の `generated.at` の書かれたままの文字列を持つ。上流の ID の順、同じ上流の中は
   relation の名前の順に並べる
 
-`propagating_edges` は、これらの relation の辺のすべてを、張る側と張り先の ID の組で返す。`newer_upstreams` は、この辺を比べて、該当する item と上流の列の組を返す。`stale_violations` は、それを上流を持つ違反にする。
+`newer_upstreams` は、該当する item と上流の列の組を返す。`propagating_edges` は、同じ relation の辺のすべてを、relation の名前を除いて、張る側と
+張り先の ID の組で返す。`stale_violations` は、それを上流を持つ違反にする。
 
 ### 確認済みの判定
 

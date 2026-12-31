@@ -226,7 +226,7 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 | 原因 | 共通コード |
 |---|---|
 | 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`・`fresh`・`verify`）、有効な item の読めない時刻（`fresh` と `verify`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイルとコメントのファイル | `E_INPUT` |
-| 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと、`verify` の `<item>` が指す item が無いこと | `E_NOTFOUND` |
+| 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと、`verify` の `<item>` が指す item か `-f` のファイルが無いこと | `E_NOTFOUND` |
 | ファイルか端末の読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
 | 自分の規則で拒んだ起票・記録・初期化（`new` が引数で受けた値を拒むものを含む） | `E_PRECONDITION` |
@@ -334,7 +334,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - 引数を付けない実行とサブコマンドの無い実行は exit code 2 で終わる。text では使い方を標準エラーに出す。`--json`
   があればエンベロープに `E_INPUT` の誤りを載せ、`errors[].message` を `a subcommand is required` にして
   `detail` を出さない。名指す入力が無いので、この誤りは原因を名指す規則の対象にしない
-- usage-rs の宣言で表せないか、usage-rs の文が原因を名指さない引数の誤り（`--by` と `--base` の 2 回の指定、`verify` の 3 つの誤り）は、読み終えた
+- `--by` と `--base` の 2 回の指定と、`verify` の 3 つの引数の誤りは、usage-rs が引数を読み終えた
   あとに `src/cli.rs` が設定ファイルを探す前に拒む。`verify` の誤りの文と `detail.argument` は
   [verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) が持つ
 - 作業ディレクトリを取れないときは、エンベロープを出さずに診断の文を標準エラーに出して exit code 2 で終わる
@@ -352,18 +352,19 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `mitodoke_env` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]` | `Run`（`mitodoke` に環境変数を足して実行した結果） |
 | 定数 `GENERATED_BY_ENV` | なし | `MITODOKE_GENERATED_BY`。実行する補助は、テストが渡さない限り、この環境変数を消す |
 | `git` | `dir: &Path`、`args: &[&str]` | なし（失敗すればテストを止める） |
-| `git_repository` | `dir: &Path` | なし（`dir` を git リポジトリにし、すべてのファイルをブランチ `main` の最初のコミットに入れる） |
+| `git_repository` | `dir: &Path` | なし（`dir` を git リポジトリにし、コミットの名前とメールアドレスをその設定に書き、すべてのファイルをブランチ `main` の最初のコミットに入れる） |
 | `CountingGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド |
 | `CountingGit::new` | なし | `Self` |
 | `CountingGit::mitodoke` | `&self`、`dir: &Path`、`args: &[&str]` | `(Run, usize)`（代わりのコマンドを `PATH` の先頭に置いて実行した結果と、その実行が git を呼んだ回数） |
 | `in_pty` | `program: &Path`、`args: &[&str]`、`dir: &Path` | `Run`（疑似端末で実行した結果） |
 | `in_pty_env` | `in_pty` の引数、`env: &[(&str, &str)]` | `Run`（`in_pty` に環境変数を足して実行した結果） |
 | `PtySession` | なし | 疑似端末を制御端末にして動かしている途中の mitodoke |
-| `PtySession::start` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]` | `Self` |
+| `PtyStderr` | なし | 標準エラーのつなぎ先。`Terminal`（同じ疑似端末）・`Piped` |
+| `PtySession::start` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]`、`stderr: PtyStderr` | `Self` |
 | `PtySession::wait_for` | `&mut self`、`text: &str` | なし（まだ待っていない端末の出力に `text` が出るまで待つ。30 秒待っても出なければテストを止める） |
 | `PtySession::send` | `&mut self`、`input: &str` | なし（端末に入力を送る。Ctrl-C は `\x03`、Ctrl-D は `\x04`） |
 | `PtySession::interrupt` | `&self` | なし（mitodoke のプロセスだけに SIGINT を送る） |
-| `PtySession::finish` | `self` | `Run`（終わりを待った結果） |
+| `PtySession::finish` | `self` | `Run`（終わりを待った結果。30 秒待っても終わらなければテストを止める。`stdout` は始めからの端末の出力の全体で、`stderr` は `Piped` のときだけ入る） |
 | `sh` | なし | `PathBuf`（疑似端末で動かすシェルのパス） |
 
 受け入れテストは Rust の統合テストとして `tests/` に置き、fixture は `tests/fixtures/<名前>/` に置く。疑似端末の

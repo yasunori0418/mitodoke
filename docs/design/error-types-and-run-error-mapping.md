@@ -114,7 +114,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
 `io::Error` を持つ variant の共通コードは、`io::ErrorKind` から選ぶ。選ぶ関数は `src/cli.rs` に非公開で 1 つ
-置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドと git の失敗、端末の読み書きの失敗は例外で、起動できないときも `io::ErrorKind` に依らず
+置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドと git の失敗、`DialogueError`（端末の読み書き、SIGINT の登録、一時ファイルの失敗）、`VerifyError::Questions` は例外で、起動できないときも `io::ErrorKind` に依らず
 `E_IO` にする。
 
 | `io::ErrorKind` | 共通コード |
