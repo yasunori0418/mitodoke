@@ -51,16 +51,19 @@ generated:
 |---|---|---|---|
 | `-i` と `<item>`・`-m`・`-f`・`-e` の併用、`-m`・`-f`・`-e` のうち 2 つ以上の併用 | usage-rs（`group` と `conflicts`） | usage-rs の文 | usage-rs が名指す引数の名前 |
 | 同じオプションの 2 回の指定。短い形と長い形を 1 回ずつ書いたものを含む | usage-rs（`VerifyArgs` の `args_override_self = false`） | 同じ | 同じ |
+| 値の無い `-m` と `-f`。続く引数が `-` で始まるとき（`-m "-x"`）も、値が無いものとする | usage-rs | 同じ | 長い形のオプション |
 | 未知のオプション（`--all` を含む） | usage-rs | 同じ | 書かれたオプション |
 | `<item>` も `-i` も無い | `src/cli.rs` | `verify needs an item or --interactive` | `item` |
 | `-i` と `--json` の併用 | `src/cli.rs` | `--interactive cannot be used with --json` | `--json` |
 | `-f` の値が `-` | `src/cli.rs` | `--file does not read standard input; give the path of a file` | `--file` |
 
+`-` で始まる文は、`--message=-x` か `-m=-x` の形で渡せる。
+
 usage-rs の必須の `group` は使わない。どちらも無い実行の誤りの文が、足りない引数を 1 行目で名指さないためである。
 
 ### 処理の順
 
-2 番目からを `run` が持つ。11 番目までに誤りがあれば、何も書かずに exit code 2 で終える。
+2 番目からを `run` が持つ。どの誤りでも、ファイルを変えずに（14 のあとでは元の内容に戻して）exit code 2 で終える。
 
 | 順 | 処理 | 使う関数 | 止める誤り |
 |---|---|---|---|
@@ -74,15 +77,19 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 8 | 有効な item のすべての時刻を読めることを確かめる | `freshness::readable` | 読めない時刻 |
 | 9 | `verified` に書けることを確かめる。4 の識別子と現在時刻で、書く文書の文字列を一度作る | `frontmatter::record_verification`、`sara::patch` | `Unrecordable` |
 | 10 | 対象のファイルに未コミットの変更が無いことを確かめる | `git::uncommitted` | git の誤り、`Uncommitted` |
-| 11 | `solution` と `use_case` なら、確認の問いを標準エラーに書く | なし | 標準エラーに書けない |
-| 12 | 現在時刻を取る。`-e` があれば、そのあとにエディタを開いてコメントを受ける | `time::read_clock`、`Dialogue::edit` | エディタの失敗 |
-| 13 | 対象のファイルに記録を書く | `time::write`、9 と同じ関数 | 書き込みの失敗 |
-| 14 | 対象のファイルをコミットする | `git::commit` | コミットの失敗 |
+| 11 | `-f` があれば、コメントのファイルを読む | なし | `Comment`、`CommentNotUtf8` |
+| 12 | `solution` と `use_case` なら、確認の問いを標準エラーに書く | なし | 標準エラーに書けない |
+| 13 | SIGINT を受け始め、現在時刻を取る。`-e` があれば、そのあとにエディタを開いてコメントを受ける | `Dialogue::start`、`time::read_clock`、`Dialogue::edit` | SIGINT を登録できない、エディタの失敗 |
+| 14 | 対象のファイルを読み直し、9 で読んだ中身と同じことを確かめてから、記録を書く | `time::write`、9 と同じ関数 | `Changed`、読み書きの失敗 |
+| 15 | 対象のファイルをコミットする | `git::commit` | コミットの失敗 |
 
 - 設定を読む前に終わる 2 では、`info` の `configFile` を記録しない。4 を通った実行は、そのあとで失敗しても `humanId` を記録する
-- 現在時刻は 12 で 1 度だけ取って書く。エンベロープの `startedAt` は使わない
+- 現在時刻は 13 で 1 度だけ取って書く。エンベロープの `startedAt` は使わない
 - 確認の問いとエディタの画面は、`run` が途中で端末に出す。結果は `src/cli.rs` が最後に出す
-- 12 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す
+- 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が SIGINT で終われば（`GitError::Interrupted`）、
+  書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す
+- 13 からあとは、SIGINT を受けても `mitodoke` は終わらない。子（エディタか git）の終わり方だけで決める。13 より前の SIGINT は既定の動作の
+  ままで、まだ何も書いていない
 
 ### `<item>` の解決
 
@@ -120,7 +127,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - `verified` のほかのキーが変わらないことは、`sara::patch` が確かめる。改行の形（LF か CRLF）も `sara::patch` が保つ
 
 書き込みは、いまのファイルに中身を上書きし、別のファイルに書いてから置き換えることはしない。読み取り専用のファイルでは失敗する。
-書き込みが途中で失敗したときと、14 のコミットが失敗したときは、読んだときの内容を書き戻す。書き戻しも失敗したら、`Restore` で
+書き込みが途中で失敗したときと、15 のコミットが失敗するか SIGINT で終わったときは、読んだときの内容を書き戻す。書き戻しも失敗したら、`Restore` で
 両方の失敗を示す。
 
 ### 確認の問いの取り出し
@@ -150,6 +157,9 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - メッセージは、件名 `docs(<型>): <ファイル名から .md を除いたもの>` と、コメントがあれば空行とコメントにする
 - hook と署名は利用者の設定のままにする。`commit` は、hook の出力が読めるように標準エラーを端末に流し、`LC_ALL` を変えない。
   標準エラーを受けないので、失敗の文は終わり方（`exited with status <n>`）になる
+- コミットする変更が無いとき（同じ人が同じ秒のうちに記録し直し、`at` が変わらなかったとき）は git が失敗するので、コミットの失敗にする。
+  `--allow-empty` は渡さない
+- git が SIGINT で終われば `GitError::Interrupted` を返す。hook が SIGINT で終わっても git が exit code で終われば、ほかの失敗と同じにする
 - merge の途中のように git がパスを指したコミットを受け付けないときも、コミットの失敗にする
 
 ### 結果
@@ -159,8 +169,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - item は、書いたファイル 1 つの `ResultItem::file(<パス>, Change::Modify)` にし、`CommandKind::Writes` で渡す。`result.info` は出さない
 - text は汎用の text 出力で、`## file` の節にファイルの行を、`## changes` の節に `modify` の行を出す
 - 確認の問いは、`--json` があっても標準エラーに出す
-- エディタが割り込みで終わった実行は、`outturn::interrupted_report` で作り、exit code 130 で終わる。文は
-  `the editor was interrupted; nothing is recorded` にし、`--json` が無ければ標準エラーに `error: <文>` を出す
+- `Outcome::Interrupted` の実行は、`outturn::interrupted_report` で作り、exit code 130 で終わる。文は
+  `verify was interrupted; nothing is recorded` にし、`--json` が無ければ標準エラーに `error: <文>` を出す
 
 ### 公開の関数と型
 
@@ -172,7 +182,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | `src/verify.rs` | `CommentSource<'a>` | なし | `None`・`Message(&'a str)`・`File(&'a Path)`・`Editor` |
 | `src/verify.rs` | `Environment<'a>` | なし | `terminal: bool`、`working_dir: &'a Path` |
 | `src/verify.rs` | `Used` | なし | `human_id: Option<String>`（作った人の識別子） |
-| `src/verify.rs` | `Outcome` | なし | `Recorded(PathBuf)`（設定ファイルのあるディレクトリからの相対パス）・`Interrupted` |
+| `src/verify.rs` | `Outcome` | なし | `Recorded(PathBuf)`（設定ファイルのあるディレクトリからの相対パス）・`Interrupted`（エディタか git が割り込みで終わった） |
 | `src/verify.rs` | `Ending` | なし | `Finished`（最後まで、中断を選んだ、入力の終わり、対象が無い）・`Interrupted` |
 | `src/verify.rs` | `InteractError` | なし | `errors: Vec<VerifyError>`（1 つ以上。対話を止めた誤り、コミットの失敗の順） |
 | `src/verify.rs` | `VerifyError` | なし | 下の表の variant |
@@ -202,6 +212,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | `Comment { path, source }`（`-f` のファイルを読めない） | `cannot read the comment file <path>: <io の文>` | `io::ErrorKind` から選ぶ |
 | `CommentNotUtf8 { path }` | `the comment file <path> is not UTF-8 text` | `E_INPUT` |
 | `Read { path, source }`・`Write { path, source }`（item のファイル） | `cannot read <path>: <io の文>`、`cannot write <path>: <io の文>` | `io::ErrorKind` から選ぶ |
+| `Changed { path }`（9 のあとで item のファイルの中身が変わった） | `<path> changed while verify was running` | `E_PRECONDITION` |
 | `Questions { source }`（標準エラーに書けない） | `cannot show the review questions: <io の文>` | `E_IO` |
 | `Dialogue(DialogueError)` | 入れ子の誤りの文 | 入れ子の誤りの写しのとおり |
 | `Commit { path, source: GitError }` | `cannot commit <path>: <GitError の文>` | `E_IO` |

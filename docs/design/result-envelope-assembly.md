@@ -59,7 +59,7 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 エンベロープの `results[]` の要素は、どのサブコマンドでも常に 1 つにし、その `subject.name` は固定の
 文字列 `documents` にする。item はすべて、この 1 つの要素に置く。
 
-例外は 2 つある。入力や環境の誤りで exit code 2 で終わる実行と、`verify <item> -e` のエディタが割り込みで終わり exit code 130 で
+例外は 2 つある。入力や環境の誤りで exit code 2 で終わる実行と、`verify <item>` のエディタかコミットの git が割り込みで終わり exit code 130 で
 終わる実行である。`--json` ならエンベロープを出し、`results[]` を空にして、誤りをトップレベルの `errors[]` に置く。コードは、
 exit code 2 では outturn の共通コード、130 では `E_MITODOKE_INTERRUPTED` にする。読めなかった設定ファイルの
 パスは、トップレベルの `info` に記録しない。

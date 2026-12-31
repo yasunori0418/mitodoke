@@ -157,14 +157,14 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
 | `CheckError::Generate`・`Load`・`Index`・`Inventory`・`Git`・`GeneratedUpdate` | 入れ子の誤りの写しのとおり |
 | `GitError::UnknownRevision`（基準のリビジョンを解決できない）・`NoMergeBase`（`HEAD` との merge-base が無い） | `E_NOTFOUND` |
-| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗） | `E_IO` |
+| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗）・`Interrupted`（コミットの git が SIGINT で終わった。`verify <item>` では誤りに写さず、中断にする） | `E_IO` |
 | `GeneratedUpdateError::DuplicateId`・`Design`・`NotUtf8`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
 | `GeneratedUpdateError::Read`（作業ツリーの側の対の JSON の入出力の失敗） | `io::ErrorKind` から選ぶ |
 | `UnreadableStampsError`（有効な item の読めない時刻。`fresh` と `verify`） | 読めない値ごとに `E_INPUT` |
 | `UnreadableDesignsError`（作業ツリーの側の読めない対の JSON。`fresh` だけ） | 対の JSON ごとに `E_INPUT` |
 | `FreshError` のどの variant も | 入れ子の誤りの写しのとおり |
 | `VerifyError::Generate`・`Load`・`Unreadable`・`Violation`・`Stamps`・`HumanId`・`Git`・`Dialogue` | 入れ子の誤りの写しのとおり |
-| `VerifyError::NotTerminal`・`Deprecated`・`EditorNotConfigured`・`Unrecordable`・`Uncommitted`（`verify` が自分の規則で拒んだ記録） | `E_PRECONDITION` |
+| `VerifyError::NotTerminal`・`Deprecated`・`EditorNotConfigured`・`Unrecordable`・`Uncommitted`・`Changed`（`verify` が自分の規則で拒んだ記録） | `E_PRECONDITION` |
 | `VerifyError::ItemNotFound`（`<item>` が指す item が無い） | `E_NOTFOUND` |
 | `VerifyError::CommentNotUtf8`（コメントのファイルが UTF-8 でない） | `E_INPUT` |
 | `VerifyError::Comment`・`Read`・`Write`・`Restore`（コメントか item のファイルを読めない・書けない） | `io::ErrorKind` から選ぶ |
