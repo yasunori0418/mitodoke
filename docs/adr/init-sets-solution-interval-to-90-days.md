@@ -23,6 +23,8 @@ verified:
     at: "2026-12-17T00:52:22+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:49+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:54+09:00"
 ---
 # init が作る設定ファイルは、solution の stale_after の間隔を 90 日にする
 
