@@ -19,7 +19,7 @@ references:
   - "ADR-e4acde59-4291-468b-970e-7ff38f93032f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T07:40:18+09:00"
+  at: "2027-01-01T07:43:43+09:00"
 ---
 # verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す
 
