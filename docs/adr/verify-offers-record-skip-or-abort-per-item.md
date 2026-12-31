@@ -4,7 +4,7 @@ type: adr
 name: "verify は item ごとに、記録する・次へ進む・中断するを選ばせる"
 description: "item を指定しない verify は、表示した item ごとに、確認を記録するか、記録せずに次へ進むか、対話を中断するかを人に選ばせる。記録せずに次へ進んだ item には何も書かず、コメントのエディタも開かない。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -22,7 +22,14 @@ verified:
 ---
 # verify は item ごとに、記録する・次へ進む・中断するを選ばせる
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - item ごとに、記録する・次へ進む・中断するを選ばせる。選択肢の名前は定めない → [verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く](verify-offers-record-skip-or-abort-and-opens-configured-editor-on-record.md)
+> - 記録せずに次へ進んだ item には何も書かず、エディタも開かない → [verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く](verify-offers-record-skip-or-abort-and-opens-configured-editor-on-record.md)
+> - コメントのエディタは、記録すると選んだ item ごとに開く → `editor_command` があるときだけ開く決定に変えて [verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く](verify-offers-record-skip-or-abort-and-opens-configured-editor-on-record.md)
+> - 中断を選んだときは、そこまでに記録した item をコミットして exit code 0 で終わる → 入力の終わりも中断とみなす決定に変えて [verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く](verify-offers-record-skip-or-abort-and-opens-configured-editor-on-record.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](verify-commits-recorded-items-per-file-with-comment-body.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた

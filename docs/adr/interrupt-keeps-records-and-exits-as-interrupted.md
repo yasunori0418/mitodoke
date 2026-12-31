@@ -4,7 +4,7 @@ type: adr
 name: "人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える"
 description: "verify の対話を人が割り込みで中断したときは、そこまでの記録を残して exit code 130 で終わると、exit code の共通の規則に書く。ビューアが 130 で終わったときも中断に数える。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -28,7 +28,12 @@ verified:
 ---
 # 人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 130 は、`verify` の対話を人が割り込みで中断したときで、そこまでの記録を残して終わる → 何も書かずに終わる `mitodoke verify <item> -e` の中断を加える決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+> - ビューアが 130 で終わったときも中断に数える → エディタと、SIGINT で終わった場合にも広げる決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定

@@ -59,7 +59,7 @@ exit code の全体の規則を、要件 `single-cli-subcommand-contracts` の 1
 
 2 に当たる誤りは種類だけを並べ、個別の規則は、それぞれの入力を定める要件に任せる。「拒む」とだけ書いた
 要件は、この規則のためには編集しない。2 の「ファイルを書かずに終わる」の例外と、割り込みの exit code は、
-[verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-index-new-write-fails.md) と [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](interrupt-keeps-records-and-exits-as-interrupted.md) が決める。
+[verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md) と [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md) が決める。
 引数の誤りの扱いと診断の文の名指しは、[未知のオプション、余分な引数、足りない引数、値の無いオプションを、入力の誤りとして扱う](argument-errors-exit-as-input-errors.md) と [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](input-error-diagnostics-name-the-cause.md) が決める。
 
 ## 根拠
