@@ -22,7 +22,7 @@ references:
   - "ADR-85c27fec-1083-493d-b8f2-c85e44068edc"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:34:29+09:00"
+  at: "2027-01-01T07:41:24+09:00"
 ---
 # verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す
 
