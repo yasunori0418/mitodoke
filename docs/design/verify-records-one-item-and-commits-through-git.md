@@ -68,7 +68,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 順 | 処理 | 使う関数 | 止める誤り |
 |---|---|---|---|
 | 1 | 設定ファイルを選び、端末からの実行かを調べる（`src/cli.rs` が呼ぶ） | `config::locate`、`terminal::current_run_is_terminal` | 設定ファイルが無い |
-| 2 | 端末からの実行であることを確かめる | なし | `NotTerminal` |
+| 2 | 端末からの実行であることを確かめ、SIGINT を受け始める | `Dialogue::start` | `NotTerminal`、SIGINT を登録できない |
 | 3 | 設定を読んで検証し、モデルを組み立てる | `generate::prepare` | 不正な設定 |
 | 4 | 人の識別子を取る | `human_id::human_id` | 識別子のコマンドの誤り |
 | 5 | item を読み、読み飛ばしと「`sara check`」の項目の違反が無いことを確かめる | `load::load`、`load::readable`、`load::conforming` | 読み込みの誤り、読み飛ばし、違反 |
@@ -79,7 +79,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | 10 | 対象のファイルに未コミットの変更が無いことを確かめる | `git::uncommitted` | git の誤り、`Uncommitted` |
 | 11 | `-f` があれば、コメントのファイルを読む | なし | `Comment`、`CommentNotUtf8` |
 | 12 | `solution` と `use_case` なら、確認の問いを標準エラーに書く | なし | 標準エラーに書けない |
-| 13 | SIGINT を受け始め、現在時刻を取る。`-e` があれば、そのあとにエディタを開いてコメントを受ける | `Dialogue::start`、`time::read_clock`、`Dialogue::edit` | SIGINT を登録できない、エディタの失敗 |
+| 13 | 現在時刻を取る。`-e` があれば、そのあとにエディタを開いてコメントを受ける | `time::read_clock`、`Dialogue::edit` | エディタの失敗 |
 | 14 | 対象のファイルを読み直し、9 で読んだ中身と同じことを確かめてから、記録を書く | `time::write`、9 と同じ関数 | `Changed`、読み書きの失敗 |
 | 15 | 対象のファイルをコミットする | `git::commit` | コミットの失敗 |
 
@@ -89,8 +89,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が 130 か SIGINT で終われば（`GitError::Interrupted`）、
   対象のファイルを `git::uncommitted` でもう一度調べる。未コミットの変更が無ければコミットは済んでいるので、成功として `Outcome::Recorded` を
   返す。あれば、書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す。調べる git が失敗したら、コミットの失敗と同じに扱う
-- 13 からあとは、SIGINT を受けても `mitodoke` は終わらない。子（エディタか git）の終わり方だけで決める。13 より前の SIGINT は既定の動作の
-  ままで、まだ何も書いていない
+- 2 からあとは、SIGINT を受けても `mitodoke` は終わらない。続けるかは、子の終わり方だけで決める。識別子のコマンドが SIGINT で終われば、
+  コマンドの失敗になる
 
 ### `<item>` の解決
 
@@ -247,7 +247,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - [verify は、status が deprecated の quality が持つ確認の問いを表示しない](../adr/deprecated-review-questions-not-shown.md)
 - [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](../adr/verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
 - [verify の割り込みは、crate の signal-hook で受ける](../adr/interrupt-signal-received-through-signal-hook.md)
-- [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](../adr/interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+- [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](../adr/interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
 - [verify は git を直接起動せず、git のモジュールの関数だけを通して呼ぶ](../adr/verify-calls-git-only-through-git-module.md)
 - [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors-and-interruption.md)
 - [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](../adr/common-codes-per-cause-with-own-rule-rejections-as-precondition.md)

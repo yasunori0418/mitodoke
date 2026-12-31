@@ -23,14 +23,14 @@ generated:
 
 - ステータス: stable
 - 日付: 2027-01-01
-- 関連: [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), GitHub Issue #408
+- 関連: [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md), [Rust で書き、sara-core を crate として組み込む](rust-cli-embedding-sara-core.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定
 
 ## 背景
 
-[verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
-は、入力待ちの SIGINT ではそこまでの記録をコミットしてから終わり、ビューアとエディタの実行中の SIGINT では終わらないと
-決めた。SIGINT の既定の動作はプロセスを終わらせるので、`mitodoke` が自分で SIGINT を受ける手段が要る。Rust の標準
+[verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+は、入力待ちの SIGINT ではそこまでの記録をコミットしてから終わり、ビューア・エディタ・コミットの git の実行中の SIGINT では
+終わらないと決めた。SIGINT の既定の動作はプロセスを終わらせるので、`mitodoke` が自分で SIGINT を受ける手段が要る。Rust の標準
 ライブラリは、シグナルを受ける手段を持たない。
 
 ## 決定
