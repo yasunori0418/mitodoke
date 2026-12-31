@@ -31,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #74, GitHub Issue #160
+- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #74, GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。エンベロープの subject を固定の documents 1 つにする ADR の subject.name の決定を写した
 
 ## 背景

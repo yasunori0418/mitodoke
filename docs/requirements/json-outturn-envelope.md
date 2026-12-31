@@ -64,7 +64,7 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 - [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](../adr/all-subcommand-json-as-outturn-envelope-up-to-standalone.md)
 - [--json は選んだときだけ出す第 2 の契約にし、既定の text 出力は変えない](../adr/json-opt-in-second-contract-keeping-text-default.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
-- [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors.md)
+- [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors-and-interruption.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)

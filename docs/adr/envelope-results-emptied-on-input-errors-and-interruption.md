@@ -1,0 +1,77 @@
+---
+id: "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
+type: adr
+name: "results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする"
+description: "エンベロープの results[] の要素は 1 つにし、--json の実行が exit code 2 で終わるときと、人の割り込みで exit code 130 で終わるときは、誤りをトップレベルの errors[] に置いて results[] を空にする。割り込みのコードは E_MITODOKE_INTERRUPTED にする。"
+section: json-output
+status: stable
+sources:
+  - id: "issue-408"
+    resource: "https://github.com/yasunori0418/mitodoke/issues/408"
+    title: "epic: 人の確認の記録を実装する — verify（#218 から分離した epic）"
+justifies:
+  - "REQ-d97dc7f2-36d9-4677-ab39-5cae92843bc5"
+  - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
+  - "DSG-b70a4bcf-fa63-4b19-a123-1076b32df625"
+supersedes:
+  - "ADR-52347fae-c297-43a7-86e2-ff6a2c8b52e2"
+references:
+  - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
+  - "ADR-715b563f-eedd-48d0-b456-0b5d6af65647"
+  - "ADR-ce25a7ea-1aa5-436b-891f-ac08fcf097d0"
+  - "ADR-8bf88bd6-6fc4-4569-9152-a5a133932d50"
+generated:
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:20+09:00"
+---
+# results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする
+
+- ステータス: stable
+- 日付: 2026-12-31
+- 関連: [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [エンベロープの subject.name は固定の文字列 documents にする](envelope-subject-name-fixed-to-documents.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), GitHub Issue #408
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。results[] を 1 つの要素にし exit 2 の誤りで空にする ADR を書き直した
+
+## 背景
+
+mitodoke は、1 回の実行で 1 つのドキュメントグラフだけを扱う。outturn の仕様は次の 3 つを定めている。
+
+- stdout には単一のエンベロープだけを出さなければならない（1 節。MUST）
+- 主体の列挙や解決の前に起きた全体の誤りは、トップレベルの `errors[]` に置く。解決した主体に紐づく誤りを
+  そこに置いてはならない（2 節）
+- `results[]` の要素は 0 個以上である（2 節）
+
+`mitodoke verify <item> -e --json` では、人がエディタを割り込みで終わらせると、何も書かずに exit code 130 で終わる
+（[verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md)）。
+outturn の ADR 0017 は、中断でもエンベロープを出すことを勧め、中断専用の共通コードは加えず、ツール別のコードか既存の
+共通コードを使うと決めている。exit code 2 と 130 のときのエンベロープの形を決める必要があった。
+
+## 決定
+
+エンベロープの `results[]` の要素は 1 つにする。次の 2 つは例外で、エンベロープを出し、`results[]` を空にして、誤りを
+トップレベルの `errors[]` に置く。
+
+| `--json` の実行の終わり方 | `errors[]` |
+|---|---|
+| 入力や環境の誤りで exit code 2 で終わる | 誤りを outturn の共通コードで置く |
+| エディタが 130 か SIGINT で終わり、exit code 130 で終わる | `E_MITODOKE_INTERRUPTED` を 1 つ置く |
+
+読めなかった設定ファイルのパスは、トップレベルの `info` に記録しない。
+
+## 根拠
+
+- 1 回の実行で扱うグラフは 1 つなので、ほかの実行では `results[]` を分ける理由が無い
+- exit code 2 の誤りは、主体を解決する前の誤りである。outturn の 2 節に従ってトップレベルの `errors[]` に置けば、1 節の
+  MUST を守ったまま共通コードを置く場所ができる
+- 割り込みは実行の全体を止めたことで、文書の誤りではない。何も書いていないので、`results[]` に並べる変更も無い。exit code 2 と
+  同じ形にすれば、呼び手は 2 つを同じ読み方で扱い、コードで見分けられる
+- トップレベルの `info` に記録するのは、読んだ設定ファイルのパスである。読めなかったファイルのパスは当たらない
+
+## 棄却した代替案
+
+### exit code 2 ではエンベロープを出さない
+
+outturn の 1 節の MUST に反する。共通コードを置く場所も無くなる。
+
+### exit code 2 でも `results[]` を 1 つにして、誤りを主体の `errors[]` に置く
+
+主体を解決する前の誤りを主体に紐づけることになり、outturn の 2 節の MUST NOT に当たる。

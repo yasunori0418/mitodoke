@@ -18,7 +18,7 @@ supersedes:
   - "ADR-908855be-dbd3-48d2-8829-b5f9455094ee"
 references:
   - "ADR-715b563f-eedd-48d0-b456-0b5d6af65647"
-  - "ADR-52347fae-c297-43a7-86e2-ff6a2c8b52e2"
+  - "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
   - "ADR-f92ea990-92bb-45c1-9b2a-f71aebfbd9ac"
 generated:
   by: "claude-code/claude-opus-5-5"
@@ -31,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-20
-- 関連: [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](human-id-command-key-holds-stages-run-without-shell.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #303
+- 関連: [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](human-id-command-key-holds-stages-run-without-shell.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。入力や環境の誤りの原因ごとに outturn の共通コードを割り当てる ADR と、new が自分の規則で拒む起票はすべて E_PRECONDITION にし、E_INPUT は引数を読む段の誤りに限る ADR を書き直した
 
 ## 背景

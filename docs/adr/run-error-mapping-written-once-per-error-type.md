@@ -14,7 +14,7 @@ justifies:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
 references:
   - "ADR-5179a0ee-8c54-45b8-b8eb-75aec3274697"
-  - "ADR-52347fae-c297-43a7-86e2-ff6a2c8b52e2"
+  - "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T17:04:27+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [誤りの型の書き方と、入力や環境の誤りへの写し](../design/error-types-and-run-error-mapping.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #254
+- 関連: [入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする](common-codes-per-cause-with-own-rule-rejections-as-precondition.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), [誤りの型の書き方と、入力や環境の誤りへの写し](../design/error-types-and-run-error-mapping.md), [サブコマンドが共通に使うモジュールが外へ公開する関数と型](../design/cli-common-module-surface.md), GitHub Issue #254
 - 起点: issue #254 の計画の grilling（2026-12-15）で確定
 
 ## 背景
