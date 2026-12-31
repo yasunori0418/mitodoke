@@ -43,7 +43,8 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 `errors[]` に outturn の共通コードで置き、`results[]` は空にする。誤りは主体を解決する前に起きるので、
 主体の要素に紐づけない。
 
-`mitodoke verify <item> -e --json` のエディタが人の割り込みで終わり、exit code 130 で終わるときも、エンベロープを出す。
+`mitodoke verify <item> --json` が人の割り込みで中断され、exit code 130 で終わるときも、エンベロープを出す。`-e` のエディタが
+割り込みで終わったときと、コミットの git が SIGINT で終わり、書いたファイルを元の内容に戻したときの、どちらでも同じにする。
 トップレベルの `errors[]` に `E_MITODOKE_INTERRUPTED` を 1 つ置き、`results[]` は空にする。エンベロープは、処理の
 実行内容と結果を最後に標準出力へ出すもので、その手前にエディタが端末に出すものは、エンベロープの範囲の外とする。
 
