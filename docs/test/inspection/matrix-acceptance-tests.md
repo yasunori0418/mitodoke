@@ -28,6 +28,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-30T00:36:45+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:02+09:00"
 ---
 
 # matrix の受け入れテスト
