@@ -2,7 +2,7 @@
 id: "ADR-0afee61a-fe8c-4f56-8da5-1156875e9d78"
 type: adr
 name: "verified の at には、人が記録すると決めた時点の時刻を書く"
-description: "verify が verified の at に書く時刻は、対話では「記録する」を選んだ時点の時刻とし、エディタを開く前に取る。item を渡した実行では記録の時点の時刻とする。"
+description: "verify が verified の at に書く時刻は、対話では「記録する」を選んだ時点の時刻、item を渡した実行では記録の時点の時刻とする。どちらも、エディタを開くときは開く前に取る。"
 section: verification
 status: stable
 sources:
@@ -16,7 +16,7 @@ references:
   - "ADR-ebb5a01a-8a40-4661-b253-7862b8b00afd"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:19+09:00"
+  at: "2027-01-01T01:06:23+09:00"
 ---
 # verified の at には、人が記録すると決めた時点の時刻を書く
 
@@ -38,7 +38,7 @@ generated:
 `verified[].at` に書く時刻は、次の時点のものにする。
 
 - `mitodoke verify -i`: その item に「記録する」を選んだ時点。エディタを開く前に取っておき、エディタが終わってから書く
-- `mitodoke verify <item>`: 記録の時点
+- `mitodoke verify <item>`: 記録の時点。`-e` を渡したときは、対話と同じく、エディタを開く前に取っておき、エディタが終わってから書く
 
 ## 根拠
 
