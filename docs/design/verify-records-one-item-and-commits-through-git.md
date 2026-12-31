@@ -20,7 +20,7 @@ depends_on:
   - "DSG-e5c2e54c-e8e3-429b-b640-9f30f74c223f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:10:17+09:00"
+  at: "2027-01-01T08:13:37+09:00"
 ---
 # verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする
 
