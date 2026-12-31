@@ -22,7 +22,7 @@ references:
   - "ADR-8bf88bd6-6fc4-4569-9152-a5a133932d50"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:20+09:00"
+  at: "2027-01-01T07:40:18+09:00"
 ---
 # results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする
 

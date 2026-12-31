@@ -16,7 +16,7 @@ references:
   - "ADR-dd2c1fb4-e5b0-4366-bfda-9259207c601d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:48:32+09:00"
+  at: "2027-01-01T07:40:18+09:00"
 ---
 # verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい
 
