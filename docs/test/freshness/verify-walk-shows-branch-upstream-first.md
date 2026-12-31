@@ -1,8 +1,8 @@
 ---
 id: "TC-46170d68-29a0-4aeb-9d34-b3b6097d09fe"
 type: test_condition
-name: "item を指定しない verify は、選んだ枝の item を上流から順に表示する"
-description: "item を指定しない verify は、選んだ枝の item を上流から順に表示する"
+name: "verify の対話は、選んだ枝の item を上流から順に表示する"
+description: "verify の対話は、選んだ枝の item を上流から順に表示する"
 technique: equivalence_partitioning
 status: stable
 mitigates:
@@ -16,12 +16,12 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:03:31+09:00"
 ---
-# item を指定しない verify は、選んだ枝の item を上流から順に表示する
+# verify の対話は、選んだ枝の item を上流から順に表示する
 
 ## 検証のテーマ
 
 [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
-のとおり、item を指定しない `verify` が、人が選んだ枝の item を上流から順に表示し、下流の item を
+のとおり、`verify` の対話が、人が選んだ枝の item を上流から順に表示し、下流の item を
 その上流より先に表示しないことを確かめる。item の層は枝の根からたどる最も長い経路の長さで決まり、複数の
 経路で届く item は 1 度だけ最も深い層で表示され、同じ層の中は ID の順に並ぶことも確かめる。
 

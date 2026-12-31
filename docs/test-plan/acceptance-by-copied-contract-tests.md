@@ -74,7 +74,7 @@ fixture と同じ期待で確かめる。
   exit code 2 になる期待は、疑似端末を使わない実行で確かめる
 - `sara-verify` を引数なしで起動する期待は、`mitodoke verify -i` を起動する期待に読み替える
 - `fzf` のスタブに渡る候補と選択の期待は、標準出力に番号を付けて並ぶ候補と、番号の行入力で確かめる。`fzf` の表示の
-  オプションの期待は引き継がない
+  オプションの期待と、エディタの文面の 1 行目から item のパスを取る作りは引き継がない
 - 環境変数 `SARA_VERIFY_HUMAN_ID`・`SARA_VERIFY_LEAF`・`EDITOR` で差し替える識別子・ビューア・エディタは、fixture の
   設定の `human_id_command`・`viewer_command`・`editor_command` として読む
 - ビューアの実行中に親が SIGINT を受けて exit code 130 で終わる期待は、入力待ちに SIGINT を送る形に読み替える。

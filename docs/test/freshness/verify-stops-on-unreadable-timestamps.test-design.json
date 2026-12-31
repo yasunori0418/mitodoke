@@ -1,0 +1,31 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "実行の経路",
+      "classes": [
+        { "name": "item を渡した実行", "valid": true },
+        { "name": "対話の実行", "valid": true }
+      ]
+    },
+    {
+      "name": "判定に使う値の形",
+      "classes": [
+        { "name": "generated.at・verified[].at・stale_after を時刻として読め、verified がリストである", "valid": true },
+        { "name": "generated が無い", "valid": false },
+        { "name": "generated.at を時刻として読めない", "valid": false },
+        { "name": "verified がリストでない", "valid": false },
+        { "name": "verified[].at を時刻として読めない", "valid": false },
+        { "name": "stale_after を時刻として読めない", "valid": false }
+      ]
+    },
+    {
+      "name": "値を持つ item",
+      "classes": [
+        { "name": "確認の対象の有効な item", "valid": true },
+        { "name": "確認の対象でない有効な item", "valid": true },
+        { "name": "deprecated の item", "valid": true }
+      ]
+    }
+  ]
+}
