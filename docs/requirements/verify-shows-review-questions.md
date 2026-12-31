@@ -38,3 +38,4 @@ verified:
 - [確認の問いを持つ quality が無い型では、問いを出さずに記録できる](../adr/recording-allowed-without-review-questions.md)
 - [コメントのエディタの初期の文面に、確認の問いをコメントの行として載せる](../adr/review-questions-placed-in-comment-editor.md)
 - [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)
+- [verify は、status が deprecated の quality が持つ確認の問いを表示しない](../adr/deprecated-review-questions-not-shown.md)
