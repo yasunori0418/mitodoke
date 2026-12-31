@@ -2,7 +2,7 @@
 id: "ADR-e4acde59-4291-468b-970e-7ff38f93032f"
 type: adr
 name: "verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える"
-description: "verify は、対話でも item を渡した実行でも、グラフに generated.at か verified[].at を時刻として読めない有効な item があれば、item を表示する前に exit code 2 で終え、当たる item をすべて errors[] に並べる。"
+description: "verify は、対話でも item を渡した実行でも、グラフに generated.at か verified[].at を時刻として読めない有効な item か、generated が無いか verified がリストでない有効な item があれば、item を表示する前に exit code 2 で終え、当たる item をすべて errors[] に並べる。"
 section: verification
 status: stable
 sources:
@@ -16,7 +16,7 @@ references:
   - "ADR-20c65e6c-1cd5-47d5-a955-2a977d9b95ee"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:16+09:00"
+  at: "2027-01-01T01:06:02+09:00"
 ---
 # verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える
 
@@ -34,16 +34,23 @@ generated:
 
 ## 決定
 
-`generated.at` か `verified[].at` を時刻として読めない有効な item がグラフにあれば、`verify` は `fresh` と同じく、item を
-表示する前に、何も書かずに exit code 2 で終わる。
+次のどれかに当たる有効な item がグラフにあれば、`verify` は `fresh` と同じく、item を表示する前に、何も書かずに
+exit code 2 で終わる。
+
+- `generated.at` か `verified[].at` を時刻として読めない
+- `generated` が無い
+- `verified` がリストでない
+
+扱いは次のとおりとする。
 
 - 当たる item を、最初の 1 本だけでなく、すべて `errors[]` に並べる
 - `mitodoke verify -i` と `mitodoke verify <item>` で同じ扱いにする。`verify <item>` でも、`<item>` のほかの item が当たれば終わる
+- `deprecated` の item が当たっても止めない
 
 ## 根拠
 
-- 時刻を読めないまま続けると、確認済みの item かを誤って判定する
-- `fresh` と同じ条件で止めれば、`fresh` が止まるグラフで `verify` だけが動くことが無い
+- 時刻を読めないか、時刻を持つキーが無いか形が違うまま続けると、確認済みの item かを誤って判定する
+- `verify` の判定は `fresh` と同じ時刻を使うので、読めないときに止める範囲も `fresh` に揃える
 - 当たる item をすべて並べれば、人は 1 回の実行で直す所を知れる
 
 ## 棄却した代替案
