@@ -98,7 +98,7 @@ frontmatter を読めなかった文書（`LoadedDoc::frontmatter` が `None`）
   relation の名前の順に並べる
 
 `newer_upstreams` は、該当する item と上流の列の組を返す。`propagating_edges` は、同じ relation の辺のすべてを、relation の名前を除いて、張る側と
-張り先の ID の組で返す。`stale_violations` は、それを上流を持つ違反にする。
+張り先の ID の組で返す。`stale_violations` は、`newer_upstreams` の結果を上流を持つ違反にする。
 
 ### 確認済みの判定
 
