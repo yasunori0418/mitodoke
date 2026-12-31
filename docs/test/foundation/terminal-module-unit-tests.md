@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:53+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:01+09:00"
 ---
 
 # 端末からの実行を判定するモジュールの単体のテスト
