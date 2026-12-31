@@ -29,7 +29,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [エンベロープの subject.name は固定の文字列 documents にする](envelope-subject-name-fixed-to-documents.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。results[] を 1 つの要素にし exit 2 の誤りで空にする ADR を書き直した
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。コミットの git が SIGINT で終わったときの形は、計画の実行中の裁定（2027-01-01）で確定。results[] を 1 つの要素にし exit 2 の誤りで空にする ADR を書き直した
 
 ## 背景
 
@@ -42,6 +42,8 @@ mitodoke は、1 回の実行で 1 つのドキュメントグラフだけを扱
 
 `mitodoke verify <item> -e --json` では、人がエディタを割り込みで終わらせると、何も書かずに exit code 130 で終わる
 （[verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md)）。
+`mitodoke verify <item> --json` では、コミットの git が SIGINT で終わり、書いたファイルを元の内容に戻して exit code 130 で
+終わることもある。
 outturn の ADR 0017 は、中断でもエンベロープを出すことを勧め、中断専用の共通コードは加えず、ツール別のコードか既存の
 共通コードを使うと決めている。exit code 2 と 130 のときのエンベロープの形を決める必要があった。
 
@@ -54,6 +56,7 @@ outturn の ADR 0017 は、中断でもエンベロープを出すことを勧�
 |---|---|
 | 入力や環境の誤りで exit code 2 で終わる | 誤りを outturn の共通コードで置く |
 | エディタが 130 か SIGINT で終わり、exit code 130 で終わる | `E_MITODOKE_INTERRUPTED` を 1 つ置く |
+| `mitodoke verify <item>` のコミットの git が SIGINT で終わり、書いたファイルを元の内容に戻して exit code 130 で終わる | `E_MITODOKE_INTERRUPTED` を 1 つ置く |
 
 読めなかった設定ファイルのパスは、トップレベルの `info` に記録しない。
 
@@ -62,7 +65,8 @@ outturn の ADR 0017 は、中断でもエンベロープを出すことを勧�
 - 1 回の実行で扱うグラフは 1 つなので、ほかの実行では `results[]` を分ける理由が無い
 - exit code 2 の誤りは、主体を解決する前の誤りである。outturn の 2 節に従ってトップレベルの `errors[]` に置けば、1 節の
   MUST を守ったまま共通コードを置く場所ができる
-- 割り込みは実行の全体を止めたことで、文書の誤りではない。何も書いていないので、`results[]` に並べる変更も無い。exit code 2 と
+- 割り込みは実行の全体を止めたことで、文書の誤りではない。何も書いていないか、書いたファイルを元の内容に戻しているので、
+  `results[]` に並べる変更も無い。exit code 2 と
   同じ形にすれば、呼び手は 2 つを同じ読み方で扱い、コードで見分けられる
 - トップレベルの `info` に記録するのは、読んだ設定ファイルのパスである。読めなかったファイルのパスは当たらない
 
