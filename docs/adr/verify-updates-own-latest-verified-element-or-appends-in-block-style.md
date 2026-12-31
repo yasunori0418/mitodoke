@@ -26,7 +26,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。verify は verified の末尾に要素を足すだけにする ADR を書き直した
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。記録を書く直前に対象のファイルの中身が変わっていたときの扱いは、計画の実行中の裁定（2027-01-01）で確定。verify は verified の末尾に要素を足すだけにする ADR を書き直した
 
 ## 背景
 
@@ -52,6 +52,9 @@ generated:
 
 リストでない値は、対象でない有効な item にあっても終わる
 （[verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md)）。
+
+記録を書く直前に、対象のファイルの中身が、拒む条件を確かめたときと変わっていたら、そのファイルには書かずに失敗とし、
+exit code 2 で終わる。対話では、ほかの失敗と同じく、そこまでの記録をコミットする。
 
 `generated` を変えない点は
 [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md)
