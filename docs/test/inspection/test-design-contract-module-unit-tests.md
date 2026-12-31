@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:34+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:26+09:00"
 ---
 
 # 対の JSON の契約のモジュールの単体のテスト
