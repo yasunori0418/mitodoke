@@ -18,7 +18,7 @@ references:
   - "ADR-8bf88bd6-6fc4-4569-9152-a5a133932d50"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:41:17+09:00"
+  at: "2027-01-01T02:34:29+09:00"
 ---
 # verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える
 
@@ -41,7 +41,9 @@ exit code の共通の規則に、130 を `verify` の中断として書く。�
 - 対話の入力待ちに SIGINT を受けたとき。端末のキー操作でも、外から送られた信号でも同じにする
 - ビューアかエディタが割り込みで終わったとき。終わり方の見分け方は、下の表のとおりとする
 
-対話の中断では、そこまでの記録を残してコミットし、130 で終わる。`mitodoke verify <item> -e` のエディタでの中断では、
+対話の中断では、そこまでの記録を残してコミットし、130 で終わる。コミットに失敗したときの exit code は
+[verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+が決める。`mitodoke verify <item> -e` のエディタでの中断では、
 何も書かずに 130 で終わる
 （[verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md)）。
 
