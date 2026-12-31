@@ -17,7 +17,7 @@ references:
   - "ADR-d263b399-a3e6-4239-8bcd-b524b5e28a7a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T07:07:20+09:00"
+  at: "2027-01-01T07:09:31+09:00"
 ---
 # verify は git を直接起動せず、git のモジュールの関数だけを通して呼ぶ
 
