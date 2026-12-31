@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:46+09:00"
+  at: "2027-01-01T01:22:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -78,5 +78,5 @@ verified:
 - [verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない](../adr/verify-all-option-offers-confirmed-items-in-candidates.md)
 - [verify は item ごとに、記録する・次へ進む・中断するを選ばせる](../adr/verify-offers-record-skip-or-abort-per-item.md)
 - [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
-- [verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
+- [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
 - [verified の at には、人が記録すると決めた時点の時刻を書く](../adr/verified-at-written-with-time-of-recording.md)

@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:46+09:00"
+  at: "2027-01-01T01:22:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:55+09:00"
@@ -46,5 +46,5 @@ verified:
 - [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)
 - [verify に渡す item は、ID の完全一致、ファイルのパスの順に解決する](../adr/verify-item-argument-resolved-by-id-then-path.md)
 - [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](../adr/verify-item-comment-given-by-message-file-or-editor-option.md)
-- [verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
+- [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
 - [verified の at には、人が記録すると決めた時点の時刻を書く](../adr/verified-at-written-with-time-of-recording.md)

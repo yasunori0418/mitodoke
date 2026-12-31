@@ -1,8 +1,8 @@
 ---
 id: "ADR-e4acde59-4291-468b-970e-7ff38f93032f"
 type: adr
-name: "verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える"
-description: "verify は、対話でも item を渡した実行でも、グラフに generated.at か verified[].at を時刻として読めない有効な item か、generated が無いか verified がリストでない有効な item があれば、item を表示する前に exit code 2 で終え、当たる item をすべて errors[] に並べる。"
+name: "verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える"
+description: "verify は、対話でも item を渡した実行でも、グラフに generated.at・verified[].at・stale_after のどれかを時刻として読めない有効な item か、generated が無いか verified がリストでない有効な item があれば、item を表示する前に exit code 2 で終え、当たる item をすべて errors[] に並べる。"
 section: verification
 status: stable
 sources:
@@ -16,14 +16,14 @@ references:
   - "ADR-20c65e6c-1cd5-47d5-a955-2a977d9b95ee"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:09:22+09:00"
+  at: "2027-01-01T01:22:06+09:00"
 ---
-# verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える
+# verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える
 
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [fresh は、有効な item の判定に使う時刻を読めないとき、処理を始めずに終える](fresh-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`generated` が無い item と `verified` がリストでない item でも止める点は、計画の実行中の裁定（2027-01-01）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`stale_after` を読めない item と、`generated` が無い item と、 `verified` がリストでない item でも止める点は、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
@@ -37,7 +37,7 @@ generated:
 次のどれかに当たる有効な item がグラフにあれば、`verify` は `fresh` と同じく、item を表示する前に、何も書かずに
 exit code 2 で終わる。
 
-- `generated.at` か `verified[].at` を時刻として読めない
+- `generated.at`・`verified[].at`・`stale_after` のどれかを時刻として読めない
 - `generated` が無い
 - `verified` がリストでない
 
@@ -50,7 +50,8 @@ exit code 2 で終わる。
 ## 根拠
 
 - 時刻を読めないか、時刻を持つキーが無いか形が違うまま続けると、確認済みの item かを誤って判定する
-- `verify` の判定は `fresh` と同じ時刻を使うので、読めないときに止める範囲も `fresh` に揃える
+- 止める範囲を `fresh` と同じにすれば、`fresh` が止まるグラフで `verify` だけが動くことが無い。`stale_after` は確認済みかの
+  判定に使わないが、`fresh` と範囲を分けないために含める
 - 当たる item をすべて並べれば、人は 1 回の実行で直す所を知れる
 
 ## 棄却した代替案
