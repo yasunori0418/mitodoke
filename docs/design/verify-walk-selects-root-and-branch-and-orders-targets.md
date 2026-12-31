@@ -13,7 +13,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:13:37+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 ---
 # verify の対話は、根と枝を確認の対象が残る item から選ばせ、対象を最も長い経路の層の順に並べる
 

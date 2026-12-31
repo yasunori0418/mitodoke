@@ -17,7 +17,7 @@ references:
   - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:13:37+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 ---
 # verify の割り込みは、crate の signal-hook で受ける
 
