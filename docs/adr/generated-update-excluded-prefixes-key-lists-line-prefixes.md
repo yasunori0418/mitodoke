@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:51+09:00"
 ---
 # 更新漏れの比較で除く行の先頭の文字列は、設定のキー generated_update_excluded_prefixes に並べ、空と重なりを拒む
 
