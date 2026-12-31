@@ -43,10 +43,16 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 `errors[]` に outturn の共通コードで置き、`results[]` は空にする。誤りは主体を解決する前に起きるので、
 主体の要素に紐づけない。
 
+`mitodoke verify <item> -e --json` のエディタが人の割り込みで終わり、exit code 130 で終わるときも、エンベロープを出す。
+トップレベルの `errors[]` に `E_MITODOKE_INTERRUPTED` を 1 つ置き、`results[]` は空にする。エンベロープは、処理の
+実行内容と結果を最後に標準出力へ出すもので、その手前にエディタが端末に出すものは、エンベロープの範囲の外とする。
+
+対話の `mitodoke verify -i` は `--json` とは併用できず、引数の誤りとして exit code 2 で終わる。
+
 エンベロープの形は、次のように決める。
 
-- `results[]` の要素は常に 1 つにし、`subject.name` は固定の文字列 `documents` にする。exit code 2 で
-  終わるときだけは例外で、`results[]` を空にする
+- `results[]` の要素は常に 1 つにし、`subject.name` は固定の文字列 `documents` にする。exit code 2 か
+  130 で終わるときだけは例外で、`results[]` を空にする
 - ファイルを書くサブコマンド（`new`・`init`・`index`・`model`・`verify`）は、書いたファイル 1 つを item
   1 つにし、`changes[]` に `add` か `modify` を並べ、`dryRun` を `false` にする
 - `index` と `model` の `--check` は、`dryRun` を `true` にし、差分のあるファイルを `failed` の item に
@@ -68,3 +74,5 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
+- [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](../adr/verify-item-comment-given-by-message-file-or-editor-option.md)
+- [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)
