@@ -47,7 +47,8 @@ verified:
   の `<item>` の解決を誤って別の item に確認を書く向きと、同じ要件のオプションの併用か、
   [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
   の引数の形の誤りを、拒まずに記録する向きを含む
-- 同じ要件と、[verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
+- [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+  の対話か、[verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
   の item を渡した実行が破れ、記録した item を、記録と別の変更を含めてコミットするか、記録したのに
   コミットしないまま終わる。中断を選んだとき、割り込みで中断したとき、対話を始めたあとに失敗したときに、
   そこまでの記録をコミットしない向きと、コミットに失敗したときに、対話で記録を捨てるか、item を渡した実行で
