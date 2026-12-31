@@ -13,6 +13,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T20:48:24+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:27+09:00"
 ---
 
 # git のモジュールの単体のテスト
