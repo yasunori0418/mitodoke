@@ -15,7 +15,7 @@ supersedes:
   - "ADR-d0a74e83-22db-488d-9e8a-cd2f79e3226c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-01T01:36:48+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:02:43+09:00"
