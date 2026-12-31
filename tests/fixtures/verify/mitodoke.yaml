@@ -13,7 +13,6 @@ locations:
   ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
   spec: {path: docs/specs, title: Specs}
 test_categories: [general]
-propagating_relations: [adopts]
 custom:
   item_types:
     - id: spec
@@ -23,16 +22,12 @@ custom:
       fields: []
       allowed_targets:
         - {relation: derives_from, targets: [use_case]}
-        - {relation: adopts, targets: [use_case]}
     - id: requirement
       allowed_targets:
         - {relation: adopts, targets: [spec]}
-        - {relation: traces, targets: [spec]}
   relations:
     - {id: adopts, display_name: Adopts, inverse: is_adopted_by, direction: upstream, primary: true}
     - {id: is_adopted_by, display_name: Is adopted by, inverse: adopts, direction: downstream, primary: false}
-    - {id: traces, display_name: Traces, inverse: is_traced_by, direction: upstream, primary: true}
-    - {id: is_traced_by, display_name: Is traced by, inverse: traces, direction: downstream, primary: false}
 human_id_command:
   - command: printf
     args: ['%s\n', alice]
