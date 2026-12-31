@@ -157,7 +157,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
 | `CheckError::Generate`・`Load`・`Index`・`Inventory`・`Git`・`GeneratedUpdate` | 入れ子の誤りの写しのとおり |
 | `GitError::UnknownRevision`（基準のリビジョンを解決できない）・`NoMergeBase`（`HEAD` との merge-base が無い） | `E_NOTFOUND` |
-| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗）・`Interrupted`（コミットの git が SIGINT で終わった。`verify <item>` では誤りに写さず、中断にする） | `E_IO` |
+| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗）・`Interrupted`（コミットの git が SIGINT で終わった。コミットが済んでいなかったときだけ、対話ではコミットの失敗に写し、`verify <item>` では誤りに写さず中断にする） | `E_IO` |
 | `GeneratedUpdateError::DuplicateId`・`Design`・`NotUtf8`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
 | `GeneratedUpdateError::Read`（作業ツリーの側の対の JSON の入出力の失敗） | `io::ErrorKind` から選ぶ |
 | `UnreadableStampsError`（有効な item の読めない時刻。`fresh` と `verify`） | 読めない値ごとに `E_INPUT` |

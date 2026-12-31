@@ -91,7 +91,8 @@ Current item: SOL-… <name>
 - 入力を頼むときには、届いている SIGINT を捨てない。画面を書いている間に届いた SIGINT は、続く入力待ちで受けたものとして扱う
 - 入力待ちを SIGINT で中断しても、入力のスレッドの読み取りは止められず、次の 1 行までは残る。そのあとのコミットで hook か署名が端末から
   入力を読むと、最初の 1 行をこのスレッドが取ることがある
-- コミットの間に SIGINT を受けても、`mitodoke` は終わらない。git が SIGINT で終わったとき（`GitError::Interrupted`）も、対話ではコミットの失敗にする
+- コミットの間に SIGINT を受けても、`mitodoke` は終わらない。git が SIGINT で終わったとき（`GitError::Interrupted`）は、
+  `git::uncommitted` でそのファイルをもう一度調べ、未コミットの変更が無ければコミットできたものとし、あればコミットの失敗にする
 - signal-hook の型は `src/dialogue.rs` の外へ出さない
 
 ### ビューアとエディタの起動
