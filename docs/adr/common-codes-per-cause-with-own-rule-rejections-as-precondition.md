@@ -21,8 +21,8 @@ references:
   - "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
   - "ADR-f92ea990-92bb-45c1-9b2a-f71aebfbd9ac"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:04:25+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:16+09:00"

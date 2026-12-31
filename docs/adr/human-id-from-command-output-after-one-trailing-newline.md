@@ -17,8 +17,8 @@ justifies:
 supersedes:
   - "ADR-8991b9d5-e3f4-4e60-8618-d2d41cabc864"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:18:58+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:52:09+09:00"

@@ -19,8 +19,8 @@ supersedes:
 references:
   - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:32+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:30+09:00"

@@ -16,8 +16,8 @@ references:
   - "ADR-5179a0ee-8c54-45b8-b8eb-75aec3274697"
   - "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:04:27+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:21:35+09:00"
