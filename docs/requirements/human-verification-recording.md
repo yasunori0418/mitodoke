@@ -37,10 +37,10 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [verify は、端末で人が確認を入力したときだけ確認の記録を書く](../adr/verify-records-human-only-from-terminal.md)
+- [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](../adr/verify-records-human-verification-only-in-terminal-runs.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
-- [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](../adr/verify-appends-verified-without-changing-other-keys.md)
+- [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す](../adr/verify-updates-own-latest-verified-element-or-appends-in-block-style.md)
 - [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
 - [generated.at は本文を意味のある形で変えたときだけ動かす](../adr/generated-at-moves-only-when-body-changes.md)
 - [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)

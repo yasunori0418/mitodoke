@@ -4,7 +4,7 @@ type: adr
 name: "verify は、端末で人が確認を入力したときだけ確認の記録を書く"
 description: "mitodoke verify は、端末で人が確認を入力したときだけ human:<id> と現在時刻を書き、端末の無い実行では拒む。"
 section: commands
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -24,7 +24,14 @@ verified:
 ---
 # verify は、端末で人が確認を入力したときだけ確認の記録を書く
 
-- ステータス: stable
+> **廃止（2026-12-31）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `mitodoke verify <item>` を用意し、端末で人が確認を入力したときだけ `human:<id>` と現在時刻を書く → `verify <item>` では端末で実行したことそのものを確認の入力とみなす決定に変えて [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md)
+> - 端末の無い実行（CI やエージェント）では拒む → [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md)
+> - 端末での確認は人の確認の証明ではなく、人の確認を最終的に示すのは、人がその変更をコミットしたという記録である → [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md)
+> - 書く内容と拒む条件は要件が定め、`<id>` の取り方はこの ADR では決めない → [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](non-human-verified-accepted-not-counted-as-human.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q8）で確定

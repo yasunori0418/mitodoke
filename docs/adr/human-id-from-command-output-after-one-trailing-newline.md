@@ -27,12 +27,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [人の識別子は、設定に定義したコマンドの出力から取る](human-id-from-configured-command.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), GitHub Issue #160, GitHub Issue #4
+- 関連: [人の識別子は、設定に定義したコマンドの出力から取る](human-id-from-configured-command.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), [new が識別子のコマンドの出力から人の識別子を作るときも、verify と同じ規則で出力を拒む](id-command-output-rules-applied-to-new.md), GitHub Issue #160, GitHub Issue #4
 - 起点: issue #160 の grilling（2026-12-04）で確定。人の識別子は設定に定義したコマンドの出力から取る ADR を書き直した
 
 ## 背景
 
-[verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md) で、
+[verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md) で、
 `mitodoke verify` は端末で人が確認したときだけ `human:<id>` を書くと決めた。`human:<id>` は文書に残って
 コミットされる。git の `user.name` は自由な文字列で、空白を含む本名を設定している人もいる。git の設定は
 リポジトリごとにも利用者全体にも書けるが、どちらもリポジトリにはコミットされない。

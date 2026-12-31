@@ -14,7 +14,7 @@ justifies:
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 references:
   - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
-  - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
+  - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-20T16:35:44+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-23
-- 関連: [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #74
+- 関連: [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #74
 - 起点: issue #74 の grilling（2026-11-23）で確定
 
 ## 背景

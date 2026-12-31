@@ -13,7 +13,7 @@ justifies:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 references:
   - "ADR-325bf792-a25d-4b71-8258-ae2713c01549"
-  - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
+  - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-04T06:56:05+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #160
+- 関連: [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
