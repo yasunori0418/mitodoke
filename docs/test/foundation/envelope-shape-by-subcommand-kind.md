@@ -31,7 +31,7 @@ verified:
 は、`results[]` の要素を 1 つにして `subject.name` を `documents` にすることと、ファイルを書くサブコマンド、
 `index` と `model` の `--check`、読むだけのサブコマンドで `dryRun` と `changes[]` の扱いを分けることを定める。
 exit code 2 で終わるときは、その例外として、誤りをトップレベルの `errors[]` に outturn の共通コードで置き、
-`results[]` を空にすることも定める。`mitodoke verify <item> -e --json` のエディタが割り込みで終わり exit code 130 で
+`results[]` を空にすることも定める。`mitodoke verify <item> --json` が人の割り込みで中断され exit code 130 で
 終わるときも、同じ例外として、`errors[]` に `E_MITODOKE_INTERRUPTED` を 1 つ置き、`results[]` を空にすると定める。
 
 [結果エンベロープの形がサブコマンドによって食い違う](../../risks/envelope-shape-diverges-across-subcommands.md)
@@ -53,7 +53,7 @@ item の `key` と `label` の向きは
 ## テスト設計
 
 技法は `decision_table` にした。外形を決める入力は「ファイルを書くサブコマンドである」「`--check` を
-付けた」「入力や環境の誤りで exit code 2 で終わる」「エディタが割り込みで終わり exit code 130 で終わる」の 4 つの条件で、条件の組ごとに `results[]` と `dryRun` と
+付けた」「入力や環境の誤りで exit code 2 で終わる」「人の割り込みで中断され exit code 130 で終わる」の 4 つの条件で、条件の組ごとに `results[]` と `dryRun` と
 `changes[]` の扱いが決まるからである。条件と動作は前記の要件の文面から取った。`--check` を持つのは `index` と
 `model` だけなので、読むだけのサブコマンドの規則では `--check` を問わない。exit code 2 の規則では、`results[]`
 と `errors[]` の扱いがサブコマンドの種類に依らないので、ファイルを書くかと `--check` を問わない。
@@ -64,6 +64,7 @@ item の `key` と `label` の向きは
 - ファイルを書き、`--check` を付けた規則: `index`・`model`
 - 読むだけの規則: `check`・`gap`・`fresh`・`matrix`・`export`
 - exit code 2 の規則: 10 のサブコマンドのすべて
-- exit code 130 の規則: `-e` を付けて `<item>` を渡した `verify`。エディタが 130 で終わる実行と SIGINT で終わる実行で確かめる
+- exit code 130 の規則: `<item>` を渡した `verify`。`-e` のエディタが 130 で終わる実行と SIGINT で終わる実行、`-e` を付けずに
+  コミットの git が SIGINT で終わって未コミットの変更が残る実行で確かめる
 
 `verify` は、どの規則でも `<item>` を渡した実行で確かめる。対話は `--json` と併用できない。

@@ -4,7 +4,7 @@
     "ファイルを書くサブコマンドである",
     "--check を付けた",
     "入力や環境の誤りで exit code 2 で終わる",
-    "エディタが割り込みで終わり exit code 130 で終わる"
+    "人の割り込みで中断され exit code 130 で終わる"
   ],
   "actions": [
     "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -22,7 +22,7 @@
         "ファイルを書くサブコマンドである": "Y",
         "--check を付けた": "N",
         "入力や環境の誤りで exit code 2 で終わる": "N",
-        "エディタが割り込みで終わり exit code 130 で終わる": "N"
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -35,7 +35,7 @@
         "ファイルを書くサブコマンドである": "Y",
         "--check を付けた": "Y",
         "入力や環境の誤りで exit code 2 で終わる": "N",
-        "エディタが割り込みで終わり exit code 130 で終わる": "N"
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -48,7 +48,7 @@
         "ファイルを書くサブコマンドである": "N",
         "--check を付けた": "-",
         "入力や環境の誤りで exit code 2 で終わる": "N",
-        "エディタが割り込みで終わり exit code 130 で終わる": "N"
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -61,7 +61,7 @@
         "ファイルを書くサブコマンドである": "-",
         "--check を付けた": "-",
         "入力や環境の誤りで exit code 2 で終わる": "Y",
-        "エディタが割り込みで終わり exit code 130 で終わる": "N"
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] を空にし、誤りをトップレベルの errors[] に outturn の共通コードで置く"
@@ -72,7 +72,7 @@
         "ファイルを書くサブコマンドである": "Y",
         "--check を付けた": "N",
         "入力や環境の誤りで exit code 2 で終わる": "N",
-        "エディタが割り込みで終わり exit code 130 で終わる": "Y"
+        "人の割り込みで中断され exit code 130 で終わる": "Y"
       },
       "then": [
         "results[] を空にし、E_MITODOKE_INTERRUPTED だけをトップレベルの errors[] に置く"
