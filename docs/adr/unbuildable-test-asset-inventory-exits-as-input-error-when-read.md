@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T00:39:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:07+09:00"
 ---
 # テスト資産の一覧を読む実行で一覧を作れないときは、check と matrix が exit 2 で終える
 
