@@ -17,7 +17,7 @@ references:
   - "ADR-05ab6fb0-899b-46e7-a853-82ed1b6857ff"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:48:28+09:00"
+  at: "2027-01-01T01:09:06+09:00"
 ---
 # verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する
 
@@ -40,8 +40,11 @@ generated:
 1. 端末からの実行であることを確かめる
 2. 人の識別子を取る
 3. `<item>` が指す item を決める
-4. 拒む条件を確かめる。`deprecated` の item、対象のファイルの未コミットの変更、読めない時刻、書き足せない形の
-   `verified` のどれかに当たれば、何も書かずに exit code 2 で終わる
+4. 拒む条件を確かめる。`<item>` が `deprecated` であること、そのファイルに未コミットの変更があること、`verified` が
+   書き足せない形であること、グラフの有効な item が判定に使う時刻を読めないことのどれかに当たれば、何も書かずに
+   exit code 2 で終わる。時刻を読めない item で止める範囲は
+   [verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md)
+   が決める
 5. `solution` と `use_case` なら、確認の問いを stderr に出す
 6. `verified` に記録する
 7. 記録したファイルをコミットする

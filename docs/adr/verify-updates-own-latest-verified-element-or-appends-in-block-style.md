@@ -18,7 +18,7 @@ references:
   - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:48:55+09:00"
+  at: "2027-01-01T01:09:06+09:00"
 ---
 # verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す
 
@@ -48,6 +48,9 @@ generated:
 - 要素のあるインラインの形
 - リストでない値
 - ブロックのリストの中にインラインで書いた要素（`- {by: …, at: …}`）
+
+リストでない値は、対象でない有効な item にあっても終わる
+（[verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える](verify-stops-when-judgement-timestamps-unreadable.md)）。
 
 `generated` を変えない点は
 [generated.at は本文を意味のある形で変えたときだけ動かす](generated-at-moves-only-when-body-changes.md)
