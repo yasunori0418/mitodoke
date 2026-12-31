@@ -178,6 +178,7 @@
 * [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](./help-or-argument-error-decided-by-first-occurrence.md) - 引数を左から読み、--help と引数の誤りは先に現れたほうで終わり方を決め、--help が決めた実行は --json があっても使い方の text を出して exit code 0 で終わり、エンベロープを出さない。 (stable)
 * [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](./input-error-diagnostics-name-the-cause.md) - exit code 2 で終わるときの診断の文は、原因になったオプションの名前・環境変数の名前・ファイルのパス・ref を名指すと、exit code の共通の規則に書く。文面と、--json の誤りに載せるものは定めない。 (stable)
 * [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](./interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md) - verify は、対話の入力待ちに SIGINT を受けたときと、ビューアかエディタが 130 か SIGINT で終わったときと、item を渡した実行のコミットの git が 130 か SIGINT で終わってコミットが済んでいなかったときに、exit code 130 で終わる。対話ではそこまでの記録を残し、item を渡した実行では記録を残さない。ビューア・エディタ・コミットの git の実行中の SIGINT では終わらない。 (stable)
+* [verify の割り込みは、crate の signal-hook で受ける](./interrupt-signal-received-through-signal-hook.md) - verify が SIGINT を受ける手段に crate の signal-hook を使い、mitodoke のコードに unsafe を書かない。 (stable)
 * [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](./items-are-files-returned-by-sara-core-loader.md) - item を sara-core の読み込み（parse_directory）が item として返したファイルとし、mitodoke は自分でディレクトリを走査しない。 (stable)
 * [適用先の製品は mitodoke の規範を写さず、mitodoke の文書として参照する](./norms-referenced-not-copied-by-adopting-products.md) - mitodoke の文書管理の規範は、init を含むどの手段でも適用先の製品のグラフへ複製せず、適用先の製品は mitodoke の文書として参照する。 (stable)
 * [自分の誤りの型は、上の層の誤りの型に入れ子で持つ](./own-error-types-nested-in-upper-layer-errors.md) - 自分の誤りの型どうしは、上の層の誤りの型の variant に入れ子にして #[from] か #[source] で持ち、呼び出し元は variant の match で下の層の誤りを取り出す。 (stable)
@@ -187,6 +188,7 @@
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
 * [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](./subcommands-define-inputs-outputs-and-exit-codes.md) - 各サブコマンドは受け取る入力・出す出力・exit code を定め、利用者と CI はこの取り決めを頼りにサブコマンドを外から組み合わせる。 (stable)
 * [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](./subcommands-held-inside-one-cli.md) - 契約ごとの検査・item の起票・派生するファイルの生成を、独立した実行ファイルや shell script として CLI の外に置かず、1 つの CLI のサブコマンドとして内部に持つ。 (stable)
+* [verify は git を直接起動せず、git のモジュールの関数だけを通して呼ぶ](./verify-calls-git-only-through-git-module.md) - verify が未コミットの変更を調べる呼び出しと、記録したファイルをコミットする呼び出しを git のモジュールの 2 つの関数に置き、verify のモジュールは git を直接起動しない。 (stable)
 * [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md) - verify の対話を始めたあとの失敗ではそれまでの記録を、model と index の書き込みの途中の失敗では先に書いたファイルを、new の書き込みの途中の失敗では書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。 (stable)
 
 ## モデルと設定
