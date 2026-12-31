@@ -16,7 +16,7 @@ references:
   - "ADR-20c65e6c-1cd5-47d5-a955-2a977d9b95ee"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:24:39+09:00"
+  at: "2027-01-01T07:45:11+09:00"
 ---
 # verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える
 

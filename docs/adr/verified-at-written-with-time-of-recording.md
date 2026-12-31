@@ -16,7 +16,7 @@ references:
   - "ADR-ebb5a01a-8a40-4661-b253-7862b8b00afd"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:09:22+09:00"
+  at: "2027-01-01T07:45:11+09:00"
 ---
 # verified の at には、人が記録すると決めた時点の時刻を書く
 
