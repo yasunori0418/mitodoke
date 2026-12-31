@@ -23,7 +23,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](verify-with-item-records-without-dialogue.md), [verify のビューアとエディタは、設定のキー viewer_command と editor_command にコマンド 1 つずつで書く](viewer-and-editor-commands-as-single-mapping-keys.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`-f` のファイルを読む時点と、`-` で始まる `-m` の値の扱いは、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
@@ -44,6 +44,8 @@ generated:
 
 - `-m`・`-f`・`-e` のうち 2 つ以上の併用、同じオプションを 2 回書くこと、`-i` との併用は、引数の誤りとして exit code 2 で終わる
 - `-m` と `-f` のコメントからは、前後の空行だけを除く。`#` で始まる行は除かない。空の `-m` と空のファイルは、本文の無いコミットになる
+- `-m` の値が `-` で始まるとき（`-m "-x"`）は、引数の誤りとして exit code 2 で終わる。`--message=-x` の形で渡せるかは、この ADR では決めない
+- `-f` のファイルは、確認の問いを stderr に出す前に読む。読めなければ、問いを出さずに exit code 2 で拒む
 - `-e` のエディタの初期の文面は、`#` で始まる行に item のパスを、`solution` と `use_case` ならさらに確認の問いを載せる。対話のエディタと同じ文面にする。コメントは、`#` で始まる行と前後の空行を除いたものとする
 - `-e` を渡して `editor_command` が設定に無ければ、exit code 2 で拒む
 - エディタが失敗したときは、何も書かずに exit code 2 で終わる。エディタが 130 か SIGINT で終わったときは、何も書かずに exit code 130 で終わる。エディタの実行中の SIGINT で、`mitodoke` は終わらない
