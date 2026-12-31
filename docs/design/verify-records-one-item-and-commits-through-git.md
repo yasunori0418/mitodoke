@@ -86,7 +86,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - 設定を読む前に終わる 2 では、`info` の `configFile` を記録しない。4 を通った実行は、そのあとで失敗しても `humanId` を記録する
 - `at` に書く時刻は 13 で取る。9 の時刻は形を確かめるためだけに使い、書かない。エンベロープの `startedAt` は使わない
 - 確認の問いとエディタの画面は、`run` が途中で端末に出す。結果は `src/cli.rs` が最後に出す
-- 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が SIGINT で終われば（`GitError::Interrupted`）、
+- 13 でエディタが割り込みで終われば、何も書かずに `Outcome::Interrupted` を返す。15 で git が 130 か SIGINT で終われば（`GitError::Interrupted`）、
   対象のファイルを `git::uncommitted` でもう一度調べる。未コミットの変更が無ければコミットは済んでいるので、成功として `Outcome::Recorded` を
   返す。あれば、書いたファイルを元の内容に戻してから `Outcome::Interrupted` を返す。調べる git が失敗したら、コミットの失敗と同じに扱う
 - 13 からあとは、SIGINT を受けても `mitodoke` は終わらない。子（エディタか git）の終わり方だけで決める。13 より前の SIGINT は既定の動作の
@@ -128,8 +128,9 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - `verified` のほかのキーが変わらないことは、`sara::patch` が確かめる。改行の形（LF か CRLF）も `sara::patch` が保つ
 
 書き込みは、いまのファイルに中身を上書きし、別のファイルに書いてから置き換えることはしない。読み取り専用のファイルでは失敗する。
-書き込みが途中で失敗したときと、15 のコミットが失敗したか、SIGINT で終わってコミットが済んでいなかったときは、読んだときの内容を書き戻す。書き戻しも失敗したら、`Restore` で
-両方の失敗を示す。
+書き込みが途中で失敗したときと、15 のコミットが失敗したか、130 か SIGINT で終わってコミットが済んでいなかったときは、読んだときの内容を書き戻す。書き戻しも失敗したら、
+`Restore` で両方の失敗と戻せなかったファイルのパスを示し、exit code 2 で終える。git が割り込みで終わったときも 130 にしない。記録が
+未コミットのまま残り、人の対処が要るためである。
 
 ### 確認の問いの取り出し
 
@@ -163,8 +164,8 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 - `commit` の標準出力はパイプで受けて捨てる。`--json` の標準出力をエンベロープだけにするためである
 - コミットする変更が無いとき（同じ人が同じ秒のうちに記録し直し、`at` が変わらなかったとき）は git が失敗するので、コミットの失敗にする。
   `--allow-empty` は渡さない
-- git が SIGINT で終われば `GitError::Interrupted` を返す。`post-commit` hook の実行中に受けたときは、コミットを作り終えたあとでも SIGINT で
-  終わるので、コミットが済んだかは呼ぶ側が `uncommitted` で確かめる。hook が SIGINT で終わっても git が exit code で終われば、ほかの失敗と同じにする
+- git が exit code 130 か SIGINT で終われば `GitError::Interrupted` を返す。`post-commit` hook の実行中に受けたときは、コミットを作り終えたあとでも SIGINT で
+  終わるので、コミットが済んだかは呼ぶ側が `uncommitted` で確かめる。hook が割り込みで終わっても git がほかの exit code で終われば、ほかの失敗と同じにする
 - merge の途中のように git がパスを指したコミットを受け付けないときも、コミットの失敗にする
 
 ### 結果
@@ -221,7 +222,7 @@ usage-rs の必須の `group` は使わない。どちらも無い実行の誤�
 | `Questions { source }`（標準エラーに書けない） | `cannot show the review questions: <io の文>` | `E_IO` |
 | `Dialogue(DialogueError)` | 入れ子の誤りの文 | 入れ子の誤りの写しのとおり |
 | `Commit { path, source: GitError }` | `cannot commit <path>: <GitError の文>` | `E_IO` |
-| `Restore { path, cause, source }`（書き戻しの失敗。`cause` は元の失敗の文） | `<cause>; cannot restore <path>: <io の文>` | `io::ErrorKind` から選ぶ |
+| `Restore { path, cause, source }`（書き戻しの失敗。`cause` は元の失敗の文で、git が割り込みで終わったときは `GitError::Interrupted` の文） | `<cause>; cannot restore <path>: <io の文>` | `io::ErrorKind` から選ぶ |
 
 `path` は、断りの無いものは絶対パスで書く。`src/verify.rs` は受け入れテスト `tests/verify.rs` で確かめ、
 問いの節の切り出しとコメントの整形だけは、文字列を受ける非公開の関数にして単体のテストでも確かめる。`record_verification` と git の 2 つの関数は

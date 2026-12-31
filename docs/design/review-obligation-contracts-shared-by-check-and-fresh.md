@@ -241,7 +241,7 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `GitError::NoMergeBase { revision }`（2 が exit code 1 で終わる） | ``the base revision `<revision>` has no merge base with HEAD`` | `E_NOTFOUND` |
 | `GitError::Run { source }`（git を起動できないか、パイプの読み書きに失敗した） | `cannot run git: <io の文>` | `E_IO` |
 | `GitError::Failed { command, message }`（ほかの終わり方と、読めない出力） | `git <command> failed: <message>` | `E_IO` |
-| `GitError::Interrupted { command }`（`commit` の git が SIGINT で終わった。`verify` だけ） | `git <command> was interrupted` | `E_IO` |
+| `GitError::Interrupted { command }`（`commit` の git が 130 か SIGINT で終わった。`verify` だけ） | `git <command> was interrupted` | `E_IO` |
 
 - 基準の側のパスは、設定ファイルのあるディレクトリからの相対パスで書く。作業ツリーの側のパスは絶対パスで書く
 - `command` は git のサブコマンドの名前とする。`message` は、標準エラーの最初の行から `fatal: ` を除いた文とし、標準エラーが空なら
