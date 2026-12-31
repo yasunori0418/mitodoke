@@ -16,6 +16,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-30T00:36:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:40+09:00"
 ---
 
 # サブコマンド matrix のモジュールの単体のテスト
