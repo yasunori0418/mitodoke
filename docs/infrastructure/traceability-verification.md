@@ -144,7 +144,7 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
 [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)、
 [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)、
-[人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)。
+[verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)。
 
 この item は [layat の同じ slug の item](https://github.com/yasunori0418/layat/blob/97ec53ae73d8f609e7a7c53feeb1baf6909fd76d/docs/infrastructure/traceability-verification.md) を下敷きに、mitodoke の構成に合わせて書き起こした。
 設計は [layat の epic の grilling セッション](https://github.com/yasunori0418/layat/issues/203) で確定した。

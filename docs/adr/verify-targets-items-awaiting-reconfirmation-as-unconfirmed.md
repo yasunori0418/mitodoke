@@ -4,7 +4,7 @@ type: adr
 name: "人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする"
 description: "人の確認を記録する対話は、人の確認が無い item に加えて、fresh と同じ条件で再確認待ちの item も確認済みとせずに候補と対象に出し、--all では確認済みの item も対象にする。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-303"
     resource: "https://github.com/yasunori0418/mitodoke/issues/303"
@@ -25,7 +25,15 @@ verified:
 ---
 # 人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 再確認待ちの item も確認の対象にする → [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 確認済みの item は、`generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item とする → [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 再確認待ちの判定は、`fresh` が再確認待ちとして報告するのと同じ条件にする → [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - 再確認待ちの item は、候補に「確認済み」の印を付けずに出し、確認の対象に入れる → [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
+> - `--all` を付けた実行では、確認済みの item も確認の対象にする → `--all` を持たない決定に変えて [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](verify-has-no-all-option-and-never-targets-confirmed-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-20
 - 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](verify-walk-targets-path-and-all-downstream.md), [verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない](verify-all-option-offers-confirmed-items-in-candidates.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。人の確認を記録する対話は、再確認待ちの item も確認の対象にする ADR を書き直した

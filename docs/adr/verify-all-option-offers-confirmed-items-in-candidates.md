@@ -4,7 +4,7 @@ type: adr
 name: "verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない"
 description: "verify の --all を付けた実行は、確認済みの item を、枝を選ぶ候補と adr・ubiquitous_term の一覧にも出す。status が deprecated の item は、--all を付けても出さない。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -24,7 +24,13 @@ verified:
 ---
 # verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 確認済みの item を表示しないのは、`--all` を付けない実行とする → `--all` を持たず、対話ではいつも表示しない決定に変えて [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](verify-has-no-all-option-and-never-targets-confirmed-items.md)
+> - `--all` を付けた実行では、確認済みの item も確認の対象にして表示し、候補と一覧にも出す → `--all` を持たず、確認済みの item は下に確認の対象が残るときだけ枝の候補に出す決定に変えて [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](verify-has-no-all-option-and-never-targets-confirmed-items.md)
+> - `status` が `deprecated` の item は表示せず、候補にも一覧にも出さない → [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](verify-has-no-all-option-and-never-targets-confirmed-items.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
