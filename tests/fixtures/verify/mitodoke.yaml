@@ -1,0 +1,38 @@
+# verify の受け入れテストの fixture。どの item も generated.at が同じ時刻で、型ごとに item を 1 本持つ。
+# 識別子のコマンドは alice を出力する。
+locations:
+  solution: {path: docs/solution, title: Solution}
+  use_case: {path: docs/use-cases, title: Use cases}
+  requirement: {path: docs/requirements, title: Requirements}
+  design: {path: docs/design, title: Design}
+  quality: {path: docs/quality, title: Quality}
+  test_plan: {path: docs/test-plan, title: Test plan}
+  infrastructure: {path: docs/infrastructure, title: Infrastructure}
+  risk: {path: docs/risks, title: Risks}
+  adr: {path: docs/adr, title: Architecture decision records}
+  ubiquitous_term: {path: docs/ubiquitous-language, title: Ubiquitous language}
+  spec: {path: docs/specs, title: Specs}
+test_categories: [general]
+propagating_relations: [adopts]
+custom:
+  item_types:
+    - id: spec
+      display_name: Spec
+      prefix: SPEC
+      id_format: '{prefix}-{uuid4}'
+      fields: []
+      allowed_targets:
+        - {relation: derives_from, targets: [use_case]}
+        - {relation: adopts, targets: [use_case]}
+    - id: requirement
+      allowed_targets:
+        - {relation: adopts, targets: [spec]}
+        - {relation: traces, targets: [spec]}
+  relations:
+    - {id: adopts, display_name: Adopts, inverse: is_adopted_by, direction: upstream, primary: true}
+    - {id: is_adopted_by, display_name: Is adopted by, inverse: adopts, direction: downstream, primary: false}
+    - {id: traces, display_name: Traces, inverse: is_traced_by, direction: upstream, primary: true}
+    - {id: is_traced_by, display_name: Is traced by, inverse: traces, direction: downstream, primary: false}
+human_id_command:
+  - command: printf
+    args: ['%s\n', alice]
