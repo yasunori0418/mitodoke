@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:00+09:00"
 ---
 # 性能は fixture に加える item の数を変えた 2 つの実行で外部のコマンドを呼ぶ回数を比べて合否を決め、2 乗の伸びは記録した時間を人が見る
 
