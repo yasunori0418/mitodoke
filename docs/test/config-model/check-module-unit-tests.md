@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:59+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:03+09:00"
 ---
 
 # check のモジュールの単体のテスト
