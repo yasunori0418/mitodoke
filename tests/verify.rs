@@ -1,12 +1,12 @@
 //! サブコマンド `verify` の受け入れテスト。ビルドしたバイナリを、git リポジトリにした fixture の写しで実行する。
 //! 記録する実行は疑似端末で流す。
 
-#[allow(dead_code, reason = "this file does not count git calls")]
+#[allow(dead_code, reason = "this file does not use every helper")]
 mod common;
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::os::unix::fs::PermissionsExt as _;
+use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::Path;
 
 use chrono::{DateTime, Local, TimeDelta};
@@ -440,51 +440,59 @@ fn rejected_or_failed_id_command_writes_nothing() {
     }
 }
 
+/// 設定ファイルと別のディレクトリから、`--config` を渡して実行する。
+fn run_below(dir: &Path, item: &str) -> Run {
+    let args = ["--json", "--config", "../../mitodoke.yaml", "verify", item];
+    run(&dir.join("docs/risks"), &args)
+}
+
 #[test]
 fn item_is_resolved_by_id_then_by_path_from_the_working_directory() {
-    let design = id("DSG", 5);
-    for (item, decoy) in [
-        (design.as_str(), None),
+    let paths: [fn(&Path) -> String; 5] = [
+        |_| id("DSG", 5),
         // ID と同じ名前のファイルがあっても、ID を先に探す。
-        (&design, Some(design.as_str())),
-        ("../design/dsg.md", None),
-        ("{absolute}", None),
-        // 設定ファイルのあるディレクトリからは、別の item になる相対パス。
-        ("docs/design/dsg.md", Some("docs/design/dsg.md")),
-    ] {
-        let dir = repository();
-        let work = dir.path().join("docs/risks");
-        let is_item = decoy != Some("docs/design/dsg.md");
-        if let Some(decoy) = decoy {
-            let decoy = work.join(decoy);
-            fs::create_dir_all(decoy.parent().unwrap()).unwrap();
+        |dir| {
+            let decoy = dir.join("docs/risks").join(id("DSG", 5));
             fs::write(decoy, "# item でないファイル\n").unwrap();
-        }
+            id("DSG", 5)
+        },
+        |_| "../design/dsg.md".to_string(),
+        |dir| absolute(dir, DSG),
+        // 途中にシンボリックリンクのある絶対パス。
+        |dir| {
+            symlink("docs", dir.join("link")).unwrap();
+            absolute(dir, "link/design/dsg.md")
+        },
+    ];
+    for item in paths {
+        let dir = repository();
+        let item = item(dir.path());
         let before = read(dir.path(), DSG);
-        let item = item.replace("{absolute}", &absolute(dir.path(), DSG));
-        let args = ["--json", "--config", "../../mitodoke.yaml", "verify", &item];
 
-        let run = run(&work, &args);
+        let run = run_below(dir.path(), &item);
 
+        assert_eq!(run.code, Some(0), "{item}: {run:?}");
+        let content = read(dir.path(), DSG);
+        let expected = with_first_verification(&before, &recorded_at(&content));
+        assert_eq!(content, expected, "{item}");
+        // パスは、設定ファイルのあるディレクトリからの相対になる。
         let v = envelope(&run);
-        if is_item {
-            assert_eq!(run.code, Some(0), "{run:?}");
-            let content = read(dir.path(), DSG);
-            assert_eq!(
-                content,
-                with_first_verification(&before, &recorded_at(&content))
-            );
-            // パスは、設定ファイルのあるディレクトリからの相対になる。
-            assert_eq!(v["results"][0]["result"]["items"][0]["label"], DSG);
-            assert_eq!(v["info"]["configFile"], absolute(dir.path(), CONFIG));
-            let cwd = work.canonicalize().unwrap();
-            assert_eq!(v["workingDirectory"], cwd.to_str().unwrap());
-        } else {
-            assert_eq!(run.code, Some(2), "{run:?}");
-            assert_eq!(v["errors"][0]["code"], "E_NOTFOUND", "{v}");
-            assert_eq!(read(dir.path(), DSG), before);
-        }
+        assert_eq!(v["results"][0]["result"]["items"][0]["label"], DSG);
+        assert_eq!(v["info"]["configFile"], absolute(dir.path(), CONFIG));
+        assert_eq!(v["workingDirectory"], absolute(dir.path(), "docs/risks"));
     }
+}
+
+#[test]
+fn path_from_the_config_directory_is_not_an_item_elsewhere() {
+    let dir = repository();
+    let before = snapshot(dir.path());
+
+    let run = run_below(dir.path(), DSG);
+
+    assert_eq!(run.code, Some(2), "{run:?}");
+    assert_eq!(envelope(&run)["errors"][0]["code"], "E_NOTFOUND");
+    assert!(snapshot(dir.path()) == before);
 }
 
 #[test]
@@ -685,6 +693,25 @@ fn file_that_cannot_be_restored_is_named() {
         (commits(dir.path()), &v["errors"][0]["code"]),
         (1, &json!("E_IO"))
     );
+}
+
+#[test]
+fn read_only_file_is_refused_without_a_restore() {
+    let dir = repository();
+    let mode = |mode| fs::Permissions::from_mode(mode);
+    fs::set_permissions(dir.path().join(DSG), mode(0o444)).unwrap();
+
+    let errors = refused(dir.path(), &["verify", DSG], true);
+
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0]["code"], "E_PERMISSION", "{errors:?}");
+    let message = errors[0]["message"].as_str().unwrap();
+    let path = absolute(dir.path(), DSG);
+    assert!(
+        message.starts_with(&format!("cannot write {path}: ")),
+        "{message}"
+    );
+    assert!(!message.contains("cannot restore"), "{message}");
 }
 
 #[test]
