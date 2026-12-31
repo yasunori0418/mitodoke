@@ -448,7 +448,7 @@ fn run_below(dir: &Path, item: &str) -> Run {
 
 #[test]
 fn item_is_resolved_by_id_then_by_path_from_the_working_directory() {
-    let paths: [fn(&Path) -> String; 5] = [
+    let items: [fn(&Path) -> String; 5] = [
         |_| id("DSG", 5),
         // ID と同じ名前のファイルがあっても、ID を先に探す。
         |dir| {
@@ -464,7 +464,7 @@ fn item_is_resolved_by_id_then_by_path_from_the_working_directory() {
             absolute(dir, "link/design/dsg.md")
         },
     ];
-    for item in paths {
+    for item in items {
         let dir = repository();
         let item = item(dir.path());
         let before = read(dir.path(), DSG);
@@ -698,8 +698,7 @@ fn file_that_cannot_be_restored_is_named() {
 #[test]
 fn read_only_file_is_refused_without_a_restore() {
     let dir = repository();
-    let mode = |mode| fs::Permissions::from_mode(mode);
-    fs::set_permissions(dir.path().join(DSG), mode(0o444)).unwrap();
+    fs::set_permissions(dir.path().join(DSG), fs::Permissions::from_mode(0o444)).unwrap();
 
     let errors = refused(dir.path(), &["verify", DSG], true);
 

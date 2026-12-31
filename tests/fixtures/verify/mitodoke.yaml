@@ -22,12 +22,6 @@ custom:
       fields: []
       allowed_targets:
         - {relation: derives_from, targets: [use_case]}
-    - id: requirement
-      allowed_targets:
-        - {relation: adopts, targets: [spec]}
-  relations:
-    - {id: adopts, display_name: Adopts, inverse: is_adopted_by, direction: upstream, primary: true}
-    - {id: is_adopted_by, display_name: Is adopted by, inverse: adopts, direction: downstream, primary: false}
 human_id_command:
   - command: printf
     args: ['%s\n', alice]
