@@ -30,8 +30,8 @@ verified:
 
 > **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
 >
-> - 130 は、`verify` の対話を人が割り込みで中断したときで、そこまでの記録を残して終わる → SIGINT で中断するのを入力待ちに限り、何も書かずに終わる `mitodoke verify <item> -e` の中断を加える決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
-> - ビューアが 130 で終わったときも中断に数える → エディタと、SIGINT で終わった場合にも広げる決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+> - 130 は、`verify` の対話を人が割り込みで中断したときで、そこまでの記録を残して終わる → SIGINT で中断するのを入力待ちに限り、何も書かずに終わる `mitodoke verify <item> -e` の中断を加える決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
+> - ビューアが 130 で終わったときも中断に数える → エディタと、SIGINT で終わった場合にも広げる決定に変えて [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)
 
 - ステータス: deprecated
 - 日付: 2026-12-09

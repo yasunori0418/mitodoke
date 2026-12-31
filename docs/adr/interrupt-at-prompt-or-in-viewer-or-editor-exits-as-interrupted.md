@@ -1,8 +1,8 @@
 ---
 id: "ADR-85c27fec-1083-493d-b8f2-c85e44068edc"
 type: adr
-name: "verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える"
-description: "verify は、対話の入力待ちに SIGINT を受けたときと、ビューアかエディタが 130 か SIGINT で終わったときに exit code 130 で終わる。対話ではそこまでの記録を残し、item を渡した実行では何も書かない。ビューアとエディタの実行中の SIGINT では終わらない。"
+name: "verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える"
+description: "verify は、対話の入力待ちに SIGINT を受けたときと、ビューアかエディタが 130 か SIGINT で終わったときと、item を渡した実行のコミットの git が SIGINT で終わってコミットが済んでいなかったときに、exit code 130 で終わる。対話ではそこまでの記録を残し、item を渡した実行では記録を残さない。ビューア・エディタ・コミットの git の実行中の SIGINT では終わらない。"
 section: product-scope
 status: stable
 sources:
@@ -16,36 +16,42 @@ supersedes:
 references:
   - "ADR-b18afd5e-bd8a-4d49-b60c-5ee4b55fbea9"
   - "ADR-8bf88bd6-6fc4-4569-9152-a5a133932d50"
+  - "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T02:34:29+09:00"
 ---
-# verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える
+# verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。人の割り込みで中断したときに割り込みを表す exit code で終える ADR を書き直した
+- 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), GitHub Issue #408
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。人の割り込みで中断したときに割り込みを表す exit code で終える ADR を書き直した。item を渡した実行のコミットの割り込みは、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
 exit code の共通の規則は 0・1・2 の意味を定め、人が割り込みで止めたときの exit code を別に決めることにしている
 （[exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md)）。
-割り込みは、`verify` の対話の入力待ちのほか、ビューアかエディタを開いている間にも起きる。端末の Ctrl-C は、`mitodoke` と、
-起動したビューアやエディタの両方に SIGINT を届ける。どの割り込みを中断とみなすかを決める必要があった。
+割り込みは、`verify` の対話の入力待ちのほか、ビューアかエディタを開いている間にも、コミットの git の実行中にも起きる。
+端末の Ctrl-C は、`mitodoke` と、起動したビューア・エディタ・git の両方に SIGINT を届ける。どの割り込みを中断とみなすかを決める必要があった。
 
 ## 決定
 
-exit code の共通の規則に、130 を `verify` の中断として書く。中断とするのは、次の 2 つである。
+exit code の共通の規則に、130 を `verify` の中断として書く。中断とするのは、次の 3 つである。
 
 - 対話の入力待ちに SIGINT を受けたとき。端末のキー操作でも、外から送られた信号でも同じにする
 - ビューアかエディタが割り込みで終わったとき。終わり方の見分け方は、下の表のとおりとする
+- `mitodoke verify <item>` のコミットの git が SIGINT で終わり、コミットが済んでいなかったとき
 
 対話の中断では、そこまでの記録を残してコミットし、130 で終わる。コミットに失敗したときの exit code は
 [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
-が決める。`mitodoke verify <item> -e` のエディタでの中断では、
-何も書かずに 130 で終わる
+が決める。対話のコミットの git が SIGINT で終わったときの扱いと、コミットが済んでいたかの確かめ方も、同じ ADR が決める。
+
+`mitodoke verify <item> -e` のエディタでの中断では、何も書かずに 130 で終わる
 （[verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md)）。
+`mitodoke verify <item>` のコミットでの中断では、書いたファイルを元の内容に戻して 130 で終わる。どちらの中断でも、`--json` では
+[results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md)
+が決める中断の形のエンベロープを出す。
 
 ビューアかエディタの実行中に SIGINT を受けても、`mitodoke` は終わらない。続けるかは、ビューアかエディタの終わり方で決める。
 
@@ -55,11 +61,15 @@ exit code の共通の規則に、130 を `verify` の中断として書く。�
 | exit code 130 か SIGINT | 中断 |
 | ほかの終わり方と、起動の失敗 | 失敗（exit code 2） |
 
+コミットの git の実行中に SIGINT を受けても、`mitodoke` は終わらない。`mitodoke verify <item>` は、`-e` を渡さないときでも、
+SIGINT では終わらない。
+
 ## 根拠
 
 - 130 は、端末の割り込みで終わったプロセスの慣用の値である。呼び出す側は、人が止めた実行と、入力や環境の誤りで止まった実行と、最後まで終えた実行を見分けられる
 - 人がそれまでに確認して記録した item は、割り込みと関わりなく確認済みである。捨てると、人は同じ item をもう一度確認することになる
 - ビューアやエディタは、Ctrl-C を自分の操作に使い、終わらずに続けることがある。子の終わり方で決めれば、人がその操作をしただけで対話を止めない
+- コミットの git の実行中に `mitodoke` が終わらなければ、コミットが済んだかを確かめ、済んでいないときに書いたファイルを元の内容に戻せる
 
 ## 棄却した代替案
 
