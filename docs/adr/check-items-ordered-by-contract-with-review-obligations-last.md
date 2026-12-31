@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:36+09:00"
 ---
 # check の item は、見直しの義務を最後に置く契約の順に並べ、同じ契約の中は key の順に並べる
 
