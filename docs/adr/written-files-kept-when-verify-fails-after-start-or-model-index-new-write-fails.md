@@ -2,7 +2,7 @@
 id: "ADR-6d99f450-193c-48db-a6c6-3373f96b3f58"
 type: adr
 name: "verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える"
-description: "verify の対話を始めたあとの失敗ではそれまでの記録を、model と index の書き込みの途中の失敗では先に書いたファイルを、new の書き込みの途中の失敗では書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。"
+description: "verify の対話を始めたあとの失敗ではそれまでの記録を、model と index の書き込みの途中の失敗では先に書いたファイルを、new の書き込みの途中の失敗では書きかけのファイルを、item を渡した verify で元の内容に戻せなかったときは書いた記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 5 つだけにする。"
 section: product-scope
 status: stable
 sources:
@@ -28,7 +28,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md), [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](model-writes-only-differing-files-and-reports-outdated-file.md), [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](index-writes-only-differing-files.md), [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](new-writes-item-through-sara-core-init-with-runtime-template.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。verify のビューアの失敗と model・index・new の書き込みの失敗の 4 つを例外にした ADR を書き直した
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。verify のビューアの失敗と model・index・new の書き込みの失敗の 4 つを例外にした ADR を書き直した。item を渡した実行で元の内容に戻せなかったときの扱いは、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
@@ -45,10 +45,11 @@ exit code の共通の規則に、次の文を書く。
 - `verify` の対話を始めたあとに、ビューア、エディタ、入力の読み取り、`verified` の書き込み、コミットのどれかが失敗したときは、それまでの記録を残してコミットし、2 で終わる
 - `model` と `index` の書き込みが途中で失敗したときは、先に書いたファイルを残して 2 で終わる
 - `new` の書き込みが途中で失敗したときは、書きかけのファイルを消さずに 2 で終わる
-- 「ファイルを書かずに終わる」の例外は、この 4 つだけである
+- `mitodoke verify <item>` で、書いたファイルを元の内容に戻す書き込みが失敗したときは、書いた記録が残ったまま 2 で終わる
+- 「ファイルを書かずに終わる」の例外は、この 5 つだけである
 
-エディタが失敗した item は、記録に含めない。`mitodoke verify <item>` の失敗は、例外に加えない。コミットに失敗した
-ファイルの扱いは
+エディタが失敗した item は、記録に含めない。`mitodoke verify <item>` のほかの失敗は、書かないか元の内容に戻すので、例外に加えない。
+元の内容に戻せなかった場合は、この ADR の名前が挙げる場合のほかに加える例外である。コミットに失敗したファイルの扱いは
 [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
 が決める。
 
@@ -57,6 +58,7 @@ exit code の共通の規則に、次の文を書く。
 - 人がそれまでに確認して記録した item は、そのあとの失敗と関わりなく確認済みである。捨てると、人は同じ item をもう一度確認することになる。この理由は、失敗したのがビューアでもエディタでも変わらず、割り込みで中断したときに記録を残すこととも揃う
 - `model` と `index` は、ファイルの差分をすべて調べてから書く。途中で失敗しても、もう一度実行すれば、違うファイルだけが書かれる
 - `new` が書きかけのファイルを消さないのは、出力先に何も無いことを確かめてから書くまでの間に現れた他人のファイルを消さないためである
+- 元の内容に戻せなかったときは、記録が未コミットのまま作業ツリーに残る。2 で終われば、人の対処が要ることを、呼び出す側へ exit code で伝えられる
 
 ## 棄却した代替案
 
