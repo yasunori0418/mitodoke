@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md), [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md), GitHub Issue #183
+- 関連: [親を持たない型を solution・adr・ubiquitous_term に限る](roots-limited-to-solution-adr-term.md), [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景

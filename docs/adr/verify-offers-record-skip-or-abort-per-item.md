@@ -12,7 +12,7 @@ sources:
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
-  - "ADR-d9fcb647-d672-4925-be78-fc5f47154b02"
+  - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-12-09T17:35:45+09:00"
@@ -24,7 +24,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md), [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](verify-commits-recorded-items-per-file-with-comment-body.md), GitHub Issue #183
+- 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](verify-commits-recorded-items-per-file-with-comment-body.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
@@ -32,7 +32,7 @@ verified:
 要件
 [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 と
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md)
+[verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md)
 は、表示した item に人の確認を記録すると定める。item ごとに人が何を選べるか、記録しない item をどう扱うか、
 対話を途中でやめる手段は定めていない。飛ばした item に何も書かないことは、test_condition にだけある。
 

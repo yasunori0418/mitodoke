@@ -67,7 +67,8 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](../adr/verify-walks-branch-interactively.md)
+- [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)
+- [verify のビューアとエディタは、設定のキー viewer_command と editor_command にコマンド 1 つずつで書く](../adr/viewer-and-editor-commands-as-single-mapping-keys.md)
 - [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](../adr/verify-walk-layers-by-longest-path.md)
 - [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 - [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](../adr/verify-starts-from-solution-adr-or-term.md)
