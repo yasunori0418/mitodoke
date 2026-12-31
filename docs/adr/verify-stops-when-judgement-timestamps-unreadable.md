@@ -16,14 +16,14 @@ references:
   - "ADR-20c65e6c-1cd5-47d5-a955-2a977d9b95ee"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:06:02+09:00"
+  at: "2027-01-01T01:09:22+09:00"
 ---
 # verify は、有効な item の判定に使う時刻を読めないとき、item を表示する前に終える
 
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [fresh は、有効な item の判定に使う時刻を読めないとき、処理を始めずに終える](fresh-stops-when-judgement-timestamps-unreadable.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`generated` が無い item と `verified` がリストでない item でも止める点は、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 

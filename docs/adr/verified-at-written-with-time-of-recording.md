@@ -16,14 +16,14 @@ references:
   - "ADR-ebb5a01a-8a40-4661-b253-7862b8b00afd"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:06:23+09:00"
+  at: "2027-01-01T01:09:22+09:00"
 ---
 # verified の at には、人が記録すると決めた時点の時刻を書く
 
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](timestamps-accepted-written-and-compared-as-instants.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。`-e` を渡したときに時刻を取る時点は、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
