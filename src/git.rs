@@ -658,19 +658,20 @@ mod tests {
     #[test]
     fn commit_holds_only_the_file_and_keeps_the_message_as_given() {
         let dir = repository();
-        for name in ["sub/a.md", "sub/b.md", "c.md"] {
+        for name in ["sub/[ab].md", "sub/b.md", "c.md"] {
             write(dir.path(), name, name);
         }
         commit(dir.path());
         call(dir.path(), &["config", "commit.cleanup", "strip"]);
-        write(dir.path(), "sub/a.md", "x");
+        write(dir.path(), "sub/[ab].md", "x");
         write(dir.path(), "sub/b.md", "x");
         write(dir.path(), "c.md", "x");
         call(dir.path(), &["add", "c.md"]);
         let sub = dir.path().join("sub");
         let message = "docs(design): a\n\n# 見出し\n\n\n本文\n";
 
-        commit_with(isolated(&sub), Path::new("a.md"), message).unwrap();
+        // パスは glob として読まず、b.md を含めない。
+        commit_with(isolated(&sub), Path::new("[ab].md"), message).unwrap();
 
         let output = |args: &[&str]| {
             let output = isolated(dir.path()).args(args).output().unwrap();
@@ -682,7 +683,7 @@ mod tests {
         );
         assert_eq!(
             output(&["show", "--format=", "--name-only", "HEAD"]),
-            "sub/a.md\n"
+            "sub/[ab].md\n"
         );
         assert_eq!(output(&["status", "--porcelain"]), "M  c.md\n M sub/b.md\n");
     }
