@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:47:43+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:33+09:00"
 ---
 
 # 対の JSON を読むモジュールの単体のテスト

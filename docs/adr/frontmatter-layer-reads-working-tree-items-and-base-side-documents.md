@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T14:13:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:48+09:00"
 ---
 # frontmatter の層は読むことと entry の文字列を作ることを持ち、読み込みを 1 つにまとめ、基準の側の文書も同じ層で読む
 

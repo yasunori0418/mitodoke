@@ -16,6 +16,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:53:54+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:45+09:00"
 ---
 
 # model のサブコマンドのモジュールの単体のテスト

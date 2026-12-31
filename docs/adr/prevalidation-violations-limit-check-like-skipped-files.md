@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:01+09:00"
 ---
 # check は、検証の前段の違反があるグラフで、読み飛ばしたファイルがあるときと同じ契約だけを働かせる
 

@@ -13,6 +13,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T18:35:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:06+09:00"
 ---
 
 # generated の更新漏れの契約のモジュールの単体のテスト

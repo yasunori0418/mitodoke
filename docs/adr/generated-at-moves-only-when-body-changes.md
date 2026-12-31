@@ -23,6 +23,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:38+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:49+09:00"
 ---
 # generated.at は本文を意味のある形で変えたときだけ動かす
 

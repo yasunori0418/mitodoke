@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T00:38:39+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:59+09:00"
 ---
 # 1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする
 

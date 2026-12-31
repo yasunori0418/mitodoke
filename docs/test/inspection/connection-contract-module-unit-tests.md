@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-23T23:41:14+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:35+09:00"
 ---
 
 # つながりの欠けの契約のモジュールの単体のテスト

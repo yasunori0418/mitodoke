@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T14:13:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:03+09:00"
 ---
 # 見直しの義務の契約名は、見直しが要る状態を表す名前にする
 

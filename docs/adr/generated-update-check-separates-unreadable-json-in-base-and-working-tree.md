@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T20:39:05+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:50+09:00"
 ---
 # generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする
 

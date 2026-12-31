@@ -24,6 +24,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T20:35:57+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:36+09:00"
 ---
 # 見直しの義務の 6 つの契約を契約のモジュールに置き、基準の側の内容は決まった回数の git で読んで、check と fresh に同じ指摘を返す
 

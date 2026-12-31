@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:05:00+09:00"
 ---
 # check は、判定に使う時刻を読めない有効な item を見直しの義務の判定で数えず、構造の契約の違反としてだけ報告する
 

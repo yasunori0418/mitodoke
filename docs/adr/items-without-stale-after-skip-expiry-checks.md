@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:57+09:00"
 ---
 # stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない
 

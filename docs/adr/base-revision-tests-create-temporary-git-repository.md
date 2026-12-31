@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T14:13:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:34+09:00"
 ---
 # 基準のリビジョンを使う受け入れテストは、一時ディレクトリに git リポジトリを作り、自分のリポジトリと利用者の設定に依らない
 

@@ -18,6 +18,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:44+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:31+09:00"
 ---
 
 # 時刻のモジュールの単体のテスト

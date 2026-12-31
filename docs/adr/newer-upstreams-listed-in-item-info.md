@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T13:22:36+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:02:58+09:00"
 ---
 # 再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる
 
