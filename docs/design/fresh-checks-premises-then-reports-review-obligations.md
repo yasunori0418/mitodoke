@@ -24,6 +24,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-30T14:13:39+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:04:35+09:00"
 ---
 # fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする
 
