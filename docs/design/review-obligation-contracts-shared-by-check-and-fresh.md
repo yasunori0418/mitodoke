@@ -97,11 +97,19 @@ frontmatter を読めなかった文書（`LoadedDoc::frontmatter` が `None`）
 - 上流 1 つは `Upstream` にし、上流の ID、relation の名前、上流の `generated.at` の書かれたままの文字列を持つ。上流の ID の順、同じ上流の中は
   relation の名前の順に並べる
 
-`newer_upstreams` は、該当する item と上流の列の組を返す。`stale_violations` は、それを上流を持つ違反にする。
+`propagating_edges` は、これらの relation の辺のすべてを、張る側と張り先の ID の組で返す。`newer_upstreams` は、この辺を比べて、該当する item と上流の列の組を返す。`stale_violations` は、それを上流を持つ違反にする。
+
+### 確認済みの判定
+
+`confirmed` は、確認済みの item の ID を返す。確認済みの item は、有効な item のうち、人の確認（`Stamps::human_verified_at`）を持ち、
+`newer_upstreams` に当たらないものとする。`verify` の対話がこの関数を呼び、確認済みかを自分で判定しない。契約ではないので、違反を返さない。
+
+`verify` も `fresh` と同じく、呼ぶ前に `freshness::readable` を通す。`stamps` が誤りを返した item は、確認済みに数えない。
 
 ### git の呼び方
 
-git は次の表のとおりに呼ぶ。作業ディレクトリは設定ファイルのあるディレクトリにし、パスはどれもそこからの相対パスになる。
+`check` と `fresh` は、git を次の表のとおりに呼ぶ。`verify` が使う `uncommitted` と `commit` の呼び方は
+[verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) が持つ。作業ディレクトリは設定ファイルのあるディレクトリにし、パスはどれもそこからの相対パスになる。
 
 | 順 | 呼ぶ関数 | コマンド | 得るもの |
 |---|---|---|---|
@@ -197,6 +205,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `src/contract/freshness.rs` | `readable` | `docs: &[LoadedDoc]` | `Result<(), UnreadableStampsError>`（有効な item だけを調べる） |
 | `src/contract/freshness.rs` | `UnreadableStampsError` | なし | `stamps: Vec<UnreadableStamp>`（1 つ以上） |
 | `src/contract/freshness.rs` | `UnreadableStamp` | なし | 読めない値 1 つ。`id: String`、`path: PathBuf`（絶対パス）、`source: StampError` |
+| `src/contract/freshness.rs` | `propagating_edges` | `config: &Config`、`graph: &DocGraph` | `BTreeSet<(String, String)>`（張る側と張り先の ID の組。`deprecated` の item の辺を含む） |
+| `src/contract/freshness.rs` | `confirmed` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `BTreeSet<&'a str>`（確認済みの item の ID） |
 | `src/contract/freshness.rs` | `newer_upstreams` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<(&'a LoadedDoc, Vec<Upstream>)>`（該当する item だけ） |
 | `src/contract/freshness.rs` | `stale_violations` | `newer_upstreams` と同じ | `Vec<Violation<'a>>`（1 の契約） |
 | `src/contract/freshness.rs` | `item_violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`now: &Timestamp` | `Vec<Violation<'a>>`（3〜6 の契約を表の順に） |

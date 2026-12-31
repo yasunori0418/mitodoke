@@ -97,7 +97,6 @@ human_id_command:
 |---|---|---|
 | 定数 `PREFIX` | なし | `human:` |
 | `human_id` | `stages: &[CommandStage]`、`working_dir: &Path` | `Result<String, HumanIdError>`（`human:<id>`）。段の列が空なら `NotConfigured` |
-| `id_of` | `output: &[u8]` | `Result<String, OutputError>`（検査を通った識別子。`human:` は付けない） |
 | `OutputError` | なし | 出力の誤り。`NotUtf8`・`Empty`・`MultipleLines`・`QuoteOrBackslash` |
 | `HumanIdError` | なし | 下の表の 4 つの variant |
 

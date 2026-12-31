@@ -17,6 +17,7 @@ satisfies:
   - "REQ-f27d4510-f215-403e-beda-b39fa824e368"
   - "REQ-05cc6e6a-6440-429f-8447-16bd7b192d9c"
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
+  - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
@@ -68,6 +69,8 @@ verified:
 | `custom` | 省ける | `item_types` と `relations`。sara の model.yaml と同じ書き方 |
 | `propagating_relations` | 省ける | 独自の relation の `id` の列 |
 | `human_id_command` | 省ける | 人の識別子を取るコマンドの段の列。段は `command`（文字列）と `args`（文字列の列。省ける）を持つ |
+| `viewer_command` | 省ける | `verify` の対話が item を表示するコマンド 1 つ。`command`（文字列）と `args`（文字列の列。省ける）を持つ対応 |
+| `editor_command` | 省ける | `verify` がコメントを書かせるコマンド 1 つ。形は `viewer_command` と同じ |
 | `quality_characteristic_exclusions` | 省ける | 対象外にする品質特性の宣言の列。宣言は `quality_characteristic`（品質特性の値）と `reason`（理由）の文字列を持ち、どちらも必須 |
 | `inspection_strengths` | 省ける | 契約名から強さへの対応。強さは `failure`（失敗）か `report`（報告） |
 | `test_asset_commands` | 省ける | テスト資産を列挙するコマンドの列。コマンド 1 つは `human_id_command` と同じ段の列 |
@@ -98,6 +101,7 @@ verified:
 | `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
 | `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
 | `human_id_command` | 段の列でない値、`command` と `args` のほかのキー（`type` を含む）を持つ段、`command` の無い段、空の `command`、列でない `args` | 不正な設定 |
+| `viewer_command`・`editor_command` | 対応でない値（段の列を含む）、`command` と `args` のほかのキー、`args` だけを書いて `command` を欠く値、空の `command`、列でない `args` | 不正な設定 |
 | `quality_characteristic_exclusions` | 宣言の列でない値、`quality_characteristic` と `reason` のほかのキーを持つ宣言、どちらかの無い宣言、9 つの品質特性に無い値、長さ 0 の `reason`、同じ品質特性の 2 つ以上の宣言 | 不正な設定 |
 | `inspection_strengths` | 対応でない値、強さを設定できる契約名でない名前（`unreadable_file` と、まだ実装していない検査の名前を含む）、`failure` と `report` のほかの値 | 不正な設定 |
 | `test_asset_commands` | 段の列の列でない値、段を 1 つも持たないコマンド、`human_id_command` の段の規則に反する段 | 不正な設定 |
@@ -110,6 +114,7 @@ verified:
 - `sections` は、型の名前の規則を値の空より先に当てる。test_condition と test_case の `sections` は受け付ける
 - `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
   ステップの誤りになる
+- `viewer_command` と `editor_command` は、空の対応（`{}`）と null を、キーを省いたときと同じに扱う
 - `quality_characteristic_exclusions` の `reason` は、空白だけの値を受け付ける
 - `test_asset_commands` と `test_asset_files` は、同じコマンドや同じパスを 2 回書いた設定を拒まない
 - `test_asset_files` のパスは、`locations` のパスと同じく `.` の要素と末尾の `/` を畳む。設定ファイルのあるディレクトリを指す `.` も
@@ -128,7 +133,7 @@ verified:
 
 | 場所 | 文字列の欄 |
 |---|---|
-| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`quality_characteristic_exclusions` の `quality_characteristic` と `reason`、`inspection_strengths` の強さ、`test_asset_commands` の段の `command` と `args` の要素、`test_asset_files` のパス、`test_asset_exclusions` の `resource` と `reason`、`generated_update_excluded_prefixes` の値、`locations`・`sections`・`stale_after_days` のキーに書く型の名前、`inspection_strengths` のキーに書く契約名 |
+| `custom` の外 | `locations` の `path` と `title`、`test_categories`・`term_languages`・`propagating_relations` の値、`sections` の `value` と `heading`、`risk_matrix` の `axes` と `rows` の値、`human_id_command` の段の `command` と `args` の要素、`viewer_command` と `editor_command` の `command` と `args` の要素、`quality_characteristic_exclusions` の `quality_characteristic` と `reason`、`inspection_strengths` の強さ、`test_asset_commands` の段の `command` と `args` の要素、`test_asset_files` のパス、`test_asset_exclusions` の `resource` と `reason`、`generated_update_excluded_prefixes` の値、`locations`・`sections`・`stale_after_days` のキーに書く型の名前、`inspection_strengths` のキーに書く契約名 |
 | `custom.item_types` の項目 | `id`・`display_name`・`prefix`・`id_format`、`parent_types` の値、`allowed_targets` の `relation` と `targets` の値、`fields` の `name`・`display_name`・`placeholder` と、`field_type` の `values` の値 |
 | `custom.relations` の項目 | `id`・`display_name`・`inverse` |
 
@@ -174,7 +179,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 順 | ステップ | 確かめること |
 |---|---|---|
 | 1 | `reject_duplicate_keys` | YAML として読めること、YAML のキーの重なり、YAML のライブラリが値として読めない整数 |
-| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素と、`quality_characteristic_exclusions` の 2 つの欄と、`inspection_strengths` の強さと、`test_asset_commands` の段の `command` と `args` の要素と、`test_asset_files` のパスと、`test_asset_exclusions` の 2 つの欄と、`generated_update_excluded_prefixes` の値を含む）と、キーに書く型の名前と契約名の値の型 |
+| 2 | `reject_non_strings` | `custom` の中と外の文字列の欄（`human_id_command` の段の `command` と `args` の要素と、`viewer_command` と `editor_command` の `command` と `args` の要素と、`quality_characteristic_exclusions` の 2 つの欄と、`inspection_strengths` の強さと、`test_asset_commands` の段の `command` と `args` の要素と、`test_asset_files` のパスと、`test_asset_exclusions` の 2 つの欄と、`generated_update_excluded_prefixes` の値を含む）と、キーに書く型の名前と契約名の値の型 |
 | 3 | `deserialize` | 定めていないキー、そのほかの値の型、`inspection_strengths` の 2 つの綴りのほかの強さ、必須のキー、中身が空のファイル |
 | 4 | `config_of`（`map`） | 読んだ値から `Config` を作る。組み込みの型と同じ `id` の項目を取り出す |
 | 5 | `check_custom_ids` | `custom` の `id` と `prefix` の重なり |
@@ -193,12 +198,13 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 18 | `check_risk_matrix` | 導出表の軸と行 |
 | 19 | `check_propagating_relations` | 伝播の宣言 |
 | 20 | `check_human_id_command` | 段の空の `command` |
-| 21 | `check_quality_characteristic_exclusions` | 宣言を先頭から順に、9 つの品質特性に無い値、空の理由、同じ品質特性の重なり |
-| 22 | `check_inspection_strengths` | 強さを設定できる契約名でない名前 |
-| 23 | `check_test_asset_commands` | コマンドを先頭から順に、段の無いコマンド、段の空の `command` |
-| 24 | `fold_test_asset_files` | パスの形を確かめて畳む（設定を書き換える） |
-| 25 | `check_test_asset_exclusions` | 宣言を先頭から順に、空の `resource`、空の理由、同じ `resource` の重なり |
-| 26 | `check_generated_update_excluded_prefixes` | 文字列を先頭から順に、空の文字列、同じ文字列の重なり |
+| 21 | `check_viewer_and_editor_commands` | `command` の欠けと空 |
+| 22 | `check_quality_characteristic_exclusions` | 宣言を先頭から順に、9 つの品質特性に無い値、空の理由、同じ品質特性の重なり |
+| 23 | `check_inspection_strengths` | 強さを設定できる契約名でない名前 |
+| 24 | `check_test_asset_commands` | コマンドを先頭から順に、段の無いコマンド、段の空の `command` |
+| 25 | `fold_test_asset_files` | パスの形を確かめて畳む（設定を書き換える） |
+| 26 | `check_test_asset_exclusions` | 宣言を先頭から順に、空の `resource`、空の理由、同じ `resource` の重なり |
+| 27 | `check_generated_update_excluded_prefixes` | 文字列を先頭から順に、空の文字列、同じ文字列の重なり |
 
 各ステップには単体のテストを書き、読み込みのステップだけを通した設定をそのステップに直接渡して確かめる。
 
@@ -214,7 +220,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
-| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（同じ）、`inspection_strengths: BTreeMap<String, Strength>`（契約名から、設定に書いた強さ。省いたキーと空の対応と null は空の対応）、`test_asset_commands: Vec<Vec<CommandStage>>`（外側がコマンド、内側が段。省いたキーと空の列と null は空の列）、`test_asset_files: Vec<PathBuf>`（畳んだ相対パス。同じ）、`test_asset_exclusions: Vec<TestAssetExclusion>`（同じ）、`generated_update_excluded_prefixes: Vec<String>`（同じ） |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`viewer_command: Option<CommandStage>`・`editor_command: Option<CommandStage>`（省いたキーと空の対応と null は `None`）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（同じ）、`inspection_strengths: BTreeMap<String, Strength>`（契約名から、設定に書いた強さ。省いたキーと空の対応と null は空の対応）、`test_asset_commands: Vec<Vec<CommandStage>>`（外側がコマンド、内側が段。省いたキーと空の列と null は空の列）、`test_asset_files: Vec<PathBuf>`（畳んだ相対パス。同じ）、`test_asset_exclusions: Vec<TestAssetExclusion>`（同じ）、`generated_update_excluded_prefixes: Vec<String>`（同じ） |
 | `Config::strength_of` | `&self`、`inspection: &str`（契約名） | `Strength`（設定に書いた強さ。書いていなければ既定の強さで、構造の契約は失敗、つながりの欠けと見直しの義務は報告） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ組み込みの定義の既定の表） |
 | `Location` | なし | `path: PathBuf`、`title: String` |
@@ -257,6 +263,8 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 強さを設定できる契約名でない名前 | `` inspection_strengths has `nosuch`, which is not an inspection whose strength can be set `` |
 | `failure` と `report` のほかの文字列 | `` inspection_strengths.orphan_item: unknown variant `off`, expected `failure` or `report` at line <行> column <列> `` |
 
+`viewer_command` と `editor_command` の `command` の欠けと空の `message` は、どちらも `viewer_command.command is missing or empty` の形にする。
+
 テスト資産の 3 つのキーの誤りの `message` は次のとおりにする。
 
 | 拒む設定 | 文 |
@@ -287,6 +295,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 - [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](../adr/invalid-config-rejected-before-processing.md)
 - [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](../adr/config-top-level-key-list-held-by-design.md)
 - [人の識別子を取るコマンドは設定のキー human_id_command に段の列で書き、シェルを通さずに段をつないで実行する](../adr/human-id-command-key-holds-stages-run-without-shell.md)
+- [verify のビューアとエディタは、設定のキー viewer_command と editor_command にコマンド 1 つずつで書く](../adr/viewer-and-editor-commands-as-single-mapping-keys.md)
 - [mitodoke が定めていないキーを持つ設定を不正な設定として拒み、独自の定義の中は sara-core の読み方に従う](../adr/unknown-config-keys-rejected-except-in-custom-definitions.md)
 - [stale_after の間隔は stale_after_days、対象外の品質特性の宣言は quality_characteristic_exclusions のキーに書く](../adr/stale-after-days-and-quality-characteristic-exclusions-keys.md)
 - [対象外の品質特性の宣言は、quality_characteristic と reason を持つ組の列で書く](../adr/quality-characteristic-exclusions-as-characteristic-and-reason-pairs.md)

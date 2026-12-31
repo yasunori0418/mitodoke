@@ -59,8 +59,9 @@ git のコミットで依存し、outturn にタグができたらタグに切�
 エンベロープの `results[]` の要素は、どのサブコマンドでも常に 1 つにし、その `subject.name` は固定の
 文字列 `documents` にする。item はすべて、この 1 つの要素に置く。
 
-入力や環境の誤りで exit code 2 で終わる実行だけは例外にする。`--json` ならエンベロープを出し、誤りを
-トップレベルの `errors[]` に outturn の共通コードで置いて、`results[]` を空にする。読めなかった設定ファイルの
+例外は 2 つある。入力や環境の誤りで exit code 2 で終わる実行と、`verify <item> -e` のエディタが割り込みで終わり exit code 130 で
+終わる実行である。`--json` ならエンベロープを出し、`results[]` を空にして、誤りをトップレベルの `errors[]` に置く。コードは、
+exit code 2 では outturn の共通コード、130 では `E_MITODOKE_INTERRUPTED` にする。読めなかった設定ファイルの
 パスは、トップレベルの `info` に記録しない。
 
 ### item と警告の表し方
@@ -108,6 +109,10 @@ item の `kind` は、契約名を小文字のスネークケースで書く。�
 
 `new` の成功の結果は、採番した ID を `result.info` のキー `id` に置く。`--json` の無い成功は、汎用の text 出力でなく、
 `id: <ID>` と `file: <パス>` の 2 行をこの順に出す。
+
+`verify <item>` の結果は、記録した item のファイル 1 つを `modify` で並べたもので、ID と人の識別子を `result.info` に置かない。text は汎用の
+text 出力にする。対話の `verify -i` は `--json` を持たず、エンベロープも汎用の text 出力も作らない。画面の文は
+[verify の対話は番号の行入力で選ばせ、設定のビューアとエディタを端末のまま起動し、終わり方ごとに記録をコミットする](verify-dialogue-reads-numbers-and-runs-viewer-and-editor.md) が持つ。
 
 `label` はすべての item に付ける。文書を表す item の `label` は、文書の `name` にする。文書の ID を持たない item（読み飛ばされたファイル、書いたファイル）の `key` と `label` は、
 設定ファイルのあるディレクトリからの相対パスにする。例外は 2 つあり、有効な risk を持たない
