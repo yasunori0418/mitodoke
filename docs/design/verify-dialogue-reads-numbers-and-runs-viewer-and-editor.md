@@ -11,7 +11,6 @@ satisfies:
   - "REQ-73949e27-20a9-4df4-9265-a7d7048d22fe"
 depends_on:
   - "DSG-d50c3734-69a7-44d3-8b8a-fca9143b0a46"
-  - "DSG-c31e3230-fadf-405f-97a8-53a375d100c6"
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
   - "DSG-e02985c9-ac6e-49c2-9c21-0c4170ce65c2"

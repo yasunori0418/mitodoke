@@ -11,6 +11,7 @@ sources:
     title: "epic: 人の確認の記録を実装する — verify（#218 から分離した epic）"
 justifies:
   - "DSG-0ea4add8-05e9-4eaa-a6af-e1d81cfe745b"
+  - "DSG-84ff9485-01e9-4818-90ec-9822589ded7f"
 references:
   - "ADR-85c27fec-1083-493d-b8f2-c85e44068edc"
   - "ADR-22a2cfdf-7f6f-4315-9a73-d3067684cf8b"
