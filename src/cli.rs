@@ -26,10 +26,11 @@ use crate::load::{LoadError, UnreadableError, ViolationError};
 use crate::matrix::{self, DuplicateAsset, DuplicateAssetError, MatrixError};
 use crate::model::{self, ModelCommandError};
 use crate::new::{self, NewError};
-use crate::outturn::{self, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
+use crate::outturn::{self, Change, CommandKind, CommonCode, ResultItem, Run, RunError, RunInfo};
 use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
+use crate::verify::{self, UncommittedError, UnrecordableError, VerifyError};
 
 /// Check that quality documents keep their traceability.
 #[derive(Debug, Cli)]
@@ -62,6 +63,7 @@ enum Command {
     Fresh(FreshArgs),
     Check(CheckArgs),
     Matrix(MatrixArgs),
+    Verify(VerifyArgs),
 }
 
 /// Create the initial config file
@@ -127,6 +129,14 @@ struct CheckArgs {
 /// List the test cases, test conditions and risks behind each test asset
 #[derive(Debug, SubcommandArgs)]
 struct MatrixArgs;
+
+/// Record a human verification of an item
+#[derive(Debug, SubcommandArgs)]
+struct VerifyArgs {
+    /// The ID or the file of the item to record
+    #[usage(arg, value_name = "item")]
+    item: Option<String>,
+}
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -323,6 +333,25 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("matrix", CommandKind::ReadOnly, result)
         }
+        Command::Verify(verify_args) => {
+            let result = given_item(verify_args.item.as_deref()).and_then(|item| {
+                let file = config::locate(working_dir, args.config.as_deref())
+                    .map_err(|e| vec![e.into()])?;
+                let env = verify::Environment {
+                    terminal: terminal::current_run_is_terminal(),
+                    working_dir,
+                };
+                let mut used = verify::Used::default();
+                let result = verify::run(&file, item, env, &mut used);
+                if verify_read_config(&result) {
+                    info.config_file = Some(file.path.clone());
+                }
+                info.human_id = used.human_id;
+                let written = result.map_err(Vec::from)?;
+                Ok(vec![ResultItem::file(written, Change::Modify)])
+            });
+            ("verify", CommandKind::Writes, result)
+        }
     };
     let (started, offset) = clock;
     let finished = time::read_clock().0;
@@ -417,6 +446,17 @@ fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     }
 }
 
+/// `verify` に渡された item を返す。無ければ引数の誤りにする。
+fn given_item(item: Option<&str>) -> Result<&str, Vec<RunError>> {
+    item.ok_or_else(|| {
+        vec![RunError {
+            code: CommonCode::Input,
+            message: "verify needs an item".to_string(),
+            detail: vec![("argument".to_string(), "item".to_string())],
+        }]
+    })
+}
+
 /// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
 fn generate_read_config(error: &GenerateError) -> bool {
     match error {
@@ -508,6 +548,32 @@ fn matrix_read_config<T>(result: &Result<T, MatrixError>) -> bool {
             | MatrixError::Unreadable(_)
             | MatrixError::Inventory(_)
             | MatrixError::Duplicate(_),
+        ) => true,
+    }
+}
+
+/// 端末からの実行でないと分かった実行は、設定ファイルを読む前に終わる。
+fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
+    match result {
+        Err(VerifyError::Generate(error)) => generate_read_config(error),
+        Err(VerifyError::NotTerminal) => false,
+        Ok(_)
+        | Err(
+            VerifyError::HumanId(_)
+            | VerifyError::Load(_)
+            | VerifyError::Unreadable(_)
+            | VerifyError::Violation(_)
+            | VerifyError::ItemNotFound { .. }
+            | VerifyError::Deprecated { .. }
+            | VerifyError::Stamps(_)
+            | VerifyError::Unrecordable(_)
+            | VerifyError::Git(_)
+            | VerifyError::Uncommitted(_)
+            | VerifyError::Read { .. }
+            | VerifyError::Changed { .. }
+            | VerifyError::Write { .. }
+            | VerifyError::Commit { .. }
+            | VerifyError::Restore { .. },
         ) => true,
     }
 }
@@ -860,6 +926,51 @@ impl From<MatrixError> for Vec<RunError> {
     }
 }
 
+/// verify の誤り。未コミットの変更はファイルごと、書けない `verified` は item ごとの誤りにし、
+/// verify が自分の規則で拒んだ記録は `E_PRECONDITION` にする。
+impl From<VerifyError> for Vec<RunError> {
+    fn from(error: VerifyError) -> Self {
+        let code = match error {
+            VerifyError::Generate(error) => return vec![error.into()],
+            VerifyError::HumanId(error) => return vec![error.into()],
+            VerifyError::Load(error) => return vec![error.into()],
+            VerifyError::Unreadable(error) => return error.into(),
+            VerifyError::Violation(error) => return error.into(),
+            VerifyError::Stamps(error) => return error.into(),
+            VerifyError::Git(error) => return vec![error.into()],
+            VerifyError::Unrecordable(UnrecordableError { items }) => {
+                return items.iter().map(|i| refused(i.to_string())).collect();
+            }
+            VerifyError::Uncommitted(UncommittedError { paths }) => {
+                let message = |p: &PathBuf| format!("{} has uncommitted changes", p.display());
+                return paths.iter().map(|p| refused(message(p))).collect();
+            }
+            VerifyError::ItemNotFound { .. } => CommonCode::NotFound,
+            VerifyError::NotTerminal
+            | VerifyError::Deprecated { .. }
+            | VerifyError::Changed { .. } => CommonCode::Precondition,
+            VerifyError::Commit { .. } => CommonCode::Io,
+            VerifyError::Read { ref source, .. }
+            | VerifyError::Write { ref source, .. }
+            | VerifyError::Restore { ref source, .. } => code_of_io(source.kind()),
+        };
+        vec![RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }]
+    }
+}
+
+/// サブコマンドが自分の規則で拒んだことの誤り。
+fn refused(message: String) -> RunError {
+    RunError {
+        code: CommonCode::Precondition,
+        message,
+        detail: Vec::new(),
+    }
+}
+
 /// 重複したテスト資産を、資産ごとの `E_INPUT` の誤りにする。文は資産識別子とすべての出どころを名指す。
 impl From<DuplicateAssetError> for Vec<RunError> {
     fn from(error: DuplicateAssetError) -> Self {
@@ -918,9 +1029,11 @@ mod tests {
 
     use super::*;
     use crate::command::CommandError;
+    use crate::contract::freshness::StampError;
     use crate::inventory::Source;
-    use crate::sara::{GraphError, SaraKind, Skipped};
+    use crate::sara::{GraphError, PatchError, SaraKind, Skipped};
     use crate::test_design::TestDesignReadError;
+    use crate::verify::{Unrecordable, UnrecordableReason};
 
     #[test]
     fn argument_errors_name_the_argument_the_library_names() {
@@ -1735,6 +1848,125 @@ mod tests {
                 "{write:?}"
             );
             assert!(write.detail.is_empty());
+        }
+    }
+
+    #[test]
+    fn verify_errors_map_nested_errors_and_own_refusals() {
+        let path = || PathBuf::from("/work/docs/a.md");
+        let denied = || io::Error::from(io::ErrorKind::PermissionDenied);
+        let git = || GitError::Failed {
+            command: "commit",
+            message: "x".to_string(),
+        };
+        let config = GenerateError::Config(ConfigError::NotFound { path: path() });
+        let skipped = vec![Skipped {
+            path: path(),
+            reason: "x".to_string(),
+        }];
+        let stamp = UnreadableStamp {
+            id: "REQ-1".to_string(),
+            path: path(),
+            source: StampError::Shape {
+                message: "has no generated".to_string(),
+            },
+        };
+        for (error, code, read_config) in [
+            (VerifyError::NotTerminal, "E_PRECONDITION", false),
+            (config.into(), "E_NOTFOUND", false),
+            (HumanIdError::NotConfigured.into(), "E_PRECONDITION", true),
+            (UnreadableError { skipped }.into(), "E_INPUT", true),
+            (
+                UnreadableStampsError {
+                    stamps: vec![stamp],
+                }
+                .into(),
+                "E_INPUT",
+                true,
+            ),
+            (git().into(), "E_IO", true),
+            (
+                VerifyError::Changed { path: path() },
+                "E_PRECONDITION",
+                true,
+            ),
+            (
+                VerifyError::Read {
+                    path: path(),
+                    source: denied(),
+                },
+                "E_PERMISSION",
+                true,
+            ),
+            (
+                VerifyError::Write {
+                    path: path(),
+                    source: denied(),
+                },
+                "E_PERMISSION",
+                true,
+            ),
+            (
+                VerifyError::Commit {
+                    path: path(),
+                    source: git(),
+                },
+                "E_IO",
+                true,
+            ),
+            (
+                VerifyError::Restore {
+                    path: path(),
+                    cause: "x".to_string(),
+                    source: denied(),
+                },
+                "E_PERMISSION",
+                true,
+            ),
+        ] {
+            let message = error.to_string();
+            let result = Err::<(), _>(error);
+            assert_eq!(verify_read_config(&result), read_config, "{message}");
+
+            let errors = result.map_err(Vec::<RunError>::from).unwrap_err();
+
+            assert_eq!(errors.len(), 1, "{message}");
+            assert_eq!(errors[0].code.as_str(), code, "{message}");
+        }
+    }
+
+    #[test]
+    fn verify_refusals_of_several_files_and_items_map_to_one_error_each() {
+        let paths = vec![PathBuf::from("docs/a.md"), PathBuf::from("docs/b.md")];
+        let unrecordable = |id: &str| Unrecordable {
+            id: id.to_string(),
+            path: PathBuf::from("/work/docs/a.md"),
+            reason: UnrecordableReason::Patch(PatchError {
+                message: "x".to_string(),
+            }),
+        };
+        let items = vec![unrecordable("REQ-2"), unrecordable("REQ-1")];
+        for (error, messages) in [
+            (
+                VerifyError::from(UncommittedError { paths }),
+                [
+                    "docs/a.md has uncommitted changes",
+                    "docs/b.md has uncommitted changes",
+                ],
+            ),
+            (
+                UnrecordableError { items }.into(),
+                ["REQ-2 (/work/docs/a.md): x", "REQ-1 (/work/docs/a.md): x"],
+            ),
+        ] {
+            let errors = Vec::<RunError>::from(error);
+
+            assert_eq!(errors.len(), 2);
+            for (error, message) in errors.iter().zip(messages) {
+                assert_eq!(error.code, CommonCode::Precondition);
+                assert_eq!(error.message, message);
+                assert!(error.detail.is_empty());
+            }
         }
     }
 }
