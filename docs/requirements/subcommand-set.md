@@ -50,7 +50,7 @@ verified:
 | `mitodoke index` | index.md の生成 |
 | `mitodoke matrix` | テスト資産とテストケース・テスト条件・リスクの対応表の生成 |
 | `mitodoke model` | 設定からの model.yaml の生成 |
-| `mitodoke verify` | 人の確認の記録。item を指定しないときは、対話で選んだ枝をたどる |
+| `mitodoke verify` | 人の確認の記録。`<item>` を渡すと 1 本を記録し、`-i` を渡すと対話で選んだ枝をたどる |
 | `mitodoke export` | item の一覧の JSON の出力 |
 | `mitodoke check` | 検査 |
 
@@ -59,6 +59,20 @@ verified:
 - `index --check` は、生成の対象に無いのに残っている index.md も差分とし、そのファイルを `failed` の item にして exit code 1 で終わる。見る範囲は、型ごとの置き場所のディレクトリとテストの置き場所の、どちらも下のすべての深さとする。残った index.md は `changes[]` に並べず、`--check` の無い実行でも消さない
 - `check` は、構造の契約・つながりの欠け・見直しの義務の検査をまとめて実行し、指摘ごとに失敗にするか報告にするかを設定の強さで決める
 - 既定の text 出力の見出しと、診断の文は、英語にする。item の `name` と `description` は、書かれた言語のまま出す。言語を切り替える仕組みは持たない
+
+`verify` の実行は、次の引数の形で決まる。`--all` は持たず、渡されたら未知のオプションとして拒む。
+
+| 実行 | 扱い |
+|---|---|
+| `mitodoke verify -i`（`--interactive`） | 対話を始める。`--json` とは併用できない |
+| `mitodoke verify <item>` | 1 本を記録する。対話を持たない |
+| `mitodoke verify`（どちらも無い） | 引数の誤りで exit code 2 |
+| `mitodoke verify -i <item>` | 引数の誤りで exit code 2 |
+| `mitodoke verify -i --json` | 引数の誤りで exit code 2 |
+
+対話の動きは [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)、
+`<item>` を渡した実行の動きとコメントのオプションは
+[verify は端末での人の入力があるときだけ人の確認を記録する](human-verification-recording.md) が定める。
 
 基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
@@ -98,3 +112,4 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 - [index の検査の実行は、生成の対象に無いのに残っている index.md も差分にする](../adr/index-check-reports-leftover-index-files.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
 - [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)
+- [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](../adr/verify-has-no-all-option-and-never-targets-confirmed-items.md)

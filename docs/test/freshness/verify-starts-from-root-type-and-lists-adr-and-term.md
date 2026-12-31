@@ -18,7 +18,7 @@ verified:
 
 ## 検証のテーマ
 
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
 のとおり、item を指定しない `verify` が、はじめに確認を始める型を `solution`・`adr`・`ubiquitous_term` から選ばせる
 ことを確かめる。`adr` と `ubiquitous_term` では、その型の確認の対象の item をファイル名の順（バイト順）に並べた一覧
 から選ばせ、すべてを選べば一覧の順に、1 本を選べばその item だけを表示し、一覧にほかの型の item と表示しない item

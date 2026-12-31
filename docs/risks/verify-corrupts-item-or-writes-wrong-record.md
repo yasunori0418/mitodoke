@@ -39,7 +39,7 @@ verified:
   YAML として読めない形にする
 - [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](../requirements/human-id-command.md)
   が破れ、空・複数行・`"`・`\` を含む出力や、失敗したコマンドの出力を `human:<id>` に書く
-- [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+- [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
   の対話で、人が確認した item と別の item に確認を書く
 - 同じ要件と、[verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
   の item を指定した実行が破れ、記録した item を、記録と別の変更を含めてコミットするか、記録したのに

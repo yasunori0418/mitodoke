@@ -20,7 +20,7 @@ verified:
 ## 検証のテーマ
 
 `verify` が、item を指定した実行でも、
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
 の対話の実行でも、人が記録すると選んだ item にだけ人の確認を書き、表示しただけの item や飛ばした item には
 書かないことを確かめる。
 コメントのエディタを開くのは記録すると選んだ item だけであること、対話の中断を選んだときに残りの item を

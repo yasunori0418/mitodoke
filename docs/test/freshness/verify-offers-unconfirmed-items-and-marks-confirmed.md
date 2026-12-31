@@ -18,7 +18,7 @@ verified:
 
 ## 検証のテーマ
 
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
 のとおり、`--all` を付けない `verify` が確認済みの item を表示せず、`adr`・`ubiquitous_term` の一覧にも出さず、`--all` を付けた `verify` が確認済みの item も
 確認の対象にして表示し、枝を選ぶ候補と `adr`・`ubiquitous_term` の一覧にも出すことを確かめる。`status` が
 `deprecated` の item は `--all` の有無によらず出さないこと、候補と一覧の確認済みの item に印を付け、再確認待ちの

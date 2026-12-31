@@ -46,7 +46,7 @@ item を指定しない `mitodoke verify` は、選んだ枝の item を次の�
 - item の層は、枝の根からたどる最も長い経路の長さで決める。複数の経路で届く item は 1 度だけ、最も深い層で示す
 - 同じ層の中は ID の順にする
 
-順の規範は [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md) が定める。
+順の規範は [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md) が定める。
 
 ## 根拠
 

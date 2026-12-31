@@ -43,7 +43,7 @@ verified:
 - 実行の経路:
   [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
   の verify と、
-  [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+  [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
   から取った
 - solution と use_case のそれぞれを指す確認の問いの数: 要件の「適用先の製品が足した問いも表示する」と、
   問いの並びと問いが無いときの項目から取った。複数の水準の test_case には、`quality` の ID の順が、`.md` を含めた

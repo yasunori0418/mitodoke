@@ -22,15 +22,58 @@ verified:
 
 ## 仕様
 
-- `mitodoke verify <item>` は、端末で人が確認を入力したときだけ、actor が `human:<id>` で現在時刻を持つ要素を item の `verified` に書く
+- `mitodoke verify` は、端末で人が確認を入力したときだけ、actor が `human:<id>` で時刻を持つ人の確認を item の `verified` に書く
+- 人の確認の入力とみなすのは、`mitodoke verify <item>` では端末で実行したことそのもの、`mitodoke verify -i` では表示した item に記録すると選んだことである
 - 端末からの実行でないときは、記録を書くことを拒む
 - 端末からの実行は、標準入力と標準出力の両方が端末である実行を指す。`mitodoke new` と同じ判定を使う。判定を外す環境変数は持たない
-- 時刻は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke new` が `generated.at` に書く形と同じにする
-- `verified` への記録は、`verified` のリストの末尾に要素を 1 つ足すだけとし、既存の要素と、ほかのキーは変えない。`generated` も変えない。`verified` を持たない item には、`verified` のリストを加えて要素を書く
-- `mitodoke verify <item>` も、記録した item を 1 つのコミットにする。件名の形と、コミットのあとに未コミットの変更を残さないことは、item を指定しない `mitodoke verify` と同じにする。コメントを入力できるかはこの要件では定めず、コメントが無いときはコミットの本文を書かない
 
-コミットの件名の形は
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)
+### `verified` の書き方
+
+- `by` が今回書く `human:<id>` と完全に一致する要素があれば、その `at` の値だけを書き換える。要素の位置と、その要素のほかのキーは変えない。一致する要素が 2 つ以上あれば、最後の 1 つだけを書き換え、ほかは消さずに残す
+- 一致する要素が無ければ、リストの末尾に要素を 1 つ足す。`verified` が無いとき、null のとき、空のリストのときは、ブロックの形のリストを書く
+- 別の人の要素、`human:` でない `by` の要素、`generated`、ほかのキーは変えない
+- `at` には、対話では item に記録すると選んだ時点の時刻を、`mitodoke verify <item>` では記録の時点の時刻を書く。どちらも、エディタを開くときは、開く前に取った時刻を書く
+- 時刻は、実行した環境のローカルの UTC オフセットを付けた秒までの形（例 `2026-11-23T13:45:23+09:00`）で書く。`mitodoke new` が `generated.at` に書く形と同じにする
+
+### 拒む条件
+
+次のどれかに当たれば、`verify -i` でも `verify <item>` でも、item を表示する前に、何も書かずに exit code 2 で終わる。
+
+- 確認の対象のどれか 1 本の `verified` が、要素のあるインラインの形か、リストでない値か、ブロックのリストの中にインラインで書いた要素（`- {by: …, at: …}`）を持つ
+- 有効な item のどれかが、`generated.at`・`verified[].at`・`stale_after` のどれかを時刻として読めないか、`generated` を持たないか、`verified` がリストでない。確認の対象でない item でも終わり、当たる item をすべて `errors[]` に並べる。`status` が `deprecated` の item では止めない
+
+### item を渡した実行
+
+`mitodoke verify <item>` は、ビューアも入力待ちも持たず、次の順に 1 本を記録する。
+
+1. 端末からの実行であることを確かめ、人の識別子を取る
+2. `<item>` が指す item を決める。ID が完全に一致する item を探し、無ければ `<item>` を実行したディレクトリからの相対パスか絶対パスとして読み、そのパスのファイルを持つ item を探す。どちらでも見つからなければ exit code 2 で終わる
+3. 拒む条件を確かめる。上の 2 つのほか、`<item>` の `status` が `deprecated` であるとき、そのファイルに未コミットの変更があるとき、git リポジトリでないとき、git を起動できないときに、何も書かずに exit code 2 で終わる
+4. `solution` と `use_case` なら、確認の問いを標準エラーに出す
+5. `verified` に記録し、記録したファイルを 1 つのコミットにする
+6. 結果（text か、`--json` のエンベロープ）を標準出力に出す
+
+- 確認済みの item も記録できる
+- 未コミットの変更の数え方、コミットの件名の形、コミットのあとに未コミットの変更を残さないことは、対話と同じにする
+- コミットに失敗したときは、書いたファイルを元の内容に戻して exit code 2 で終わる
+
+コメントは任意で、次のオプションのどれか 1 つで受ける。コメントが空か、どれも無ければ、コミットの本文を書かない。
+
+| オプション | コメント |
+|---|---|
+| `-m <文>`、`--message <文>` | 引数の文 |
+| `-f <パス>`、`--file <パス>` | ファイルの中身。標準入力を表す `-` は受け付けない |
+| `-e`、`--editor` | `editor_command` のエディタで書いた文 |
+
+- `-m`・`-f`・`-e` のうち 2 つ以上の併用、同じオプションを 2 回書くこと、`-i` との併用は、引数の誤りとして exit code 2 で終わる
+- `-m` と `-f` のコメントからは、前後の空行だけを除き、`#` で始まる行は除かない
+- `-e` のエディタの初期の文面と、コメントから除く行は、対話のエディタと同じにする
+- `-e` を渡して `editor_command` が設定に無ければ、exit code 2 で拒む。`-e` を渡さない実行では、`viewer_command` と `editor_command` が無くても警告を出さない
+- エディタが失敗したときは、何も書かずに exit code 2 で終わる。エディタが割り込みで終わったときは、何も書かずに exit code 130 で終わる
+- `-e` と `--json` は併用できる。エンベロープは、エディタが終わり、記録とコミットを済ませたあとに標準出力へ出す
+
+対話のコミットと、対話のビューアとエディタは
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)
 が定める。
 
 ## 出典
@@ -48,3 +91,5 @@ verified:
 - [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](../adr/verify-item-comment-given-by-message-file-or-editor-option.md)
 - [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
 - [verified の at には、人が記録すると決めた時点の時刻を書く](../adr/verified-at-written-with-time-of-recording.md)
+- [verify の対話は、ビューアの設定が無ければ item の中身を stdout に出し、エディタの設定が無ければ空のコメントで記録する](../adr/missing-viewer-prints-item-and-missing-editor-records-empty-comment.md)
+- [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことを中断とし、割り込みを表す exit code で終える](../adr/interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)

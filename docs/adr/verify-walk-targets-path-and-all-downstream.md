@@ -34,7 +34,7 @@ verified:
 ## 背景
 
 要件
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、選んだ枝の item を上流から順に表示するとだけ書き、枝の中身と選び方を定めていない。写した契約テストは、
 根の `solution` から子の item を 1 段ずつ選び、どの段でも枝を決められ、確認の対象が根から選んだ item までの経路と、
 選んだ item の下流のすべてであることを期待する。契約テストがたどる relation は組み込みの 7 つで、フィクスチャに

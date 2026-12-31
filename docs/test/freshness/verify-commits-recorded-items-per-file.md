@@ -18,7 +18,7 @@ verified:
 
 ## 検証のテーマ
 
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
 と
 [verify は端末での人の入力があるときだけ人の確認を記録する](../../requirements/human-verification-recording.md)
 のとおり、`verify` が、記録した item を記録の順にファイルごとに 1 つのコミットにすることを確かめる。件名は

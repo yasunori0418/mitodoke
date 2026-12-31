@@ -18,7 +18,7 @@ verified:
 
 ## 検証のテーマ
 
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
 のとおり、item を指定しない `verify` が、根の `solution` から子の item を 1 段ずつ選ばせ、どの段でも枝を決められる
 ことを確かめる。確認の対象が根から選んだ item までの経路の item と、選んだ item の下流のすべての item であること、
 子の item を再確認待ちの判定と同じ relation でたどること、`status` が `deprecated` の item を経由してしか届かない

@@ -35,7 +35,7 @@ verified:
   が破れ、確認の問いを表示せずに記録するか、適用先の製品が足した問いを表示しないか、問いとして表示する範囲や並びを
   誤る
 - 同じ要件が破れ、問いの答えをグラフに書く
-- [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+- [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
   が破れ、選んだ枝の item を上流から順に表示しない
 - 同じ要件が破れ、起点の型、起点の一覧、枝の範囲を誤る。起点に 3 つの型を出さないか、`adr` と
   `ubiquitous_term` の一覧をファイル名の順に並べないか、根から選んだ item までの経路と下流のすべてを対象に
