@@ -26,7 +26,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。人の割り込みで中断したときに割り込みを表す exit code で終える ADR を書き直した。item を渡した実行のコミットの割り込みは、計画の実行中の裁定（2027-01-01）で確定
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。人の割り込みで中断したときに割り込みを表す exit code で終える ADR を書き直した。item を渡した実行のコミットの割り込みと、item を渡した実行が SIGINT を受け始める時点は、計画の実行中の裁定（2027-01-01）で確定
 
 ## 背景
 
@@ -62,8 +62,12 @@ exit code の共通の規則に、130 を `verify` の中断として書く。�
 | exit code 130 か SIGINT | 中断 |
 | ほかの終わり方と、起動の失敗 | 失敗（exit code 2） |
 
-コミットの git の実行中に SIGINT を受けても、`mitodoke` は終わらない。`mitodoke verify <item>` は、`-e` を渡さないときでも、
-SIGINT では終わらない。
+コミットの git の実行中に SIGINT を受けても、`mitodoke` は終わらない。
+
+`mitodoke verify <item>` が SIGINT を受け始めるのは、記録を書く直前からとする。`-e` を渡したときは、エディタを開く直前からとする。
+
+- 受け始める前は、SIGINT を既定の動作のままにする。`mitodoke` は何も書かずにその場で終わり、`--json` でもエンベロープを出さない
+- 受け始めたあとは、`-e` を渡さないときでも、SIGINT では終わらない
 
 ## 根拠
 
@@ -72,6 +76,7 @@ SIGINT では終わらない。
 - ビューアやエディタは、Ctrl-C を自分の操作に使い、終わらずに続けることがある。子の終わり方で決めれば、人がその操作をしただけで対話を止めない
 - `mitodoke verify <item>` のコミットの中断は、エディタの割り込みで何も書かずに 130 で終わる規則と揃う。130 か SIGINT で終わったことを割り込みと読む点も同じなので、子の終わり方の読み方が 1 つで済む。ファイルを元の内容に戻すので作業ツリーに何も残らず、人が止めたことをそのまま伝えられる
 - 対話でコミットに失敗したときが 130 でなく 2 なのは、未コミットの記録が残るからである。`mitodoke verify <item>` の中断では残らない。元の内容に戻せずに記録が残ったときは、対話と同じ考え方で 2 にする
+- `mitodoke verify <item>` が記録を書く直前まで SIGINT を既定の動作のままにすれば、確認の問いを読んで記録しないと決めた人が、Ctrl-C で止められる。書く前なので、何も残らない
 
 ## 棄却した代替案
 
@@ -83,6 +88,14 @@ SIGINT では終わらない。
 ### `mitodoke verify <item>` で、コミットの実行中の SIGINT を受けずに `mitodoke` も終わる
 
 記録が未コミットのまま残り、次の実行が未コミットの変更で拒まれる。
+
+### `mitodoke verify <item>` で、起動の直後から SIGINT を受ける
+
+記録を書く前の Ctrl-C が効かず、そのまま記録してコミットする。
+
+### `mitodoke verify <item>` で、記録を書く前の SIGINT も受け、次の区切りで exit code 130 で終わる
+
+処理の各段で、SIGINT を受けたかを確かめる実装が要る。
 
 ### 中断も exit code 0 にする
 
