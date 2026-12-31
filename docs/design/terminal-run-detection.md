@@ -9,8 +9,8 @@ satisfies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:51+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T06:45:49+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:40+09:00"

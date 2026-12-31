@@ -26,3 +26,6 @@
 * [テスト資産の一覧を設定の出どころから読み、行と種別を確かめて 1 つにまとめ、誤りをすべて返す](./test-asset-inventory-read-from-configured-sources.md) - 列挙のコマンドと一覧のファイルを設定の順に 1 回ずつ読み、行の形と種別を確かめて資産ごとにまとめる手順、見つけた誤りの並びと文と共通コード、一覧のモジュールが外へ公開する関数と型を決める
 * [時刻の読み書きと比較を共通のモジュールに置く](./timestamp-reading-writing-and-comparison.md) - generated.at と verified[].at の時刻を受け付ける書式、書く書式、時刻としての比べ方を共通のモジュールの 1 か所に置き、検査と new と verify と fresh が同じものを使う
 * [ドキュメントグラフの読み込みを 1 つの結果にまとめる](./unified-graph-loading.md) - sara-core の読み込みと frontmatter を読む層を合わせた 1 つの読み込みの結果を作り、item の定義、読み飛ばしとモデルを読めないときの扱い、有効な item の判定をそこに置く
+* [verify の対話は番号の行入力で選ばせ、設定のビューアとエディタを端末のまま起動し、終わり方ごとに記録をコミットする](./verify-dialogue-reads-numbers-and-runs-viewer-and-editor.md) - verify の対話の画面の文、番号の行入力、入力のスレッドと signal-hook、子の終わり方、設定のキーが無いときの動作と警告、エディタの文面、終わり方ごとのコミットと exit code、公開の項目と誤りを決める
+* [verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](./verify-records-one-item-and-commits-through-git.md) - verify の引数の形、item の解決、拒む条件と順、コメントのオプション、verified の書き換え方、確認の問いの取り出し、git の 2 つの呼び方、結果、公開の項目、誤りの型と共通コードを決める
+* [verify の対話は、根と枝を確認の対象が残る item から選ばせ、対象を最も長い経路の層の順に並べる](./verify-walk-selects-root-and-branch-and-orders-targets.md) - verify の対話の起点の型、根と段の候補、確認済みの印、確認の対象の範囲、最も長い経路で決める層、deprecated の除外と、それを計算する入出力の無いモジュールの公開の項目を決める
