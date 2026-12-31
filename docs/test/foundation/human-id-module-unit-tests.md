@@ -15,6 +15,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:20:36+09:00"
+  - by: "human:yasunori0418"
+    at: "2026-12-31T15:03:46+09:00"
 ---
 
 # 識別子のコマンドを実行するモジュールの単体のテスト
