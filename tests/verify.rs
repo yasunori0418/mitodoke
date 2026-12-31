@@ -864,7 +864,8 @@ fn skipped_files_and_sara_check_violations_stop_verify_whatever_their_strength()
             (RISK, "level: low\n", "", "unreadable_file"),
         ] {
             let dir = repository_with(|dir| {
-                append(dir, CONFIG, reported);                replace(dir, path, from, to);
+                append(dir, CONFIG, reported);
+                replace(dir, path, from, to);
             });
 
             let errors = refused(dir.path(), &["verify", UC], true);
