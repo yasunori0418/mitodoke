@@ -139,37 +139,30 @@ pub fn record_verification(
     let Some(entry) = entry else {
         return Ok(verified_entry(&[(by, at)]));
     };
-    let mut expected = verified_elements(entry)?;
+    let mut elements = verified_elements(entry)?;
     let lines: Vec<&str> = entry.split('\n').collect();
-    let updated = if expected.is_empty() {
-        first_verification(&lines, by, at)?
+    let same_by = |e: &Value| e.get("by").and_then(Value::as_str) == Some(by);
+    let (updated, expected) = if elements.is_empty() {
+        let updated = first_verification(&lines, by, at)?;
+        (updated, vec![verification(by, at)])
     } else {
-        let (indent, starts) = element_starts(&lines, expected.len())?;
-        let same_by = |e: &Value| e.get("by").and_then(Value::as_str) == Some(by);
-        match expected.iter().rposition(same_by) {
-            Some(n) => {
-                let end = starts.get(n + 1).copied().unwrap_or(lines.len());
-                let (index, line) = replaced_at(&lines, starts[n]..end, at)
-                    .ok_or(VerifiedFormError::Unsupported)?;
-                expected[n]["at"] = Value::from(at);
-                let mut lines = lines;
-                lines[index] = &line;
-                lines.join("\n")
-            }
-            None => {
-                let pad = " ".repeat(indent);
-                expected.push(verification(by, at));
-                format!(
-                    "{entry}\n{pad}- by: {}\n{pad}  at: {}",
-                    quote(by),
-                    quote(at)
-                )
-            }
+        let (indent, starts) = block_elements(&lines, elements.len())?;
+        if let Some(n) = elements.iter().rposition(same_by) {
+            let end = starts.get(n + 1).copied().unwrap_or(lines.len());
+            let (index, line) =
+                replaced_at(&lines, starts[n]..end, at).ok_or(VerifiedFormError::Unsupported)?;
+            elements[n]["at"] = Value::from(at);
+            let mut lines = lines;
+            lines[index] = &line;
+            (lines.join("\n"), elements)
+        } else {
+            let pad = " ".repeat(indent);
+            let (quoted_by, quoted_at) = (quote(by), quote(at));
+            elements.push(verification(by, at));
+            let updated = format!("{entry}\n{pad}- by: {quoted_by}\n{pad}  at: {quoted_at}");
+            (updated, elements)
         }
     };
-    if expected.is_empty() {
-        expected.push(verification(by, at));
-    }
     // 行の書き換えで扱えない形は、読み直した値が期待と違うことで見つける。
     if verified_elements(&updated) == Ok(expected) {
         Ok(updated)
@@ -222,20 +215,19 @@ fn indent_of(line: &str) -> usize {
 }
 
 /// ブロックの形のリストの、要素の `-` の字下げと、要素ごとの最初の行の番号を返す。
-fn element_starts(lines: &[&str], count: usize) -> Result<(usize, Vec<usize>), VerifiedFormError> {
-    let head = lines[0].split_once(':').map_or("", |(_, value)| value);
-    let first = lines[1..].iter().find(|line| has_content(line));
-    let value = if has_content(head) {
-        Some(&head)
-    } else {
-        first
-    };
-    if value.is_some_and(|v| v.trim_start().starts_with('[')) {
+/// インラインのリスト、インラインの要素、`verified:` と同じ行に値のある形、要素の数が `count` と合わない形は誤りにする。
+fn block_elements(lines: &[&str], count: usize) -> Result<(usize, Vec<usize>), VerifiedFormError> {
+    let same_line = lines[0].split_once(':').map_or("", |(_, value)| value);
+    let first = std::iter::once(&same_line)
+        .chain(&lines[1..])
+        .find(|line| has_content(line))
+        .ok_or(VerifiedFormError::Unsupported)?;
+    if first.trim_start().starts_with('[') {
         return Err(VerifiedFormError::Inline);
     }
-    let Some(first) = first.filter(|_| !has_content(head)) else {
+    if has_content(same_line) {
         return Err(VerifiedFormError::Unsupported);
-    };
+    }
     let indent = indent_of(first);
     let is_start = |line: &str| {
         let text = line[indent_of(line)..].strip_prefix('-');
