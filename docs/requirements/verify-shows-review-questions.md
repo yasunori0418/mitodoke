@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:36:48+09:00"
+  at: "2027-01-01T01:41:17+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:02+09:00"
@@ -39,3 +39,4 @@ verified:
 - [コメントのエディタの初期の文面に、確認の問いをコメントの行として載せる](../adr/review-questions-placed-in-comment-editor.md)
 - [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)
 - [verify は、status が deprecated の quality が持つ確認の問いを表示しない](../adr/deprecated-review-questions-not-shown.md)
+- [verify の対話は stdout に表示し、候補は番号の入力で選ばせる](../adr/verify-dialogue-shown-on-stdout-with-choices-entered-as-numbers.md)

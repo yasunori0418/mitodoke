@@ -11,12 +11,13 @@ sources:
     title: "epic: 人の確認の記録を実装する — verify（#218 から分離した epic）"
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
+  - "REQ-73949e27-20a9-4df4-9265-a7d7048d22fe"
 references:
   - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
   - "ADR-7950f7a8-ecc6-4045-bf82-19317aef497e"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:35:04+09:00"
+  at: "2027-01-01T01:41:17+09:00"
 ---
 # verify の対話は stdout に表示し、候補は番号の入力で選ばせる
 
