@@ -2,7 +2,7 @@
 id: "ADR-ad38c186-5707-41a2-a2d6-3605ae591b1e"
 type: adr
 name: "results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする"
-description: "エンベロープの results[] の要素は 1 つにし、--json の実行が exit code 2 で終わるときと、人の割り込みで exit code 130 で終わるときは、誤りをトップレベルの errors[] に置いて results[] を空にする。割り込みのコードは E_MITODOKE_INTERRUPTED にする。"
+description: "エンベロープの results[] の要素は 1 つにし、--json の実行が exit code 2 で終わるときと、人の割り込みによる中断で exit code 130 で終わるときは、誤りをトップレベルの errors[] に置いて results[] を空にする。中断のコードは E_MITODOKE_INTERRUPTED にする。item を渡した verify が記録を書く前に SIGINT で終わるときは、中断に数えず、エンベロープを出さない。"
 section: json-output
 status: stable
 sources:
@@ -29,7 +29,7 @@ generated:
 - ステータス: stable
 - 日付: 2026-12-31
 - 関連: [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), [契約の違反と報告をツール別のコードで表し、強さで接頭辞だけを切り替える](tool-specific-error-and-warning-codes.md), [エンベロープの subject.name は固定の文字列 documents にする](envelope-subject-name-fixed-to-documents.md), [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md), GitHub Issue #408
-- 起点: issue #408 の計画の grilling（2026-12-31）で確定。コミットの git が 130 か SIGINT で終わったときの形は、計画の実行中の裁定（2027-01-01）で確定。results[] を 1 つの要素にし exit 2 の誤りで空にする ADR を書き直した
+- 起点: issue #408 の計画の grilling（2026-12-31）で確定。コミットの git が 130 か SIGINT で終わったときの形と、記録を書く前の SIGINT ではエンベロープを出さないことは、計画の実行中の裁定（2027-01-01）で確定。results[] を 1 つの要素にし exit 2 の誤りで空にする ADR を書き直した
 
 ## 背景
 
@@ -43,7 +43,9 @@ mitodoke は、1 回の実行で 1 つのドキュメントグラフだけを扱
 `mitodoke verify <item> -e --json` では、人がエディタを割り込みで終わらせると、何も書かずに exit code 130 で終わる
 （[verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](verify-item-comment-given-by-message-file-or-editor-option.md)）。
 `mitodoke verify <item> --json` では、コミットの git が 130 か SIGINT で終わり、書いたファイルを元の内容に戻して
-exit code 130 で終わることもある。
+exit code 130 で終わることもある。この 2 つを、この ADR では中断と呼ぶ。
+`mitodoke verify <item>` は、記録を書く直前（`-e` があればエディタを開く直前）まで SIGINT を既定の動作のままにするので、
+その前の SIGINT では、何も書かずにその場で終わる。
 outturn の ADR 0017 は、中断でもエンベロープを出すことを勧め、中断専用の共通コードは加えず、ツール別のコードか既存の
 共通コードを使うと決めている。exit code 2 と 130 のときのエンベロープの形を決める必要があった。
 
@@ -58,6 +60,9 @@ outturn の ADR 0017 は、中断でもエンベロープを出すことを勧�
 | エディタが 130 か SIGINT で終わり、exit code 130 で終わる | `E_MITODOKE_INTERRUPTED` を 1 つ置く |
 | `mitodoke verify <item>` のコミットの git が 130 か SIGINT で終わり、書いたファイルを元の内容に戻して exit code 130 で終わる | `E_MITODOKE_INTERRUPTED` を 1 つ置く |
 
+`mitodoke verify <item>` が SIGINT を受け始める前に SIGINT で終わるときは、中断に数えず、`--json` でもエンベロープを出さない。
+この終わり方の exit code は、この ADR では決めない。
+
 読めなかった設定ファイルのパスは、トップレベルの `info` に記録しない。
 
 ## 根拠
@@ -65,10 +70,12 @@ outturn の ADR 0017 は、中断でもエンベロープを出すことを勧�
 - 1 回の実行で扱うグラフは 1 つなので、ほかの実行では `results[]` を分ける理由が無い
 - exit code 2 の誤りは、主体を解決する前の誤りである。outturn の 2 節に従ってトップレベルの `errors[]` に置けば、1 節の
   MUST を守ったまま共通コードを置く場所ができる
-- 割り込みは実行の全体を止めたことで、文書の誤りではない。何も書いていないか、書いたファイルを元の内容に戻しているので、
+- 中断は実行の全体を止めたことで、文書の誤りではない。何も書いていないか、書いたファイルを元の内容に戻しているので、
   `results[]` に並べる変更も無い。exit code 2 と同じ形にすれば、呼び手は 2 つを同じ読み方で扱い、コードで見分けられる
 - コミットの git が 130 か SIGINT で終わり、ファイルを元の内容に戻せたときに exit code 130 で終わるのは、エディタが 130 か
   SIGINT で終わったときに何も書かずに 130 で終わる規則と揃い、子の終わり方の読み方が 1 つで済む。ファイルを戻すので作業ツリーに何も残らず、人が止めたことをそのまま伝えられる
+- 記録を書く前の SIGINT は、OS の既定の動作で `mitodoke` のプロセスをその場で終わらせるので、エンベロープを出す処理が動かない。
+  SIGINT を既定の動作のままにするのは、確認の問いを読んで記録しないと決めた人が、Ctrl-C で止められるようにするためである。書く前なので、何も残らない
 - トップレベルの `info` に記録するのは、読んだ設定ファイルのパスである。読めなかったファイルのパスは当たらない
 
 ## 棄却した代替案
