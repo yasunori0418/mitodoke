@@ -187,7 +187,7 @@
 * [Rust で書き、sara-core を crate として組み込む](./rust-cli-embedding-sara-core.md) - CLI を Rust で書き、sara の CLI を subprocess で呼ばずに sara-core を crate として直接使い、使う箇所を 1 つのモジュールに集める (stable)
 * [サブコマンドごとに入力・出力・exit code を定め、外から組み合わせられるようにする](./subcommands-define-inputs-outputs-and-exit-codes.md) - 各サブコマンドは受け取る入力・出す出力・exit code を定め、利用者と CI はこの取り決めを頼りにサブコマンドを外から組み合わせる。 (stable)
 * [検査・起票・生成を、別の実行ファイルに分けず 1 つの CLI のサブコマンドとして持つ](./subcommands-held-inside-one-cli.md) - 契約ごとの検査・item の起票・派生するファイルの生成を、独立した実行ファイルや shell script として CLI の外に置かず、1 つの CLI のサブコマンドとして内部に持つ。 (stable)
-* [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md) - verify の対話を始めたあとの失敗ではそれまでの記録を、model と index の書き込みの途中の失敗では先に書いたファイルを、new の書き込みの途中の失敗では書きかけのファイルを、item を渡した verify で元の内容に戻せなかったときは書いた記録を残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 5 つだけにする。 (stable)
+* [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](./written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md) - verify の対話を始めたあとの失敗ではそれまでの記録を、model と index の書き込みの途中の失敗では先に書いたファイルを、new の書き込みの途中の失敗では書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。 (stable)
 
 ## モデルと設定
 
