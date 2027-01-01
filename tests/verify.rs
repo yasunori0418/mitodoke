@@ -1522,10 +1522,19 @@ fn listed(dir: &Path, paths: &[&str]) -> String {
 
 /// item を表示して、記録するかを選ぶ画面。
 fn shown(dir: &Path, count: &str, path: &str) -> String {
-    let title = titled(dir, path);
+    asked(dir, count, path, &printed(dir, path))
+}
+
+/// ビューアの設定が無いときの item の中身の表示。
+fn printed(dir: &Path, path: &str) -> String {
     let content = read(dir, path);
     let newline = if content.ends_with('\n') { "" } else { "\n" };
-    let item = format!("[{count}] {title}\n{path}\n{content}{newline}");
+    content + newline
+}
+
+/// item の見出しのあとに `body` を出して、記録するかを選ぶ画面。
+fn asked(dir: &Path, count: &str, path: &str, body: &str) -> String {
+    let item = format!("[{count}] {}\n{path}\n{body}", titled(dir, path));
     choices(&item, &["record", "next", "stop"].map(String::from))
 }
 
@@ -1745,7 +1754,8 @@ fn only_candidate_solution_is_the_root_without_asking() {
         others(dir);
         unverify_solution(dir, SOL);
     });
-    let expected = types() + &shown(dir.path(), "1/1", SOL) + &format!("committed {SOL}\n");
+    let body = printed(dir.path(), SOL) + SOL_QUESTIONS;
+    let expected = types() + &asked(dir.path(), "1/1", SOL, &body) + &format!("committed {SOL}\n");
     let run = interact(dir.path(), &["1", "1"]);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
     assert_eq!(committed(dir.path(), 1), [SOL]);
@@ -1780,7 +1790,9 @@ fn candidate_solutions_are_listed_in_id_order() {
 
     let expected = screens.clone() + "nothing to verify\n";
     assert_eq!((confirmed.code, confirmed.stdout), (Some(0), expected));
-    let expected = screens + &shown(dir.path(), "1/1", "docs/solution/a.md");
+    let path = "docs/solution/a.md";
+    let body = printed(dir.path(), path) + SOL_QUESTIONS;
+    let expected = screens + &asked(dir.path(), "1/1", path, &body);
     assert_eq!((unconfirmed.code, unconfirmed.stdout), (Some(0), expected));
 }
 
@@ -1816,7 +1828,8 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
         unverify_solution(dir, other);
     });
     let run = interact(dir.path(), &["1", "2"]);
-    let expected = types() + &shown(dir.path(), "1/1", other);
+    let body = printed(dir.path(), other) + SOL_QUESTIONS;
+    let expected = types() + &asked(dir.path(), "1/1", other, &body);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 

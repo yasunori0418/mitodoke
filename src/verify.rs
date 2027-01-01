@@ -7,10 +7,10 @@ use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
 use crate::builtin;
-use crate::config::{Config, ConfigFile};
+use crate::config::{CommandStage, Config, ConfigFile};
 use crate::contract;
 use crate::contract::freshness::{self, UnreadableStampsError};
-use crate::dialogue::{Answer, Dialogue, DialogueError};
+use crate::dialogue::{Answer, Dialogue, DialogueError, Edited, Viewed};
 use crate::frontmatter::{self, VerifiedFormError};
 use crate::generate::{self, GenerateError};
 use crate::git::{self, GitError};
@@ -42,7 +42,7 @@ pub enum CommentSource<'a> {
 pub struct Environment<'a> {
     /// 端末からの実行か。
     pub terminal: bool,
-    /// 識別子のコマンドの作業ディレクトリで、item とコメントのファイルの相対パスの基点。
+    /// 設定のコマンドの作業ディレクトリで、item とコメントのファイルの相対パスの基点。
     pub working_dir: &'a Path,
 }
 
@@ -66,7 +66,7 @@ pub enum Outcome {
 pub enum Ending {
     /// 最後まで終えたか、中断が選ばれたか、入力が終わったか、対象が無い。
     Finished,
-    /// 入力待ちで割り込みを受けた。
+    /// 入力待ちで割り込みを受けたか、ビューアかエディタが割り込みで終わった。
     Interrupted,
 }
 
@@ -291,7 +291,8 @@ pub fn interact(file: &ConfigFile, env: Environment<'_>) -> Result<Ending, Inter
     let _ = io::stderr().write_all(missing_command_warnings(&opened.config).as_bytes());
     let dialogue = Dialogue::start().map_err(VerifyError::from)?;
     let mut records = Vec::new();
-    let (ending, mut errors) = match record_chosen(&dialogue, file, &opened, &mut records) {
+    let chosen = record_chosen(&dialogue, file, &opened, env.working_dir, &mut records);
+    let (ending, mut errors) = match chosen {
         Ok(()) => (Ending::Finished, Vec::new()),
         Err(Stop::Ended(ending)) => (ending, Vec::new()),
         Err(Stop::Failed(error)) => (Ending::Finished, vec![error]),
@@ -366,6 +367,7 @@ fn record_chosen(
     dialogue: &Dialogue,
     file: &ConfigFile,
     opened: &Opened,
+    working_dir: &Path,
     records: &mut Vec<Record>,
 ) -> Result<(), Stop> {
     let docs = choose_docs(dialogue, file, opened)?;
@@ -377,25 +379,68 @@ fn record_chosen(
     for (n, target) in targets.iter().enumerate() {
         let (id, name) = (&target.doc.doc.id, &target.doc.doc.name);
         let (count, relative) = (targets.len(), target.relative.display());
-        let content = &target.original;
-        let newline = if content.ends_with('\n') { "" } else { "\n" };
-        let screen = format!(
-            "[{}/{count}] {id} {name}\n{relative}\n{content}{newline}",
-            n + 1
-        );
-        dialogue.show(screen.as_bytes())?;
+        let heading = format!("[{}/{count}] {id} {name}\n{relative}\n", n + 1);
+        dialogue.show(heading.as_bytes())?;
+        show_item(dialogue, &opened.config, target, working_dir)?;
+        let questions = review_questions(&opened.docs, &target.doc.doc.type_id);
+        dialogue.show(questions.as_bytes())?;
         match choose(
             dialogue,
             None,
             &["record", "next", "stop"].map(String::from),
         )? {
-            0 => records.push(record(target, &opened.by)?),
+            0 => {
+                // 確かめたことになるのは、記録すると選んだ時点までの中身である。
+                let at = now();
+                let editor = opened.config.editor_command.as_ref();
+                let comment = match editor {
+                    Some(editor) => {
+                        edited_comment(dialogue, editor, &target.relative, &questions, working_dir)?
+                            .ok_or(Stop::Ended(Ending::Interrupted))?
+                    }
+                    None => String::new(),
+                };
+                records.push(record(target, &opened.by, &at, &comment)?);
+            }
             1 => {}
             // 残るのは stop だけである。
             _ => return Err(Stop::Ended(Ending::Finished)),
         }
     }
     Ok(())
+}
+
+/// item を設定のビューアで開く。ビューアの設定が無ければ、ファイルの中身をそのまま表示する。
+fn show_item(
+    dialogue: &Dialogue,
+    config: &Config,
+    target: &Target<'_>,
+    working_dir: &Path,
+) -> Result<(), Stop> {
+    let Some(viewer) = &config.viewer_command else {
+        let content = &target.original;
+        let newline = if content.ends_with('\n') { "" } else { "\n" };
+        return Ok(dialogue.show(format!("{content}{newline}").as_bytes())?);
+    };
+    match dialogue.view(viewer, &target.path, working_dir)? {
+        Viewed::Closed => Ok(()),
+        Viewed::Interrupted => Err(Stop::Ended(Ending::Interrupted)),
+    }
+}
+
+/// 設定のエディタでコメントを受ける。エディタが割り込みで終われば `None` を返す。
+fn edited_comment(
+    dialogue: &Dialogue,
+    editor: &CommandStage,
+    relative: &Path,
+    questions: &str,
+    working_dir: &Path,
+) -> Result<Option<String>, DialogueError> {
+    let initial = initial_text(relative, questions);
+    Ok(match dialogue.edit(editor, &initial, working_dir)? {
+        Edited::Text(text) => Some(without_comment_lines(&text)),
+        Edited::Interrupted => None,
+    })
 }
 
 /// 選ばれた候補の位置を返す。入力の終わりと割り込みでは対話を止める。
@@ -503,23 +548,22 @@ fn recordable<'a>(
     Ok(targets)
 }
 
-/// 現在時刻の確認をファイルに書く。コミットはしない。
-fn record(target: &Target<'_>, by: &str) -> Result<Record, VerifyError> {
+/// `at` の時刻の確認をファイルに書く。コミットはしない。
+fn record(target: &Target<'_>, by: &str, at: &str, comment: &str) -> Result<Record, VerifyError> {
     let Target {
         doc,
         path,
         relative,
         original,
     } = target;
-    let at = now();
     if read(path)? != *original {
         return Err(VerifyError::Changed { path: path.clone() });
     }
-    write(path, &recorded(doc, original, by, &at)?, original)?;
+    write(path, &recorded(doc, original, by, at)?, original)?;
     Ok(Record {
         path: path.clone(),
         relative: relative.clone(),
-        message: message(doc, ""),
+        message: message(doc, comment),
     })
 }
 
@@ -627,6 +671,26 @@ fn comment(source: CommentSource<'_>, working_dir: &Path) -> Result<String, Veri
     Ok(without_outer_blank_lines(&text).to_string())
 }
 
+/// エディタの初期の文面。item のパスと、表示した確認の問いを、コメントに含めない `#` の行として載せる。
+fn initial_text(relative: &Path, questions: &str) -> String {
+    let mut text = format!("\n# {}\n", relative.display());
+    if !questions.is_empty() {
+        text.push_str("#\n");
+    }
+    for line in questions.lines() {
+        let space = if line.is_empty() { "" } else { " " };
+        text.push_str(&format!("#{space}{line}\n"));
+    }
+    text
+}
+
+/// エディタの文面から、`#` で始まる行と前後の空行を除く。
+fn without_comment_lines(text: &str) -> String {
+    let lines = text.split_inclusive('\n');
+    let kept: String = lines.filter(|line| !line.starts_with('#')).collect();
+    without_outer_blank_lines(&kept).to_string()
+}
+
 /// 前後の空行と、最後の行の改行を除く。空白だけの行も空行に数える。
 fn without_outer_blank_lines(text: &str) -> &str {
     let is_blank = |line: &&str| line.trim().is_empty();
@@ -721,6 +785,40 @@ mod tests {
             ("\r\na\r\n\r\nb\r\n\r\n", "a\r\n\r\nb"),
         ] {
             assert_eq!(without_outer_blank_lines(text), expected, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn initial_text_holds_the_path_and_the_questions_as_comment_lines() {
+        let path = Path::new("docs/a.md");
+        for (questions, expected) in [
+            ("", "\n# docs/a.md\n"),
+            (
+                "Review questions: x\n\n- a\n  # b\n\n",
+                "\n# docs/a.md\n#\n# Review questions: x\n#\n# - a\n#   # b\n#\n",
+            ),
+        ] {
+            let text = initial_text(path, questions);
+
+            assert_eq!(text, expected);
+            assert_eq!(without_comment_lines(&text), "");
+        }
+    }
+
+    #[test]
+    fn comment_lines_and_outer_blank_lines_are_removed_from_the_edited_text() {
+        for (text, expected) in [
+            ("", ""),
+            ("#", ""),
+            ("\n# a\n \n#\n", ""),
+            ("a\n#b\nc", "a\nc"),
+            (
+                "\n# a\n\n b \n\n # c\nd # e\n\n# f\n\n",
+                " b \n\n # c\nd # e",
+            ),
+            ("# a\r\n\r\nb\r\n# c\r\nd\r\n", "b\r\nd"),
+        ] {
+            assert_eq!(without_comment_lines(text), expected, "{text:?}");
         }
     }
 }
