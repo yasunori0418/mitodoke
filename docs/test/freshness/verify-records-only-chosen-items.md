@@ -30,8 +30,8 @@ verified:
 
 拾う失敗の向きは、
 [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](../../risks/verify-corrupts-item-or-writes-wrong-record.md)
-の 3 つめの、人が確認した item と別の item に確認を書く向きで、risk はこの向きで採点している。risk の
-本文が確かめていないとする、`<item>` を渡した実行の経路も含める。
+の 3 つめの、人が確認した item と別の item に確認を書く向きで、risk はこの向きで採点している。対話の経路と、
+`<item>` を渡した実行の経路の両方を含める。
 
 ## テスト設計
 

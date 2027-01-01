@@ -27,8 +27,8 @@ verified:
 
 拾う失敗の向きは、
 [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](../../risks/verify-corrupts-item-or-writes-wrong-record.md)
-の 2 つめの、不正な出力や失敗したコマンドの出力を `human:<id>` に書く向きである。risk の本文が確かめて
-いないとするコマンドの失敗も含める。
+の 2 つめの、不正な出力や失敗したコマンドの出力を `human:<id>` に書く向きである。出力の不正と、コマンドの
+失敗の両方を含める。
 
 ## テスト設計
 
