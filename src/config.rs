@@ -1639,6 +1639,7 @@ test_categories: [general]
             "human_id_command: []\n",
             "viewer_command:\neditor_command:\n",
             "viewer_command: {}\neditor_command: {}\n",
+            "viewer_command: {args: ~}\neditor_command: {args: ~}\n",
             "quality_characteristic_exclusions:\n",
             "quality_characteristic_exclusions: []\n",
             "inspection_strengths:\n",
