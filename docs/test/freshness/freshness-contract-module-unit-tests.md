@@ -2,7 +2,7 @@
 id: "CASE-e5c0cd52-d2b9-458a-adaf-d1d033bd435f"
 type: test_case
 name: "鮮度の契約のモジュールの単体のテスト"
-description: "鮮度の契約のモジュールが、有効な item の時刻を読んで読めない値のすべてを理由とともに返し、generated.at と verified から基準時刻を決め、基準時刻より新しい上流を ID と relation の順に並べ、人の確認の無い item と期限切れと間隔の超過を契約と ID の順に返すことを単体のテストで確かめる"
+description: "鮮度の契約のモジュールが、有効な item の時刻を読んで読めない値のすべてを理由とともに返し、generated.at と verified から基準時刻を決め、基準時刻より新しい上流を ID と relation の順に並べ、人の確認の無い item と期限切れと間隔の超過を契約と ID の順に返し、確認済みの item を選ぶことを単体のテストで確かめる"
 resource: "src/contract/freshness.rs"
 status: stable
 covers:
@@ -12,11 +12,12 @@ covers:
   - "TC-7a0bce70-66f1-4ff9-91eb-387b9b64d830"
   - "TC-aa4caf81-230f-48c4-ade1-bedb462d9512"
   - "TC-c3ccb7a5-4a2f-4a4c-a459-2da9556bf30b"
+  - "TC-923217bc-dbc8-402c-b575-3450375e29a2"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T17:11:14+09:00"
+  at: "2027-01-01T11:04:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:04:04+09:00"
@@ -26,7 +27,7 @@ verified:
 
 ## 確かめること
 
-`src/contract/freshness.rs` の単体のテストは、item の時刻の読み取りと、基準時刻と、基準時刻より新しい上流の選び方と、item 1 つで判定できる 4 つの契約を確かめる。
+`src/contract/freshness.rs` の単体のテストは、item の時刻の読み取りと、基準時刻と、基準時刻より新しい上流の選び方と、item 1 つで判定できる 4 つの契約と、確認済みの item の選び方を確かめる。
 
 [fresh は有効な item の判定に使う時刻を読めないとき、generated が無いとき、verified がリストでないときに、結果を出さずに exit code 2 で終わる](fresh-stops-on-unreadable-timestamps.md)
 の、読めない値の形と item の `status` の規則は、次の入力で確かめる。
@@ -66,6 +67,15 @@ verified:
 | 起点に日数を足した時刻を表せない間隔 | 間隔の超過にならない |
 | ID の順と違う順で渡した、4 つの契約に反する item と、`draft`・`deprecated` の item と、時刻を読めない item | 違反は契約の順、同じ契約の中は ID の順に並び、契約ごとの文を持つ。`draft` は数え、`deprecated` と時刻を読めない item は数えない |
 
+[verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](verify-offers-unconfirmed-items-and-marks-confirmed.md)
+の確認済みの判定は、再確認待ちの item の列を渡して、次の入力で確かめる。
+
+| 入力 | 結果 |
+|---|---|
+| `generated.at` と同じ時刻の人の確認を持つ item と、後の人の確認を持つ `draft` の item | 確認済みになる |
+| 人の確認が `generated.at` より前の item、`human:` でない確認だけの item、`verified` の無い item | 確認済みにならない |
+| 人の確認を持つ、再確認待ちの item、`deprecated` の item、`stale_after` を読めない item | 確認済みにならない |
+
 入力はテストのコードの中で組み立て、モデルの install もファイルの読み書きもしない。
 
 ## 範囲
@@ -73,7 +83,7 @@ verified:
 この test_case が確かめるのは、item と辺の列から基準時刻より新しい上流を選ぶところと、item と設定と現在時刻から違反の列を作るところまでである。次のものは範囲の外とし、
 [fresh の受け入れテスト](fresh-acceptance-tests.md) が持つ。
 
-- ドキュメントグラフから、たどる relation の辺を読むこと
+- ドキュメントグラフから、たどる relation の辺を読むこと。確認済みの判定に使う辺は [verify の受け入れテスト](verify-acceptance-tests.md) が持つ
 - 違反を結果の item にすること、誤りを exit code 2 の誤りにすること
 
 テストのレベルの分け方は

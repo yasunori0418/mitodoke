@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T21:10:55+09:00"
+  at: "2027-01-01T11:04:54+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:17:57+09:00"
@@ -55,6 +55,7 @@ verified:
 | 更新漏れを検査した情報を `fresh_report` に渡す | 結果が `info` を持たず、text 出力に行を続けない |
 | 読むだけの種類（`ReadOnly`）で、変更を持つ item を渡す | `dryRun` が真で、`changes[]` を出さない |
 | 入力や環境の誤りで exit code 2 で終わる | `results[]` が空になり、誤りがトップレベルの `errors[]` に共通コードで置かれる |
+| 中断の文を `interrupted_report` に渡す | `results[]` が空で、`dryRun` が偽になり、`errors[]` が `E_MITODOKE_INTERRUPTED` の 1 つだけになる。exit code は 130 で、text 出力は空になる |
 | exit code 2 で、サブコマンドの種類が決まっている実行と決まる前の実行 | `command` と `dryRun` は、決まっていればそのサブコマンドの値、決まる前は `mitodoke` と真になる |
 
 [指摘のコードの接頭辞、item の status、指摘の置き場所は、その指摘が exit code を 0 でなくするかで揃って決まり、契約名は強さに依らず同じになる](finding-code-and-status-follow-strength.md)
