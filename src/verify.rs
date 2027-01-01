@@ -477,7 +477,7 @@ fn choose(dialogue: &Dialogue, heading: Option<&str>, choices: &[String]) -> Res
     }
 }
 
-/// 起点の型と、根か一覧の item を選ばせ、確認の対象を表示する順に返す。
+/// 起点の型と、根と枝か、一覧の item を選ばせ、確認の対象を表示する順に返す。
 fn choose_docs<'a>(
     dialogue: &Dialogue,
     file: &ConfigFile,

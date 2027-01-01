@@ -85,7 +85,7 @@ impl<'a> Walk<'a> {
     }
 
     /// 根から決めた item までの経路の item と、決めた item の下流のすべてのうち、対象の item を返す。
-    /// 根から届く最も長い経路の短い順、同じ長さの中は ID の順に並ぶ。`path` は 1 つ以上で、隣り合う上流と下流の順に渡す。
+    /// この範囲の中の辺だけで数えた、根から届く最も長い経路の短い順、同じ長さの中は ID の順に並ぶ。`path` は 1 つ以上で、隣り合う上流と下流の順に渡す。
     pub fn targets(&self, path: &[&str]) -> Vec<&'a LoadedDoc> {
         let mut range: BTreeSet<&str> = path.iter().copied().collect();
         let mut rest: Vec<&str> = path.last().copied().into_iter().collect();
