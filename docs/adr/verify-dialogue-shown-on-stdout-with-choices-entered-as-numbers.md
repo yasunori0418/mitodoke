@@ -18,7 +18,7 @@ references:
   - "ADR-a894e64e-189a-4f07-9273-3852e2a00c1d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:41:17+09:00"
+  at: "2027-01-01T13:56:25+09:00"
 ---
 # verify の対話は stdout に表示し、候補は番号の入力で選ばせる
 
