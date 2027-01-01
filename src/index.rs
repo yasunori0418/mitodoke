@@ -504,6 +504,8 @@ mod tests {
             propagating_relations: Vec::new(),
             custom: Custom::default(),
             human_id_command: Vec::new(),
+            viewer_command: None,
+            editor_command: None,
             quality_characteristic_exclusions: Vec::new(),
             inspection_strengths: BTreeMap::new(),
             test_asset_commands: Vec::new(),
