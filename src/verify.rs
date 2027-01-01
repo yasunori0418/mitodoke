@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use crate::builtin;
 use crate::config::{Config, ConfigFile};
+use crate::contract;
 use crate::contract::freshness::{self, UnreadableStampsError};
 use crate::dialogue::{Answer, Dialogue, DialogueError};
 use crate::frontmatter::{self, VerifiedFormError};
@@ -237,6 +238,7 @@ pub fn run(
         },
     };
     match restored(&path, &original, cause) {
+        // 戻せたときだけ、渡した割り込みの誤りがそのまま返る。
         VerifyError::Git(GitError::Interrupted { .. }) => Ok(Outcome::Interrupted),
         error => Err(error),
     }
@@ -389,6 +391,7 @@ fn record_chosen(
         )? {
             0 => records.push(record(target, &opened.by)?),
             1 => {}
+            // 残るのは stop だけである。
             _ => return Err(Stop::Ended(Ending::Finished)),
         }
     }
@@ -446,6 +449,7 @@ fn choose_docs<'a>(
         return Ok(listed);
     }
     let labels = listed.iter().map(|doc| {
+        // 一覧に出るのは、確認済みでない item だけである。
         let confirmed = false;
         label(file, &Candidate { doc, confirmed })
     });
@@ -459,7 +463,7 @@ fn choose_docs<'a>(
 /// 候補の item の表示。確認済みの item には印を付ける。
 fn label(file: &ConfigFile, candidate: &Candidate<'_>) -> String {
     let doc = candidate.doc;
-    let path = relative_of(file, &path_of(doc));
+    let path = contract::file_of(doc, file);
     let mark = if candidate.confirmed {
         " [verified]"
     } else {
@@ -483,7 +487,7 @@ fn recordable<'a>(
         }
         targets.push(Target {
             doc,
-            relative: relative_of(file, &path),
+            relative: contract::file_of(doc, file),
             path,
             original,
         });
@@ -534,11 +538,6 @@ fn commit_record(
         .map_err(|source| VerifyError::Commit { path, source })?;
     dialogue.show(format!("committed {}\n", relative.display()).as_bytes())?;
     Ok(())
-}
-
-/// 設定ファイルのあるディレクトリからの相対パス。外のファイルでは絶対パスのままにする。
-fn relative_of(file: &ConfigFile, path: &Path) -> PathBuf {
-    file.relative(path).unwrap_or_else(|| path.to_path_buf())
 }
 
 /// ID が完全に一致する item を探し、無ければ、作業ディレクトリからの相対パスか絶対パスが指すファイルの item を探す。
