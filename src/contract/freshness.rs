@@ -1,7 +1,7 @@
 //! 見直しの義務の契約のうち、基準のリビジョンを使わないものと、判定に使う時刻の読み取り。
 //! 有効な item と、両端が有効な item の辺だけを数える。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use serde_yaml::Value;
@@ -212,6 +212,33 @@ pub fn newer_upstreams<'a>(
         links.map(move |(from, to)| Edge { relation, from, to })
     });
     newer_upstreams_of(docs, edges)
+}
+
+/// 再確認待ちの判定でたどる辺のすべてを、張る側（下流）と張り先（上流）の ID の組で返す。
+pub fn propagating_edges(config: &Config, graph: &DocGraph) -> BTreeSet<(String, String)> {
+    let links = propagating_relations(config).flat_map(|relation| graph.links(relation));
+    links.collect()
+}
+
+/// 確認済みの item の ID を返す。有効で、人の確認を持ち、再確認待ちでない item を数え、時刻を読めない item は数えない。
+pub fn confirmed<'a>(
+    config: &Config,
+    docs: &'a [LoadedDoc],
+    graph: &DocGraph,
+) -> BTreeSet<&'a str> {
+    confirmed_except(docs, &newer_upstreams(config, docs, graph))
+}
+
+/// `stale` は再確認待ちの item である。
+fn confirmed_except<'a>(
+    docs: &'a [LoadedDoc],
+    stale: &[(&LoadedDoc, Vec<Upstream>)],
+) -> BTreeSet<&'a str> {
+    let stale: BTreeSet<&str> = stale.iter().map(|(d, _)| d.doc.id.as_str()).collect();
+    let verified = |d: &&LoadedDoc| stamps(d).is_ok_and(|s| s.human_verified_at().is_some());
+    let active = docs.iter().filter(|d| d.is_active()).filter(verified);
+    let ids = active.map(|d| d.doc.id.as_str());
+    ids.filter(|id| !stale.contains(id)).collect()
 }
 
 /// 再確認待ちを伝える relation。組み込みのものに、設定で宣言した独自のものが続く。
@@ -653,6 +680,29 @@ mod tests {
             let expected = expected.map(|n| at(&day(n)));
             assert_eq!(stamps.human_verified_at(), expected, "{entries:?}");
         }
+    }
+
+    #[test]
+    fn confirmed_items_are_active_with_a_human_verification_and_not_stale() {
+        let human = verified(&[("human:a", 12)]);
+        let mut deprecated = typed("adr", "DEPRECATED", &human);
+        deprecated.doc.status = Some("deprecated".to_string());
+        let mut draft = typed("adr", "DRAFT", &human);
+        draft.doc.status = Some("draft".to_string());
+        let docs = [
+            typed("adr", "SAME", &verified(&[("human:a", 10)])),
+            typed("adr", "BEFORE", &verified(&[("human:a", 9)])),
+            typed("adr", "AGENT", &verified(&[("claude-code/x", 12)])),
+            typed("adr", "NONE", ""),
+            typed("adr", "STALE", &human),
+            typed("adr", "UNREADABLE", &format!("{human}stale_after: 1\n")),
+            deprecated,
+            draft,
+        ];
+
+        let found = confirmed_except(&docs, &[(&docs[4], Vec::new())]);
+
+        assert_eq!(found, BTreeSet::from(["DRAFT", "SAME"]));
     }
 
     /// 1 月 20 日を現在時刻にし、間隔を solution の 5 日だけにしたときの、違反の契約名・ID・文。
