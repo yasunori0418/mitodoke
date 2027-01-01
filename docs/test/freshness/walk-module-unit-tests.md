@@ -12,7 +12,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T11:04:54+09:00"
+  at: "2027-01-01T11:16:23+09:00"
 ---
 
 # 対話の候補を計算するモジュールの単体のテスト
@@ -36,7 +36,7 @@ generated:
 
 ## 範囲
 
-確認済みかの判定と、たどる relation の選び方は [鮮度の契約のモジュールの単体のテスト](freshness-contract-module-unit-tests.md) と
+確認済みかの判定と、その判定に使う relation は [鮮度の契約のモジュールの単体のテスト](freshness-contract-module-unit-tests.md) と
 [verify の受け入れテスト](verify-acceptance-tests.md) が、候補の表示と選ばせ方は [verify の受け入れテスト](verify-acceptance-tests.md) が持つ。
 
 テストのレベルの分け方は

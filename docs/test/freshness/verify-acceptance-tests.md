@@ -32,7 +32,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T11:04:54+09:00"
+  at: "2027-01-01T11:16:23+09:00"
 ---
 
 # verify の受け入れテスト
@@ -60,7 +60,7 @@ generated:
 - [エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する](../foundation/implicit-inputs-recorded-in-info.md)
 - [exit code 2 で終わるときの診断の文は、原因のオプション・環境変数・ファイルのパス・ref を名指す](../foundation/input-error-diagnostic-names-its-cause.md) の、オプションと、ファイルのパスの class
 - [文書を表す item の label は文書の name になり、文書の ID を持たない item の key と label は設定ファイルのあるディレクトリからの相対パスになる](../foundation/item-key-and-label.md) の、書いたファイル
-- [どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる](../foundation/subcommand-common-interface.md) の、`verify` の規則のうち、ビューアとエディタを使うもののほか
+- [どのサブコマンドも --json と --help を受け付けて exit code を共通の規則のとおりに使い、index と model の --check は差分があれば exit code 1 で終わる](../foundation/subcommand-common-interface.md) の、`verify` の規則のうち、ビューアとエディタを使うものと、入力の読み取りの失敗のほか
 - [既定の text 出力の見出しと診断の文は実行環境の言語の設定に依らず英語で出て、item の name と description は書かれた言語のまま出る](../foundation/text-output-in-english.md)
 - [new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く](../foundation/timestamp-written-in-local-offset.md)
 - [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](../foundation/unreadable-input-stops-processing.md) の、読み飛ばしと `sara check` の項目の違反で `verify` が止まること
@@ -120,7 +120,7 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 同じ git が、コミットを終えてから 130 か SIGINT で終わる | 記録できたものとして exit code 0 になる。対話でも、コミットの失敗に数えない |
 | 同じ git が割り込みで終わり、対象のファイルがディレクトリに替わっていて戻せない | exit code 2 で、文が割り込みと、戻せなかったファイルのパスを示す |
 | 同じ git が割り込みで終わり、コミットできたかを調べる git も失敗する | コミットの失敗になる。`<item>` を渡した実行では元の内容に戻し、対話では記録を残す |
-| `verify <item>` の実行中の Ctrl-C のキー。識別子のコマンドの実行中と、コミットの hook の実行中 | 識別子のコマンドの実行中では何も書かずにその場で終わり、hook の実行中では元の内容に戻して exit code 130 になる |
+| Ctrl-C のキー。`verify <item>` と対話の識別子のコマンドの実行中と、`verify <item>` のコミットの hook の実行中 | 識別子のコマンドの実行中では何も書かずにその場で終わり、hook の実行中では元の内容に戻して exit code 130 になる |
 | コミットの hook の実行中に、mitodoke だけに送った SIGINT | 終わらずに、記録してコミットする |
 
 対話は、次の入力で確かめる。画面の全文を比べる行では、候補の番号と並び、入力を促す行、item の中身、コミットを知らせる行が、標準出力にそのとおりに出ることも確かめる。
@@ -135,11 +135,12 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 確認の対象が自分に残る `solution` が 1 本と、確認済みの `solution` と `deprecated` の `solution` | 選ばせずに根にして表示する |
 | 根になる `solution` が確認済みで、下流にだけ確認の対象が残る | 対象が無いことを表示して exit code 0 で終わる |
 | 確認の対象が残る `solution` が 3 本（うち 1 本は確認済みで、下流に対象が残る）と、対象の残らない `solution` が 1 本。ID の順とファイル名の順が食い違う | 3 本が ID の順に並び、確認済みのものにだけ印が付く。選んだ `solution` だけを表示する |
-| 確認の対象へ、`deprecated` の item を経由してしか届かない `solution` | 対象が無いことを表示して exit code 0 で終わる |
+| 確認の対象へ、`deprecated` の item を経由してしか届かない `solution` と、自分が確認の対象の `solution` | 後の `solution` を、選ばせずに根にして表示する |
 | 4 本を順に表示し、1 本めを記録し、2 本めで次へ進み、3 本めで中断を選ぶか Ctrl-D を送る | 1 本めにだけ、選んだときの時刻で確認が書かれて、コミットされる。4 本めは表示されず、exit code 0 になる |
-| 起点の型の入力待ちか、2 本を記録したあとの入力待ちに、Ctrl-C のキー（行の途中を含む）か SIGINT を送る | そこまでの記録を表示の順にファイルごとにコミットし、診断を出さずに exit code 130 になる |
+| 起点の型の入力待ちか、2 本を記録したあとの入力待ちに、Ctrl-C のキー（行の途中を含む）か SIGINT を送る | そこまでの記録を、ID の順でなく記録の順にファイルごとにコミットし、診断を出さずに exit code 130 になる |
 | 1 本を記録したあと、2 本めを表示している間に、読み取り専用にするか書き換えてから記録を選ぶ | 2 本めを変えず、1 本めをコミットして、exit code 2 で理由を示す。3 本めは表示しない |
-| 3 本を記録し、最後の 1 本のほかのコミットを、hook が失敗させるか git に SIGINT を送る。最後まで終えるときと、Ctrl-C で中断するとき | 失敗した 2 本を順に診断に並べて exit code 2 になる。その 2 本は記録が作業ツリーに残り、最後の 1 本はコミットされる |
+| 3 本を記録し、最後の 1 本のほかのコミットを、hook が失敗させるか git に SIGINT を送るか、代わりの git が exit code 130 で終わって失敗させる。最後まで終えるときと、Ctrl-C で中断するとき | 失敗した 2 本を順に診断に並べて exit code 2 になる。その 2 本は記録が作業ツリーに残り、最後の 1 本はコミットされる |
+| 1 本を記録したあと、2 本めを書き換えてから記録を選び、1 本めのコミットも hook が失敗させる | 2 本めの誤り、1 本めのコミットの失敗の順に診断に並べて exit code 2 になり、1 本めの記録が作業ツリーに残る |
 | 一覧の 3 本のうち 2 本の `verified` がインラインのリスト | どの item も表示せず、2 本を並べて exit code 2 で終わる |
 | 一覧の 2 本が、変更した・追跡していない・ignore されたもの | 同じ |
 | git リポジトリでないディレクトリと、`PATH` に git が無い実行 | どの item も表示せずに exit code 2 で終わる |

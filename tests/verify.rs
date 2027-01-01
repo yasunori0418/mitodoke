@@ -1777,8 +1777,11 @@ fn candidate_solutions_are_listed_in_id_order() {
 
 #[test]
 fn solution_without_reachable_targets_is_not_a_candidate() {
-    // 要件だけが対象に残り、そこへは deprecated の use_case を経由してしか届かない。
+    // 対象に残るのは要件と a.md だけで、fixture の solution から要件へは deprecated の use_case を経由してしか届かない。
+    let other = "docs/solution/a.md";
     let dir = repository_with(|dir| {
+        copy_item(dir, SOL, "a.md", 20);
+        unverify_solution(dir, other);
         for path in [
             QA,
             QA_UC,
@@ -1795,9 +1798,9 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
         replace(dir, UC, "status: stable", "status: deprecated");
     });
 
-    let run = interact(dir.path(), &["1"]);
+    let run = interact(dir.path(), &["1", "2"]);
 
-    let expected = types("1") + "nothing to verify\n";
+    let expected = types("1") + &shown(dir.path(), "1/1", other, "2");
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -1845,7 +1848,8 @@ fn interrupt_at_a_prompt_commits_the_records_and_exits_130() {
             let dir = four_adrs();
             let mut session = dialogue(dir.path(), &[]);
             if recorded > 0 {
-                for input in ["2", "1", "1", "1"] {
+                // 記録の順は、ID の順と逆になる。
+                for input in ["2", "1", "2", "1", "1"] {
                     answer(&mut session, input);
                 }
             }
@@ -1859,7 +1863,7 @@ fn interrupt_at_a_prompt_commits_the_records_and_exits_130() {
 
             assert_eq!((run.code, &run.stderr), (Some(130), &warnings()), "{run:?}");
             assert_eq!(commits(dir.path()), 1 + recorded);
-            let expected = [ADR, "docs/adr/b.md"];
+            let expected = ["docs/adr/b.md", "docs/adr/c.md"];
             assert_eq!(committed(dir.path(), recorded), expected[..recorded]);
             assert_eq!(git_output(dir.path(), &["status", "--porcelain"]), "");
         }
@@ -1908,6 +1912,32 @@ fn failed_record_ends_the_dialogue_after_committing_the_earlier_ones() {
     }
 }
 
+#[test]
+fn error_that_stopped_the_dialogue_comes_before_the_failed_commits() {
+    let path = "docs/adr/b.md";
+    let dir = four_adrs();
+    write_script(&dir.path().join(".git/hooks/pre-commit"), "exit 1");
+    let mut session = dialogue(dir.path(), &[]);
+    for input in ["2", "1", "1"] {
+        answer(&mut session, input);
+    }
+    session.wait_for("[2/4]");
+    session.wait_for("> ");
+    append(dir.path(), path, "変更\n");
+
+    session.send("1\n");
+    let run = session.finish();
+
+    let changed = absolute(dir.path(), path);
+    let failed = absolute(dir.path(), ADR);
+    let errors = format!(
+        "error: {changed} changed while verify was running\nerror: cannot commit {failed}: git commit failed: exited with status 1\n"
+    );
+    assert_eq!((run.code, run.stderr), (Some(2), warnings() + &errors));
+    assert!(read(dir.path(), ADR).contains("human:alice"));
+    assert_eq!(commits(dir.path()), 1);
+}
+
 /// `git` の代わりに `PATH` の先頭に置くコマンド。コミットのときだけ `commit` を、状態を調べるときだけ `status` を実行する。
 struct FakeGit {
     dir: TempDir,
@@ -1938,17 +1968,24 @@ fn failed_commits_keep_their_records_and_the_others_are_committed() {
     for (fail, reason) in [
         ("exit 1", "git commit failed: exited with status 1"),
         ("kill -INT $PPID", "git commit was interrupted"),
+        // hook でなく、代わりの git が終わる。
+        ("exit 130", "git commit was interrupted"),
     ] {
+        let git_ends = fail == "exit 130";
+        let fake = FakeGit::new("case $* in */d.md) ;; *) exit 130 ;; esac", ":");
+        let path = path_env(git_ends.then_some(&fake));
         for ending in ["2", "\x03"] {
             let dir = four_adrs();
             copy_item(dir.path(), ADR, "e.md", 50);
             git(dir.path(), &["add", "-A"]);
             git(dir.path(), &["commit", "-q", "-m", "e"]);
-            write_script(&dir.path().join(".git/hooks/pre-commit"), &hook(fail));
+            if !git_ends {
+                write_script(&dir.path().join(".git/hooks/pre-commit"), &hook(fail));
+            }
             let before = read(dir.path(), "docs/adr/b.md");
 
             let answers = ["2", "1", "1", "1", "2", "1", ending];
-            let run = interact(dir.path(), &answers);
+            let run = interact_env(dir.path(), &answers, &[("PATH", &path)]);
 
             let failed = [ADR, "docs/adr/b.md"];
             let error = |path: &str| {
@@ -2088,28 +2125,30 @@ fn interrupted_commit_that_cannot_be_settled_exits_two() {
 }
 
 #[test]
-fn interrupt_of_an_item_run_is_taken_only_after_the_record_is_written() {
-    let start = |dir: &Path| {
-        let mut session = PtySession::start(dir, &["verify", DSG], &[], PtyStderr::Terminal);
+fn interrupt_is_taken_only_after_the_item_is_written_or_the_dialogue_starts() {
+    let start = |dir: &Path, target: &str| {
+        let mut session = PtySession::start(dir, &["verify", target], &[], PtyStderr::Terminal);
         session.wait_for("waiting");
         session
     };
-    // 書く前は、SIGINT の既定の動作で終わる。
+    // 記録を書く前と、対話を始める前は、SIGINT の既定の動作で終わる。
     let wait = "human_id_command:\n  - {command: sh, args: [-c, 'echo waiting >&2; sleep 30']}\n";
     let dir = repository_with(|dir| set_command(dir, wait));
     let before = snapshot(dir.path());
-    let mut session = start(dir.path());
-    session.send("\x03");
-    let run = session.finish();
-    assert_eq!(run.code, None, "{run:?}");
-    assert!(snapshot(dir.path()) == before);
+    for target in [DSG, "-i"] {
+        let mut session = start(dir.path(), target);
+        session.send("\x03");
+        let run = session.finish();
+        assert_eq!(run.code, None, "{run:?}");
+        assert!(snapshot(dir.path()) == before);
+    }
 
     // 書いたあとは、git が割り込みで終わったときだけ中断になる。
     let dir = repository();
     let hook = dir.path().join(".git/hooks/pre-commit");
     write_script(&hook, "echo waiting >&2; sleep 30");
     let before = snapshot(dir.path());
-    let mut session = start(dir.path());
+    let mut session = start(dir.path(), DSG);
     session.send("\x03");
     let run = session.finish();
     assert_eq!(run.code, Some(130), "{run:?}");
@@ -2122,7 +2161,7 @@ fn interrupt_of_an_item_run_is_taken_only_after_the_record_is_written() {
         go.display()
     );
     write_script(&hook, &wait);
-    let session = start(dir.path());
+    let session = start(dir.path(), DSG);
     session.interrupt();
     fs::write(go, "").unwrap();
     let run = session.finish();
