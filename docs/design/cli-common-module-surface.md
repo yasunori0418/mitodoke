@@ -352,6 +352,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `mitodoke_env` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]` | `Run`（`mitodoke` に環境変数を足して実行した結果） |
 | 定数 `GENERATED_BY_ENV` | なし | `MITODOKE_GENERATED_BY`。実行する補助は、テストが渡さない限り、この環境変数を消す |
 | `git` | `dir: &Path`、`args: &[&str]` | なし（失敗すればテストを止める） |
+| `git_output` | `dir: &Path`、`args: &[&str]` | `String`（`git` と同じに実行し、パイプで受けた標準出力。`-c core.quotePath=false` を付け、ASCII でないパスも引用符で囲まずに出す） |
 | `git_repository` | `dir: &Path` | なし（`dir` を git リポジトリにし、コミットの名前とメールアドレスと `maintenance.auto=false` をその設定に書き、すべてのファイルをブランチ `main` の最初のコミットに入れる） |
 | `CountingGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド |
 | `CountingGit::new` | なし | `Self` |
