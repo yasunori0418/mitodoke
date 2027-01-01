@@ -5,7 +5,7 @@ mod common;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use common::{BIN, Run, fixture, in_pty, mitodoke, sh};
+use common::{BIN, PtySession, PtyStderr, Run, fixture, in_pty, mitodoke, sh};
 use serde_json::Value;
 
 const ESC: char = '\u{1b}';
@@ -140,6 +140,33 @@ fn pty_helper_makes_stdin_and_stdout_terminals() {
 
     assert_eq!(run.code, Some(0), "{run:?}");
     assert_eq!(run.stdout, "TTY\r\n");
+}
+
+#[test]
+fn session_helper_sends_signals_by_key_and_by_process() {
+    let dir = fixture("verify");
+    let start = |stderr| {
+        let mut session = PtySession::start(dir.path(), &["verify", "-i"], &[], stderr);
+        session.wait_for("Start from:");
+        session.wait_for("> ");
+        session
+    };
+
+    let mut by_key = start(PtyStderr::Terminal);
+    by_key.send("\x03");
+    let by_key = by_key.finish();
+    let by_process = start(PtyStderr::Piped);
+    by_process.interrupt();
+    let by_process = by_process.finish();
+
+    assert_eq!(by_key.code, Some(130), "{by_key:?}");
+    assert_eq!(by_process.code, Some(130), "{by_process:?}");
+    // 標準エラーは、選んだつなぎ先にだけ出る。
+    let warning = "warning: the config file does not set viewer_command";
+    assert!(by_key.stdout.contains(warning), "{by_key:?}");
+    assert!(by_key.stderr.is_empty(), "{by_key:?}");
+    assert!(!by_process.stdout.contains(warning), "{by_process:?}");
+    assert!(by_process.stderr.contains(warning), "{by_process:?}");
 }
 
 #[test]

@@ -1,12 +1,17 @@
 //! 受け入れテストの補助。fixture を一時ディレクトリに写してビルドしたバイナリを実行する補助と、
-//! 疑似端末で実行する補助と、テストの中で git を呼ぶ補助と、mitodoke が git を呼ぶ回数を数える補助を持つ。
+//! 疑似端末で実行する補助と、疑似端末で動いている途中の mitodoke へ入力とシグナルを送る補助と、
+//! テストの中で git を呼ぶ補助と、mitodoke が git を呼ぶ回数を数える補助を持つ。
 
 use std::fs::{self, File};
-use std::io::Read;
+use std::io::{Read, Write as _};
 use std::os::fd::{FromRawFd, OwnedFd};
 use std::os::unix::fs::PermissionsExt as _;
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
 
 /// ビルドした mitodoke のバイナリのパス。
 pub const BIN: &str = env!("CARGO_BIN_EXE_mitodoke");
@@ -235,6 +240,150 @@ fn open_pty() -> (OwnedFd, OwnedFd) {
     assert_eq!(rc, 0, "openpty: {}", std::io::Error::last_os_error());
     // SAFETY: openpty が成功したので 2 つの fd は開いていて、ほかに持ち主がいない。
     unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) }
+}
+
+/// `PtySession` が、画面の文と実行の終わりを待つ時間の上限。
+const PTY_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// `PtySession` の標準エラーのつなぎ先。
+#[allow(dead_code, reason = "only the tests of the dialogue use it")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PtyStderr {
+    /// 標準入力と標準出力と同じ疑似端末。
+    Terminal,
+    Piped,
+}
+
+/// 疑似端末を制御端末にして動かしている途中の mitodoke。
+#[allow(dead_code, reason = "only the tests of the dialogue use it")]
+pub struct PtySession {
+    child: Child,
+    master: File,
+    chunks: Receiver<Vec<u8>>,
+    stderr: Option<JoinHandle<String>>,
+    output: Vec<u8>,
+    /// 端末の出力のうち、`wait_for` が待ち終えた長さ。
+    waited: usize,
+}
+
+#[allow(dead_code, reason = "only the tests of the dialogue use it")]
+impl PtySession {
+    /// 新しいセッションで mitodoke を起動する。端末に送った Ctrl-C は、そのセッションの中だけで SIGINT になる。
+    pub fn start(dir: &Path, args: &[&str], env: &[(&str, &str)], stderr: PtyStderr) -> Self {
+        let (master, slave) = open_pty();
+        let mut command = Command::new(BIN);
+        isolate(&mut command, dir);
+        command
+            .args(args)
+            .env_remove(GENERATED_BY_ENV)
+            .envs(env.iter().copied())
+            .stdin(Stdio::from(slave.try_clone().expect("clone slave")))
+            .stdout(Stdio::from(slave.try_clone().expect("clone slave")))
+            .stderr(match stderr {
+                PtyStderr::Terminal => Stdio::from(slave),
+                PtyStderr::Piped => Stdio::piped(),
+            });
+        // SAFETY: 渡した関数は fork のあとの子で、async-signal-safe な setsid と ioctl だけを呼ぶ。
+        unsafe {
+            command.pre_exec(|| {
+                if libc::setsid() == -1 || libc::ioctl(0, libc::TIOCSCTTY as _, 0) == -1 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
+        let mut child = command.spawn().expect("start mitodoke");
+        // Command が持つ slave を閉じないと、読む側が終わりを受け取らない。
+        drop(command);
+        let stderr = child.stderr.take().map(|mut pipe| {
+            thread::spawn(move || {
+                let mut text = String::new();
+                pipe.read_to_string(&mut text).expect("read standard error");
+                text
+            })
+        });
+        let (send, chunks) = mpsc::channel();
+        let mut reader = File::from(master.try_clone().expect("clone master"));
+        thread::spawn(move || {
+            let mut chunk = [0u8; 4096];
+            // slave がすべて閉じると Linux では EIO が返るので、誤りも終わりとして扱う。
+            while let Ok(n @ 1..) = reader.read(&mut chunk) {
+                if send.send(chunk[..n].to_vec()).is_err() {
+                    break;
+                }
+            }
+        });
+        Self {
+            child,
+            master: File::from(master),
+            chunks,
+            stderr,
+            output: Vec::new(),
+            waited: 0,
+        }
+    }
+
+    /// まだ待っていない端末の出力に `text` が出るまで待つ。時間の上限まで出なければテストを止める。
+    pub fn wait_for(&mut self, text: &str) {
+        let deadline = Instant::now() + PTY_TIMEOUT;
+        loop {
+            let mut unread = self.output[self.waited..].windows(text.len());
+            if let Some(at) = unread.position(|w| w == text.as_bytes()) {
+                self.waited += at + text.len();
+                return;
+            }
+            let left = deadline.saturating_duration_since(Instant::now());
+            match self.chunks.recv_timeout(left) {
+                Ok(chunk) => self.output.extend(chunk),
+                Err(error) => self.abort(&format!("{text:?} did not appear ({error})")),
+            }
+        }
+    }
+
+    /// 端末に入力を送る。
+    pub fn send(&mut self, input: &str) {
+        let sent = self.master.write_all(input.as_bytes());
+        sent.expect("write to the pseudo-terminal");
+    }
+
+    /// mitodoke のプロセスだけに SIGINT を送る。
+    pub fn interrupt(&self) {
+        let pid = libc::pid_t::try_from(self.child.id()).expect("process ID fits in pid_t");
+        // SAFETY: kill はメモリに触れない。子はまだ待っていないので、ID はほかのプロセスに移っていない。
+        let rc = unsafe { libc::kill(pid, libc::SIGINT) };
+        assert_eq!(rc, 0, "kill: {}", std::io::Error::last_os_error());
+    }
+
+    /// 実行の終わりを待ち、結果を返す。時間の上限まで終わらなければテストを止める。
+    pub fn finish(mut self) -> Run {
+        let deadline = Instant::now() + PTY_TIMEOUT;
+        let status = loop {
+            if let Some(status) = self.child.try_wait().expect("wait for exit") {
+                break status;
+            }
+            if Instant::now() >= deadline {
+                self.abort("mitodoke did not exit");
+            }
+            thread::sleep(Duration::from_millis(5));
+        };
+        // 読むスレッドは、端末の出力の終わりで送る側を閉じる。
+        while let Ok(chunk) = self.chunks.recv_timeout(PTY_TIMEOUT) {
+            self.output.extend(chunk);
+        }
+        let stderr = self.stderr.take();
+        Run {
+            code: status.code(),
+            stdout: String::from_utf8_lossy(&self.output).into_owned(),
+            stderr: stderr.map_or_else(String::new, |s| s.join().expect("read standard error")),
+        }
+    }
+
+    /// mitodoke を残さずに、それまでの端末の出力を示してテストを止める。
+    fn abort(&mut self, message: &str) -> ! {
+        // 先に終わっていれば失敗するが、止める理由は変わらない。
+        let _ = self.child.kill();
+        panic!("{message}: {}", String::from_utf8_lossy(&self.output));
+    }
 }
 
 /// 子プロセスの標準入力と標準出力が端末かを確かめるのに使うシェル。PATH から探す。
