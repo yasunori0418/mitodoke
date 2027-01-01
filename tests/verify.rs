@@ -1567,7 +1567,7 @@ fn branch(dir: &Path, current: &str, children: &[(&str, bool)]) -> String {
     choices(&heading, &this.chain(children).collect::<Vec<_>>())
 }
 
-/// fixture の `solution` から枝を選ぶ、初めの画面。
+/// fixture の `solution` の、枝の候補になる子。パスと、確認済みの印が付くかの組。
 const SOL_CHILDREN: [(&str, bool); 4] = [(QA, false), (QA_UC, false), (TP, false), (UC, true)];
 
 /// 表示した item のパスを、表示の順に返す。
@@ -2143,6 +2143,8 @@ fn dialogue_ends_at_the_prompts_of_the_root_and_the_branch() {
 
             assert_eq!((run.code, &run.stderr), (Some(code), &warnings()));
             assert_eq!(visited(&run), [""; 0]);
+            // 選んだことにして次の画面へ進まない。
+            assert_eq!(run.stdout.matches("\n> ").count(), chosen.len() + 1);
             assert!(snapshot(dir.path()) == before);
             assert_eq!(commits(dir.path()), 1);
         }
