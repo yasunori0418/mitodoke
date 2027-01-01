@@ -198,20 +198,20 @@ mod tests {
         assert_eq!(roots, [("SOL-3", true), ("SOL-4", false), ("SOL-5", true)]);
     }
 
-    /// 有効な `requirement` を `ids` の順に並べ、辺と確認済みの item の ID を渡して作る。
-    fn with_requirements<T>(
-        ids: &[&str],
-        pairs: &[(&str, &str)],
-        confirmed: &[&str],
-        check: impl Fn(&Walk<'_>) -> T,
-    ) -> T {
-        let docs: Vec<_> = ids.iter().map(|id| stable("requirement", id)).collect();
-        let confirmed = confirmed.iter().copied().collect();
-        check(&Walk::new(&docs, &edges(pairs), &confirmed))
-    }
-
     fn ids(docs: &[&LoadedDoc]) -> Vec<String> {
         docs.iter().map(|d| d.doc.id.clone()).collect()
+    }
+
+    /// 有効な `requirement` を `all` の順に渡したときの、`path` で決めた枝の対象の ID。
+    fn targets(
+        all: &[&str],
+        pairs: &[(&str, &str)],
+        confirmed: &[&str],
+        path: &[&str],
+    ) -> Vec<String> {
+        let docs: Vec<_> = all.iter().map(|id| stable("requirement", id)).collect();
+        let confirmed = confirmed.iter().copied().collect();
+        ids(&Walk::new(&docs, &edges(pairs), &confirmed).targets(path))
     }
 
     #[test]
@@ -265,6 +265,12 @@ mod tests {
                 &["Z", "B", "C"],
                 &["D", "A"],
             ),
+            // 層の中の順は、親の順でなく、自分の ID の順になる。
+            (
+                &[("B", "Z"), ("C", "Z"), ("D", "B"), ("A", "C")],
+                &[],
+                &["Z", "B", "C", "A", "D"],
+            ),
             // 長さの等しい 2 つの経路で届く item は、1 度だけ出る。
             (
                 &[("D", "Z"), ("C", "Z"), ("A", "D"), ("A", "C"), ("B", "D")],
@@ -272,7 +278,7 @@ mod tests {
                 &["Z", "C", "D", "A", "B"],
             ),
         ] {
-            let found = with_requirements(&all, pairs, confirmed, |w| ids(&w.targets(&["Z"])));
+            let found = targets(&all, pairs, confirmed, &["Z"]);
             assert_eq!(found, expected, "{pairs:?} {confirmed:?}");
         }
     }
@@ -291,9 +297,7 @@ mod tests {
             ("E", "D"),
             ("E", "R"),
         ];
-        let targets = |path: &[&str]| {
-            with_requirements(&all, &pairs, &["P"], |walk| ids(&walk.targets(path)))
-        };
+        let targets = |path: &[&str]| targets(&all, &pairs, &["P"], path);
         assert_eq!(targets(&["R"]), ["R", "S2", "C", "S", "D", "E"]);
         assert_eq!(targets(&["R", "P"]), ["R", "C", "S", "D", "E"]);
         assert_eq!(targets(&["R", "P", "C"]), ["R", "C", "D", "E"]);
