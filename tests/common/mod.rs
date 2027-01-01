@@ -246,7 +246,6 @@ fn open_pty() -> (OwnedFd, OwnedFd) {
 const PTY_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// `PtySession` の標準エラーのつなぎ先。
-#[allow(dead_code, reason = "only the tests of the dialogue use it")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PtyStderr {
     /// 標準入力と標準出力と同じ疑似端末。
@@ -255,7 +254,6 @@ pub enum PtyStderr {
 }
 
 /// 疑似端末を制御端末にして動かしている途中の mitodoke。
-#[allow(dead_code, reason = "only the tests of the dialogue use it")]
 pub struct PtySession {
     child: Child,
     master: File,
@@ -266,7 +264,6 @@ pub struct PtySession {
     waited: usize,
 }
 
-#[allow(dead_code, reason = "only the tests of the dialogue use it")]
 impl PtySession {
     /// 新しいセッションで mitodoke を起動する。端末に送った Ctrl-C は、そのセッションの中だけで SIGINT になる。
     pub fn start(dir: &Path, args: &[&str], env: &[(&str, &str)], stderr: PtyStderr) -> Self {
