@@ -285,22 +285,27 @@ mod tests {
 
     #[test]
     fn targets_are_the_path_and_everything_below_the_chosen_item() {
-        // 経路は R から P、C の順で、P の別の子 S は C の下流でもある D の親になる。
-        let all = ["R", "P", "S", "S2", "C", "D", "E"];
+        // P の別の子 S から D へは、C からよりも 1 段長い経路で届く。
+        let all = ["R", "P", "S", "S2", "C", "D", "E", "G", "H", "T"];
         let pairs = [
             ("P", "R"),
             ("S2", "R"),
             ("S", "P"),
             ("C", "P"),
             ("D", "C"),
-            ("D", "S"),
+            ("T", "S"),
+            ("D", "T"),
+            ("G", "C"),
+            ("H", "G"),
             ("E", "D"),
             ("E", "R"),
         ];
         let targets = |path: &[&str]| targets(&all, &pairs, &["P"], path);
-        assert_eq!(targets(&["R"]), ["R", "S2", "C", "S", "D", "E"]);
-        assert_eq!(targets(&["R", "P"]), ["R", "C", "S", "D", "E"]);
-        assert_eq!(targets(&["R", "P", "C"]), ["R", "C", "D", "E"]);
+        let below_p = ["C", "S", "G", "T", "D", "H", "E"];
+        assert_eq!(targets(&["R"]), [&["R", "S2"][..], &below_p].concat());
+        assert_eq!(targets(&["R", "P"]), [&["R"][..], &below_p].concat());
+        // S が範囲から外れると、D の層は C からの経路だけで決まり、G と同じになる。
+        assert_eq!(targets(&["R", "P", "C"]), ["R", "C", "D", "G", "E", "H"]);
         assert_eq!(targets(&["R", "P", "C", "D", "E"]), ["R", "C", "D", "E"]);
         // 選ばなかった経路の item は、範囲にも層にも入らない。
         assert_eq!(targets(&["R", "E"]), ["R", "E"]);
