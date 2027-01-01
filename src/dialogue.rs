@@ -208,9 +208,11 @@ mod tests {
     fn input_that_ends_before_a_line_break_chooses_nothing() {
         // 番号があっても、改行の前に入力が終われば選んだことにしない。
         for input in ["", "2", "x\n2"] {
-            let (answer, _) = choose(input.as_bytes());
+            let (answer, screen) = choose(input.as_bytes());
 
             assert_eq!(answer.unwrap(), Answer::End, "{input:?}");
+            // 続く出力が、入力を促す行につながらないようにする。
+            assert!(screen.ends_with("\n> \n"), "{screen:?}");
         }
     }
 
@@ -243,8 +245,10 @@ mod tests {
         let (dialogue, events) = Dialogue::reading(io::empty());
         events.send(Event::Interrupt).unwrap();
 
-        let answer = dialogue.choose_on(&mut Vec::new(), None, &choices());
+        let mut screen = Vec::new();
+        let answer = dialogue.choose_on(&mut screen, None, &choices());
 
         assert_eq!(answer.unwrap(), Answer::Interrupted);
+        assert!(screen.ends_with(b"\n> \n"), "{screen:?}");
     }
 }
