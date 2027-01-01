@@ -4,7 +4,7 @@
 
 use std::fs::{self, File};
 use std::io::{Read, Write as _};
-use std::os::fd::{FromRawFd, OwnedFd};
+use std::os::fd::{AsRawFd as _, FromRawFd, OwnedFd};
 use std::os::unix::fs::PermissionsExt as _;
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -242,6 +242,23 @@ fn open_pty() -> (OwnedFd, OwnedFd) {
     unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) }
 }
 
+/// 端末が、送った入力を出力に写さないようにする。最後の入力の写しは、読んだ子がすぐ終わると落ちることがある。
+fn stop_echo(slave: &OwnedFd) {
+    let fd = slave.as_raw_fd();
+    let mut settings = std::mem::MaybeUninit::<libc::termios>::uninit();
+    // SAFETY: fd は開いている端末で、settings は、tcgetattr が成功して書いたあとにだけ読む。
+    let rc = unsafe {
+        let mut rc = libc::tcgetattr(fd, settings.as_mut_ptr());
+        if rc == 0 {
+            let settings = settings.assume_init_mut();
+            settings.c_lflag &= !libc::ECHO;
+            rc = libc::tcsetattr(fd, libc::TCSANOW, settings);
+        }
+        rc
+    };
+    assert_eq!(rc, 0, "termios: {}", std::io::Error::last_os_error());
+}
+
 /// `PtySession` が、画面の文と実行の終わりを待つ時間の上限。
 const PTY_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -253,7 +270,7 @@ pub enum PtyStderr {
     Piped,
 }
 
-/// 疑似端末を制御端末にして動かしている途中の mitodoke。
+/// 疑似端末を制御端末にして動かしている途中の mitodoke。端末の出力には、送った入力は入らない。
 pub struct PtySession {
     child: Child,
     master: File,
@@ -268,6 +285,7 @@ impl PtySession {
     /// 新しいセッションで mitodoke を起動する。端末に送った Ctrl-C は、そのセッションの中だけで SIGINT になる。
     pub fn start(dir: &Path, args: &[&str], env: &[(&str, &str)], stderr: PtyStderr) -> Self {
         let (master, slave) = open_pty();
+        stop_echo(&slave);
         let mut command = Command::new(BIN);
         isolate(&mut command, dir);
         command

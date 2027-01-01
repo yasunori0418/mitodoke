@@ -1497,36 +1497,36 @@ fn titled(dir: &Path, path: &str) -> String {
     )
 }
 
-/// 候補を並べて入力を促し、`input` が入力された画面。
-fn choices(heading: &str, choices: &[String], input: &str) -> String {
+/// 候補を並べて、入力を促した画面。
+fn choices(heading: &str, choices: &[String]) -> String {
     let choices = choices.iter().enumerate();
     let choices: String = choices
         .map(|(n, c)| format!("  {}) {c}\n", n + 1))
         .collect();
-    format!("{heading}{choices}> {input}\n")
+    format!("{heading}{choices}> ")
 }
 
 /// 起点の型を選ぶ画面。
-fn types(input: &str) -> String {
+fn types() -> String {
     let types = ["solution", "adr", "ubiquitous_term"].map(String::from);
-    choices("Start from:\n", &types, input)
+    choices("Start from:\n", &types)
 }
 
 /// 一覧から選ぶ画面。
-fn listed(dir: &Path, paths: &[&str], input: &str) -> String {
+fn listed(dir: &Path, paths: &[&str]) -> String {
     let items = paths.iter().map(|p| format!("{} ({p})", titled(dir, p)));
     let all = std::iter::once("all".to_string());
     let all: Vec<String> = all.chain(items).collect();
-    choices("Items to verify:\n", &all, input)
+    choices("Items to verify:\n", &all)
 }
 
 /// item を表示して、記録するかを選ぶ画面。
-fn shown(dir: &Path, count: &str, path: &str, input: &str) -> String {
+fn shown(dir: &Path, count: &str, path: &str) -> String {
     let title = titled(dir, path);
     let content = read(dir, path);
     let newline = if content.ends_with('\n') { "" } else { "\n" };
     let item = format!("[{count}] {title}\n{path}\n{content}{newline}");
-    choices(&item, &["record", "next", "stop"].map(String::from), input)
+    choices(&item, &["record", "next", "stop"].map(String::from))
 }
 
 #[test]
@@ -1545,9 +1545,9 @@ fn dialogue_shows_all_listed_items_in_file_name_order() {
 
         let run = interact(dir.path(), &[number, "1", "2", "2", "2", "2"]);
 
-        let mut expected = types(number) + &listed(dir.path(), &paths, "1");
+        let mut expected = types() + &listed(dir.path(), &paths);
         for (n, path) in paths.iter().enumerate() {
-            expected += &shown(dir.path(), &format!("{}/4", n + 1), path, "2");
+            expected += &shown(dir.path(), &format!("{}/4", n + 1), path);
         }
         assert_eq!((run.code, run.stdout), (Some(0), expected));
         assert_eq!(run.stderr, warnings());
@@ -1569,9 +1569,9 @@ fn one_listed_item_is_shown_and_recorded_alone() {
     // 対象でない item の変更では拒まず、コミットにも入れない。
     append(dir.path(), ADR, "変更\n");
     let paths = [ADR, "docs/adr/b.md", path, "docs/adr/d.md"];
-    let expected = types("2")
-        + &listed(dir.path(), &paths, "4")
-        + &shown(dir.path(), "1/1", path, "1")
+    let expected = types()
+        + &listed(dir.path(), &paths)
+        + &shown(dir.path(), "1/1", path)
         + "committed docs/adr/c.md\n";
     let before = read(dir.path(), path);
 
@@ -1604,15 +1604,12 @@ fn input_that_is_not_a_choice_is_asked_again() {
 
     let run = interact(dir.path(), &[&wrong[..], &[" 2 ", "3", "1", "2"]].concat());
 
-    let again =
-        |count: usize, input: &str| format!("enter a number from 1 to {count}\n> {input}\n");
-    let mut expected = types("");
-    for input in wrong[1..].iter().chain(&[" 2 "]) {
-        expected += &again(3, input);
-    }
-    expected += &listed(dir.path(), &[ADR], "3");
-    expected += &again(2, "1");
-    expected += &shown(dir.path(), "1/1", ADR, "2");
+    let again = |count: usize| format!("enter a number from 1 to {count}\n> ");
+    let expected = types()
+        + &again(3).repeat(wrong.len())
+        + &listed(dir.path(), &[ADR])
+        + &again(2)
+        + &shown(dir.path(), "1/1", ADR);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -1701,7 +1698,7 @@ fn list_holds_only_active_items_without_a_current_human_verification() {
     let listed_paths: Vec<String> = listed_paths.map(|(n, _)| path(n)).collect();
     let paths = std::iter::once(ADR).chain(listed_paths.iter().map(String::as_str));
     let paths: Vec<&str> = paths.collect();
-    let expected = types("2") + &listed(dir.path(), &paths, "99");
+    let expected = types() + &listed(dir.path(), &paths);
     assert_eq!(run.code, Some(0), "{run:?}");
     assert!(run.stdout.starts_with(&expected), "{}", run.stdout);
 }
@@ -1717,7 +1714,7 @@ fn empty_list_has_nothing_to_verify() {
 
             let run = interact(dir.path(), &[number]);
 
-            let expected = types(number) + "nothing to verify\n";
+            let expected = types() + "nothing to verify\n";
             assert_eq!((run.code, run.stdout), (Some(0), expected));
             assert_eq!(run.stderr, warnings());
             assert_eq!(commits(dir.path()), 1);
@@ -1748,7 +1745,7 @@ fn only_candidate_solution_is_the_root_without_asking() {
         others(dir);
         unverify_solution(dir, SOL);
     });
-    let expected = types("1") + &shown(dir.path(), "1/1", SOL, "1") + &format!("committed {SOL}\n");
+    let expected = types() + &shown(dir.path(), "1/1", SOL) + &format!("committed {SOL}\n");
     let run = interact(dir.path(), &["1", "1"]);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
     assert_eq!(committed(dir.path(), 1), [SOL]);
@@ -1756,7 +1753,7 @@ fn only_candidate_solution_is_the_root_without_asking() {
     // 確認済みの根は、表示しない。
     let dir = repository_with(others);
     let run = interact(dir.path(), &["1"]);
-    let expected = types("1") + "nothing to verify\n";
+    let expected = types() + "nothing to verify\n";
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -1776,14 +1773,14 @@ fn candidate_solutions_are_listed_in_id_order() {
         item("docs/solution/b.md"),
         item("docs/solution/a.md"),
     ];
-    let screens = |input: &str| types("1") + &choices("Choose a solution:\n", &roots, input);
+    let screens = types() + &choices("Choose a solution:\n", &roots);
 
     let confirmed = interact(dir.path(), &["1", "1"]);
     let unconfirmed = interact(dir.path(), &["1", "3", "2"]);
 
-    let expected = screens("1") + "nothing to verify\n";
+    let expected = screens.clone() + "nothing to verify\n";
     assert_eq!((confirmed.code, confirmed.stdout), (Some(0), expected));
-    let expected = screens("3") + &shown(dir.path(), "1/1", "docs/solution/a.md", "2");
+    let expected = screens + &shown(dir.path(), "1/1", "docs/solution/a.md");
     assert_eq!((unconfirmed.code, unconfirmed.stdout), (Some(0), expected));
 }
 
@@ -1808,7 +1805,7 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
     };
     let dir = repository_with(unreachable);
     let run = interact(dir.path(), &["1"]);
-    let expected = types("1") + "nothing to verify\n";
+    let expected = types() + "nothing to verify\n";
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 
     // ほかに候補が 1 本あれば、選ばせずにそれを根にする。
@@ -1819,7 +1816,7 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
         unverify_solution(dir, other);
     });
     let run = interact(dir.path(), &["1", "2"]);
-    let expected = types("1") + &shown(dir.path(), "1/1", other, "2");
+    let expected = types() + &shown(dir.path(), "1/1", other);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -2234,7 +2231,7 @@ fn targets_that_cannot_be_recorded_are_all_named_before_any_item_is_shown() {
         let run = interact(dir.path(), &["2", "1"]);
 
         assert_eq!((run.code, run.stderr), (Some(2), warnings() + &errors));
-        assert!(run.stdout.ends_with("> 1\n"), "{}", run.stdout);
+        assert!(!run.stdout.contains("[1/"), "{}", run.stdout);
         assert!((snapshot(dir.path()), commits(dir.path())) == before);
     }
 }
