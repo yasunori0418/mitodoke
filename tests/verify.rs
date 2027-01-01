@@ -1364,7 +1364,7 @@ fn output_is_english_under_other_locales() {
     let contents = [SOL, QA, QA_UC].map(|path| printed(dir.path(), path));
     let titles = [SOL, QA, QA_UC, TP, UC].map(|path| titled(dir.path(), path));
     let written = [&contents[..], &[question], &titles].concat();
-    for text in &written[..5] {
+    for text in &written {
         assert!(c[0].1.contains(text), "{text}");
     }
     for (_, text) in &c {
