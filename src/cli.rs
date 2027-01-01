@@ -1012,7 +1012,9 @@ impl From<DialogueError> for RunError {
         let code = match &error {
             DialogueError::Signal { .. }
             | DialogueError::Read { .. }
-            | DialogueError::Write { .. } => CommonCode::Io,
+            | DialogueError::Write { .. }
+            | DialogueError::Comment { .. }
+            | DialogueError::Command(_) => CommonCode::Io,
         };
         RunError {
             code,
@@ -2023,6 +2025,20 @@ mod tests {
             ),
             (
                 DialogueError::Write { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Comment { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Command(CommandError::Run {
+                    command: "x".to_string(),
+                    source: denied(),
+                })
+                .into(),
                 "E_IO",
                 true,
             ),
