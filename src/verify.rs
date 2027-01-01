@@ -231,28 +231,26 @@ pub fn run(
     if !paths.is_empty() {
         return Err(UncommittedError { paths }.into());
     }
-    let mut comment = comment(request.comment, env.working_dir)?;
+    let comment = comment(request.comment, env.working_dir)?;
     let questions = review_questions(&docs, &doc.doc.type_id);
     let shown = io::stderr().write_all(questions.as_bytes());
     shown.map_err(|source| VerifyError::Questions { source })?;
     let at = now();
-    let mut dialogue = None;
-    if let Some(editor) = editor {
-        let dialogue = dialogue.insert(Dialogue::start()?);
-        let edited = edited_comment(dialogue, editor, &relative, &questions, env.working_dir)?;
-        let Some(edited) = edited else {
-            return Ok(Outcome::Interrupted);
-        };
-        comment = edited;
-    }
+    let (dialogue, comment) = match editor {
+        Some(editor) => {
+            let dialogue = Dialogue::start()?;
+            match edited_comment(&dialogue, editor, &relative, &questions, env.working_dir)? {
+                Edited::Text(comment) => (Some(dialogue), comment),
+                Edited::Interrupted => return Ok(Outcome::Interrupted),
+            }
+        }
+        None => (None, comment),
+    };
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
     }
     // 書いたあとの SIGINT でプロセスが終わらないように、コミットが終わるまで受け続ける。
-    let _dialogue = match dialogue {
-        Some(dialogue) => dialogue,
-        None => Dialogue::start()?,
-    };
+    let _dialogue = dialogue.map_or_else(Dialogue::start, Ok)?;
     write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
     let cause = match commit(&file.dir, &relative, &message(doc, &comment)) {
         Ok(()) => return Ok(Outcome::Recorded(relative)),
@@ -417,11 +415,13 @@ fn record_chosen(
             0 => {
                 // 確かめたことになるのは、記録すると選んだ時点までの中身である。
                 let at = now();
-                let editor = opened.config.editor_command.as_ref();
-                let comment = match editor {
+                let comment = match &opened.config.editor_command {
                     Some(editor) => {
-                        edited_comment(dialogue, editor, &target.relative, &questions, working_dir)?
-                            .ok_or(Stop::Ended(Ending::Interrupted))?
+                        let relative = &target.relative;
+                        match edited_comment(dialogue, editor, relative, &questions, working_dir)? {
+                            Edited::Text(comment) => comment,
+                            Edited::Interrupted => return Err(Stop::Ended(Ending::Interrupted)),
+                        }
                     }
                     None => String::new(),
                 };
@@ -453,18 +453,18 @@ fn show_item(
     }
 }
 
-/// 設定のエディタでコメントを受ける。エディタが割り込みで終われば `None` を返す。
+/// 設定のエディタでコメントを受け、保存された文面をコメントに整えて返す。
 fn edited_comment(
     dialogue: &Dialogue,
     editor: &CommandStage,
     relative: &Path,
     questions: &str,
     working_dir: &Path,
-) -> Result<Option<String>, DialogueError> {
+) -> Result<Edited, DialogueError> {
     let initial = initial_text(relative, questions);
     Ok(match dialogue.edit(editor, &initial, working_dir)? {
-        Edited::Text(text) => Some(without_comment_lines(&text)),
-        Edited::Interrupted => None,
+        Edited::Text(text) => Edited::Text(without_comment_lines(&text)),
+        Edited::Interrupted => Edited::Interrupted,
     })
 }
 
