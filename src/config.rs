@@ -575,11 +575,12 @@ fn stage_of(raw: RawCommandStage) -> CommandStage {
     }
 }
 
-/// `args` だけを書いたコマンドは、`command` を空にして残し、ビューアとエディタのステップで拒む。
+/// 要素のある `args` だけを書いたコマンドは、`command` を空にして残し、ビューアとエディタのステップで拒む。
 fn command_of(raw: RawCommand) -> Option<CommandStage> {
-    (raw.command.is_some() || raw.args.is_some()).then(|| CommandStage {
+    let args = raw.args.unwrap_or_default();
+    (raw.command.is_some() || !args.is_empty()).then(|| CommandStage {
         command: raw.command.unwrap_or_default(),
-        args: raw.args.unwrap_or_default(),
+        args,
     })
 }
 
@@ -1640,6 +1641,7 @@ test_categories: [general]
             "viewer_command:\neditor_command:\n",
             "viewer_command: {}\neditor_command: {}\n",
             "viewer_command: {args: ~}\neditor_command: {args: ~}\n",
+            "viewer_command: {args: []}\neditor_command: {args: []}\n",
             "quality_characteristic_exclusions:\n",
             "quality_characteristic_exclusions: []\n",
             "inspection_strengths:\n",
