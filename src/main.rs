@@ -4,6 +4,7 @@ mod cli;
 mod command;
 mod config;
 mod contract;
+mod dialogue;
 mod fresh;
 mod frontmatter;
 mod gap;
