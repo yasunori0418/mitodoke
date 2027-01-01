@@ -178,20 +178,7 @@ pub fn in_pty(program: &Path, args: &[&str], dir: &Path) -> Run {
 
 /// `in_pty` に環境変数を足して実行する。`MITODOKE_GENERATED_BY` は渡さない限り消す。
 pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)]) -> Run {
-    let (mut master, mut slave) = (-1, -1);
-    // SAFETY: openpty は渡した 2 つの int に fd を書くだけで、名前・端末の設定・窓の大きさは渡さない。
-    let rc = unsafe {
-        libc::openpty(
-            &mut master,
-            &mut slave,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-        )
-    };
-    assert_eq!(rc, 0, "openpty: {}", std::io::Error::last_os_error());
-    // SAFETY: openpty が成功したので 2 つの fd は開いていて、ほかに持ち主がいない。
-    let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) };
+    let (master, slave) = open_pty();
     let mut command = Command::new(program);
     isolate(&mut command, dir);
     let mut child = command
@@ -230,6 +217,24 @@ pub fn in_pty_env(program: &Path, args: &[&str], dir: &Path, env: &[(&str, &str)
         stdout: String::from_utf8_lossy(&stdout).into_owned(),
         stderr,
     }
+}
+
+/// 疑似端末を開き、master と slave を返す。
+fn open_pty() -> (OwnedFd, OwnedFd) {
+    let (mut master, mut slave) = (-1, -1);
+    // SAFETY: openpty は渡した 2 つの int に fd を書くだけで、名前・端末の設定・窓の大きさは渡さない。
+    let rc = unsafe {
+        libc::openpty(
+            &mut master,
+            &mut slave,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    assert_eq!(rc, 0, "openpty: {}", std::io::Error::last_os_error());
+    // SAFETY: openpty が成功したので 2 つの fd は開いていて、ほかに持ち主がいない。
+    unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) }
 }
 
 /// 子プロセスの標準入力と標準出力が端末かを確かめるのに使うシェル。PATH から探す。
