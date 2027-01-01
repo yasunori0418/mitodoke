@@ -159,14 +159,7 @@ pub fn run(
     env: Environment<'_>,
     used: &mut Used,
 ) -> Result<PathBuf, VerifyError> {
-    if !env.terminal {
-        return Err(VerifyError::NotTerminal);
-    }
-    let prepared = generate::prepare(file)?;
-    let by = human_id::human_id(&prepared.config.human_id_command, env.working_dir)?;
-    used.human_id = Some(by.clone());
-    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
-    let docs = load::conforming(load::readable(loaded)?)?.docs;
+    let Opened { by, docs } = open(file, env, used)?;
     let doc = find(&docs, request.item, env.working_dir);
     let doc = doc.ok_or_else(|| VerifyError::ItemNotFound {
         item: request.item.to_string(),
@@ -203,6 +196,26 @@ pub fn run(
         restored(&path, &original, cause)
     })?;
     Ok(relative)
+}
+
+/// 記録を始めるのに要るもの。
+struct Opened {
+    /// 書く `verified[].by`。
+    by: String,
+    docs: Vec<LoadedDoc>,
+}
+
+/// 端末からの実行であることを確かめ、設定と人の識別子と item を読む。
+fn open(file: &ConfigFile, env: Environment<'_>, used: &mut Used) -> Result<Opened, VerifyError> {
+    if !env.terminal {
+        return Err(VerifyError::NotTerminal);
+    }
+    let prepared = generate::prepare(file)?;
+    let by = human_id::human_id(&prepared.config.human_id_command, env.working_dir)?;
+    used.human_id = Some(by.clone());
+    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
+    let docs = load::conforming(load::readable(loaded)?)?.docs;
+    Ok(Opened { by, docs })
 }
 
 /// ID が完全に一致する item を探し、無ければ、作業ディレクトリからの相対パスか絶対パスが指すファイルの item を探す。
