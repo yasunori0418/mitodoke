@@ -1369,6 +1369,13 @@ fn help_and_argument_errors_are_decided_before_the_config_is_searched() {
         (&["verify", "--file", "a", "--interactive"], "interactive"),
         (&["verify", "-i", "--interactive"], "interactive"),
         (&["verify", "x", "--file=-"], "--file"),
+        (&["verify", "x", "-e", "-m", "a"], "editor"),
+        (&["verify", "x", "--message", "a", "--editor"], "editor"),
+        (&["verify", "x", "-f", "a", "-e"], "editor"),
+        (&["verify", "x", "-e", "-e"], "editor"),
+        (&["verify", "x", "-e", "--editor"], "editor"),
+        (&["verify", "-i", "-e"], "interactive"),
+        (&["verify", "--editor", "--interactive"], "interactive"),
     ] {
         let text = mitodoke(dir, args);
         let json = mitodoke(dir, &[&["--json"], args].concat());

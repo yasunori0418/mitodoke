@@ -35,6 +35,8 @@ pub enum CommentSource<'a> {
     Message(&'a str),
     /// 作業ディレクトリからの相対パスか絶対パス。
     File(&'a Path),
+    /// 設定のエディタで書かせる。
+    Editor,
 }
 
 /// 記録が読む暗黙の入力。
@@ -57,7 +59,7 @@ pub struct Used {
 pub enum Outcome {
     /// 記録してコミットした。パスは設定ファイルのあるディレクトリからの相対パスである。
     Recorded(PathBuf),
-    /// コミットの git が割り込みで終わったので、ファイルを元の内容に戻した。
+    /// エディタが割り込みで終わって何も書かなかったか、コミットの git が割り込みで終わってファイルを元の内容に戻した。
     Interrupted,
 }
 
@@ -104,6 +106,8 @@ pub enum VerifyError {
     ItemNotFound { item: String },
     #[error("{id} ({}) is deprecated", path.display())]
     Deprecated { id: String, path: PathBuf },
+    #[error("--editor needs editor_command in the config file")]
+    EditorNotConfigured,
     #[error(transparent)]
     Stamps(#[from] UnreadableStampsError),
     #[error(transparent)]
@@ -191,14 +195,16 @@ pub enum UnrecordableReason {
 }
 
 /// `request` の item に人の確認を記録してコミットする。失敗か中断で終わった実行は、item のファイルを変えないか、
-/// 元の内容に戻す。記録を書く直前までの SIGINT では、プロセスがその場で終わる。
+/// 元の内容に戻す。記録を書く直前（エディタを使うなら開く直前）までの SIGINT では、プロセスがその場で終わる。
 pub fn run(
     file: &ConfigFile,
     request: Request<'_>,
     env: Environment<'_>,
     used: &mut Used,
 ) -> Result<Outcome, VerifyError> {
-    let Opened { by, docs, .. } = open(file, env, used)?;
+    let Opened {
+        config, by, docs, ..
+    } = open(file, env, used)?;
     let doc = find(&docs, request.item, env.working_dir);
     let doc = doc.ok_or_else(|| VerifyError::ItemNotFound {
         item: request.item.to_string(),
@@ -210,6 +216,13 @@ pub fn run(
             path,
         });
     }
+    let editor = match request.comment {
+        CommentSource::Editor => {
+            let editor = config.editor_command.as_ref();
+            Some(editor.ok_or(VerifyError::EditorNotConfigured)?)
+        }
+        CommentSource::None | CommentSource::Message(_) | CommentSource::File(_) => None,
+    };
     freshness::readable(&docs)?;
     let original = read(&path)?;
     recorded(doc, &original, &by, &now())?;
@@ -218,16 +231,28 @@ pub fn run(
     if !paths.is_empty() {
         return Err(UncommittedError { paths }.into());
     }
-    let comment = comment(request.comment, env.working_dir)?;
+    let mut comment = comment(request.comment, env.working_dir)?;
     let questions = review_questions(&docs, &doc.doc.type_id);
     let shown = io::stderr().write_all(questions.as_bytes());
     shown.map_err(|source| VerifyError::Questions { source })?;
     let at = now();
+    let mut dialogue = None;
+    if let Some(editor) = editor {
+        let dialogue = dialogue.insert(Dialogue::start()?);
+        let edited = edited_comment(dialogue, editor, &relative, &questions, env.working_dir)?;
+        let Some(edited) = edited else {
+            return Ok(Outcome::Interrupted);
+        };
+        comment = edited;
+    }
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
     }
     // 書いたあとの SIGINT でプロセスが終わらないように、コミットが終わるまで受け続ける。
-    let _dialogue = Dialogue::start()?;
+    let _dialogue = match dialogue {
+        Some(dialogue) => dialogue,
+        None => Dialogue::start()?,
+    };
     write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
     let cause = match commit(&file.dir, &relative, &message(doc, &comment)) {
         Ok(()) => return Ok(Outcome::Recorded(relative)),
@@ -654,10 +679,10 @@ fn question_of(body: &str) -> String {
     without_outer_blank_lines(&question.join("\n")).to_string()
 }
 
-/// 渡されたコメントを読み、前後の空行を除いて返す。
+/// 引数かファイルで渡されたコメントを読み、前後の空行を除いて返す。エディタで受けるコメントは、まだ無いので空になる。
 fn comment(source: CommentSource<'_>, working_dir: &Path) -> Result<String, VerifyError> {
     let text = match source {
-        CommentSource::None => String::new(),
+        CommentSource::None | CommentSource::Editor => String::new(),
         CommentSource::Message(text) => text.to_string(),
         CommentSource::File(path) => {
             let path = working_dir.join(path);
