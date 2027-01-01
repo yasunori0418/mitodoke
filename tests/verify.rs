@@ -10,7 +10,9 @@ use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::Path;
 
 use chrono::{DateTime, Local, TimeDelta};
-use common::{BIN, Run, fixture, git, git_repository, in_pty_env, mitodoke, mitodoke_env, sh};
+use common::{
+    BIN, Run, fixture, git, git_output, git_repository, in_pty_env, mitodoke, mitodoke_env, sh,
+};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -101,14 +103,6 @@ fn json_run(dir: &Path, args: &[&str], code: i32) -> Value {
     assert_eq!(run.code, Some(code), "{run:?}");
     assert!(run.stderr.is_empty(), "{run:?}");
     envelope(&run)
-}
-
-/// git の標準出力。
-fn git_output(dir: &Path, args: &[&str]) -> String {
-    let args = [&["--no-pager", "-c", "core.quotePath=false"], args].concat();
-    let run = lf(in_pty_env(Path::new("git"), &args, dir, &[]));
-    assert_eq!(run.code, Some(0), "{args:?}: {run:?}");
-    run.stdout
 }
 
 fn commits(dir: &Path) -> usize {

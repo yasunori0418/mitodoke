@@ -64,14 +64,22 @@ fn isolate(command: &mut Command, dir: &Path) {
 /// `dir` で git を実行し、成功を確かめる。
 #[allow(dead_code, reason = "some test files do not call git")]
 pub fn git(dir: &Path, args: &[&str]) {
+    git_output(dir, args);
+}
+
+/// `git` と同じに実行し、パイプで受けた標準出力を返す。ASCII でないパスも引用符で囲まずに出す。
+#[allow(dead_code, reason = "some test files do not call git")]
+pub fn git_output(dir: &Path, args: &[&str]) -> String {
     let mut command = Command::new("git");
     isolate(&mut command, dir);
     let output = command
+        .args(["-c", "core.quotePath=false"])
         .args(args)
         .stdin(Stdio::null())
         .output()
         .expect("start git");
     assert!(output.status.success(), "git {args:?}: {output:?}");
+    String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
 /// `dir` を git リポジトリにし、いまのファイルのすべてをブランチ `main` の最初のコミットにする。
