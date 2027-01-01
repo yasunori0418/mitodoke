@@ -101,7 +101,7 @@ verified:
 | `custom.relations` | 同じ `id` が 2 つ、組み込みの relation と同じ `id` | 不正な設定（組み込みの relation と同じ `id` は組み込みの定義の変更） |
 | `propagating_relations` | 組み込みの relation、`custom.relations` に無い relation、`direction` が `upstream` でない relation、同じ名前が 2 つ | 不正な設定 |
 | `human_id_command` | 段の列でない値、`command` と `args` のほかのキー（`type` を含む）を持つ段、`command` の無い段、空の `command`、列でない `args` | 不正な設定 |
-| `viewer_command`・`editor_command` | 対応でない値（段の列を含む）、`command` と `args` のほかのキー、`args` だけを書いて `command` を欠く値、空の `command`、列でない `args` | 不正な設定 |
+| `viewer_command`・`editor_command` | 対応でない値（段の列を含む）、`command` と `args` のほかのキー、null でない `args` を書いて `command` を欠く値、空の `command`、列でない `args` | 不正な設定 |
 | `quality_characteristic_exclusions` | 宣言の列でない値、`quality_characteristic` と `reason` のほかのキーを持つ宣言、どちらかの無い宣言、9 つの品質特性に無い値、長さ 0 の `reason`、同じ品質特性の 2 つ以上の宣言 | 不正な設定 |
 | `inspection_strengths` | 対応でない値、強さを設定できる契約名でない名前（`unreadable_file` と、まだ実装していない検査の名前を含む）、`failure` と `report` のほかの値 | 不正な設定 |
 | `test_asset_commands` | 段の列の列でない値、段を 1 つも持たないコマンド、`human_id_command` の段の規則に反する段 | 不正な設定 |
@@ -114,7 +114,8 @@ verified:
 - `sections` は、型の名前の規則を値の空より先に当てる。test_condition と test_case の `sections` は受け付ける
 - `stale_after_days` の値は 32 ビットの符号の無い整数として読むので、負の数・小数・文字列は値の型の誤りになり、0 だけが
   ステップの誤りになる
-- `viewer_command` と `editor_command` は、空の対応（`{}`）と null を、キーを省いたときと同じに扱う
+- `viewer_command` と `editor_command` は、空の対応（`{}`）と null を、キーを省いたときと同じに扱う。null の `args` は省いた `args` と同じなので、
+  null の `args` だけを書いて `command` を欠く対応（`{args: ~}`）も、空の対応と同じに扱う。空の列の `args` は null に当たらない
 - `quality_characteristic_exclusions` の `reason` は、空白だけの値を受け付ける
 - `test_asset_commands` と `test_asset_files` は、同じコマンドや同じパスを 2 回書いた設定を拒まない
 - `test_asset_files` のパスは、`locations` のパスと同じく `.` の要素と末尾の `/` を畳む。設定ファイルのあるディレクトリを指す `.` も
@@ -220,7 +221,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>` |
-| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`viewer_command: Option<CommandStage>`・`editor_command: Option<CommandStage>`（省いたキーと空の対応と null は `None`）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（省いたキーと空の列と null は空の列）、`inspection_strengths: BTreeMap<String, Strength>`（契約名から、設定に書いた強さ。省いたキーと空の対応と null は空の対応）、`test_asset_commands: Vec<Vec<CommandStage>>`（外側がコマンド、内側が段。省いたキーと空の列と null は空の列）、`test_asset_files: Vec<PathBuf>`（畳んだ相対パス。同じ）、`test_asset_exclusions: Vec<TestAssetExclusion>`（同じ）、`generated_update_excluded_prefixes: Vec<String>`（同じ） |
+| `Config` | なし | `locations: BTreeMap<String, Location>`、`test_categories: Vec<String>`、`sections: BTreeMap<String, Vec<Section>>`、`term_languages: Vec<String>`、`stale_after_days: BTreeMap<String, u32>`、`risk_matrix: Option<RiskMatrix>`、`propagating_relations: Vec<String>`、`custom: Custom`、`human_id_command: Vec<CommandStage>`（省いたキーと空の列と null は空の列）、`viewer_command: Option<CommandStage>`・`editor_command: Option<CommandStage>`（省いたキー、空の対応、null の `args` だけの対応、null は `None`）、`quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>`（省いたキーと空の列と null は空の列）、`inspection_strengths: BTreeMap<String, Strength>`（契約名から、設定に書いた強さ。省いたキーと空の対応と null は空の対応）、`test_asset_commands: Vec<Vec<CommandStage>>`（外側がコマンド、内側が段。省いたキーと空の列と null は空の列）、`test_asset_files: Vec<PathBuf>`（畳んだ相対パス。同じ）、`test_asset_exclusions: Vec<TestAssetExclusion>`（同じ）、`generated_update_excluded_prefixes: Vec<String>`（同じ） |
 | `Config::strength_of` | `&self`、`inspection: &str`（契約名） | `Strength`（設定に書いた強さ。書いていなければ既定の強さで、構造の契約は失敗、つながりの欠けと見直しの義務は報告） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ組み込みの定義の既定の表） |
 | `Location` | なし | `path: PathBuf`、`title: String` |
