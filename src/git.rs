@@ -14,6 +14,10 @@ use std::thread;
 
 use crate::command::Ended;
 
+/// 端末の割り込みのシグナルの番号と、割り込みを受けた子が返す exit code。
+const SIGINT: i32 = 2;
+const INTERRUPTED: i32 = 130;
+
 /// 基準の側のファイル。パスは、読んだときの作業ディレクトリからの相対パスである。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Base {
@@ -36,6 +40,9 @@ pub enum GitError {
         #[source]
         source: io::Error,
     },
+    /// git が exit code 130 か SIGINT で終わった。コミットだけが返し、コミットが済んだかは `uncommitted` で確かめる。
+    #[error("git {command} was interrupted")]
+    Interrupted { command: &'static str },
     /// ほかの終わり方と、読めない出力。`command` は git のサブコマンドの名前である。
     #[error("git {command} failed: {message}")]
     Failed {
@@ -192,6 +199,10 @@ fn commit_with(mut git: Command, file: &Path, message: &str) -> Result<(), GitEr
     let written = stdin.write_all(message.as_bytes());
     drop(stdin);
     let output = child.wait_with_output().map_err(run_error)?;
+    let status = output.status;
+    if status.code() == Some(INTERRUPTED) || status.signal() == Some(SIGINT) {
+        return Err(GitError::Interrupted { command: "commit" });
+    }
     // hook の失敗などで git がメッセージを読まずに終わったときは、書き込みの誤りでなく git の失敗を返す。
     succeeded("commit", output)?;
     written.map_err(run_error)
@@ -709,5 +720,26 @@ mod tests {
         assert_eq!(unchanged, "git commit failed: exited with status 1");
         assert_eq!(refused, "git commit failed: exited with status 1");
         assert_eq!(call(dir.path(), &["rev-parse", "HEAD"]), head);
+    }
+
+    #[test]
+    fn interrupted_commit_is_told_apart_from_other_failures() {
+        let dir = tempfile::tempdir().unwrap();
+        for (script, interrupted) in [
+            ("exit 130", true),
+            ("kill -INT $$", true),
+            ("exit 2", false),
+            ("kill -TERM $$", false),
+        ] {
+            let mut command = Command::new("sh");
+            command.current_dir(dir.path()).args(["-c", script]);
+
+            let error = commit_with(command, Path::new("a.md"), "x").unwrap_err();
+
+            let found = matches!(error, GitError::Interrupted { command: "commit" });
+            assert_eq!(found, interrupted, "{script}: {error:?}");
+        }
+        let error = GitError::Interrupted { command: "commit" };
+        assert_eq!(error.to_string(), "git commit was interrupted");
     }
 }

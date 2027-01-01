@@ -14,6 +14,7 @@ use crate::contract::freshness::{UnreadableStamp, UnreadableStampsError};
 use crate::contract::generated_update::{
     GeneratedUpdateError, UnreadableDesign, UnreadableDesignsError,
 };
+use crate::dialogue::DialogueError;
 use crate::fresh::{self, FreshError};
 use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
@@ -30,7 +31,9 @@ use crate::outturn::{self, Change, CommandKind, CommonCode, ResultItem, Run, Run
 use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
-use crate::verify::{self, CommentSource, UncommittedError, UnrecordableError, VerifyError};
+use crate::verify::{
+    self, CommentSource, Outcome, UncommittedError, UnrecordableError, VerifyError,
+};
 
 /// Check that quality documents keep their traceability.
 #[derive(Debug, Cli)]
@@ -202,6 +205,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     let mut fresh_info = None;
     let mut check_info = None;
     let mut matrix_info = None;
+    let mut interrupted = false;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -354,8 +358,13 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                     info.config_file = Some(file.path.clone());
                 }
                 info.human_id = used.human_id;
-                let written = result.map_err(Vec::from)?;
-                Ok(vec![ResultItem::file(written, Change::Modify)])
+                Ok(match result.map_err(Vec::from)? {
+                    Outcome::Recorded(path) => vec![ResultItem::file(path, Change::Modify)],
+                    Outcome::Interrupted => {
+                        interrupted = true;
+                        Vec::new()
+                    }
+                })
             });
             ("verify", CommandKind::Writes, result)
         }
@@ -369,6 +378,20 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
+    if interrupted {
+        let message = "verify was interrupted; nothing is recorded";
+        let report = outturn::interrupted_report(&run, message);
+        let (stdout, stderr) = if args.json {
+            (report.to_json(), String::new())
+        } else {
+            (String::new(), format!("error: {message}\n"))
+        };
+        return Output {
+            stdout,
+            stderr,
+            exit_code: report.exit_code(),
+        };
+    }
     match (
         created,
         gap_info,
@@ -594,6 +617,7 @@ fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
             | VerifyError::Read { .. }
             | VerifyError::Changed { .. }
             | VerifyError::Write { .. }
+            | VerifyError::Dialogue(_)
             | VerifyError::Commit { .. }
             | VerifyError::Restore { .. },
         ) => true,
@@ -839,7 +863,9 @@ impl From<GitError> for RunError {
     fn from(error: GitError) -> Self {
         let code = match &error {
             GitError::UnknownRevision { .. } | GitError::NoMergeBase { .. } => CommonCode::NotFound,
-            GitError::Run { .. } | GitError::Failed { .. } => CommonCode::Io,
+            GitError::Run { .. } | GitError::Interrupted { .. } | GitError::Failed { .. } => {
+                CommonCode::Io
+            }
         };
         RunError {
             code,
@@ -948,6 +974,22 @@ impl From<MatrixError> for Vec<RunError> {
     }
 }
 
+/// 端末とのやりとりの誤り。理由に依らず `E_IO` にする。
+impl From<DialogueError> for RunError {
+    fn from(error: DialogueError) -> Self {
+        let code = match &error {
+            DialogueError::Signal { .. }
+            | DialogueError::Read { .. }
+            | DialogueError::Write { .. } => CommonCode::Io,
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
 /// verify の誤り。未コミットの変更はファイルごと、書けない `verified` は item ごとの誤りにし、
 /// verify が自分の規則で拒んだ記録は `E_PRECONDITION` にする。
 impl From<VerifyError> for Vec<RunError> {
@@ -960,6 +1002,7 @@ impl From<VerifyError> for Vec<RunError> {
             VerifyError::Violation(error) => return error.into(),
             VerifyError::Stamps(error) => return error.into(),
             VerifyError::Git(error) => return vec![error.into()],
+            VerifyError::Dialogue(error) => return vec![error.into()],
             VerifyError::Unrecordable(UnrecordableError { items }) => {
                 return items.iter().map(|i| refused(i.to_string())).collect();
             }
@@ -1928,6 +1971,26 @@ mod tests {
                 true,
             ),
             (VerifyError::Questions { source: denied() }, "E_IO", true),
+            (
+                DialogueError::Signal { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Read { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Write { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                GitError::Interrupted { command: "commit" }.into(),
+                "E_IO",
+                true,
+            ),
             (
                 VerifyError::Read {
                     path: path(),

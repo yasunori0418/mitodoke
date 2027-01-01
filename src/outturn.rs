@@ -231,7 +231,7 @@ pub struct Report {
 }
 
 impl Report {
-    /// exit code（0・1・2）を返す。
+    /// exit code（0・1・2 と、割り込みの中断の 130）を返す。
     pub fn exit_code(&self) -> u8 {
         self.exit_code
     }
@@ -644,6 +644,18 @@ pub fn error_report(run: &Run, kind: Option<CommandKind>, errors: Vec<RunError>)
         text: String::new(),
         exit_code: 2,
     }
+}
+
+/// 人の割り込みで中断した実行のエンベロープを組み立てる。`results[]` は空で、exit code は 130 になる。
+pub fn interrupted_report(run: &Run, message: &str) -> Report {
+    let mut report = error_report(run, Some(CommandKind::Writes), Vec::new());
+    report.envelope.errors.push(outturn::Error {
+        code: code_of("interrupted", Strength::Failure),
+        message: message.to_string(),
+        detail: None,
+    });
+    report.exit_code = 130;
+    report
 }
 
 /// exit code 2 で終わるときに標準エラーへ出す診断の文。誤り 1 つを `error: <message>` の 1 行にする。
@@ -1681,6 +1693,21 @@ mod tests {
         let v = json(&report(&r, CommandKind::ReadOnly, vec![], None));
 
         assert!(v.get("info").is_none());
+    }
+
+    #[test]
+    fn interrupted_report_has_one_own_error_and_no_results() {
+        let report = interrupted_report(&run("verify"), "x");
+
+        let v = json(&report);
+        assert_eq!(report.exit_code(), 130);
+        assert_eq!(report.to_text(), "");
+        assert_eq!(v["command"], "verify");
+        assert_eq!(v["status"], "error");
+        assert_eq!(v["dryRun"], false);
+        assert_eq!(v["results"], json!([]));
+        let error = json!({"code": "E_MITODOKE_INTERRUPTED", "message": "x"});
+        assert_eq!(v["errors"], json!([error]));
     }
 
     #[test]

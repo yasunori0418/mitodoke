@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::builtin;
 use crate::config::ConfigFile;
 use crate::contract::freshness::{self, UnreadableStampsError};
+use crate::dialogue::{Dialogue, DialogueError};
 use crate::frontmatter::{self, VerifiedFormError};
 use crate::generate::{self, GenerateError};
 use crate::git::{self, GitError};
@@ -46,6 +47,15 @@ pub struct Environment<'a> {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Used {
     pub human_id: Option<String>,
+}
+
+/// item を渡した実行の終わり方。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    /// 記録してコミットした。パスは設定ファイルのあるディレクトリからの相対パスである。
+    Recorded(PathBuf),
+    /// コミットの git が割り込みで終わったので、ファイルを元の内容に戻した。
+    Interrupted,
 }
 
 /// 記録の誤り。断りの無いパスは絶対パスである。
@@ -103,6 +113,8 @@ pub enum VerifyError {
         #[source]
         source: io::Error,
     },
+    #[error(transparent)]
+    Dialogue(#[from] DialogueError),
     #[error("cannot commit {}: {source}", path.display())]
     Commit {
         path: PathBuf,
@@ -151,14 +163,14 @@ pub enum UnrecordableReason {
     Patch(#[from] PatchError),
 }
 
-/// `request` の item に人の確認を記録してコミットし、設定ファイルのあるディレクトリからの相対パスを返す。
-/// 失敗した実行は、item のファイルを変えないか、元の内容に戻す。
+/// `request` の item に人の確認を記録してコミットする。失敗か中断で終わった実行は、item のファイルを変えないか、
+/// 元の内容に戻す。記録を書く直前までの SIGINT では、プロセスがその場で終わる。
 pub fn run(
     file: &ConfigFile,
     request: Request<'_>,
     env: Environment<'_>,
     used: &mut Used,
-) -> Result<PathBuf, VerifyError> {
+) -> Result<Outcome, VerifyError> {
     let Opened { by, docs } = open(file, env, used)?;
     let doc = find(&docs, request.item, env.working_dir);
     let doc = doc.ok_or_else(|| VerifyError::ItemNotFound {
@@ -187,15 +199,32 @@ pub fn run(
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
     }
+    // 書いたあとの SIGINT でプロセスが終わらないように、コミットが終わるまで受け続ける。
+    let _dialogue = Dialogue::start()?;
     write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
-    git::commit(&file.dir, &relative, &message(doc, &comment)).map_err(|source| {
-        let cause = VerifyError::Commit {
+    let cause = match commit(&file.dir, &relative, &message(doc, &comment)) {
+        Ok(()) => return Ok(Outcome::Recorded(relative)),
+        Err(error @ GitError::Interrupted { .. }) => VerifyError::Git(error),
+        Err(source) => VerifyError::Commit {
             path: path.clone(),
             source,
-        };
-        restored(&path, &original, cause)
-    })?;
-    Ok(relative)
+        },
+    };
+    match restored(&path, &original, cause) {
+        VerifyError::Git(GitError::Interrupted { .. }) => Ok(Outcome::Interrupted),
+        error => Err(error),
+    }
+}
+
+/// ファイル 1 つをコミットする。git が割り込みで終わっても、コミットが済んでいれば成功にする。
+fn commit(dir: &Path, relative: &Path, message: &str) -> Result<(), GitError> {
+    let committed = git::commit(dir, relative, message);
+    if let Err(GitError::Interrupted { .. }) = committed
+        && git::uncommitted(dir, &[relative.to_path_buf()])?.is_empty()
+    {
+        return Ok(());
+    }
+    committed
 }
 
 /// 記録を始めるのに要るもの。
