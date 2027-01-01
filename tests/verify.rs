@@ -33,6 +33,7 @@ const RISK: &str = "docs/risks/risk.md";
 const SOL: &str = "docs/solution/sol.md";
 const TERM: &str = "docs/ubiquitous-language/term.md";
 const UC: &str = "docs/use-cases/uc.md";
+const TP: &str = "docs/test-plan/tp.md";
 
 /// fixture の `quality` が持つ、`solution` の確認の問いの表示。
 const SOL_QUESTIONS: &str = "Review questions: 解決策の問い\n\n- 解決策は課題に答えているか\n\n### 小節\n\n- 範囲は足りているか\n\n";
@@ -1547,9 +1548,27 @@ fn types() -> String {
     choices("Start from:\n", &types)
 }
 
+/// 候補の item の表示。
+fn candidate(dir: &Path, path: &str) -> String {
+    format!("{} ({path})", titled(dir, path))
+}
+
+/// 枝の 1 段を選ぶ画面。子は、パスと、確認済みの印が付くかの組で渡す。
+fn branch(dir: &Path, current: &str, children: &[(&str, bool)]) -> String {
+    let mark = |confirmed: bool| if confirmed { " [verified]" } else { "" };
+    let children = children.iter();
+    let children = children.map(|(path, confirmed)| candidate(dir, path) + mark(*confirmed));
+    let this = std::iter::once("this item".to_string());
+    let heading = format!("Current item: {}\n", titled(dir, current));
+    choices(&heading, &this.chain(children).collect::<Vec<_>>())
+}
+
+/// fixture の `solution` から枝を選ぶ、初めの画面。
+const SOL_CHILDREN: [(&str, bool); 4] = [(QA, false), (QA_UC, false), (TP, false), (UC, true)];
+
 /// 一覧から選ぶ画面。
 fn listed(dir: &Path, paths: &[&str]) -> String {
-    let items = paths.iter().map(|p| format!("{} ({p})", titled(dir, p)));
+    let items = paths.iter().map(|p| candidate(dir, p));
     let all = std::iter::once("all".to_string());
     let all: Vec<String> = all.chain(items).collect();
     choices("Items to verify:\n", &all)
@@ -1766,8 +1785,8 @@ fn empty_list_has_nothing_to_verify() {
     }
 }
 
-/// `solution` の item の確認を除く。
-fn unverify_solution(dir: &Path, path: &str) {
+/// fixture の確認済みの item の確認を除く。
+fn unverify(dir: &Path, path: &str) {
     replace(dir, path, &format!("verified:\n{}", element(MADE)), "");
 }
 
@@ -1777,7 +1796,7 @@ fn only_candidate_solution_is_the_root_without_asking() {
     let others = |dir: &Path| {
         copy_item(dir, SOL, "a.md", 20);
         copy_item(dir, SOL, "b.md", 21);
-        unverify_solution(dir, "docs/solution/b.md");
+        unverify(dir, "docs/solution/b.md");
         replace(
             dir,
             "docs/solution/b.md",
@@ -1787,18 +1806,22 @@ fn only_candidate_solution_is_the_root_without_asking() {
     };
     let dir = repository_with(|dir| {
         others(dir);
-        unverify_solution(dir, SOL);
+        unverify(dir, SOL);
     });
     let body = printed(dir.path(), SOL) + SOL_QUESTIONS;
-    let expected = types() + &asked(dir.path(), "1/1", SOL, &body) + &format!("committed {SOL}\n");
-    let run = interact(dir.path(), &["1", "1"]);
+    let first = types() + &branch(dir.path(), SOL, &SOL_CHILDREN);
+    let expected = first.clone()
+        + &asked(dir.path(), "1/11", SOL, &body)
+        + &shown(dir.path(), "2/11", QA)
+        + &format!("committed {SOL}\n");
+    let run = interact(dir.path(), &["1", "1", "1", "3"]);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
     assert_eq!(committed(dir.path(), 1), [SOL]);
 
-    // 確認済みの根は、表示しない。
+    // 確認済みの根は、表示せずに、下流の対象から始める。
     let dir = repository_with(others);
-    let run = interact(dir.path(), &["1"]);
-    let expected = types() + "nothing to verify\n";
+    let run = interact(dir.path(), &["1", "1", "3"]);
+    let expected = first + &shown(dir.path(), "1/10", QA);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -1808,10 +1831,10 @@ fn candidate_solutions_are_listed_in_id_order() {
         for (file, n) in [("b.md", 20), ("a.md", 30), ("c.md", 40)] {
             copy_item(dir, SOL, file, n);
         }
-        unverify_solution(dir, "docs/solution/b.md");
-        unverify_solution(dir, "docs/solution/a.md");
+        unverify(dir, "docs/solution/b.md");
+        unverify(dir, "docs/solution/a.md");
     });
-    let item = |path: &str| format!("{} ({path})", titled(dir.path(), path));
+    let item = |path: &str| candidate(dir.path(), path);
     // fixture の solution は確認済みで、下流に対象が残る。c.md には対象が残らない。
     let roots = [
         item(SOL) + " [verified]",
@@ -1820,10 +1843,11 @@ fn candidate_solutions_are_listed_in_id_order() {
     ];
     let screens = types() + &choices("Choose a solution:\n", &roots);
 
-    let confirmed = interact(dir.path(), &["1", "1"]);
+    let confirmed = interact(dir.path(), &["1", "1", "1", "3"]);
     let unconfirmed = interact(dir.path(), &["1", "3", "2"]);
 
-    let expected = screens.clone() + "nothing to verify\n";
+    let expected =
+        screens.clone() + &branch(dir.path(), SOL, &SOL_CHILDREN) + &shown(dir.path(), "1/10", QA);
     assert_eq!((confirmed.code, confirmed.stdout), (Some(0), expected));
     let path = "docs/solution/a.md";
     let body = printed(dir.path(), path) + SOL_QUESTIONS;
@@ -1860,7 +1884,7 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
     let dir = repository_with(|dir| {
         unreachable(dir);
         copy_item(dir, SOL, "a.md", 20);
-        unverify_solution(dir, other);
+        unverify(dir, other);
     });
     let run = interact(dir.path(), &["1", "2"]);
     let body = printed(dir.path(), other) + SOL_QUESTIONS;
@@ -2605,10 +2629,10 @@ fn comment_of_the_editor_leaves_out_comment_lines_and_outer_blank_lines() {
         fs::write(editor.file("text"), text).unwrap();
         let dir = repository_with(|dir| {
             add_keys(dir, &editor.key("editor_command"));
-            unverify_solution(dir, SOL);
+            unverify(dir, SOL);
         });
 
-        let run = interact(dir.path(), &["1", "1"]);
+        let run = interact(dir.path(), &["1", "1", "1", "3"]);
         assert_eq!((run.code, run.stderr.as_str()), (Some(0), VIEWER_WARNING));
         assert_eq!(message(dir.path()), format!("docs(solution): sol{body}"));
 
@@ -2632,23 +2656,31 @@ fn comment_of_the_editor_leaves_out_comment_lines_and_outer_blank_lines() {
 fn questions_are_shown_before_the_choice_and_put_in_the_editor() {
     for form in 0..BODIES.len() {
         for several in [true, false] {
-            let editor = TestCommand::new("");
-            let dir = repository_with(|dir| {
-                add_keys(dir, &editor.key("editor_command"));
-                unverify_solution(dir, SOL);
-                set_questions(dir, form, "solution", several);
-            });
-            let expected = questions(form, "solution", several);
-            let body = printed(dir.path(), SOL) + &expected;
-            let screen = types() + &asked(dir.path(), "1/1", SOL, &body);
+            // solution は根で決め、use_case は根の最後の子を選んでから決める。
+            let (sol_count, last) = if several { (13, "7") } else { (11, "5") };
+            for (item_type, path, count, chosen) in [
+                ("solution", SOL, sol_count, &["1"][..]),
+                ("use_case", UC, 7, &[last, "1"]),
+            ] {
+                let editor = TestCommand::new("");
+                let dir = repository_with(|dir| {
+                    add_keys(dir, &editor.key("editor_command"));
+                    unverify(dir, path);
+                    set_questions(dir, form, item_type, several);
+                });
+                let expected = questions(form, item_type, several);
+                let body = printed(dir.path(), path) + &expected;
+                let screen = asked(dir.path(), &format!("1/{count}"), path, &body);
 
-            let run = interact(dir.path(), &["1", "1"]);
+                let run = interact(dir.path(), &[&["1"], chosen, &["1", "3"]].concat());
 
-            let committed = format!("committed {SOL}\n");
-            assert_eq!((run.code, run.stdout), (Some(0), screen + &committed));
-            assert_eq!(run.stderr, VIEWER_WARNING);
-            assert_eq!(editor.opened(1), initial(SOL, &expected));
-            assert!(!read(dir.path(), SOL).contains('問'));
+                assert_eq!(run.code, Some(0), "{run:?}");
+                assert!(run.stdout.contains(&screen), "{}", run.stdout);
+                assert_eq!(run.stderr, VIEWER_WARNING);
+                assert_eq!(editor.opened(1), initial(path, &expected));
+                assert_eq!(committed(dir.path(), 1), [path]);
+                assert!(!read(dir.path(), path).contains('問'));
+            }
         }
     }
 }
@@ -2682,13 +2714,14 @@ fn editor_has_only_the_path_when_no_question_is_shown() {
     // solution と use_case を指す問いは、どれも deprecated である。
     let dir = repository_with(|dir| {
         add_keys(dir, &keys);
-        unverify_solution(dir, SOL);
+        unverify(dir, SOL);
         for path in [QA, QA_UC] {
             replace(dir, path, "status: stable", "status: deprecated");
         }
     });
-    let screen = types() + &shown(dir.path(), "1/1", SOL);
-    let run = interact(dir.path(), &["1", "1"]);
+    let children = [(TP, false), (UC, true)];
+    let screen = types() + &branch(dir.path(), SOL, &children) + &shown(dir.path(), "1/8", SOL);
+    let run = interact(dir.path(), &["1", "1", "1", "3"]);
     assert_eq!(run.code, Some(0), "{run:?}");
     assert!(run.stdout.starts_with(&screen), "{}", run.stdout);
     assert_eq!(editor.opened(1), initial(SOL, ""));
