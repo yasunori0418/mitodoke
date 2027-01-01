@@ -980,7 +980,8 @@ fn help_and_argument_errors_are_decided_before_the_config_is_searched() {
             "{args:?}: {run:?}"
         );
         assert!(
-            run.stdout.contains("Usage: mitodoke verify [item]"),
+            run.stdout
+                .contains("Usage: mitodoke verify [-m --message <text>] [-f --file <path>] [item]"),
             "{args:?}: {run:?}"
         );
     }
