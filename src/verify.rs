@@ -5,6 +5,7 @@ use std::fs::{self, File};
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
+use crate::builtin;
 use crate::config::ConfigFile;
 use crate::contract::freshness::{self, UnreadableStampsError};
 use crate::frontmatter::{self, VerifiedFormError};
@@ -253,7 +254,7 @@ fn recorded(
 fn review_questions(docs: &[LoadedDoc], type_id: &str) -> String {
     let asks = |d: &&LoadedDoc| {
         let target = d.doc.fields.get("review_question_for");
-        d.is_active() && target.is_some_and(|t| t == type_id)
+        d.doc.type_id == builtin::QUALITY && d.is_active() && target.is_some_and(|t| t == type_id)
     };
     let mut qualities: Vec<&LoadedDoc> = docs.iter().filter(asks).collect();
     qualities.sort_by(|a, b| a.doc.id.cmp(&b.doc.id));
