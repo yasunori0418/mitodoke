@@ -1286,6 +1286,18 @@ fn config_is_read_only_from_the_working_directory_or_the_option() {
     assert_eq!(v["info"], json!({"configFile": absolute(&work, CONFIG)}));
     let v = json_run(&work, &["--config", "../mitodoke.yaml", "verify", &item], 0);
     assert_eq!(v["info"]["configFile"], absolute(dir.path(), CONFIG));
+    let args = ["--config", "../mitodoke.yaml", "verify", "-i"];
+    let mut session = PtySession::start(&work, &args, &[], PtyStderr::Piped);
+    for input in ["2", "1", "1"] {
+        answer(&mut session, input);
+    }
+    let run = lf(session.finish());
+    assert_eq!(run.code, Some(0), "{run:?}");
+    assert!(
+        run.stdout.ends_with(&format!("committed {ADR}\n")),
+        "{run:?}"
+    );
+    assert_eq!(committed(dir.path(), 1), [ADR]);
 }
 
 #[test]
@@ -1777,11 +1789,8 @@ fn candidate_solutions_are_listed_in_id_order() {
 
 #[test]
 fn solution_without_reachable_targets_is_not_a_candidate() {
-    // 対象に残るのは要件と a.md だけで、fixture の solution から要件へは deprecated の use_case を経由してしか届かない。
-    let other = "docs/solution/a.md";
-    let dir = repository_with(|dir| {
-        copy_item(dir, SOL, "a.md", 20);
-        unverify_solution(dir, other);
+    // 要件だけが対象に残り、fixture の solution からそこへは deprecated の use_case を経由してしか届かない。
+    let unreachable = |dir: &Path| {
         for path in [
             QA,
             QA_UC,
@@ -1796,10 +1805,20 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
             add_lines(dir, path, &format!("verified:\n{}", element(MADE)));
         }
         replace(dir, UC, "status: stable", "status: deprecated");
+    };
+    let dir = repository_with(unreachable);
+    let run = interact(dir.path(), &["1"]);
+    let expected = types("1") + "nothing to verify\n";
+    assert_eq!((run.code, run.stdout), (Some(0), expected));
+
+    // ほかに候補が 1 本あれば、選ばせずにそれを根にする。
+    let other = "docs/solution/a.md";
+    let dir = repository_with(|dir| {
+        unreachable(dir);
+        copy_item(dir, SOL, "a.md", 20);
+        unverify_solution(dir, other);
     });
-
     let run = interact(dir.path(), &["1", "2"]);
-
     let expected = types("1") + &shown(dir.path(), "1/1", other, "2");
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
@@ -1965,22 +1984,28 @@ fn failed_commits_keep_their_records_and_the_others_are_committed() {
     let hook = |fail: &str| {
         format!("case $(git diff --cached --name-only) in */d.md) ;; *) {fail} ;; esac")
     };
-    for (fail, reason) in [
-        ("exit 1", "git commit failed: exited with status 1"),
-        ("kill -INT $PPID", "git commit was interrupted"),
-        // hook でなく、代わりの git が終わる。
-        ("exit 130", "git commit was interrupted"),
+    let fake = FakeGit::new("case $* in */d.md) ;; *) exit 130 ;; esac", ":");
+    for (hook, fake, reason) in [
+        (
+            Some(hook("exit 1")),
+            None,
+            "git commit failed: exited with status 1",
+        ),
+        (
+            Some(hook("kill -INT $PPID")),
+            None,
+            "git commit was interrupted",
+        ),
+        (None, Some(&fake), "git commit was interrupted"),
     ] {
-        let git_ends = fail == "exit 130";
-        let fake = FakeGit::new("case $* in */d.md) ;; *) exit 130 ;; esac", ":");
-        let path = path_env(git_ends.then_some(&fake));
+        let path = path_env(fake);
         for ending in ["2", "\x03"] {
             let dir = four_adrs();
             copy_item(dir.path(), ADR, "e.md", 50);
             git(dir.path(), &["add", "-A"]);
             git(dir.path(), &["commit", "-q", "-m", "e"]);
-            if !git_ends {
-                write_script(&dir.path().join(".git/hooks/pre-commit"), &hook(fail));
+            if let Some(hook) = &hook {
+                write_script(&dir.path().join(".git/hooks/pre-commit"), hook);
             }
             let before = read(dir.path(), "docs/adr/b.md");
 
