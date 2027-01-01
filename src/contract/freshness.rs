@@ -207,15 +207,17 @@ pub fn newer_upstreams<'a>(
     docs: &'a [LoadedDoc],
     graph: &DocGraph,
 ) -> Vec<(&'a LoadedDoc, Vec<Upstream>)> {
-    let custom = config.propagating_relations.iter().map(String::as_str);
-    let edges = PROPAGATING_RELATIONS
-        .into_iter()
-        .chain(custom)
-        .flat_map(|relation| {
-            let links = graph.links(relation).into_iter();
-            links.map(move |(from, to)| Edge { relation, from, to })
-        });
+    let edges = propagating_relations(config).flat_map(|relation| {
+        let links = graph.links(relation).into_iter();
+        links.map(move |(from, to)| Edge { relation, from, to })
+    });
     newer_upstreams_of(docs, edges)
+}
+
+/// 再確認待ちを伝える relation。組み込みのものに、設定で宣言した独自のものが続く。
+fn propagating_relations(config: &Config) -> impl Iterator<Item = &str> {
+    let custom = config.propagating_relations.iter().map(String::as_str);
+    PROPAGATING_RELATIONS.into_iter().chain(custom)
 }
 
 fn newer_upstreams_of<'a, 'e>(
