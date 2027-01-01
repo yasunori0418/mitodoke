@@ -2,7 +2,7 @@
 id: "CASE-3ddbc624-1d9f-4283-8a89-de900677286a"
 type: test_case
 name: "verify の受け入れテスト"
-description: "verify に item を渡した実行と対話が、端末からの実行でだけ、指された item の verified に人の確認を書いてそのファイルだけをコミットし、使えない識別子・未コミットの変更・読めない時刻・書き足せない形などでは何も書かずに exit code 2 で終わり、solution と use_case では記録の前に確認の問いを出し、渡されたコメントか設定のエディタで書いたコメントをコミットの本文にし、コミットに失敗したら元の内容に戻し、対話では起点の型と一覧から選ばせ、設定のビューアか標準出力で item を表示して、記録すると選ばれた item だけに書き、どの終わり方でもそこまでの記録をファイルごとにコミットし、引数と出力が共通の規則に従うことを、ビルドしたバイナリを疑似端末で実行する受け入れテストで確かめる"
+description: "verify に item を渡した実行と対話が、端末からの実行でだけ、指された item の verified に人の確認を書いてそのファイルだけをコミットし、使えない識別子・未コミットの変更・読めない時刻・書き足せない形などでは何も書かずに exit code 2 で終わり、solution と use_case では記録の前に確認の問いを出し、渡されたコメントか設定のエディタで書いたコメントをコミットの本文にし、コミットに失敗したら元の内容に戻し、対話では起点の型と一覧か solution の枝から選ばせ、枝の item を最も長い経路の層の順に並べ、設定のビューアか標準出力で item を表示して、記録すると選ばれた item だけに書き、どの終わり方でもそこまでの記録をファイルごとにコミットし、引数と出力が共通の規則に従うことを、ビルドしたバイナリを疑似端末で実行する受け入れテストで確かめる"
 resource: "tests/verify.rs"
 status: stable
 covers:
@@ -25,14 +25,17 @@ covers:
   - "TC-a3456052-3173-473f-9f7d-f731d3e820e1"
   - "TC-fcb96894-b693-45db-a4bc-0f226c324c67"
   - "TC-eedb233d-11b6-4f21-9d21-ff6984a1bd46"
+  - "TC-46170d68-29a0-4aeb-9d34-b3b6097d09fe"
+  - "TC-93c915de-0db0-4496-b9cc-59217054a27a"
   - "TC-923217bc-dbc8-402c-b575-3450375e29a2"
+  - "TC-8a727dee-ed45-46ea-bfae-00a3c4ba053f"
   - "TC-7a0bce70-66f1-4ff9-91eb-387b9b64d830"
   - "TC-7267e6ae-2bf7-4e1c-9770-22ba23badff9"
 follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T12:38:51+09:00"
+  at: "2027-01-01T13:06:28+09:00"
 ---
 
 # verify の受け入れテスト
@@ -46,12 +49,15 @@ generated:
 - [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](verify-appends-verified-preserving-frontmatter.md) の、`<item>` を渡した実行
 - [verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む](verify-item-argument-resolved-and-option-combinations-rejected.md)
 - [verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる](verify-stops-on-unreadable-timestamps.md)
-- [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](verify-commits-recorded-items-per-file.md) の、入力の読み取りの失敗と、記録の順がファイル名の順とも ID の順とも食い違う組を除く部分
-- [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](verify-shows-review-questions-before-recording.md) の、対話で `use_case` を記録する組を除く部分
+- [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](verify-commits-recorded-items-per-file.md) の、入力の読み取りの失敗を除く部分
+- [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](verify-shows-review-questions-before-recording.md)
 - [verify は、item を渡した実行では渡した item にだけ、対話では人が記録すると選んだ item にだけ人の確認を書く](verify-records-only-chosen-items.md)
 - [verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる](verify-starts-from-root-type-and-lists-adr-and-term.md)
 - [verify の対話はビューアとエディタの設定が無くても警告を 1 回ずつ出して記録でき、item を渡した実行はエディタの設定が要るときだけ拒む](verify-dialogue-falls-back-with-warnings-without-viewer-or-editor.md)
-- [verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](verify-offers-unconfirmed-items-and-marks-confirmed.md) の、一覧と根の候補と、表示するかどうか
+- [verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](verify-offers-unconfirmed-items-and-marks-confirmed.md)
+- [verify の対話は、選んだ枝の item を上流から順に表示する](verify-walk-shows-branch-upstream-first.md)
+- [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](verify-walk-targets-path-and-downstream.md)
+- [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](stale-follows-direct-edges-of-propagating-relations.md) の、対話が再確認待ちとする item
 - [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](human-verification-counted-by-actor-and-time.md) の、対話が確認済みとする確認
 - [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](stale-judged-against-reference-time.md) の、対話が再確認待ちとする item
 - [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](../foundation/config-read-from-working-directory.md)
@@ -144,11 +150,20 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 空の行、0、候補に無い番号、文字、符号の付いた番号、2 つの番号、桁の多い番号 | 番号の範囲を示して訊き直し、そのあとの正しい番号（前後に空白のあるものを含む）で続く。画面の全文を比べる |
 | `draft` と `deprecated` の `adr`、人の確認が `generated.at` より前・同じ時刻の `adr`、`human:` でない確認だけの `adr`、確認を伝える独自の relation の上流が、確認のあと・同じ時刻・前に変わった `adr`（人の確認のあとにエージェントの確認があるものと、最も新しい確認が中央にあるものを含む） | 一覧に、有効で、確認済みでない item だけが、印を付けずに出る |
 | `adr` か `ubiquitous_term` のただ 1 本が、確認済みか `deprecated` のグラフ | 対象が無いことを表示して exit code 0 で終わる |
-| 確認の対象が自分に残る `solution` が 1 本と、確認済みの `solution` と `deprecated` の `solution` | 選ばせずに根にして、item の中身、確認の問い、記録するかの候補の順に表示する |
-| 根になる `solution` が確認済みで、下流にだけ確認の対象が残る | 対象が無いことを表示して exit code 0 で終わる |
-| 確認の対象が残る `solution` が 3 本（うち 1 本は確認済みで、下流に対象が残る）と、対象の残らない `solution` が 1 本。ID の順とファイル名の順が食い違う | 3 本が ID の順に並び、確認済みのものにだけ印が付く。選んだ `solution` だけを表示する |
+| 確認の対象が自分に残る `solution` が 1 本と、確認済みの `solution` と `deprecated` の `solution` | 選ばせずに根にして、枝を選ぶ画面を出す。根で決めると、根の中身、確認の問い、記録するかの候補の順に表示し、下流へ進む。画面の全文を比べる |
+| 根になる `solution` が確認済みで、下流にだけ確認の対象が残る | 枝を選ぶ画面を出し、根で決めると、根を表示せずに下流の対象から表示する |
+| 確認の対象が残る `solution` が 3 本（うち 1 本は確認済みで、下流に対象が残る）と、対象の残らない `solution` が 1 本。ID の順とファイル名の順が食い違う | 3 本が ID の順に並び、確認済みのものにだけ印が付く。確認済みのものを選ぶと、その下流の対象を表示する。下流の無いものを選ぶと、枝を選ばせずにそれだけを表示する |
 | 確認の対象へ、`deprecated` の item を経由してしか届かない `solution` だけのグラフ | 根の候補が無く、対象が無いことを表示して exit code 0 で終わる |
 | 同じ `solution` と、自分が確認の対象の `solution` | 後の `solution` を、選ばせずに根にして表示する |
+| 根で決めた枝。長さの等しい 2 つの経路で届く `design`、2 段と 5 段の経路で届く `test_case`、同じ層で ID の順が name の順ともパスの順とも違う 2 本の `quality` を含む | 12 本を、根から届く最も長い経路の長さの順、同じ長さの中は ID の順に、1 度ずつ表示する。画面の全文を比べる |
+| 途中の段で決めた枝と、子の無い item まで降りた枝 3 つ。枝の外の item に未コミットの変更がある | 段ごとに、いまの item の子だけが候補に出て、子の無い item では選ばせない。経路の item と、決めた item の下流だけを表示し、途中の item のほかの子は表示しない。枝の外の変更では拒まない |
+| `solution` の下の、確認済みで下流に対象が残る・残らない、確認のあとに上流が変わった、`deprecated`、確認の無い `use_case` | 下流に対象が残る確認済みのものにだけ印が付き、確認のあとに上流が変わったものと確認の無いものは印を付けずに出る。残りは候補に出ない。確認済みの item は表示しない |
+| `deprecated` の `use_case` の下流と、そこと計画の両方から届く `test_case` | 両方から届く `test_case` だけを、計画からの経路の層で表示する。`deprecated` の item と、そこからしか届かない item は、候補にも対象にもならない |
+| すべてが確認済みで、1 本だけが確認のあとに変わったグラフ。変わる item を、7 つの組み込みの relation と、伝播を宣言した独自の relation のそれぞれの上流にする | 変わった item を直接指す item だけが対象になる。その下流の item は対象にならない |
+| 同じグラフで、変わった item を指すのが、`justifies`・`depends_on`・`supersedes`・`references` か、伝播を宣言していない独自の relation だけである | 対象が増えず、対象が無ければそのことを表示して exit code 0 で終わる |
+| 2 本の `requirement` と 3 本の `adr` だけが確認の対象で、間を上の 4 つの relation がつなぐ。独自の relation の伝播を、宣言した設定と宣言していない設定 | 4 つの relation で指す item は、候補にも対象にもならない。独自の relation で指す `adr` は、宣言した設定でだけ枝から届く |
+| 枝の対象のうち、ID の順でもファイル名の順でも後になる `test_plan` を先に、`requirement` を後に記録する | 記録の順にファイルごとにコミットし、未コミットの変更が残らない |
+| 根の `solution` の一覧と、枝の 1 段めと 2 段めの入力待ちに、Ctrl-D、番号のあとに Enter でなく Ctrl-D を 2 回、Ctrl-C のキーを送る | 番号を選んだことにせず、どの item も表示せず、何も書かずに終わる。exit code は、Ctrl-C のときだけ 130 で、ほかは 0 になる |
 | エディタのある設定で、4 本を順に表示し、1 本めを記録し、2 本めで次へ進み、3 本めで中断を選ぶか、Ctrl-D を送るか、記録する番号のあとに Enter でなく Ctrl-D を 2 回送る | 1 本めにだけ、選んだときの時刻で確認が書かれて、コミットされる。エディタも 1 本めでだけ開く。4 本めは表示されず、exit code 0 になる |
 | 起点の型の入力待ちか、2 本を記録したあとの入力待ちに、Ctrl-C のキー（行の途中を含む）か SIGINT を送る | そこまでの記録を、ID の順でなく記録の順にファイルごとにコミットし、診断を出さずに exit code 130 になる |
 | 1 本を記録したあと、2 本めを表示している間に、読み取り専用にするか書き換えてから記録を選ぶ | 2 本めを変えず、1 本めをコミットして、exit code 2 で理由を示す。3 本めは表示しない |
@@ -162,7 +177,7 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | どちらのキーも無い設定と、起動を記録するコマンドを指す環境変数 `EDITOR`・`VISUAL`・`PAGER` で、2 本以上を表示する対話と、何も記録しない対話 | 警告は繰り返されず、環境変数のコマンドは起動しない。コミットの本文は無い |
 | 設定ファイルと別のディレクトリで始め、`args` に空白とシェルの記号を持つビューアと、端末から 1 行を読んで書くエディタで、3 本を表示して 1 本めだけを記録する | ビューアは item ごとに、エディタは 1 回だけ、`args` のあとにファイルの絶対パスを受けて、実行したディレクトリで、標準入力・標準出力・標準エラーが端末のまま起動する。`args` はシェルに解釈されない。item の中身は画面に出ず、警告も出ない。端末に送った行が本文になり、一時ファイルは残らない |
 | `viewer_command` と `editor_command` の、片方だけか両方がある設定と、起動を記録するコマンドを指す環境変数で、3 本を表示して 1 本めだけを記録する。続けて item を渡した実行を、`-e` を付けずに、`editor_command` があれば付けても流す | 設定にあるコマンドだけが使われ、無いビューアの代わりに中身が、無いエディタの代わりに本文の無いコミットが出て、無いキーの警告だけが 1 行出る。次へ進んだ item ではエディタを開かない。item を渡した実行は、警告を出さず、ビューアを使わず、`-e` を付けたときだけエディタを開く |
-| `solution` を、問いの `quality` が 1 本と 3 本、本文の形が 4 つのすべての組で、エディタのある設定で記録する | 記録するかの候補の前に、問いが ID の順に標準出力に出て、標準エラーには出ない。エディタの初期の文面が同じ問いを持つ。item に問いは書かれない。画面の全文を比べる |
+| `solution` と、枝で選んだ `use_case` を、問いの `quality` が 1 本と 3 本、本文の形が 4 つのすべての組で、エディタのある設定で記録する | 記録するかの候補の前に、問いが ID の順に標準出力に出て、標準エラーには出ない。エディタの初期の文面が同じ問いを持つ。item に問いは書かれない。item の見出しから候補までの全文を比べる |
 | 問いの `quality` がどれも `deprecated` のグラフの `solution` と、`adr` | 問いを出さず、初期の文面は、空の行と、`#` を付けた相対パスだけになる |
 | `#` で始まる行と前後の空行を持つ文面と、それらを除くと空になる文面 | `-e` を付けた実行と同じ本文になる |
 | 1 本を記録したあと、2 本めのビューアかエディタが、0 と 130 のほかの exit code か SIGINT でないシグナルで終わるか、起動できない | 2 本めに何も書かず、1 本めをコミットして、exit code 2 で理由を示す。3 本めは表示せず、一時ファイルは残らない |
@@ -176,7 +191,6 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 
 次のものは範囲の外とする。
 
-- 根の `solution` から枝を選ぶこと。起点に `solution` を選んだ対話は、根だけを対象にする。そのため、対話で `use_case` を記録することと、記録の順がファイル名の順とも ID の順とも食い違う組も確かめない
 - 環境変数が原因の誤りと、基準のリビジョン。`verify` はどちらも読まない
 - モデルを読めないこと。独自の定義の誤りは、設定の検証が先に拒む
 
