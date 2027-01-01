@@ -82,6 +82,11 @@ pub enum VerifyError {
     },
     #[error("the comment file {} is not UTF-8 text", path.display())]
     CommentNotUtf8 { path: PathBuf },
+    #[error("cannot show the review questions: {source}")]
+    Questions {
+        #[source]
+        source: io::Error,
+    },
     #[error("cannot read {}: {source}", path.display())]
     Read {
         path: PathBuf,
@@ -181,6 +186,9 @@ pub fn run(
         return Err(UncommittedError { paths }.into());
     }
     let comment = comment(request.comment, env.working_dir)?;
+    let questions = review_questions(&docs, &doc.doc.type_id);
+    let shown = io::stderr().write_all(questions.as_bytes());
+    shown.map_err(|source| VerifyError::Questions { source })?;
     let at = now();
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
@@ -239,6 +247,37 @@ fn recorded(
             reason,
         }],
     })
+}
+
+/// 型の確認の問いを、有効な `quality` の ID の順につないだ表示にする。問いが無ければ空の文字列になる。
+fn review_questions(docs: &[LoadedDoc], type_id: &str) -> String {
+    let asks = |d: &&LoadedDoc| {
+        let target = d.doc.fields.get("review_question_for");
+        d.is_active() && target.is_some_and(|t| t == type_id)
+    };
+    let mut qualities: Vec<&LoadedDoc> = docs.iter().filter(asks).collect();
+    qualities.sort_by(|a, b| a.doc.id.cmp(&b.doc.id));
+    let shown = qualities.iter().map(|d| {
+        let question = question_of(d.body.as_deref().unwrap_or_default());
+        format!("Review questions: {}\n\n{question}\n\n", d.doc.name)
+    });
+    shown.collect()
+}
+
+/// `quality` の本文のうち問いとして出す範囲。最初の「## 仕様」節の中身で、節が無ければ本文の全体になる。
+fn question_of(body: &str) -> &str {
+    let (mut section, mut at) = (None, 0);
+    for line in body.split_inclusive('\n') {
+        match section {
+            None if line.trim_end_matches('\n') == "## 仕様" => section = Some(at + line.len()),
+            Some(start) if line.starts_with("## ") => {
+                return without_outer_blank_lines(&body[start..at]);
+            }
+            _ => {}
+        }
+        at += line.len();
+    }
+    without_outer_blank_lines(&body[section.unwrap_or(0)..])
 }
 
 /// 渡されたコメントを読み、前後の空行を除いて返す。
@@ -316,6 +355,30 @@ fn restored(path: &Path, original: &str, cause: VerifyError) -> VerifyError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn question_is_the_first_specification_section_or_the_whole_body() {
+        for (body, expected) in [
+            (
+                "# a\n\n## 仕様\n\n- x\n\n### b\n\n- y\n\n## c\n\nz\n",
+                "- x\n\n### b\n\n- y",
+            ),
+            ("## 仕様\n- x\n## 仕様\n- y\n", "- x"),
+            ("# a\n## 仕様\n- x", "- x"),
+            ("# a\n## 仕様\n\n## b\n- y\n", ""),
+            ("# a\n## 仕様", ""),
+            // 見出しは行の全体で決め、コードフェンスは見分けない。
+            (
+                "# a\n## 仕様の外\n### 仕様\n- x\n",
+                "# a\n## 仕様の外\n### 仕様\n- x",
+            ),
+            ("## 仕様\n```\n## x\n```\n", "```"),
+            ("\n# a\n\n- x\n\n", "# a\n\n- x"),
+            ("", ""),
+        ] {
+            assert_eq!(question_of(body), expected, "{body:?}");
+        }
+    }
 
     #[test]
     fn outer_blank_lines_are_removed_and_other_lines_are_kept() {

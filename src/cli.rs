@@ -590,6 +590,7 @@ fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
             | VerifyError::Uncommitted(_)
             | VerifyError::Comment { .. }
             | VerifyError::CommentNotUtf8 { .. }
+            | VerifyError::Questions { .. }
             | VerifyError::Read { .. }
             | VerifyError::Changed { .. }
             | VerifyError::Write { .. }
@@ -971,7 +972,7 @@ impl From<VerifyError> for Vec<RunError> {
             | VerifyError::Deprecated { .. }
             | VerifyError::Changed { .. } => CommonCode::Precondition,
             VerifyError::CommentNotUtf8 { .. } => CommonCode::Input,
-            VerifyError::Commit { .. } => CommonCode::Io,
+            VerifyError::Questions { .. } | VerifyError::Commit { .. } => CommonCode::Io,
             VerifyError::Comment { ref source, .. }
             | VerifyError::Read { ref source, .. }
             | VerifyError::Write { ref source, .. }
@@ -1926,6 +1927,7 @@ mod tests {
                 "E_INPUT",
                 true,
             ),
+            (VerifyError::Questions { source: denied() }, "E_IO", true),
             (
                 VerifyError::Read {
                     path: path(),
