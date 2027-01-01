@@ -32,7 +32,8 @@ use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
 use crate::verify::{
-    self, CommentSource, Outcome, UncommittedError, UnrecordableError, VerifyError,
+    self, CommentSource, Ending, InteractError, Outcome, UncommittedError, UnrecordableError,
+    VerifyError,
 };
 
 /// Check that quality documents keep their traceability.
@@ -140,6 +141,9 @@ struct VerifyArgs {
     /// The ID or the file of the item to record
     #[usage(arg, value_name = "item")]
     item: Option<String>,
+    /// Choose items and record them in a dialogue
+    #[usage(short, long, conflicts("item", "--message", "--file"))]
+    interactive: bool,
     /// The comment, used as the body of the commit message
     #[usage(short, long, value_name = "text", group = "comment")]
     message: Option<String>,
@@ -344,6 +348,9 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("matrix", CommandKind::ReadOnly, result)
         }
+        Command::Verify(verify_args) if verify_args.interactive && !args.json => {
+            return interactive_verify(args.config.as_deref(), working_dir);
+        }
         Command::Verify(verify_args) => {
             let result = verify_request(&verify_args).and_then(|request| {
                 let file = config::locate(working_dir, args.config.as_deref())
@@ -464,6 +471,26 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     }
 }
 
+/// 対話の `verify` を実行する。画面は途中で端末に出ているので、結果は exit code と誤りの診断だけにする。
+fn interactive_verify(config: Option<&Path>, working_dir: &Path) -> Output {
+    let env = verify::Environment {
+        terminal: terminal::current_run_is_terminal(),
+        working_dir,
+    };
+    let located = config::locate(working_dir, config).map_err(|e| vec![e.into()]);
+    let result = located.and_then(|file| verify::interact(&file, env).map_err(Vec::from));
+    let (stderr, exit_code) = match result {
+        Ok(Ending::Finished) => (String::new(), 0),
+        Ok(Ending::Interrupted) => (String::new(), 130),
+        Err(errors) => (outturn::diagnostic_text(&errors), 2),
+    };
+    Output {
+        stdout: String::new(),
+        stderr,
+        exit_code,
+    }
+}
+
 /// `--base` の値を返す。2 回書いた `--base` は、同じ値でも引数の誤りにする。
 fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     match base {
@@ -476,7 +503,8 @@ fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     }
 }
 
-/// `verify` の引数から記録の要求を作る。item が無いことと、標準入力を指す `--file` は引数の誤りにする。
+/// `verify` の引数から記録の要求を作る。item が無いことと、標準入力を指す `--file` と、`--json` を付けた対話は
+/// 引数の誤りにする。`--json` の無い対話は渡さない。
 fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError>> {
     let error = |message: &str, argument: &str| {
         vec![RunError {
@@ -485,8 +513,12 @@ fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError
             detail: vec![("argument".to_string(), argument.to_string())],
         }]
     };
+    if args.interactive {
+        let message = "--interactive cannot be used with --json";
+        return Err(error(message, "--json"));
+    }
     let item = args.item.as_deref();
-    let item = item.ok_or_else(|| error("verify needs an item", "item"))?;
+    let item = item.ok_or_else(|| error("verify needs an item or --interactive", "item"))?;
     let comment = match (&args.message, &args.file) {
         (Some(text), _) => CommentSource::Message(text),
         (None, Some(path)) if path.as_os_str() == "-" => {
@@ -1026,6 +1058,14 @@ impl From<VerifyError> for Vec<RunError> {
             message: error.to_string(),
             detail: Vec::new(),
         }]
+    }
+}
+
+/// 対話の誤り。持つ誤りを順に写してつなぐ。
+impl From<InteractError> for Vec<RunError> {
+    fn from(error: InteractError) -> Self {
+        let errors = error.errors.into_iter();
+        errors.flat_map(Vec::<RunError>::from).collect()
     }
 }
 
@@ -2034,6 +2074,38 @@ mod tests {
             assert_eq!(errors.len(), 1, "{message}");
             assert_eq!(errors[0].code.as_str(), code, "{message}");
         }
+    }
+
+    #[test]
+    fn dialogue_errors_keep_their_order() {
+        let paths = vec![PathBuf::from("a.md"), PathBuf::from("b.md")];
+        let error = InteractError {
+            errors: vec![
+                UncommittedError { paths }.into(),
+                VerifyError::Commit {
+                    path: PathBuf::from("/work/c.md"),
+                    source: GitError::Interrupted { command: "commit" },
+                },
+            ],
+        };
+
+        let errors = Vec::<RunError>::from(error);
+
+        let errors: Vec<_> = errors
+            .iter()
+            .map(|e| (e.code.as_str(), e.message.as_str()))
+            .collect();
+        assert_eq!(
+            errors,
+            [
+                ("E_PRECONDITION", "a.md has uncommitted changes"),
+                ("E_PRECONDITION", "b.md has uncommitted changes"),
+                (
+                    "E_IO",
+                    "cannot commit /work/c.md: git commit was interrupted"
+                ),
+            ]
+        );
     }
 
     #[test]

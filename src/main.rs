@@ -43,6 +43,7 @@ mod testutil;
 )]
 mod time;
 mod verify;
+mod walk;
 
 use std::process::ExitCode;
 
