@@ -1789,7 +1789,7 @@ fn candidate_solutions_are_listed_in_id_order() {
 
 #[test]
 fn solution_without_reachable_targets_is_not_a_candidate() {
-    // 要件だけが対象に残り、fixture の solution からそこへは deprecated の use_case を経由してしか届かない。
+    // solution の下流では要件だけが対象に残り、そこへは deprecated の use_case を経由してしか届かない。
     let unreachable = |dir: &Path| {
         for path in [
             QA,
