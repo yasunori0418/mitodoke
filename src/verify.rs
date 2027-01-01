@@ -265,19 +265,13 @@ fn review_questions(docs: &[LoadedDoc], type_id: &str) -> String {
 }
 
 /// `quality` の本文のうち問いとして出す範囲。最初の「## 仕様」節の中身で、節が無ければ本文の全体になる。
-fn question_of(body: &str) -> &str {
-    let (mut section, mut at) = (None, 0);
-    for line in body.split_inclusive('\n') {
-        match section {
-            None if line.trim_end_matches('\n') == "## 仕様" => section = Some(at + line.len()),
-            Some(start) if line.starts_with("## ") => {
-                return without_outer_blank_lines(&body[start..at]);
-            }
-            _ => {}
-        }
-        at += line.len();
-    }
-    without_outer_blank_lines(&body[section.unwrap_or(0)..])
+fn question_of(body: &str) -> String {
+    let mut lines = body.lines().skip_while(|line| *line != "## 仕様");
+    let question: Vec<&str> = match lines.next() {
+        Some(_) => lines.take_while(|line| !line.starts_with("## ")).collect(),
+        None => body.lines().collect(),
+    };
+    without_outer_blank_lines(&question.join("\n")).to_string()
 }
 
 /// 渡されたコメントを読み、前後の空行を除いて返す。
