@@ -114,7 +114,8 @@ stale_after_days:
 #   command: less
 #   args: [-R]
 
-# The command that opens an editor for the comment of a verification. It runs like viewer_command.
+# The command that opens an editor for the comment of a verification. It runs like viewer_command, but
+# its last argument is the path of a temporary file that holds the comment.
 # editor_command:
 #   command: vi
 
