@@ -41,7 +41,7 @@ pub enum Answer {
 
 /// 入力待ちを終わらせるもの。
 enum Event {
-    /// 読んだ 1 行。入力の終わりでは空になる。
+    /// 読んだ 1 行。改行で終わらなければ、そこで入力が終わった。
     Line(io::Result<Vec<u8>>),
     Interrupt,
 }
@@ -122,7 +122,8 @@ impl Dialogue {
                     return Ok(Answer::Interrupted);
                 }
             };
-            if line.is_empty() {
+            // 番号が入力されていても、Enter の前に入力が終われば選んだことにしない。
+            if !line.ends_with(b"\n") {
                 show_on(out, b"\n")?;
                 return Ok(Answer::End);
             }
@@ -175,8 +176,6 @@ mod tests {
             (b"3\n", Some(2)),
             (b" \t2 \r\n", Some(1)),
             (b"02\n", Some(1)),
-            // 改行の無い最後の行。
-            (b"2", Some(1)),
             (b"0\n", None),
             (b"4\n", None),
             (b"\n", None),
@@ -206,10 +205,13 @@ mod tests {
     }
 
     #[test]
-    fn end_of_input_is_not_an_error() {
-        let (answer, _) = choose(io::empty());
+    fn input_that_ends_before_a_line_break_chooses_nothing() {
+        // 番号があっても、改行の前に入力が終われば選んだことにしない。
+        for input in ["", "2", "x\n2"] {
+            let (answer, _) = choose(input.as_bytes());
 
-        assert_eq!(answer.unwrap(), Answer::End);
+            assert_eq!(answer.unwrap(), Answer::End, "{input:?}");
+        }
     }
 
     #[test]

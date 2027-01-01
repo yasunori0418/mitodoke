@@ -1825,7 +1825,8 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
 
 #[test]
 fn only_chosen_items_are_recorded_until_the_dialogue_stops() {
-    for stop in ["3", "\x04"] {
+    // 3 つめは、番号のあとに Enter を押さずに入力を終える。
+    for stop in ["3", "\x04", "1\x04\x04"] {
         let dir = four_adrs();
         let before = snapshot(dir.path());
         let mut session = dialogue(dir.path(), &[]);
