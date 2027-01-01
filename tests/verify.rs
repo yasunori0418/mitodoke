@@ -293,13 +293,22 @@ fn item_is_recorded_and_committed_and_listed_as_modified() {
 
 #[test]
 fn text_result_lists_the_file_and_the_change() {
-    let dir = repository();
+    let below = [
+        "--config",
+        "../../mitodoke.yaml",
+        "verify",
+        "../design/dsg.md",
+    ];
+    for (work, args) in [("", &["verify", DSG][..]), ("docs/risks", &below)] {
+        let dir = repository();
 
-    let run = run(dir.path(), &["verify", DSG]);
+        let run = run(&dir.path().join(work), args);
 
-    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
-    let expected = format!("## file\n{DSG}\t{DSG}\t\n## changes\nmodify\t{DSG}\n");
-    assert_eq!(run.stdout, expected);
+        assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+        // どちらのディレクトリで実行しても、設定ファイルのあるディレクトリからの相対パスになる。
+        let expected = format!("## file\n{DSG}\t{DSG}\t\n## changes\nmodify\t{DSG}\n");
+        assert_eq!(run.stdout, expected);
+    }
 }
 
 #[test]
@@ -1329,21 +1338,37 @@ fn config_is_read_only_from_the_working_directory_or_the_option() {
 
 #[test]
 fn output_is_english_under_other_locales() {
+    let repository = || repository_with(|dir| unverify(dir, SOL));
     let outputs = |locale: &str| {
         let env = ["LANG", "LC_ALL", "LANGUAGE"].map(|key| (key, locale));
         let dir = repository();
-        let args: [&[&str]; 3] = [&["verify", DSG], &["verify", "none"], &["verify", "--help"]];
-        args.map(|args| {
-            let run = run_env(dir.path(), args, &env);
-            (run.code, run.stdout + &run.stderr)
-        })
+        // 対話は、根の solution を飛ばし、次の quality を記録して、その次で中断する。
+        let dialogue = interact_env(dir.path(), &["1", "1", "2", "1", "3"], &env);
+        let args: [&[&str]; 4] = [
+            &["verify", DSG],
+            &["verify", SOL],
+            &["verify", "none"],
+            &["verify", "--help"],
+        ];
+        let runs = args.map(|args| run_env(dir.path(), args, &env));
+        let runs = std::iter::once(dialogue).chain(runs);
+        runs.map(|run| (run.code, run.stdout + &run.stderr))
+            .collect::<Vec<_>>()
     };
     let c = outputs("C");
-    assert_eq!(
-        c.each_ref().map(|(code, _)| *code),
-        [Some(0), Some(2), Some(0)]
-    );
+    let codes: Vec<_> = c.iter().map(|(code, _)| *code).collect();
+    assert_eq!(codes, [Some(0), Some(0), Some(0), Some(2), Some(0)]);
+    // 表示した item の中身と確認の問いと、候補と見出しの name は、書かれた言語のまま出る。
+    let dir = repository();
+    let question = SOL_QUESTIONS.replace("Review questions: ", "");
+    let contents = [SOL, QA, QA_UC].map(|path| printed(dir.path(), path));
+    let titles = [SOL, QA, QA_UC, TP, UC].map(|path| titled(dir.path(), path));
+    let written = [&contents[..], &[question], &titles].concat();
+    for text in &written[..5] {
+        assert!(c[0].1.contains(text), "{text}");
+    }
     for (_, text) in &c {
+        let text = written.iter().fold(text.clone(), |t, w| t.replace(w, ""));
         // 使い方の表示は、続く引数の省略の記号に「…」を使う。
         assert!(text.replace('…', "").is_ascii(), "{text}");
     }
@@ -1672,6 +1697,27 @@ fn one_listed_item_is_shown_and_recorded_alone() {
 }
 
 #[test]
+fn one_listed_term_is_shown_and_recorded_alone() {
+    let other = "docs/ubiquitous-language/a.md";
+    let dir = repository_with(|dir| copy_item(dir, TERM, "a.md", 20));
+    let expected = types()
+        + &listed(dir.path(), &[other, TERM])
+        + &shown(dir.path(), "1/1", TERM)
+        + &format!("committed {TERM}\n");
+    let before = read(dir.path(), TERM);
+
+    let run = interact(dir.path(), &["3", "3", "1"]);
+
+    assert_eq!((run.code, run.stdout), (Some(0), expected));
+    let content = read(dir.path(), TERM);
+    let recorded = with_first_verification(&before, &recorded_at(&content));
+    assert_eq!(content, recorded);
+    assert_eq!(committed(dir.path(), 1), [TERM]);
+    assert_eq!(message(dir.path()), "docs(ubiquitous_term): term");
+    assert_eq!(git_output(dir.path(), &["status", "--porcelain"]), "");
+}
+
+#[test]
 fn input_that_is_not_a_choice_is_asked_again() {
     let dir = repository();
     let wrong = ["", "0", "4", "x", "-1", "+1", "1 2", "99999999999999999999"];
@@ -1793,6 +1839,22 @@ fn empty_list_has_nothing_to_verify() {
             assert_eq!(run.stderr, warnings());
             assert_eq!(commits(dir.path()), 1);
         }
+    }
+}
+
+#[test]
+fn graph_without_items_has_nothing_to_verify() {
+    let dir = repository_with(|dir| {
+        for path in snapshot(dir).keys().filter(|path| path.ends_with(".md")) {
+            fs::remove_file(dir.join(path)).unwrap();
+        }
+    });
+    for number in ["1", "2", "3"] {
+        let run = interact(dir.path(), &[number]);
+
+        let expected = types() + "nothing to verify\n";
+        assert_eq!((run.code, run.stdout), (Some(0), expected));
+        assert_eq!(run.stderr, warnings());
     }
 }
 
@@ -2564,7 +2626,18 @@ fn targets_that_cannot_be_recorded_are_all_named_before_any_item_is_shown() {
             fs::write(dir.join(".gitignore"), "/docs/adr/\n").unwrap();
         },
     ];
-    let mut cases = vec![(unrecordable, unrecordable_errors)];
+    // 対象のうち 1 本だけが、ブロックのリストの中にインラインで書いた要素を持つ。
+    let one = repository_with(|dir| {
+        copy_item(dir, ADR, "b.md", 30);
+        let own = format!("verified:\n  - {{by: \"human:alice\", at: \"{BEFORE}\"}}\n");
+        add_lines(dir, b, &own);
+    });
+    let one_error = format!(
+        "error: {} ({}): has a verified[0] written inline\n",
+        id("ADR", 30),
+        absolute(one.path(), b)
+    );
+    let mut cases = vec![(unrecordable, unrecordable_errors), (one, one_error)];
     for change in changes {
         let dir = four_adrs();
         change(dir.path());
