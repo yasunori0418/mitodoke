@@ -585,6 +585,7 @@ fn comment_becomes_the_commit_body_without_outer_blank_lines() {
         (&["-m", TEXT][..], BODY),
         (&["--message", TEXT], BODY),
         (&["--message=-x"], "\n\n-x"),
+        (&["-m=-x"], "\n\n-x"),
         // 相対パスは、設定ファイルのあるディレクトリでなく、実行したディレクトリから読む。
         (&["-f", "comment.txt"], BODY),
         (&["--file", "comment.txt"], BODY),
@@ -667,11 +668,19 @@ fn unusable_comment_file_is_refused_before_the_questions() {
     }
 }
 
+/// 順が ID の順と逆になる name。
+fn question_name(n: u32) -> String {
+    format!("問い {}", 99 - n)
+}
+
 /// 確認の問いを持つ `quality` を、fixture の `quality` から作って置く。
 fn add_question(dir: &Path, path: &str, n: u32, item_type: &str, status: &str, body: &str) {
     let content = read(dir, QA)
         .replace(&id("QA", 10), &id("QA", n))
-        .replace("name: \"解決策の問い\"", &format!("name: \"問い {n}\""))
+        .replace(
+            "name: \"解決策の問い\"",
+            &format!("name: \"{}\"", question_name(n)),
+        )
         .replace("status: stable", &format!("status: {status}"))
         .replace("_for: solution", &format!("_for: {item_type}"));
     let frontmatter = content.split_inclusive("---\n").take(2);
@@ -709,12 +718,12 @@ fn questions_of_the_type_are_shown_in_id_order_whatever_the_body_form() {
             let body = |q: &str| body.replace("{q}", q);
             let question = |n: u32| {
                 let shown = shown.replace("{q}", &format!("問 {n}"));
-                format!("Review questions: 問い {n}\n\n{shown}\n\n")
+                format!("Review questions: {}\n\n{shown}\n\n", question_name(n))
             };
             let dir = repository_with(|dir| {
                 add_question(dir, QA_UC, 11, "use_case", "stable", &body("問 11"));
                 if several {
-                    // ID の順は qa・b・a で、ファイル名の順と slug の順はどちらも a・b・qa になる。
+                    // ID の順は fixture の quality・b・a で、ファイル名の順と slug の順と name の順では a・b・fixture の quality になる。
                     let a = "docs/quality/a.md";
                     add_question(dir, a, 30, item_type, "draft", &body("問 30"));
                     let b = "docs/quality/b.md";
@@ -778,6 +787,51 @@ fn types_without_active_questions_are_recorded_silently() {
 
             assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
         }
+    }
+}
+
+#[test]
+fn field_of_the_same_name_on_another_type_is_not_a_question() {
+    let dir = repository_with(|dir| {
+        let field = "{name: review_question_for, display_name: X, field_type: text}";
+        replace(dir, CONFIG, "fields: []", &format!("fields: [{field}]"));
+        add_lines(dir, "docs/specs/spec.md", "review_question_for: solution\n");
+    });
+
+    let run = run(dir.path(), &["verify", SOL]);
+
+    assert_eq!(
+        (run.code, run.stderr.as_str()),
+        (Some(0), SOL_QUESTIONS),
+        "{run:?}"
+    );
+}
+
+#[test]
+fn refusals_come_before_the_comment_file_and_the_questions() {
+    let changed = repository();
+    append(changed.path(), SOL, "変更\n");
+    let deprecated = |dir: &Path| replace(dir, SOL, "status: stable", "status: deprecated");
+    let unreadable = |dir: &Path| replace(dir, REQ, MADE, "x");
+    let inline = |dir: &Path| {
+        let block = format!("verified:\n{}", element(MADE));
+        let inline = format!("verified: [{{by: \"human:alice\", at: \"{MADE}\"}}]\n");
+        replace(dir, SOL, &block, &inline);
+    };
+    for (dir, code) in [
+        (changed, "E_PRECONDITION"),
+        (repository_with(deprecated), "E_PRECONDITION"),
+        (repository_with(unreadable), "E_INPUT"),
+        (repository_with(inline), "E_PRECONDITION"),
+    ] {
+        // コメントのファイルを先に読めば E_NOTFOUND に、問いを先に出せば標準エラーに問いが出る。
+        let errors = refused(dir.path(), &["verify", SOL, "-f", "none.txt"], true);
+
+        assert_eq!(
+            (errors.len(), &errors[0]["code"]),
+            (1, &json!(code)),
+            "{errors:?}"
+        );
     }
 }
 
