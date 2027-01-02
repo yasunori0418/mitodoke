@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:24:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:39+09:00"
 ---
 # verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する
 
