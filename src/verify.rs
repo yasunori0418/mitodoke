@@ -5,6 +5,7 @@ use std::fs::{self, File};
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
+use crate::builtin;
 use crate::config::ConfigFile;
 use crate::contract::freshness::{self, UnreadableStampsError};
 use crate::frontmatter::{self, VerifiedFormError};
@@ -15,12 +16,29 @@ use crate::load::{self, LoadError, LoadedDoc, UnreadableError, ViolationError};
 use crate::sara::{self, Edit, PatchError};
 use crate::time;
 
+/// 記録する item と、コミットの本文にするコメント。
+#[derive(Debug, Clone, Copy)]
+pub struct Request<'a> {
+    /// item の ID かファイルのパス。
+    pub item: &'a str,
+    pub comment: CommentSource<'a>,
+}
+
+/// コメントの出どころ。
+#[derive(Debug, Clone, Copy)]
+pub enum CommentSource<'a> {
+    None,
+    Message(&'a str),
+    /// 作業ディレクトリからの相対パスか絶対パス。
+    File(&'a Path),
+}
+
 /// 記録が読む暗黙の入力。
 #[derive(Debug, Clone, Copy)]
 pub struct Environment<'a> {
     /// 端末からの実行か。
     pub terminal: bool,
-    /// 識別子のコマンドの作業ディレクトリで、item の相対パスの基点。
+    /// 識別子のコマンドの作業ディレクトリで、item とコメントのファイルの相対パスの基点。
     pub working_dir: &'a Path,
 }
 
@@ -57,6 +75,19 @@ pub enum VerifyError {
     Git(#[from] GitError),
     #[error(transparent)]
     Uncommitted(#[from] UncommittedError),
+    #[error("cannot read the comment file {}: {source}", path.display())]
+    Comment {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    #[error("the comment file {} is not UTF-8 text", path.display())]
+    CommentNotUtf8 { path: PathBuf },
+    #[error("cannot show the review questions: {source}")]
+    Questions {
+        #[source]
+        source: io::Error,
+    },
     #[error("cannot read {}: {source}", path.display())]
     Read {
         path: PathBuf,
@@ -120,11 +151,11 @@ pub enum UnrecordableReason {
     Patch(#[from] PatchError),
 }
 
-/// `item` が指す item に人の確認を記録してコミットし、設定ファイルのあるディレクトリからの相対パスを返す。
+/// `request` の item に人の確認を記録してコミットし、設定ファイルのあるディレクトリからの相対パスを返す。
 /// 失敗した実行は、item のファイルを変えないか、元の内容に戻す。
 pub fn run(
     file: &ConfigFile,
-    item: &str,
+    request: Request<'_>,
     env: Environment<'_>,
     used: &mut Used,
 ) -> Result<PathBuf, VerifyError> {
@@ -136,8 +167,9 @@ pub fn run(
     used.human_id = Some(by.clone());
     let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
     let docs = load::conforming(load::readable(loaded)?)?.docs;
-    let doc = find(&docs, item, env.working_dir).ok_or_else(|| VerifyError::ItemNotFound {
-        item: item.to_string(),
+    let doc = find(&docs, request.item, env.working_dir);
+    let doc = doc.ok_or_else(|| VerifyError::ItemNotFound {
+        item: request.item.to_string(),
     })?;
     let path = path_of(doc);
     if !doc.is_active() {
@@ -154,12 +186,16 @@ pub fn run(
     if !paths.is_empty() {
         return Err(UncommittedError { paths }.into());
     }
+    let comment = comment(request.comment, env.working_dir)?;
+    let questions = review_questions(&docs, &doc.doc.type_id);
+    let shown = io::stderr().write_all(questions.as_bytes());
+    shown.map_err(|source| VerifyError::Questions { source })?;
     let at = now();
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
     }
     write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
-    git::commit(&file.dir, &relative, &message(doc)).map_err(|source| {
+    git::commit(&file.dir, &relative, &message(doc, &comment)).map_err(|source| {
         let cause = VerifyError::Commit {
             path: path.clone(),
             source,
@@ -214,12 +250,70 @@ fn recorded(
     })
 }
 
-/// コミットの件名。
-fn message(doc: &LoadedDoc) -> String {
+/// 型の確認の問いを、有効な `quality` の ID の順につないだ表示にする。問いが無ければ空の文字列になる。
+fn review_questions(docs: &[LoadedDoc], type_id: &str) -> String {
+    let asks = |d: &&LoadedDoc| {
+        let target = d.doc.fields.get("review_question_for");
+        d.doc.type_id == builtin::QUALITY && d.is_active() && target.is_some_and(|t| t == type_id)
+    };
+    let mut qualities: Vec<&LoadedDoc> = docs.iter().filter(asks).collect();
+    qualities.sort_by(|a, b| a.doc.id.cmp(&b.doc.id));
+    let shown = qualities.iter().map(|d| {
+        let question = question_of(d.body.as_deref().unwrap_or_default());
+        format!("Review questions: {}\n\n{question}\n\n", d.doc.name)
+    });
+    shown.collect()
+}
+
+/// `quality` の本文のうち問いとして出す範囲。最初の「## 仕様」節の中身で、節が無ければ本文の全体になる。
+fn question_of(body: &str) -> String {
+    let mut lines = body.lines().skip_while(|line| *line != "## 仕様");
+    let question: Vec<&str> = match lines.next() {
+        Some(_) => lines.take_while(|line| !line.starts_with("## ")).collect(),
+        None => body.lines().collect(),
+    };
+    without_outer_blank_lines(&question.join("\n")).to_string()
+}
+
+/// 渡されたコメントを読み、前後の空行を除いて返す。
+fn comment(source: CommentSource<'_>, working_dir: &Path) -> Result<String, VerifyError> {
+    let text = match source {
+        CommentSource::None => String::new(),
+        CommentSource::Message(text) => text.to_string(),
+        CommentSource::File(path) => {
+            let path = working_dir.join(path);
+            match fs::read(&path).map(String::from_utf8) {
+                Ok(Ok(text)) => text,
+                Ok(Err(_)) => return Err(VerifyError::CommentNotUtf8 { path }),
+                Err(source) => return Err(VerifyError::Comment { path, source }),
+            }
+        }
+    };
+    Ok(without_outer_blank_lines(&text).to_string())
+}
+
+/// 前後の空行と、最後の行の改行を除く。空白だけの行も空行に数える。
+fn without_outer_blank_lines(text: &str) -> &str {
+    let is_blank = |line: &&str| line.trim().is_empty();
+    let lines = text.split_inclusive('\n');
+    let head: usize = lines.take_while(is_blank).map(str::len).sum();
+    let text = &text[head..];
+    let lines = text.split_inclusive('\n').rev();
+    let tail: usize = lines.take_while(is_blank).map(str::len).sum();
+    text[..text.len() - tail].trim_end_matches(['\r', '\n'])
+}
+
+/// コミットのメッセージ。件名のあとに、コメントがあれば空行とコメントを続ける。
+fn message(doc: &LoadedDoc, comment: &str) -> String {
     let name = doc.doc.path.file_name().unwrap_or_default();
     let name = name.to_string_lossy();
     let stem = name.strip_suffix(".md").unwrap_or(&name);
-    format!("docs({}): {stem}\n", doc.doc.type_id)
+    let subject = format!("docs({}): {stem}\n", doc.doc.type_id);
+    if comment.is_empty() {
+        subject
+    } else {
+        format!("{subject}\n{comment}\n")
+    }
 }
 
 fn read(path: &Path) -> Result<String, VerifyError> {
@@ -250,5 +344,48 @@ fn restored(path: &Path, original: &str, cause: VerifyError) -> VerifyError {
             cause: cause.to_string(),
             source,
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn question_is_the_first_specification_section_or_the_whole_body() {
+        for (body, expected) in [
+            (
+                "# a\n\n## 仕様\n\n- x\n\n### b\n\n- y\n\n## c\n\nz\n",
+                "- x\n\n### b\n\n- y",
+            ),
+            ("## 仕様\n- x\n## 仕様\n- y\n", "- x"),
+            ("# a\n## 仕様\n- x", "- x"),
+            ("# a\n## 仕様\n\n## b\n- y\n", ""),
+            ("# a\n## 仕様", ""),
+            // 見出しは行の全体で決め、コードフェンスは見分けない。
+            (
+                "# a\n## 仕様の外\n### 仕様\n- x\n",
+                "# a\n## 仕様の外\n### 仕様\n- x",
+            ),
+            ("## 仕様\n```\n## x\n```\n", "```"),
+            ("\n# a\n\n- x\n\n", "# a\n\n- x"),
+            ("", ""),
+        ] {
+            assert_eq!(question_of(body), expected, "{body:?}");
+        }
+    }
+
+    #[test]
+    fn outer_blank_lines_are_removed_and_other_lines_are_kept() {
+        for (text, expected) in [
+            ("", ""),
+            (" \n\t\n\r\n", ""),
+            ("a", "a"),
+            ("  a  \n", "  a  "),
+            ("\n \t\n# a\n\n  b \n \n\n", "# a\n\n  b "),
+            ("\r\na\r\n\r\nb\r\n\r\n", "a\r\n\r\nb"),
+        ] {
+            assert_eq!(without_outer_blank_lines(text), expected, "{text:?}");
+        }
     }
 }

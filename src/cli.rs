@@ -30,7 +30,7 @@ use crate::outturn::{self, Change, CommandKind, CommonCode, ResultItem, Run, Run
 use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
-use crate::verify::{self, UncommittedError, UnrecordableError, VerifyError};
+use crate::verify::{self, CommentSource, UncommittedError, UnrecordableError, VerifyError};
 
 /// Check that quality documents keep their traceability.
 #[derive(Debug, Cli)]
@@ -132,10 +132,17 @@ struct MatrixArgs;
 
 /// Record a human verification of an item
 #[derive(Debug, SubcommandArgs)]
+#[usage(args_override_self = false)]
 struct VerifyArgs {
     /// The ID or the file of the item to record
     #[usage(arg, value_name = "item")]
     item: Option<String>,
+    /// The comment, used as the body of the commit message
+    #[usage(short, long, value_name = "text", group = "comment")]
+    message: Option<String>,
+    /// The file that holds the comment
+    #[usage(short, long, value_name = "path", group = "comment")]
+    file: Option<PathBuf>,
 }
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
@@ -334,7 +341,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
             ("matrix", CommandKind::ReadOnly, result)
         }
         Command::Verify(verify_args) => {
-            let result = given_item(verify_args.item.as_deref()).and_then(|item| {
+            let result = verify_request(&verify_args).and_then(|request| {
                 let file = config::locate(working_dir, args.config.as_deref())
                     .map_err(|e| vec![e.into()])?;
                 let env = verify::Environment {
@@ -342,7 +349,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                     working_dir,
                 };
                 let mut used = verify::Used::default();
-                let result = verify::run(&file, item, env, &mut used);
+                let result = verify::run(&file, request, env, &mut used);
                 if verify_read_config(&result) {
                     info.config_file = Some(file.path.clone());
                 }
@@ -446,15 +453,27 @@ fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     }
 }
 
-/// `verify` に渡された item を返す。無ければ引数の誤りにする。
-fn given_item(item: Option<&str>) -> Result<&str, Vec<RunError>> {
-    item.ok_or_else(|| {
+/// `verify` の引数から記録の要求を作る。item が無いことと、標準入力を指す `--file` は引数の誤りにする。
+fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError>> {
+    let error = |message: &str, argument: &str| {
         vec![RunError {
             code: CommonCode::Input,
-            message: "verify needs an item".to_string(),
-            detail: vec![("argument".to_string(), "item".to_string())],
+            message: message.to_string(),
+            detail: vec![("argument".to_string(), argument.to_string())],
         }]
-    })
+    };
+    let item = args.item.as_deref();
+    let item = item.ok_or_else(|| error("verify needs an item", "item"))?;
+    let comment = match (&args.message, &args.file) {
+        (Some(text), _) => CommentSource::Message(text),
+        (None, Some(path)) if path.as_os_str() == "-" => {
+            let message = "--file does not read standard input; give the path of a file";
+            return Err(error(message, "--file"));
+        }
+        (None, Some(path)) => CommentSource::File(path),
+        (None, None) => CommentSource::None,
+    };
+    Ok(verify::Request { item, comment })
 }
 
 /// 設定ファイルを開いて読めたかを返す。ファイルが無いときと読めないときだけ偽にする。
@@ -569,6 +588,9 @@ fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
             | VerifyError::Unrecordable(_)
             | VerifyError::Git(_)
             | VerifyError::Uncommitted(_)
+            | VerifyError::Comment { .. }
+            | VerifyError::CommentNotUtf8 { .. }
+            | VerifyError::Questions { .. }
             | VerifyError::Read { .. }
             | VerifyError::Changed { .. }
             | VerifyError::Write { .. }
@@ -949,8 +971,10 @@ impl From<VerifyError> for Vec<RunError> {
             VerifyError::NotTerminal
             | VerifyError::Deprecated { .. }
             | VerifyError::Changed { .. } => CommonCode::Precondition,
-            VerifyError::Commit { .. } => CommonCode::Io,
-            VerifyError::Read { ref source, .. }
+            VerifyError::CommentNotUtf8 { .. } => CommonCode::Input,
+            VerifyError::Questions { .. } | VerifyError::Commit { .. } => CommonCode::Io,
+            VerifyError::Comment { ref source, .. }
+            | VerifyError::Read { ref source, .. }
             | VerifyError::Write { ref source, .. }
             | VerifyError::Restore { ref source, .. } => code_of_io(source.kind()),
         };
@@ -1890,6 +1914,20 @@ mod tests {
                 "E_PRECONDITION",
                 true,
             ),
+            (
+                VerifyError::Comment {
+                    path: path(),
+                    source: denied(),
+                },
+                "E_PERMISSION",
+                true,
+            ),
+            (
+                VerifyError::CommentNotUtf8 { path: path() },
+                "E_INPUT",
+                true,
+            ),
+            (VerifyError::Questions { source: denied() }, "E_IO", true),
             (
                 VerifyError::Read {
                     path: path(),

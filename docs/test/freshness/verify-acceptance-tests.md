@@ -2,7 +2,7 @@
 id: "CASE-3ddbc624-1d9f-4283-8a89-de900677286a"
 type: test_case
 name: "verify の受け入れテスト"
-description: "verify に item を渡した実行が、端末からの実行でだけ、指された item の verified に人の確認を書いてそのファイルだけをコミットし、使えない識別子・未コミットの変更・読めない時刻・書き足せない形などでは何も書かずに exit code 2 で終わり、コミットに失敗したら元の内容に戻し、引数と出力が共通の規則に従うことを、ビルドしたバイナリを疑似端末で実行する受け入れテストで確かめる"
+description: "verify に item を渡した実行が、端末からの実行でだけ、指された item の verified に人の確認を書いてそのファイルだけをコミットし、使えない識別子・未コミットの変更・読めない時刻・書き足せない形などでは何も書かずに exit code 2 で終わり、solution と use_case では記録の前に確認の問いを標準エラーに出し、渡されたコメントをコミットの本文にし、コミットに失敗したら元の内容に戻し、引数と出力が共通の規則に従うことを、ビルドしたバイナリを疑似端末で実行する受け入れテストで確かめる"
 resource: "tests/verify.rs"
 status: stable
 covers:
@@ -11,6 +11,7 @@ covers:
   - "TC-d63883ab-1290-479b-9333-9c763599dcd7"
   - "TC-6973a558-339b-4427-b189-355661aaf09a"
   - "TC-e9032988-d9b5-4cd1-a20c-b86a6bdb20e8"
+  - "TC-1ee1d475-3141-40e5-a3d4-23939910c880"
   - "TC-57530d54-9a84-445a-ae69-a9531b20bf25"
   - "TC-e783a222-5755-4f32-aac6-288c2af4c352"
   - "TC-b7fe16e9-59eb-4a01-b592-1b82b3264f42"
@@ -26,7 +27,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:41:40+09:00"
+  at: "2027-01-01T09:26:49+09:00"
 ---
 
 # verify の受け入れテスト
@@ -38,9 +39,10 @@ generated:
 
 - [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](human-id-rejected-on-invalid-command-output.md) の、`<item>` を渡した実行
 - [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](verify-appends-verified-preserving-frontmatter.md) の、`<item>` を渡した実行
-- [verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む](verify-item-argument-resolved-and-option-combinations-rejected.md) の、`<item>` だけを渡す形、`<item>` も `-i` も渡さない形、`--all`、`<item>` の指し方、渡した item の状態
+- [verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む](verify-item-argument-resolved-and-option-combinations-rejected.md) の、`<item>` だけを渡す形、`<item>` も `-i` も渡さない形、`--all`、`<item>` の指し方、コメントのオプションのうち `-m` と `-f`、渡した item の状態
 - [verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる](verify-stops-on-unreadable-timestamps.md) の、`<item>` を渡した実行
-- [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](verify-commits-recorded-items-per-file.md) の、`<item>` を渡した実行で、コメントを渡さない規則と、表示の前に拒む規則と、コミットの失敗と書き戻しの失敗と、書く直前に中身が変わった規則
+- [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](verify-commits-recorded-items-per-file.md) の、`<item>` を渡した実行で、コメントを渡さない規則と、`-m` か `-f` でコメントを渡す規則と、表示の前に拒む規則と、コミットの失敗と書き戻しの失敗と、書く直前に中身が変わった規則
+- [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](verify-shows-review-questions-before-recording.md) の、`<item>` を渡した実行で、エディタの文面を除く部分
 - [verify は、item を渡した実行では渡した item にだけ、対話では人が記録すると選んだ item にだけ人の確認を書く](verify-records-only-chosen-items.md) の、`<item>` を渡した実行の規則
 - [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](../foundation/config-read-from-working-directory.md)
 - [どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く](../foundation/envelope-shape-by-subcommand-kind.md) の、ファイルを書く規則と exit code 2 の規則
@@ -53,7 +55,7 @@ generated:
 - [new と verify は、実行した環境のローカルの UTC オフセットを付けた秒までの同じ形で時刻を書く](../foundation/timestamp-written-in-local-offset.md)
 - [ファイルの読み飛ばしとモデルを読めないことは強さの設定に依らず読み込みの前提として扱われ、sara check の項目の違反は gap・fresh・verify を止め、欠けたグラフのまま検査も書き込みも進まない](../foundation/unreadable-input-stops-processing.md) の、読み飛ばしと `sara check` の項目の違反で `verify` が止まること
 
-fixture は、型ごとに item を 1 本持ち、どの item の `generated.at` も同じ時刻で、識別子のコマンドが `alice` を出力するグラフである。
+fixture は、`solution` を指す確認の問いと `use_case` を指す確認の問いを持つ `quality` を 1 本ずつ、ほかの型の item を 1 本ずつ持ち、どの item の `generated.at` も同じ時刻で、識別子のコマンドが `alice` を出力するグラフである。
 各テストは、写しを書き換えてから最初のコミットにして入力を作る。記録した実行では、対象のファイルの全文が、書いた時刻のほかは期待の
 とおりであること、ほかのファイルが変わらないこと、増えたコミットが 1 つで対象のファイルだけを含むことを確かめる。記録の前に拒む実行では、ファイルもコミットも増えないことを確かめ、
 その多くは `--json` と text の両方で流して、text の診断が `errors[]` と同じ文になることも確かめる。
@@ -75,6 +77,17 @@ fixture は、型ごとに item を 1 本持ち、どの item の `generated.at`
 | ID の一部、item でないファイル、ディレクトリ、無いファイル、空の文字列 | `E_NOTFOUND` で、文が引数を名指す |
 | 確認済みの item と、`deprecated` の item | 確認済みの item には記録し、`deprecated` は `E_PRECONDITION` で拒む |
 | adr・ubiquitous_term・test_condition・use_case と、ファイル名の途中に `.` を持つ独自の型の item | 件名が `docs(<型>): <ファイル名から .md を除いたもの>` で本文の無いコミットになり、未コミットの変更が残らない |
+| 前後の空行（空白だけの行を含む）と `#` で始まる行を持つコメントを、`-m`・`--message`・`-f`・`--file` で渡す。`-f` のパスは、設定ファイルと別の実行したディレクトリからの相対パスと絶対パス | 前後の空行だけを除いたコメントが、件名と空行のあとの本文になる。標準エラーには何も出ない |
+| `--message=-x` と `-m=-x` | `-x` が本文になる |
+| 空の `-m`、空白だけの行の `-m`、空のファイルの `-f`、オプションの無い実行 | 本文の無いコミットになる |
+| `solution` の item に `-f` で渡す、無いファイル、読む権限の無いファイル、ディレクトリ、UTF-8 でないファイル | 順に `E_NOTFOUND`・`E_PERMISSION`・`E_IO`・`E_INPUT` で、文がファイルの絶対パスを名指し、確認の問いは出ない |
+| `solution` と `use_case` の item と、その型を指す `quality` が 1 本か 3 本（`draft` を含み、ID の順がファイル名の順とも slug の順とも name の順とも食い違う。`deprecated` のものがもう 1 本ある）のグラフ。本文の形は、「## 仕様」節の後ろに別の節がある、「## 仕様」節が 2 つある、節が末尾まで続く、節が無いの 4 つで、型と本文の形のすべての組を 1 本か 3 本のどちらかで流す | 有効な `quality` の問いが、`quality` の name の見出しを付けて ID の順に標準エラーに出る。`--json` の標準出力はエンベロープだけで、問いを載せない |
+| `solution`・`use_case`・`design` の item と、どの型を指す有効な問いも無いグラフ（`quality` が `deprecated` か、`review_question_for` を持たない） | 問いを出さずに記録する |
+| `design` と `quality` の item と、`solution` と `use_case` を指す問いが 1 本ずつと 2 本ずつあるグラフ | 問いを出さずに記録する |
+| `solution` の item と、`review_question_for` の名前のフィールドを持つ独自の型の item があるグラフ | `quality` の問いだけが出る |
+| `solution` の item が、未コミットの変更を持つ・`deprecated`・`verified` がインラインのリスト、または有効なほかの item の時刻を読めないグラフで、`-f` に無いファイルを渡す | それぞれの理由の誤り 1 つだけになり、コメントのファイルの誤りも確認の問いも出ない |
+| 標準エラーに書く `pre-commit` の hook | 確認の問いが hook の出力より前に出て、item には人の確認だけが書かれる |
+| `solution` の item を、標準エラーのファイルに書けなくして記録する | `E_IO` で、何も書かずコミットもしない |
 | ほかのファイルに、ステージ済み・作業ツリーだけ・追跡していない変更がある | 記録でき、それらの変更はコミットに入らず元の状態で残る |
 | 対象のファイルが、変更した・ステージした・追跡していない・ignore されたもの | ファイル 1 つにつき `E_PRECONDITION` の誤り 1 つになり、文が git リポジトリの根からの相対パスで名指す。設定ファイルが根の下のディレクトリにあっても同じになる |
 | git リポジトリでないディレクトリと、`PATH` に git が無い実行 | `E_IO` になる |
@@ -92,19 +105,20 @@ fixture は、型ごとに item を 1 本持ち、どの item の `generated.at`
 | 作業ディレクトリに不正な設定、上のディレクトリに正しい設定がある | `--config` を省くと作業ディレクトリの設定の誤りになり、上の設定を指すと記録できる |
 | 記録と item の無い誤りと `--help` を、`C` と日本語の言語の設定で実行する | 出力が一致し、「…」のほかは ASCII の文字だけになる |
 | 設定の無いディレクトリでの `--help` と `-h`（`--json` との組と、後ろに引数の誤りがある組を含む） | 使い方だけを出して exit code 0 で終わる |
-| 設定の無いディレクトリでの、`<item>` の無い実行、`--all`、余分な引数、知らないオプション（後ろに `--help` がある組を含む）、値の無い `--config` | exit code 2 で、診断が原因の引数を名指す。`--json` では `E_INPUT` で、`detail.argument` がその引数になる |
+| 設定の無いディレクトリでの、`<item>` の無い実行、`--all`、余分な引数、知らないオプション（後ろに `--help` がある組を含む）、値の無い `--config`・`-m`・`-f`、`-m "-x"`、`-m` と `-f` の併用、2 回の `-m` と 2 回の `-f`（短い形と長い形を 1 回ずつ書く組を含む）、`-f -` | exit code 2 で、診断が原因の引数を名指す。`--json` では `E_INPUT` で、`detail.argument` がその引数になる |
 
 ## 範囲
 
-この test_case が確かめるのは、コメントを渡さない `verify <item>` だけである。次のものは範囲の外とする。
+この test_case が確かめるのは、エディタを使わない `verify <item>` だけである。次のものは範囲の外とする。
 
-- 対話（`-i`）、コメントのオプション（`-m`・`-f`・`-e`）、確認の問い
+- 対話（`-i`）と、コメントのエディタ（`-e`）
 - 人の割り込みによる中断と、コミットの git が 130 か SIGINT で終わる実行
 - 環境変数が原因の誤りと、基準のリビジョン。`verify` はどちらも読まない
 - モデルを読めないこと。独自の定義の誤りは、設定の検証が先に拒む
 
 git の状態の出力の読み方と、同じ秒のうちに記録し直してコミットする変更が無いときの失敗は [git のモジュールの単体のテスト](git-module-unit-tests.md) が、
-誤りの種類ごとの共通コードは [サブコマンドに共通の部分のモジュールの単体のテスト](../foundation/cli-module-unit-tests.md) が持つ。
+誤りの種類ごとの共通コードは [サブコマンドに共通の部分のモジュールの単体のテスト](../foundation/cli-module-unit-tests.md) が、
+確認の問いとコメントの文字列の切り出しの細部は [verify のモジュールの単体のテスト](verify-module-unit-tests.md) が持つ。
 テストのレベルの分け方は
 [mitodoke 自身のテストは 7 つの区分に分け、単体のテストと受け入れテストの 2 つのレベルで確かめる](../../test-plan/test-levels-and-scope.md)
 に従う。

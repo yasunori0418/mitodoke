@@ -23,10 +23,15 @@ const AFTER: &str = "2026-02-01T09:00:00+09:00";
 
 const CONFIG: &str = "mitodoke.yaml";
 const DSG: &str = "docs/design/dsg.md";
+const QA: &str = "docs/quality/qa.md";
+const QA_UC: &str = "docs/quality/qa-uc.md";
 const REQ: &str = "docs/requirements/req.md";
 const RISK: &str = "docs/risks/risk.md";
 const SOL: &str = "docs/solution/sol.md";
 const UC: &str = "docs/use-cases/uc.md";
+
+/// fixture の `quality` が持つ、`solution` の確認の問いの表示。
+const SOL_QUESTIONS: &str = "Review questions: 解決策の問い\n\n- 解決策は課題に答えているか\n\n### 小節\n\n- 範囲は足りているか\n\n";
 
 fn id(prefix: &str, n: u32) -> String {
     format!("{prefix}-00000000-0000-4000-8000-{n:012}")
@@ -193,12 +198,28 @@ fn with_first_verification(before: &str, at: &str) -> String {
 
 /// `item` を記録し、`path` だけがコミットされて、中身が `expected` に記録の時刻を入れたものになることを確かめる。
 fn assert_records(dir: &Path, item: &str, path: &str, expected: impl Fn(&str) -> String) {
+    assert_records_after(dir, item, path, "", expected);
+}
+
+/// `assert_records` に加えて、標準エラーが `stderr` だけになることを確かめる。
+fn assert_records_after(
+    dir: &Path,
+    item: &str,
+    path: &str,
+    stderr: &str,
+    expected: impl Fn(&str) -> String,
+) {
     let before = snapshot(dir);
     let count = commits(dir);
 
     let run = run(dir, &["verify", item]);
 
-    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+    assert_eq!(
+        (run.code, run.stderr.as_str()),
+        (Some(0), stderr),
+        "{run:?}"
+    );
+    assert!(run.stdout.starts_with("## file\n"), "{run:?}");
     let content = read(dir, path);
     assert_eq!(content, expected(&recorded_at(&content)), "{item}");
     let mut after = snapshot(dir);
@@ -506,7 +527,7 @@ fn confirmed_item_is_recorded_and_deprecated_item_is_refused() {
     // sol は generated.at と同じ時刻の人の確認を持つ。
     let dir = repository();
     let before = read(dir.path(), SOL);
-    assert_records(dir.path(), &id("SOL", 1), SOL, |at| {
+    assert_records_after(dir.path(), &id("SOL", 1), SOL, SOL_QUESTIONS, |at| {
         before.replace(
             "verified:\n  - by: \"human:alice\"\n    at: \"2026-01-01T09:00:00+09:00\"\n",
             &format!("verified:\n{}", element(at)),
@@ -547,6 +568,312 @@ fn every_type_is_committed_with_its_type_and_file_name() {
         assert_eq!(message.trim_end_matches('\n'), subject);
         assert_eq!(git_output(dir.path(), &["status", "--porcelain"]), "");
     }
+}
+
+#[test]
+fn comment_becomes_the_commit_body_without_outer_blank_lines() {
+    const TEXT: &str = "\n \t\n# 見出し\n\n  本文  \n\n \n";
+    const BODY: &str = "\n\n# 見出し\n\n  本文  ";
+    let dir = fixture("verify");
+    let below = dir.path().join("docs/risks");
+    fs::write(below.join("comment.txt"), TEXT).unwrap();
+    fs::write(below.join("empty.txt"), "").unwrap();
+    git_repository(dir.path());
+    let path = absolute(dir.path(), "docs/risks/comment.txt");
+    let item = id("DSG", 5);
+    for (options, body) in [
+        (&["-m", TEXT][..], BODY),
+        (&["--message", TEXT], BODY),
+        (&["--message=-x"], "\n\n-x"),
+        (&["-m=-x"], "\n\n-x"),
+        // 相対パスは、設定ファイルのあるディレクトリでなく、実行したディレクトリから読む。
+        (&["-f", "comment.txt"], BODY),
+        (&["--file", "comment.txt"], BODY),
+        (&["-f", &path], BODY),
+        (&["-m", ""], ""),
+        (&["-m", " \n\n"], ""),
+        (&["-f", "empty.txt"], ""),
+        (&[], ""),
+    ] {
+        // 同じ秒のうちに記録し直すとコミットする変更が無くなるので、毎回、記録の前の item に戻す。
+        git(dir.path(), &["checkout", "-q", "-B", "work", "main"]);
+        let args = ["--config", "../../mitodoke.yaml", "verify", &item];
+
+        let run = run(&below, &[&args, options].concat());
+
+        assert_eq!(
+            (run.code, run.stderr.as_str()),
+            (Some(0), ""),
+            "{options:?}: {run:?}"
+        );
+        assert_eq!(commits(dir.path()), 2, "{options:?}");
+        let message = git_output(dir.path(), &["log", "-1", "--format=%B"]);
+        let expected = format!("docs(design): dsg{body}");
+        assert_eq!(message.trim_end_matches('\n'), expected, "{options:?}");
+    }
+}
+
+#[test]
+fn unusable_comment_file_is_refused_before_the_questions() {
+    let dir = repository_with(|dir| {
+        fs::write(dir.join("latin1.txt"), b"caf\xe9").unwrap();
+    });
+    // 中身を比べる補助と git が読むので、読めないファイルはリポジトリの外に置く。
+    let outside = tempfile::tempdir().unwrap();
+    let denied = outside.path().join("denied.txt");
+    fs::write(&denied, "x").unwrap();
+    fs::set_permissions(&denied, fs::Permissions::from_mode(0o200)).unwrap();
+    let denied = denied.to_str().unwrap();
+    for (file, code, message) in [
+        (
+            "none.txt",
+            "E_NOTFOUND",
+            format!(
+                "cannot read the comment file {}: ",
+                absolute(dir.path(), "none.txt")
+            ),
+        ),
+        (
+            denied,
+            "E_PERMISSION",
+            format!("cannot read the comment file {denied}: "),
+        ),
+        (
+            "docs",
+            "E_IO",
+            format!(
+                "cannot read the comment file {}: ",
+                absolute(dir.path(), "docs")
+            ),
+        ),
+        (
+            "latin1.txt",
+            "E_INPUT",
+            format!(
+                "the comment file {} is not UTF-8 text",
+                absolute(dir.path(), "latin1.txt")
+            ),
+        ),
+    ] {
+        // 確認の問いを持つ型でも、標準エラーには誤りだけが出る。
+        let errors = refused(dir.path(), &["verify", SOL, "-f", file], true);
+
+        assert_eq!(
+            (errors.len(), &errors[0]["code"]),
+            (1, &json!(code)),
+            "{errors:?}"
+        );
+        let got = errors[0]["message"].as_str().unwrap();
+        assert!(got.starts_with(&message), "{got}");
+    }
+}
+
+/// 順が ID の順と逆になる name。
+fn question_name(n: u32) -> String {
+    format!("問い {}", 99 - n)
+}
+
+/// 確認の問いを持つ `quality` を、fixture の `quality` から作って置く。
+fn add_question(dir: &Path, path: &str, n: u32, item_type: &str, status: &str, body: &str) {
+    let content = read(dir, QA)
+        .replace(&id("QA", 10), &id("QA", n))
+        .replace(
+            "name: \"解決策の問い\"",
+            &format!("name: \"{}\"", question_name(n)),
+        )
+        .replace("status: stable", &format!("status: {status}"))
+        .replace("_for: solution", &format!("_for: {item_type}"));
+    let frontmatter = content.split_inclusive("---\n").take(2);
+    let content = frontmatter.collect::<String>() + body;
+    fs::write(dir.join(path), content).unwrap();
+}
+
+/// 問いの `quality` の本文の形と、それを問い `q` で作ったときに表示する範囲。
+const BODIES: [(&str, &str); 4] = [
+    (
+        "# H1\n\n## 仕様\n\n\n- {q}\n\n### 小節\n\n- 小\n \n\n## 出典\n\n- 出\n",
+        "- {q}\n\n### 小節\n\n- 小",
+    ),
+    (
+        "# H1\n\n## 仕様\n\n- {q}\n\n### 小節\n\n- 小\n\n## 仕様\n\n- 二つめ\n",
+        "- {q}\n\n### 小節\n\n- 小",
+    ),
+    (
+        "# H1\n\n## 仕様\n\n- {q}\n\n### 小節\n\n- 小\n\n",
+        "- {q}\n\n### 小節\n\n- 小",
+    ),
+    (
+        "\n# H1\n\n- {q}\n\n## 出典\n\n- 出\n\n",
+        "# H1\n\n- {q}\n\n## 出典\n\n- 出",
+    ),
+];
+
+#[test]
+fn questions_of_the_type_are_shown_in_id_order_whatever_the_body_form() {
+    for (form, (body, shown)) in BODIES.iter().enumerate() {
+        for (item_type, path, several) in [
+            ("solution", SOL, form % 2 == 0),
+            ("use_case", UC, form % 2 == 1),
+        ] {
+            let body = |q: &str| body.replace("{q}", q);
+            let question = |n: u32| {
+                let shown = shown.replace("{q}", &format!("問 {n}"));
+                format!("Review questions: {}\n\n{shown}\n\n", question_name(n))
+            };
+            let dir = repository_with(|dir| {
+                add_question(dir, QA_UC, 11, "use_case", "stable", &body("問 11"));
+                if several {
+                    // ID の順は fixture の quality・b・a で、ファイル名の順と slug の順と name の順では a・b・fixture の quality になる。
+                    let a = "docs/quality/a.md";
+                    add_question(dir, a, 30, item_type, "draft", &body("問 30"));
+                    let b = "docs/quality/b.md";
+                    add_question(dir, b, 20, item_type, "stable", &body("問 20"));
+                    let c = "docs/quality/c.md";
+                    add_question(dir, c, 15, item_type, "deprecated", &body("問 15"));
+                }
+                add_question(dir, QA, 10, "solution", "stable", &body("問 10"));
+            });
+            let own = if path == SOL { 10 } else { 11 };
+            let mut expected = question(own);
+            if several {
+                expected += &(question(20) + &question(30));
+            }
+
+            let run = run(dir.path(), &["--json", "verify", path]);
+
+            assert_eq!(run.code, Some(0), "{run:?}");
+            assert_eq!(run.stderr, expected, "{item_type}: {body}", body = body(""));
+            // 標準出力はエンベロープだけで、問いは載らない。
+            let v = envelope(&run);
+            assert_eq!(v["results"][0]["result"]["items"][0]["label"], path);
+            assert!(!run.stdout.contains('問'), "{run:?}");
+        }
+    }
+}
+
+#[test]
+fn types_without_active_questions_are_recorded_silently() {
+    let with_deprecated = |dir: &Path| {
+        for path in [QA, QA_UC] {
+            replace(dir, path, "status: stable", "status: deprecated");
+        }
+    };
+    let without_field = |dir: &Path| {
+        replace(dir, QA, "review_question_for: solution\n", "");
+        replace(dir, QA_UC, "review_question_for: use_case\n", "");
+    };
+    let changes: [&dyn Fn(&Path); 2] = [&with_deprecated, &without_field];
+    for change in changes {
+        for path in [SOL, UC, DSG] {
+            let dir = repository_with(change);
+
+            let run = run(dir.path(), &["verify", path]);
+
+            assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+            assert_eq!(commits(dir.path()), 2, "{path}");
+        }
+    }
+
+    // ほかの型では、solution と use_case を指す問いがあっても出さない。
+    let add = |dir: &Path| {
+        for (n, item_type) in [(20, "solution"), (30, "use_case")] {
+            let path = format!("docs/quality/a{n}.md");
+            add_question(dir, &path, n, item_type, "stable", "# 問い\n");
+        }
+    };
+    for dir in [repository(), repository_with(add)] {
+        for path in [DSG, QA] {
+            let run = run(dir.path(), &["verify", path]);
+
+            assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+        }
+    }
+}
+
+#[test]
+fn field_of_the_same_name_on_another_type_is_not_a_question() {
+    let dir = repository_with(|dir| {
+        let field = "{name: review_question_for, display_name: X, field_type: text}";
+        replace(dir, CONFIG, "fields: []", &format!("fields: [{field}]"));
+        add_lines(dir, "docs/specs/spec.md", "review_question_for: solution\n");
+    });
+
+    let run = run(dir.path(), &["verify", SOL]);
+
+    assert_eq!(
+        (run.code, run.stderr.as_str()),
+        (Some(0), SOL_QUESTIONS),
+        "{run:?}"
+    );
+}
+
+#[test]
+fn refusals_come_before_the_comment_file_and_the_questions() {
+    let changed = repository();
+    append(changed.path(), SOL, "変更\n");
+    let deprecated = |dir: &Path| replace(dir, SOL, "status: stable", "status: deprecated");
+    let unreadable = |dir: &Path| replace(dir, REQ, MADE, "x");
+    let inline = |dir: &Path| {
+        let block = format!("verified:\n{}", element(MADE));
+        let inline = format!("verified: [{{by: \"human:alice\", at: \"{MADE}\"}}]\n");
+        replace(dir, SOL, &block, &inline);
+    };
+    for (dir, code) in [
+        (changed, "E_PRECONDITION"),
+        (repository_with(deprecated), "E_PRECONDITION"),
+        (repository_with(unreadable), "E_INPUT"),
+        (repository_with(inline), "E_PRECONDITION"),
+    ] {
+        // コメントのファイルを先に読めば E_NOTFOUND に、問いを先に出せば標準エラーに問いが出る。
+        let errors = refused(dir.path(), &["verify", SOL, "-f", "none.txt"], true);
+
+        assert_eq!(
+            (errors.len(), &errors[0]["code"]),
+            (1, &json!(code)),
+            "{errors:?}"
+        );
+    }
+}
+
+#[test]
+fn questions_come_before_the_record() {
+    // 問いは、コミットの hook の出力より前に出る。
+    let dir = repository();
+    write_script(
+        &dir.path().join(".git/hooks/pre-commit"),
+        "echo from the hook >&2",
+    );
+    let stderr = format!("{SOL_QUESTIONS}from the hook\n");
+    let before = read(dir.path(), SOL);
+    assert_records_after(dir.path(), SOL, SOL, &stderr, |at| {
+        before.replace(
+            "verified:\n  - by: \"human:alice\"\n    at: \"2026-01-01T09:00:00+09:00\"\n",
+            &format!("verified:\n{}", element(at)),
+        )
+    });
+
+    // 問いを出せなければ、何も書かない。標準エラーのファイルに書ける大きさを 0 にする。
+    let dir = repository();
+    let before = snapshot(dir.path());
+    let errors = tempfile::tempdir().unwrap();
+    let errors = errors.path().join("stderr");
+    let script =
+        "trap '' XFSZ; ulimit -f 0; exec \"$0\" --json verify docs/solution/sol.md 2>\"$1\"";
+    let args = ["-c", script, BIN, errors.to_str().unwrap()];
+    let env = [("LLVM_PROFILE_FILE", "/dev/null")];
+
+    let run = in_pty_env(&sh(), &args, dir.path(), &env);
+
+    assert_eq!(run.code, Some(2), "{run:?}");
+    let v = envelope(&run);
+    assert_eq!(v["errors"][0]["code"], "E_IO", "{v}");
+    let message = v["errors"][0]["message"].as_str().unwrap();
+    assert!(
+        message.starts_with("cannot show the review questions: "),
+        "{message}"
+    );
+    assert!(snapshot(dir.path()) == before);
+    assert_eq!(commits(dir.path()), 1);
 }
 
 #[test]
@@ -980,7 +1307,8 @@ fn help_and_argument_errors_are_decided_before_the_config_is_searched() {
             "{args:?}: {run:?}"
         );
         assert!(
-            run.stdout.contains("Usage: mitodoke verify [item]"),
+            run.stdout
+                .contains("Usage: mitodoke verify [-m --message <text>] [-f --file <path>] [item]"),
             "{args:?}: {run:?}"
         );
     }
@@ -991,6 +1319,17 @@ fn help_and_argument_errors_are_decided_before_the_config_is_searched() {
         (&["verify", "x", "extra"], "extra"),
         (&["verify", "x", "--nope", "--help"], "--nope"),
         (&["verify", "x", "--config"], "--config"),
+        (&["verify", "x", "-m", "a", "-f", "b"], "file"),
+        (&["verify", "x", "--file", "b", "--message", "a"], "file"),
+        (&["verify", "x", "-m", "a", "-m", "a"], "message"),
+        (&["verify", "x", "-m", "a", "--message", "b"], "message"),
+        (&["verify", "x", "-f", "a", "-f", "a"], "file"),
+        (&["verify", "x", "--file", "a", "-f", "b"], "file"),
+        (&["verify", "x", "-m"], "--message"),
+        (&["verify", "x", "-m", "-x"], "--message"),
+        (&["verify", "x", "-f"], "--file"),
+        (&["verify", "x", "-f", "-"], "--file"),
+        (&["verify", "x", "--file=-"], "--file"),
     ] {
         let text = mitodoke(dir, args);
         let json = mitodoke(dir, &[&["--json"], args].concat());
