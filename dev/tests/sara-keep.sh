@@ -167,6 +167,16 @@ $(other_entry "$REQ_FRESH" "$UC_1")
 $(other_entry "$REQ_LAST" "$UC_1")
 $(other_entry "$REQ_LAST" "$UC_2")" "$(keep_text)"
 
+# 同じ上流を 2 つの relation で指す item。docs/model.yaml の型では作れないため、fixture のモデルに relation を足す。
+make_repo "$work/two-relations"
+yq -i '(.item_types[] | select(.id == "requirement") | .allowed_targets) += [{"relation": "satisfies", "targets": ["use_case"]}]' "$repo/model.yaml"
+sed -i "s/^derives_from:$/satisfies:\n  - \"$UC_1\"\nderives_from:/" "$repo/docs/req-two.md"
+run_keep "$repo" "$REQ_TWO" --reason "文"
+assert_eq "同じ上流を 2 つの relation で指しても、記録は上流ごとに 1 つ" "0:[\"$UC_1\",\"$UC_2\"]" "$status:$(record_of '[.[].upstream]')"
+assert_eq "sara-fresh は、同じ上流のどちらの relation の要素にも記録を添える" \
+  "[[\"$UC_1\",\"derives_from\",\"文\"],[\"$UC_1\",\"satisfies\",\"文\"],[\"$UC_2\",\"derives_from\",\"文\"]]" \
+  "$(candidates | jq -c --arg id "$REQ_TWO" '[.review_candidates[] | select(.id == $id) | .upstreams[] | [.id, .relation, .kept.reason]]')"
+
 # --- 拒否 -----------------------------------------------------------------------
 
 make_repo "$work/reject"
@@ -199,6 +209,11 @@ SARA_NEW_GENERATED_BY="" expect_reject "空の記録した者" "$REQ_TWO" --reas
 SARA_NEW_GENERATED_BY='a"b' expect_reject "二重引用符を含む記録した者" "$REQ_TWO" --reason "文"
 SARA_NEW_GENERATED_BY='a\b' expect_reject "バックスラッシュを含む記録した者" "$REQ_TWO" --reason "文"
 SARA_NEW_GENERATED_BY=$'a\tb' expect_reject "制御文字を含む記録した者" "$REQ_TWO" --reason "文"
+
+printf 'x\n' >"$repo/.mitodoke"
+run_keep "$repo" "$REQ_TWO" --reason "文"
+assert_eq "記録の置き場所に書けないと exit 2 で、いまあるファイルを変えない" "2::x" "$status:$out:$(cat "$repo/.mitodoke")"
+rm "$repo/.mitodoke"
 
 mkdir -p "$repo/.mitodoke"
 printf '[[records]\n' >"$repo/.mitodoke/keep.toml"
