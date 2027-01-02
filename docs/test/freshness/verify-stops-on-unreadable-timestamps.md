@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T02:50:35+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:41+09:00"
 ---
 # verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる
 
