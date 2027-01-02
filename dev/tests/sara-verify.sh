@@ -140,8 +140,6 @@ req='section: product-scope'
 # Z で書いた REQ_EQ）、generated.at より前の時差付きの確認（REQ_TZ）、verified の後ろに別のキーが続く item（REQ_4）を
 # 1 つのグラフに置く。枝を選ぶ候補のために、確認済みで下に未確認の要件を持つ UC_V（REQ_V）、下まで確認済みの
 # UC_DONE（REQ_DONE）、deprecated の UC_DEP だけを親に持つ REQ_UNDER_DEP も置く。
-# 再確認待ちのために、人の確認のあとに refines の上流の SOL が新しくなった UC_STALE を置く。見直しの候補のために、人の確認の
-# あとに derives_from の上流が新しくなった REQ_STALE と、その上流で確認済みの UC_NEWER も置く。
 # solution から辿れない型として、adr（未確認の ADR_1・ADR_2、確認済みの ADR_V、deprecated の ADR_DEP）と
 # ubiquitous_term（UBQ_1・UBQ_2）を置く。ID の順とファイル名の順を逆にして、一覧がファイル名の順であることを見る。
 make_repo() {
@@ -219,6 +217,7 @@ derives_from:
   - "$UC_DEP"
 $gen
 YAML
+  # uc-stale は再確認待ちに、確認済みの uc-newer の下の req-stale は見直しの候補になる。
   item "$repo" uc-newer "$UC_NEWER" use_case "下流の人の確認より後に生成し直したユースケース" <<YAML
 status: stable
 refines:
@@ -538,15 +537,17 @@ assert_lacks "下に見直しの候補だけが残る確認済みの item は候
 assert_has "人の確認のあとに refines の上流が新しくなった item は候補に出る" "$UC_STALE" "$first"
 assert_eq "人の確認のあとに refines の上流が新しくなった item には印が付かない" "" "$(grep -F -- "$UC_STALE" <<<"$first" | cut -f5)"
 
-# 根の確認（2026-03-05）が根の generated.at（2026-03-01）より後なら、根は確認済みで、その下の UC_STALE（人の確認は
-# 2026-02-02）だけが再確認待ちになる。根は候補の一覧に出ないので、印ではなく、表示する対象で確かめる。
+# ほかの item を消して根を人が確認すると、確認の対象は UC_STALE だけになる。
+# 根は候補の一覧に出ないので、印ではなく、表示する対象で確かめる。
 fresh "$UC_STALE" 飛ばす
+find "$repo/docs" -name '*.md' ! -name sol.md ! -name uc-stale.md -delete
 sed -i 's|^generated:$|verified:\n  - by: "human:someone"\n    at: "2026-03-05T00:00:00+09:00"\ngenerated:|' "$repo/docs/sol.md"
 git -C "$repo" commit -qam '根を人が確認する'
 run_verify
 assert_eq "確認済みの solution の下に再確認待ちの use_case だけが残るとき、use_case だけを表示する" \
   "0:docs/uc-stale.md" "$status:$(tr '\n' ' ' <"$STUB_LEAF_LOG" | sed 's/ $//')"
-assert_has "確認済みの solution の下の再確認待ちの use_case は候補に出る" "$UC_STALE" "$(candidates_of 2)"
+assert_eq "確認済みの solution の下の再確認待ちの use_case だけが候補に出る" "$UC_STALE" \
+  "$(candidates_of 2 | grep -oE '(SOL|UC|REQ|DSG|RISK|QA|ADR|UBQ)-[0-9a-f-]{36}' | sort -u)"
 
 fresh "$UC_A" "$decide" 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす 飛ばす
 verify_args=--all run_verify
