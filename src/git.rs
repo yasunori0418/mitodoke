@@ -1,5 +1,6 @@
-//! git のモジュール。基準のリビジョンと HEAD の merge-base を決め、そのコミットのファイルの内容と、
-//! 作業ツリーとの差分に出たパスを読む。git を呼ぶ回数は、ファイルの数に依らない。
+//! git のモジュール。基準のリビジョンと HEAD の merge-base のファイルの内容と、作業ツリーとの差分に出たパスを
+//! 読み、渡されたファイルの未コミットの変更を調べ、ファイル 1 つをコミットする。
+//! ファイルの列を受ける関数が git を呼ぶ回数は、ファイルの数に依らない。
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
@@ -52,6 +53,18 @@ pub fn merge_base(working_dir: &Path, revision: &str) -> Result<String, GitError
 /// 作業ディレクトリの下のファイルだけを見る。
 pub fn read_base(working_dir: &Path, commit: &str, suffixes: &[&str]) -> Result<Base, GitError> {
     read_base_with(|| git(working_dir), working_dir, commit, suffixes)
+}
+
+/// 渡されたファイルのうち、未コミットの変更のあるものを返す。追跡していないファイルと ignore されたファイルも数える。
+/// `files` は作業ディレクトリからの相対パスで渡す。返すパスは git リポジトリの根からの相対パスで、パスの順に並ぶ。
+pub fn uncommitted(working_dir: &Path, files: &[PathBuf]) -> Result<Vec<PathBuf>, GitError> {
+    uncommitted_with(git(working_dir), files)
+}
+
+/// ファイル 1 つの変更だけをコミットする。ほかのファイルのステージ済みの変更は含めずに残す。
+/// hook と署名は利用者の設定のままにし、標準エラーは引き継ぐ。
+pub fn commit(working_dir: &Path, file: &Path, message: &str) -> Result<(), GitError> {
+    commit_with(git(working_dir), file, message)
 }
 
 fn git(working_dir: &Path) -> Command {
@@ -141,6 +154,47 @@ fn read_base_with(
         .filter(|path| !same_content(path))
         .collect();
     Ok(Base { files, changed })
+}
+
+fn uncommitted_with(mut git: Command, files: &[PathBuf]) -> Result<Vec<PathBuf>, GitError> {
+    git.args([
+        "--no-optional-locks",
+        "--literal-pathspecs",
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--ignored",
+        "--untracked-files=all",
+        "--no-renames",
+        "--",
+    ]);
+    git.args(files);
+    let status = succeeded("status", run(git, &[], "")?)?;
+    // 要素は、2 文字の状態と空白のあとにパスが続く。index からだけ消したファイルは 2 つの要素に出る。
+    let paths = entries(&status).map(|entry| entry.get(3..).map(path_of));
+    let paths: Option<BTreeSet<PathBuf>> = paths.collect();
+    let paths = paths.ok_or_else(|| unreadable("status"))?;
+    Ok(paths.into_iter().collect())
+}
+
+fn commit_with(mut git: Command, file: &Path, message: &str) -> Result<(), GitError> {
+    let run_error = |source| GitError::Run { source };
+    let mut child = git
+        .args(["--literal-pathspecs", "commit", "--quiet", "--only"])
+        .args(["--cleanup=verbatim", "--file=-", "--"])
+        .arg(file)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .map_err(run_error)?;
+    let mut stdin = child.stdin.take().expect("standard input is piped");
+    let written = stdin.write_all(message.as_bytes());
+    drop(stdin);
+    let output = child.wait_with_output().map_err(run_error)?;
+    // hook の失敗などで git がメッセージを読まずに終わったときは、書き込みの誤りでなく git の失敗を返す。
+    succeeded("commit", output)?;
+    written.map_err(run_error)
 }
 
 /// git を起動し、標準入力に `input` を書いて、出力と終わり方を受ける。
@@ -290,6 +344,13 @@ mod tests {
     fn repository() -> TempDir {
         let dir = tempfile::tempdir().unwrap();
         call(dir.path(), &["init", "-q", "-b", "main"]);
+        for (key, value) in [
+            ("user.name", "test"),
+            ("user.email", "test@example.com"),
+            ("maintenance.auto", "false"),
+        ] {
+            call(dir.path(), &["config", key, value]);
+        }
         dir
     }
 
@@ -532,5 +593,121 @@ mod tests {
             ),
             "{unknown:?}"
         );
+    }
+
+    fn uncommitted_in(dir: &Path, names: &[&str]) -> Vec<PathBuf> {
+        uncommitted_with(isolated(dir), &paths(names)).unwrap()
+    }
+
+    #[test]
+    fn uncommitted_lists_changed_untracked_and_ignored_files_from_the_root() {
+        let dir = repository();
+        for name in [
+            "same", "changed", "staged", "deleted", "unstaged", "old", "[ab]", "other",
+        ] {
+            write(dir.path(), &format!("sub/{name}.md"), name);
+        }
+        write(dir.path(), ".gitignore", "/sub/ignored/\n");
+        commit(dir.path());
+        // 利用者の設定に依らず、追跡していないファイルを数える。
+        call(dir.path(), &["config", "status.showUntrackedFiles", "no"]);
+        write(dir.path(), "sub/changed.md", "x");
+        write(dir.path(), "sub/staged.md", "x");
+        call(dir.path(), &["add", "sub/staged.md"]);
+        fs::remove_file(dir.path().join("sub/deleted.md")).unwrap();
+        call(dir.path(), &["rm", "-q", "--cached", "sub/unstaged.md"]);
+        call(dir.path(), &["mv", "sub/old.md", "sub/new.md"]);
+        write(dir.path(), "sub/a.md", "a");
+        write(dir.path(), "sub/日本 語/x.md", "x");
+        write(dir.path(), "sub/ignored/x.md", "x");
+        write(dir.path(), "sub/other.md", "x");
+        let sub = dir.path().join("sub");
+
+        for (name, uncommitted) in [
+            ("same.md", false),
+            ("changed.md", true),
+            ("staged.md", true),
+            ("deleted.md", true),
+            ("unstaged.md", true),
+            ("new.md", true),
+            // パスは glob として読まない。
+            ("[ab].md", false),
+            ("日本 語/x.md", true),
+            ("ignored/x.md", true),
+        ] {
+            let expected = uncommitted.then(|| Path::new("sub").join(name));
+            assert_eq!(uncommitted_in(&sub, &[name]), Vec::from_iter(expected));
+        }
+        let several = uncommitted_in(&sub, &["same.md", "changed.md", "a.md"]);
+        assert_eq!(several, paths(&["sub/a.md", "sub/changed.md"]));
+    }
+
+    #[test]
+    fn uncommitted_outside_a_repository_is_a_failure() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let error = uncommitted_with(isolated(dir.path()), &paths(&["a.md"])).unwrap_err();
+
+        let message = error.to_string();
+        assert!(
+            message.starts_with("git status failed: not a git repository"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn commit_holds_only_the_file_and_keeps_the_message_as_given() {
+        let dir = repository();
+        for name in ["sub/[ab].md", "sub/b.md", "c.md"] {
+            write(dir.path(), name, name);
+        }
+        commit(dir.path());
+        call(dir.path(), &["config", "commit.cleanup", "strip"]);
+        write(dir.path(), "sub/[ab].md", "x");
+        write(dir.path(), "sub/b.md", "x");
+        write(dir.path(), "c.md", "x");
+        call(dir.path(), &["add", "c.md"]);
+        let sub = dir.path().join("sub");
+        let message = "docs(design): a\n\n# 見出し\n\n\n本文\n";
+
+        // パスは glob として読まず、b.md を含めない。
+        commit_with(isolated(&sub), Path::new("[ab].md"), message).unwrap();
+
+        let output = |args: &[&str]| {
+            let output = isolated(dir.path()).args(args).output().unwrap();
+            String::from_utf8(output.stdout).unwrap()
+        };
+        assert_eq!(
+            output(&["log", "-1", "--format=%B"]),
+            format!("{message}\n")
+        );
+        assert_eq!(
+            output(&["show", "--format=", "--name-only", "HEAD"]),
+            "sub/[ab].md\n"
+        );
+        assert_eq!(output(&["status", "--porcelain"]), "M  c.md\n M sub/b.md\n");
+    }
+
+    #[test]
+    fn commit_fails_without_a_change_and_when_a_hook_fails() {
+        let dir = repository();
+        write(dir.path(), "a.md", "a");
+        let head = commit(dir.path());
+        let commit_a = |message: &str| {
+            let result = commit_with(isolated(dir.path()), Path::new("a.md"), message);
+            result.unwrap_err().to_string()
+        };
+
+        let unchanged = commit_a("x");
+        write(dir.path(), "a.md", "b");
+        write(dir.path(), ".git/hooks/pre-commit", "#!/bin/sh\nexit 3\n");
+        let hook = dir.path().join(".git/hooks/pre-commit");
+        fs::set_permissions(hook, fs::Permissions::from_mode(0o755)).unwrap();
+        // git が読まずに終わっても、パイプの容量を超えるメッセージの書き込みの誤りにしない。
+        let refused = commit_a(&"x".repeat(1 << 20));
+
+        assert_eq!(unchanged, "git commit failed: exited with status 1");
+        assert_eq!(refused, "git commit failed: exited with status 1");
+        assert_eq!(call(dir.path(), &["rev-parse", "HEAD"]), head);
     }
 }

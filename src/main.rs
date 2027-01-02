@@ -5,14 +5,6 @@ mod command;
 mod config;
 mod contract;
 mod fresh;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "no callers until subcommands start using it")
-)]
-#[cfg_attr(
-    test,
-    allow(dead_code, reason = "some public items are not used by unit tests")
-)]
 mod frontmatter;
 mod gap;
 mod generate;
@@ -49,6 +41,7 @@ mod testutil;
     allow(dead_code, reason = "some public items are not used by unit tests")
 )]
 mod time;
+mod verify;
 
 use std::process::ExitCode;
 

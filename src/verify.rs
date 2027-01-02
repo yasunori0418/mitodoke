@@ -1,0 +1,254 @@
+//! サブコマンド `verify`。渡された item 1 つに、拒む条件を確かめてから人の確認を記録し、そのファイルをコミットする。
+//! git は git のモジュールを通してだけ呼ぶ。
+
+use std::fs::{self, File};
+use std::io::{self, Write as _};
+use std::path::{Path, PathBuf};
+
+use crate::config::ConfigFile;
+use crate::contract::freshness::{self, UnreadableStampsError};
+use crate::frontmatter::{self, VerifiedFormError};
+use crate::generate::{self, GenerateError};
+use crate::git::{self, GitError};
+use crate::human_id::{self, HumanIdError};
+use crate::load::{self, LoadError, LoadedDoc, UnreadableError, ViolationError};
+use crate::sara::{self, Edit, PatchError};
+use crate::time;
+
+/// 記録が読む暗黙の入力。
+#[derive(Debug, Clone, Copy)]
+pub struct Environment<'a> {
+    /// 端末からの実行か。
+    pub terminal: bool,
+    /// 識別子のコマンドの作業ディレクトリで、item の相対パスの基点。
+    pub working_dir: &'a Path,
+}
+
+/// 記録が実際に使った暗黙の入力。記録が後の段で失敗しても、使った値は残る。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Used {
+    pub human_id: Option<String>,
+}
+
+/// 記録の誤り。断りの無いパスは絶対パスである。
+#[derive(Debug, thiserror::Error)]
+pub enum VerifyError {
+    #[error("verify needs stdin and stdout to be a terminal")]
+    NotTerminal,
+    #[error(transparent)]
+    Generate(#[from] GenerateError),
+    #[error(transparent)]
+    HumanId(#[from] HumanIdError),
+    #[error(transparent)]
+    Load(#[from] LoadError),
+    #[error(transparent)]
+    Unreadable(#[from] UnreadableError),
+    #[error(transparent)]
+    Violation(#[from] ViolationError),
+    #[error("`{item}` is not the ID or the file of an item")]
+    ItemNotFound { item: String },
+    #[error("{id} ({}) is deprecated", path.display())]
+    Deprecated { id: String, path: PathBuf },
+    #[error(transparent)]
+    Stamps(#[from] UnreadableStampsError),
+    #[error(transparent)]
+    Unrecordable(#[from] UnrecordableError),
+    #[error(transparent)]
+    Git(#[from] GitError),
+    #[error(transparent)]
+    Uncommitted(#[from] UncommittedError),
+    #[error("cannot read {}: {source}", path.display())]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    /// 拒む条件を確かめたあとで、item のファイルの中身が変わった。
+    #[error("{} changed while verify was running", path.display())]
+    Changed { path: PathBuf },
+    #[error("cannot write {}: {source}", path.display())]
+    Write {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    #[error("cannot commit {}: {source}", path.display())]
+    Commit {
+        path: PathBuf,
+        #[source]
+        source: GitError,
+    },
+    /// 書いたファイルを元の内容に戻せない。`cause` は、戻すことになった失敗の文である。
+    #[error("{cause}; cannot restore {}: {source}", path.display())]
+    Restore {
+        path: PathBuf,
+        cause: String,
+        #[source]
+        source: io::Error,
+    },
+}
+
+/// 未コミットの変更がある。`paths` は 1 つ以上で、git リポジトリの根からの相対パスである。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{} files have uncommitted changes", paths.len())]
+pub struct UncommittedError {
+    pub paths: Vec<PathBuf>,
+}
+
+/// 人の確認を書けない item がある。`items` は 1 つ以上である。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("cannot record a verification in {} items", items.len())]
+pub struct UnrecordableError {
+    pub items: Vec<Unrecordable>,
+}
+
+/// 人の確認を書けない item 1 つ。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{id} ({}): {reason}", path.display())]
+pub struct Unrecordable {
+    pub id: String,
+    pub path: PathBuf,
+    pub reason: UnrecordableReason,
+}
+
+/// item に人の確認を書けない理由。
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum UnrecordableReason {
+    #[error(transparent)]
+    Verified(#[from] VerifiedFormError),
+    #[error(transparent)]
+    Patch(#[from] PatchError),
+}
+
+/// `item` が指す item に人の確認を記録してコミットし、設定ファイルのあるディレクトリからの相対パスを返す。
+/// 失敗した実行は、item のファイルを変えないか、元の内容に戻す。
+pub fn run(
+    file: &ConfigFile,
+    item: &str,
+    env: Environment<'_>,
+    used: &mut Used,
+) -> Result<PathBuf, VerifyError> {
+    if !env.terminal {
+        return Err(VerifyError::NotTerminal);
+    }
+    let prepared = generate::prepare(file)?;
+    let by = human_id::human_id(&prepared.config.human_id_command, env.working_dir)?;
+    used.human_id = Some(by.clone());
+    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
+    let docs = load::conforming(load::readable(loaded)?)?.docs;
+    let doc = find(&docs, item, env.working_dir).ok_or_else(|| VerifyError::ItemNotFound {
+        item: item.to_string(),
+    })?;
+    let path = path_of(doc);
+    if !doc.is_active() {
+        return Err(VerifyError::Deprecated {
+            id: doc.doc.id.clone(),
+            path,
+        });
+    }
+    freshness::readable(&docs)?;
+    let original = read(&path)?;
+    recorded(doc, &original, &by, &now())?;
+    let relative = file.relative(&path).unwrap_or_else(|| path.clone());
+    let paths = git::uncommitted(&file.dir, std::slice::from_ref(&relative))?;
+    if !paths.is_empty() {
+        return Err(UncommittedError { paths }.into());
+    }
+    let at = now();
+    if read(&path)? != original {
+        return Err(VerifyError::Changed { path });
+    }
+    write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
+    git::commit(&file.dir, &relative, &message(doc)).map_err(|source| {
+        let cause = VerifyError::Commit {
+            path: path.clone(),
+            source,
+        };
+        restored(&path, &original, cause)
+    })?;
+    Ok(relative)
+}
+
+/// ID が完全に一致する item を探し、無ければ、作業ディレクトリからの相対パスか絶対パスが指すファイルの item を探す。
+/// パスは、シンボリックリンクを解決して比べる。
+fn find<'a>(docs: &'a [LoadedDoc], item: &str, working_dir: &Path) -> Option<&'a LoadedDoc> {
+    docs.iter().find(|d| d.doc.id == item).or_else(|| {
+        let target = working_dir.join(item).canonicalize().ok()?;
+        let is_target = |d: &&LoadedDoc| path_of(d).canonicalize().is_ok_and(|p| p == target);
+        docs.iter().find(is_target)
+    })
+}
+
+fn path_of(doc: &LoadedDoc) -> PathBuf {
+    doc.doc.root.join(&doc.doc.path)
+}
+
+/// `verified[].at` に書く形の現在時刻。
+fn now() -> String {
+    let (now, offset) = time::read_clock();
+    time::write(&now, offset)
+}
+
+/// 文書の文字列に、`by` の確認を `at` の時刻で書いた文字列を返す。
+fn recorded(
+    doc: &LoadedDoc,
+    content: &str,
+    by: &str,
+    at: &str,
+) -> Result<String, UnrecordableError> {
+    let path = path_of(doc);
+    let patched = || -> Result<String, UnrecordableReason> {
+        let current = sara::entry_of(content, "verified");
+        let edit = Edit::Set {
+            key: "verified".to_string(),
+            entry: frontmatter::record_verification(current.as_deref(), by, at)?,
+        };
+        Ok(sara::patch(content, &[edit], &path)?)
+    };
+    patched().map_err(|reason| UnrecordableError {
+        items: vec![Unrecordable {
+            id: doc.doc.id.clone(),
+            path: path.clone(),
+            reason,
+        }],
+    })
+}
+
+/// コミットの件名。
+fn message(doc: &LoadedDoc) -> String {
+    let name = doc.doc.path.file_name().unwrap_or_default();
+    let name = name.to_string_lossy();
+    let stem = name.strip_suffix(".md").unwrap_or(&name);
+    format!("docs({}): {stem}\n", doc.doc.type_id)
+}
+
+fn read(path: &Path) -> Result<String, VerifyError> {
+    fs::read_to_string(path).map_err(|source| VerifyError::Read {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+/// いまのファイルに `content` を上書きする。途中で失敗したら `original` を書き戻す。
+fn write(path: &Path, content: &str, original: &str) -> Result<(), VerifyError> {
+    let error = |source| VerifyError::Write {
+        path: path.to_path_buf(),
+        source,
+    };
+    let opened = File::options().write(true).truncate(true).open(path);
+    let mut file = opened.map_err(error)?;
+    file.write_all(content.as_bytes())
+        .map_err(|source| restored(path, original, error(source)))
+}
+
+/// 書いたファイルを元の内容に戻し、`cause` を返す。戻せなければ、両方の失敗を持つ誤りを返す。
+fn restored(path: &Path, original: &str, cause: VerifyError) -> VerifyError {
+    match fs::write(path, original) {
+        Ok(()) => cause,
+        Err(source) => VerifyError::Restore {
+            path: path.to_path_buf(),
+            cause: cause.to_string(),
+            source,
+        },
+    }
+}
