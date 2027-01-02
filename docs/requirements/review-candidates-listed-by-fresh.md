@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:01:43+09:00"
+  at: "2027-01-02T23:21:18+09:00"
 ---
 # fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する
 

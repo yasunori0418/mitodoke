@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:02:38+09:00"
+  at: "2027-01-02T23:21:18+09:00"
 ---
 # keep は、見直しの候補を更新せずそのままにする判断を、理由を添えて記録する
 
