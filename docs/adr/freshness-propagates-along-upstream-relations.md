@@ -4,7 +4,7 @@ type: adr
 name: "鮮度は上流の relation を辿って下流へ伝播させる"
 description: "下流の item の基準時刻より上流の generated.at が新しければ、上流の relation のうち justifies を除く 7 種を辿って下流を再検証待ちとして挙げる"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-676"
     resource: "https://github.com/yasunori0418/layat/issues/676"
@@ -23,7 +23,18 @@ verified:
 ---
 # 鮮度は上流の relation を辿って下流へ伝播させる
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `refines` の辺で、上流の `generated.at` が基準時刻より新しい下流を再検証待ちとして挙げる → [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md)
+> - ほかの 6 つの relation で、上流の `generated.at` が基準時刻より新しい下流を再検証待ちとして挙げる → 見直しの候補として挙げるだけにする決定に変えて [refines のほかの伝播する relation で上流が新しくなった item は、見直しの候補として挙げるだけにする](review-candidates-only-listed-for-other-propagating-relations.md)
+> - 基準時刻の決め方 → [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](reference-time-from-generated-at-and-later-verified.md)
+> - relation を宣言している item を下流、指されている item を上流とする → [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md)
+> - `justifies` と peer の relation を辿らない → [refines のほかの伝播する relation で上流が新しくなった item は、見直しの候補として挙げるだけにする](review-candidates-only-listed-for-other-propagating-relations.md)
+> - `deprecated` の item を対象から外す → [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md)
+> - 直接の辺だけを比べる → [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md)
+> - 結果を報告に留め、`verified` を自動では足さない → [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-11
 - 関連: GitHub Issue #676, `docs/model.md`
 - 起点: epic #676 の grilling（2026-11-11）で確定

@@ -36,7 +36,7 @@ sara の構造の検査は、型・relation・接続性が正しいかを見る�
 `satisfies`・`threatens`・`mitigates`・`covers`・`follows` の relation を宣言している item は、指している item の
 `generated.at` が自身の基準時刻より新しいとき、再確認待ちとして挙げる。`justifies` と peer の relation は辿らず、
 `status` が `deprecated` の item は両端のどちらでも除く。辿る relation・基準時刻・除く item の理由は
-[鮮度は上流の relation を辿って下流へ伝播させる](../adr/freshness-propagates-along-upstream-relations.md) が持つ。
+[再確認待ちは、refines の辺だけで判定する](../adr/stale-judged-only-on-refines-edges.md) が持つ。
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
 item を挙げる。比べる 2 点は `git merge-base <base> HEAD` のコミットと作業ツリーで、本文は

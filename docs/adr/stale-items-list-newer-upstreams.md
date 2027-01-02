@@ -22,7 +22,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](gap-and-fresh-items-ordered-by-id.md), GitHub Issue #183
+- 関連: [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md), [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](gap-and-fresh-items-ordered-by-id.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景

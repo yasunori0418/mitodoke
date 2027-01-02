@@ -16,7 +16,7 @@ supersedes:
   - "ADR-d9fcb647-d672-4925-be78-fc5f47154b02"
 references:
   - "ADR-7f129590-f719-42a9-b50e-8f94392dcfb8"
-  - "ADR-dfff5637-f0a4-4e5d-a57e-f4dd1e7dbb42"
+  - "ADR-877d0e25-9eb2-4090-8a0a-8748b3db4edb"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-31T23:47:12+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #408
+- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定。item を指定しない verify が対話で枝をたどる ADR の、対話の決定を書き直した
 
 ## 背景
@@ -56,7 +56,7 @@ verified:
 ## 根拠
 
 - 下流の item は上流の item を前提に書かれる
-  （[鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md)）。
+  （[上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md)）。
   上流から順に読めば、下流を読むときには、その前提の上流をすでに確かめている
 - 対話を明示のオプションで始めれば、stdout に対話が出る実行と、結果だけが出る実行を、引数で見分けられる
 - `-i --json` を誤りにすれば、JSON を待つ呼び手は、対話の途中で待たされずに、引数の誤りを知れる

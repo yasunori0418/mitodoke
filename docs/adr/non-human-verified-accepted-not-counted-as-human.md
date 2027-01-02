@@ -15,7 +15,7 @@ justifies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 references:
   - "ADR-f27192ea-3ca8-4794-8a6a-805dd8ab323d"
-  - "ADR-dfff5637-f0a4-4e5d-a57e-f4dd1e7dbb42"
+  - "ADR-beafccbb-31fc-40a4-9c4e-ff65ccb80bf9"
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2026-11-21T16:49:27+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-11-17
-- 関連: [level が high の risk に人の verified を求める](human-verified-required-for-high-risk.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #4
+- 関連: [level が high の risk に人の verified を求める](human-verified-required-for-high-risk.md), [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](reference-time-from-generated-at-and-later-verified.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q24）で確定
 
 ## 背景
