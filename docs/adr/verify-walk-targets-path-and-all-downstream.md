@@ -4,7 +4,7 @@ type: adr
 name: "verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする"
 description: "item を指定しない verify は、根の solution から子の item を 1 段ずつ人に選ばせ、根から選んだ item までの経路と、選んだ item の下流のすべてを確認の対象にする。子の item は、再確認待ちの判定と同じ relation でたどる。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -28,7 +28,13 @@ verified:
 ---
 # verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 根の `solution` から子の item を 1 段ずつ選ばせ、どの段でも枝を決められる → [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
+> - 子の item を、再確認待ちの判定でたどる relation で決める → 再確認待ちの判定とは別に、伝播する relation のすべてで決める決定に変えて [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
+> - 確認の対象を、経路の item と下流のすべての item とする → [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](verify-walk-layers-by-longest-path.md), [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた

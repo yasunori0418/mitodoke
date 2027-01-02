@@ -12,7 +12,7 @@ sources:
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
-  - "ADR-6c9fbfe1-67d5-4c69-8423-a96d912878e5"
+  - "ADR-bf8f1365-3494-4853-8d70-fa938bb0c5f1"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T02:50:35+09:00"
@@ -26,7 +26,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](verify-walk-targets-path-and-all-downstream.md), GitHub Issue #183
+- 関連: [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
@@ -38,7 +38,7 @@ verified:
 対話でどう扱うかは、どこにも無い。写した契約テストは、そのような item を確認の対象にしないことを期待する。
 
 枝の範囲は
-[verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](verify-walk-targets-path-and-all-downstream.md)
+[verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
 が決める。この点は枝の範囲と別に覆せるので、別の ADR にした。
 
 ## 決定

@@ -4,7 +4,7 @@ type: adr
 name: "伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする"
 description: "独自の relation でも relation を宣言している item を下流とし、再確認待ちの伝播の宣言は direction が upstream の relation にだけ書ける。downstream と peer の relation への宣言は不正な設定として拒む。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-160"
     resource: "https://github.com/yasunori0418/mitodoke/issues/160"
@@ -22,7 +22,13 @@ verified:
 ---
 # 伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 宣言している item を下流、指されている item を上流とする → [見直しの候補の伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](review-candidate-propagation-declared-only-on-upstream-custom-relations.md)
+> - 再確認待ちの伝播の宣言は、`direction` が `upstream` の relation にだけ書ける → 見直しの候補の伝播の宣言についての決定に変えて [見直しの候補の伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](review-candidate-propagation-declared-only-on-upstream-custom-relations.md)
+> - `downstream` と `peer` の relation に伝播を宣言した設定を拒む → [見直しの候補の伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](review-candidate-propagation-declared-only-on-upstream-custom-relations.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-04
 - 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定

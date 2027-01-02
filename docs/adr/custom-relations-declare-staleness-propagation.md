@@ -4,7 +4,7 @@ type: adr
 name: "再確認待ちは、設定で宣言した独自の relation も辿る"
 description: "再確認待ちの判定は、組み込みの 7 relation に加えて、設定で伝播させると宣言した独自の relation も辿る。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-4"
     resource: "https://github.com/yasunori0418/mitodoke/issues/4"
@@ -23,7 +23,11 @@ verified:
 ---
 # 再確認待ちは、設定で宣言した独自の relation も辿る
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体 → 見直しの候補の判定で辿る決定に変えて [見直しの候補の判定は、設定で宣言した独自の relation も辿る](declared-custom-relations-propagate-review-candidates.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-17
 - 関連: [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), [独自の型・relation・フィールドは追加だけを許す](custom-definitions-additive-only.md), GitHub Issue #4
 - 起点: 2026-11-17 の grilling（Q18）で確定

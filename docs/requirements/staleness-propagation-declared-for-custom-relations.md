@@ -40,6 +40,6 @@ mitodoke は、再確認待ちの item を判定するとき、組み込みの 7
 
 根拠の決定は次の ADR が持つ。
 
-- [再確認待ちは、設定で宣言した独自の relation も辿る](../adr/custom-relations-declare-staleness-propagation.md)
-- [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](../adr/propagation-declared-only-on-upstream-custom-relations.md)
-- [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む](../adr/propagating-relations-listed-at-top-level-without-builtin-unknown-or-duplicate.md)
+- [見直しの候補の判定は、設定で宣言した独自の relation も辿る](../adr/declared-custom-relations-propagate-review-candidates.md)
+- [見直しの候補の伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](../adr/review-candidate-propagation-declared-only-on-upstream-custom-relations.md)
+- [見直しの候補を伝える独自の relation は propagating_relations に並べ、組み込み・未定義・重複の名前を拒む](../adr/review-candidate-relations-listed-under-propagating-relations-key.md)
