@@ -14,6 +14,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:45:47+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:06+09:00"
 ---
 # verify の対話は、根と枝を確認の対象が残る item から選ばせ、対象を最も長い経路の層の順に並べる
 

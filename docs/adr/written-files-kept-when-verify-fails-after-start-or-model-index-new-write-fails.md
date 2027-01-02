@@ -22,6 +22,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:52:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:41+09:00"
 ---
 # verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える
 

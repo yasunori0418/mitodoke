@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T00:57:39+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:56+09:00"
 ---
 # exit code 2 で終わるときの診断の文は、原因のオプション・環境変数・ファイルのパス・ref を名指す
 

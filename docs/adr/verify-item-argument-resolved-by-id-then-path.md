@@ -16,6 +16,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-31T23:48:31+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:29+09:00"
 ---
 # verify に渡す item は、ID の完全一致、ファイルのパスの順に解決する
 

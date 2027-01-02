@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:35:37+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:05+09:00"
 ---
 # verify は、status が deprecated の quality が持つ確認の問いを表示しない
 

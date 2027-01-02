@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:45:47+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:22+09:00"
 ---
 # verify は git を直接起動せず、git のモジュールの関数だけを通して呼ぶ
 

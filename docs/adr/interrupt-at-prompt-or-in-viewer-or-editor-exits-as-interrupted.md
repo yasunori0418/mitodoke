@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:46:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:11+09:00"
 ---
 # verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える
 

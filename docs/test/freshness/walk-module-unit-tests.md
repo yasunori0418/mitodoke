@@ -15,6 +15,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T13:15:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:23:30+09:00"
 ---
 
 # 対話の候補を計算するモジュールの単体のテスト

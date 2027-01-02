@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:41:17+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:17+09:00"
 ---
 # verify の対話は、ビューアの設定が無ければ item の中身を stdout に出し、エディタの設定が無ければ空のコメントで記録する
 

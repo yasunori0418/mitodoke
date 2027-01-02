@@ -19,6 +19,8 @@ verified:
     at: "2026-12-28T17:49:31+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-29T00:41:07+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:32+09:00"
 ---
 
 # 文書を表す item の label は文書の name になり、文書の ID を持たない item の key と label は設定ファイルのあるディレクトリからの相対パスになる

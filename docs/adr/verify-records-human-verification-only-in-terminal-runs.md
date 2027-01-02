@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-31T23:48:51+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:32+09:00"
 ---
 # verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす
 

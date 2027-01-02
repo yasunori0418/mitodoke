@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:45:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:22+09:00"
 ---
 # verified の at には、人が記録すると決めた時点の時刻を書く
 

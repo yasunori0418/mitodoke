@@ -24,6 +24,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-30T00:37:10+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:15+09:00"
 ---
 # matrix は一覧の重複を確かめてから、資産ごとに test_case と risk までをたどり、対応表を result.info と text に出す
 

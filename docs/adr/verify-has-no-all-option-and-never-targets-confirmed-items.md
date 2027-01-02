@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:36:34+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:28+09:00"
 ---
 # verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない
 

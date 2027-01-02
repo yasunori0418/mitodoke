@@ -21,6 +21,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T02:37:06+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:31+09:00"
 ---
 # verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く
 

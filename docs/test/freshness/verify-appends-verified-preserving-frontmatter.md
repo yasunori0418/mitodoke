@@ -15,6 +15,8 @@ verified:
     at: "2026-12-05T21:43:10+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:04:54+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:53+09:00"
 ---
 # verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す
 

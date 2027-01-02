@@ -17,6 +17,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:03:27+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:23:29+09:00"
 ---
 
 # git のモジュールの単体のテスト

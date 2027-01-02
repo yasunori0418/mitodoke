@@ -13,6 +13,9 @@ follows:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T12:29:07+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:23:35+09:00"
 ---
 
 # 対話のモジュールの単体のテスト

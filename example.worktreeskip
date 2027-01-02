@@ -5,3 +5,4 @@
 #          祖先 symlink 検出で `layat apply skills` が conflict で停止する。配下の settings.local.json /
 #          scheduled_tasks.lock も worktree ごとに独立していて共有の必要がないので .claude ごとスキップする。
 .claude
+target

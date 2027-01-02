@@ -18,6 +18,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:45:47+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:14+09:00"
 ---
 # verify の割り込みは、crate の signal-hook で受ける
 

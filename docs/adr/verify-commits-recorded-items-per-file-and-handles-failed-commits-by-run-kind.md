@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:52:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:23+09:00"
 ---
 # verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す
 

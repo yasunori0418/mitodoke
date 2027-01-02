@@ -34,6 +34,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:03:56+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:23:39+09:00"
 ---
 
 # fresh の受け入れテスト

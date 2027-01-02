@@ -23,6 +23,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:51:07+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:06+09:00"
 ---
 # results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする
 

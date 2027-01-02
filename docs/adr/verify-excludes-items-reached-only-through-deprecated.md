@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:27+09:00"
 ---
 # deprecated の item を経由してしか届かない item は、verify の対象にも候補にもしない
 

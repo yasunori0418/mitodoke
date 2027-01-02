@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-31T23:47:12+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:25+09:00"
 ---
 # verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる
 

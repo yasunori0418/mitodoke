@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:43:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:30+09:00"
 ---
 # verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい
 

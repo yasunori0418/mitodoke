@@ -19,6 +19,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:36:31+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:10+09:00"
 ---
 # verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする
 
