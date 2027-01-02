@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:02:43+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:08+09:00"
 ---
 # exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる
 
