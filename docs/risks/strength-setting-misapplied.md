@@ -57,7 +57,7 @@ verified:
 - 読み飛ばされたファイルやモデルを読めないことまで設定で報告に緩み、`check` が通る。構造の契約の「`sara check`」の
   項目を `check` で報告に緩めたときに、`gap`・`fresh`・`verify` まで止まらずに続ける向きもここに入る
 
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
 への辺は、`check` が 3 つの分類をまとめて実行し、指摘ごとに失敗か報告かを設定の強さで決めることを指す。
 [check・gap・fresh の item は契約と文書の組を単位とする](../requirements/result-item-unit.md) への辺は、
 単体の `gap` と `fresh` では該当した組をすべて失敗にし、`check` だけが強さの設定に従うという、

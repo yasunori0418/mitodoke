@@ -46,7 +46,7 @@ verified:
   `review_question_for` が指せるのは `solution` と `use_case` だけなので、「それ以外の型」では、問いの数が 1 つ以上の
   組み合わせで、グラフに `solution` と `use_case` を指す問いがあっても表示しないことを確かめる
 - 実行の経路:
-  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
   の verify と、
   [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../../requirements/interactive-verification-walk.md)
   から取った

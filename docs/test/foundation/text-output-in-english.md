@@ -29,7 +29,7 @@ verified:
 
 既定の text 出力の見出しと診断の文が、実行環境の言語の設定に依らず英語で出て、item の `name` と `description` は
 書かれた言語のまま出ることを確かめる。
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 は、見出しと診断の文を英語にし、言語を切り替える仕組みを持たないことを定める。出し方は
 [結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md) の「text 出力の言語」
 の節が持つ。

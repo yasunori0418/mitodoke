@@ -28,7 +28,7 @@ generated の更新漏れの判定が、基準のリビジョンとの差分で�
 時刻として変わっていない item だけを挙げることを確かめる。本文に数える範囲は、
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
 と
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 の generated の更新漏れの規則に従う。
 
 拾う失敗の向きは、

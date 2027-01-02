@@ -197,11 +197,11 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
   item で表し、exit code 1 で終わる。読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも
   入れない
 - ファイルが読み飛ばされたとき、ドキュメントグラフを読み込むほかのサブコマンド（`new`・`index`・`gap`・
-  `fresh`・`matrix`・`verify`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
-  `new` と `verify` も書き込みを拒む
-- ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify` は、処理を
+  `fresh`・`matrix`・`verify`・`keep`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
+  `new` と `verify` と `keep` も書き込みを拒む
+- ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify`・`keep` は、処理を
   始めずに、入力の誤りとして exit code 2 で終わる。壊れた参照のほか、接続漏れと、`solution` の
-  空の文字列の `stale_after` でも止まる。この 3 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
+  空の文字列の `stale_after` でも止まる。この 4 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
   `check` は、この違反を構造の契約の違反として、強さの設定に従って item で報告する。`new`・`index`・`matrix`・
   `export` は、この違反では止めない
 - モデルを読めないときと、モデルの install が失敗したときは、`check` とドキュメントグラフを読み込む
@@ -245,6 +245,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目と、�
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
 - [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
+- [keep は、fresh と同じ読み込みの前提が成り立たないとき、何も書かずに終える](../adr/keep-stops-on-same-graph-premises-as-fresh.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](../adr/id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
 - [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](../adr/frontmatter-form-covers-provenance-shape-and-declared-value-types.md)

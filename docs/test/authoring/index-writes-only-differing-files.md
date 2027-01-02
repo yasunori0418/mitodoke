@@ -22,7 +22,7 @@ verified:
 ファイルを書き直して `modify` の item にし、同じ内容のファイルを書かずに item にもしないことを確かめる。書かないことは、
 ファイルの更新時刻が変わらないことで見る。どの
 `index.md` も生成した内容と同じなら、何も書かずに text 出力が `No findings.` の 1 行になることも確かめる。
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) が
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md) が
 `index` を index.md の生成とし、違うファイルだけを書くことは
 [index は設定と読み込んだ item から index.md の内容を組み立て、違うファイルだけを書くか、--check で差分と残ったファイルを報告する](../../design/index-files-assembled-from-config-and-loaded-items.md)
 が定める。

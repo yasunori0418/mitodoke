@@ -31,7 +31,7 @@ verified:
 読めないディレクトリがあれば exit code 2 で終わることも確かめる。そのディレクトリは、item の読み込みの
 走査が降りない `.` で始まる名前にする。同じ名前のディレクトリを置いた `index.md` でも exit code 2 で終わることを確かめる。差分が無いときは、該当なしの exit code 0 で終わる。
 
-拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) の `index --check` が差分を見逃して exit code 0 で
+拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md) の `index --check` が差分を見逃して exit code 0 で
 終わる向きで、生成の対象に無いのに残っている `index.md` を見逃す向きを含む。この risk はこの向きで採点されている。差分の判定は `check` の構造の契約の `index.md` の差分と
 共有する。`check` がこの差分を失敗の指摘にすることは
 [check は構造の契約の各項目の違反を既定の強さで失敗の指摘にし、違反でないと定めた形を違反にしない](../inspection/check-fails-each-structural-contract-violation.md)

@@ -35,7 +35,7 @@ verified:
 ## 検証のテーマ
 
 10 のサブコマンドの外から見える約束が揃っていることを確かめる。
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 と [1 つの CLI が、サブコマンドごとに入力・出力・exit code を定める](../../requirements/single-cli-subcommand-contracts.md)
 は、すべてのサブコマンドが `--json` を持つことと、exit code のすべてのサブコマンドに共通の規則を定める。
 確かめる範囲は次のとおりである。

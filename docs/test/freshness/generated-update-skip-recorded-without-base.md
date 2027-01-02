@@ -24,7 +24,7 @@ verified:
 
 ## 検証のテーマ
 
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 と
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
 のとおり、基準のリビジョンを渡さない `check` と `fresh` が、generated の更新漏れを検査せず、検査しなかった

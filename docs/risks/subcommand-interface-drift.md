@@ -44,7 +44,7 @@ verified:
 ## リスク
 
 サブコマンドの外から見える約束が、サブコマンドによって食い違う懸念である。
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
 と [1 つの CLI が、サブコマンドごとに入力・出力・exit code を定める](../requirements/single-cli-subcommand-contracts.md)
 は、ほかのツールと組み合わせられるように、それぞれのサブコマンドが入力・出力・exit code を定めることを
 求める。失敗の向きは次のものがある。

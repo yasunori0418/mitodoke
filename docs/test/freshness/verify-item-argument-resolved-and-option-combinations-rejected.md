@@ -24,7 +24,7 @@ verified:
 確かめる。`<item>` の指し方とコメントのオプションは
 [verify は端末での人の入力があるときだけ人の確認を記録する](../../requirements/human-verification-recording.md)、
 引数の形は
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 が定める。
 
 拾う失敗の向きは、

@@ -49,7 +49,7 @@ generated の更新漏れ（基準のリビジョンとの差分で本文が変�
 判定を誤る懸念である。
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../requirements/default-inspection-strength.md)
 と
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
 は、同じ規則で本文の範囲と基準のリビジョンが無い実行を定める。失敗の向きは次の 12 ある。
 
 - `test_condition` の対の JSON の変化（追加と削除、git が追跡していない JSON を含む）を本文に数えず、

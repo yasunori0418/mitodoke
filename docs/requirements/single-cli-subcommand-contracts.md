@@ -98,7 +98,7 @@ exit code は、すべてのサブコマンドに共通の 1 つの規則に従�
   終わる。設定ファイルもグラフも読まず、ほかの入力が欠けていても誤りにしない。`--help` と引数の誤りは、引数を
   左から読んで先に現れたほうで決まる
 - ほかの要件が「拒む」「エラーで終わる」と書く終わり方は、どれも exit code 2 である
-- `--check` の無い `init`・`new`・`index`・`model`・`verify` と、`matrix`・`export` は 1 を返さない
+- `--check` の無い `init`・`new`・`index`・`model`・`verify`・`keep` と、`matrix`・`export` は 1 を返さない
 - `check` のほかのサブコマンドが item か対の JSON を読めないときは 2 で終わる。`check` では、読み飛ばされた
   item を専用のコードの `status` が failed の item で、作業ツリーの側の読めない対の JSON を構造の契約の違反として報告する。
   `check` の exit code は、次のとおりである

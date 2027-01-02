@@ -35,7 +35,7 @@ verified:
 報告して exit code 1 で終わり、どちらも同じなら exit code 0 で終わることを確かめる。
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)
 が差分の確かめを求め、
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 が差分のあるときの exit code 1 と、コミットしたファイルが無いことも差分として数え、`changes[]` に `add` の
 変更を並べることを、
 [結果エンベロープを outturn のモジュールで組み立てる](../../design/result-envelope-assembly.md) が差分のある

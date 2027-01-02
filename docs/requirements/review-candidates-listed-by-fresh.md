@@ -48,7 +48,13 @@ generated:
   - `id`: 上流の item の ID
   - `relation`: たどった relation の名前
   - `at`: 上流の `generated.at`
+  - `kept`: その上流に当たる据え置きの記録があるときだけ置く。記録した者の `by`、記録した時刻の `at`、理由の文の `reason` を持つ
+- 同じ上流を 2 つの relation で指すときは、2 つの要素のどちらにも、同じ記録の `kept` を置く
+- 当たる記録があっても、候補は一覧に残す
 - text 出力は、同じ内容を見出し `## review_candidates` の節に出す
+
+据え置きの記録の形と、記録が候補に当たる条件は
+[据え置きの記録は、1 つの TOML のファイルに、下流と上流の組ごとに 1 つずつ持つ](keep-record-file-format.md) が定める。
 
 ## 出典
 
@@ -60,3 +66,4 @@ generated:
 - [上流の新旧は、有効な item どうしの直接の辺だけで比べる](../adr/upstream-compared-only-on-direct-edges-between-active-items.md)
 - [見直しの候補は fresh の result.info に並べ、item にも契約にもしない](../adr/review-candidates-placed-in-fresh-result-info-not-as-items.md)
 - [据え置きの記録だけを残し、見直しの候補は実行のたびに frontmatter の時刻から導く](../adr/keep-records-hold-only-judgements-with-candidates-derived-each-run.md)
+- [fresh は、当たる据え置きの記録を見直しの候補の上流に添え、候補を一覧に残す](../adr/fresh-attaches-matching-keep-record-to-review-candidates.md)

@@ -33,7 +33,7 @@ verified:
 が定める。
 
 拾う失敗の向きは、[テスト資産の一覧の重複、除外、種別を読み誤り、test_case との 1:1 と対応表が狂う](../../risks/test-asset-inventory-misread.md) のうち、重複や除外の読み誤りが test_case との 1:1 と `matrix` の対応表に
-及ぶ向きである。[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) への辺が指す、`check` の構造の契約の test_case とテスト資産の 1:1 も
+及ぶ向きである。[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md) への辺が指す、`check` の構造の契約の test_case とテスト資産の 1:1 も
 この向きに含まれる。
 
 確かめるのは 1:1 の両側で、test_case の無い資産、資産の無い `resource`、同じ資産を指す 2 本の test_case、

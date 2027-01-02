@@ -29,7 +29,7 @@ verified:
 `modify` の item にし、同じ内容のファイルを書かずに item にもしないことを確かめる。
 [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](../../requirements/model-and-sara-toml-generated-from-config.md)
 が、生成物を設定ファイルのあるディレクトリの直下に書くと定め、
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md) が `model` を設定からの model.yaml の生成とする。
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md) が `model` を設定からの model.yaml の生成とする。
 違うファイルだけを書き、同じ内容のファイルを item にしないことは
 [組み込みの定義と設定からモデルを組み立て、model と init がファイルを書く](../../design/model-assembly-and-generated-files.md)
 が定める。

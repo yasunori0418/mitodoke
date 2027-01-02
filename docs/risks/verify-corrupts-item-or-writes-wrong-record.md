@@ -49,7 +49,7 @@ verified:
   の対話で、人が確認した item と別の item に確認を書く。
   [verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
   の `<item>` の解決を誤って別の item に確認を書く向きと、同じ要件のオプションの併用か、
-  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+  [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
   の引数の形の誤りを、拒まずに記録する向きを含む
 - [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
   の対話か、[verify は端末での人の入力があるときだけ人の確認を記録する](../requirements/human-verification-recording.md)
