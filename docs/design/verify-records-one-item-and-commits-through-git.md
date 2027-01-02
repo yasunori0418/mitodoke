@@ -21,6 +21,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T08:45:47+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:08+09:00"
 ---
 # verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする
 
