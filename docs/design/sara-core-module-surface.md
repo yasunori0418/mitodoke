@@ -13,7 +13,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T14:13:39+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-13T00:43:03+09:00"
@@ -163,8 +163,9 @@ outturn のモジュールが持つ。
 
 `patch` は文書の文字列を受けて、変えるキーの entry だけを書き換えた文字列を返す。ファイルは読み書きしない。
 frontmatter の層は `generated` と `verified` の entry の文字列を作るだけで、`patch` を呼ばない。frontmatter の層は
-sara-core を呼ぶモジュールのうち `frontmatter_block` だけを使い、sara-core を呼ぶモジュールは frontmatter の層を使わない。ファイルを読み、entry を作り、`patch` して書き戻す組み合わせを
-どこに置くかは、frontmatter を書くサブコマンドを作るときに決める。
+sara-core を呼ぶモジュールのうち `frontmatter_block` だけを使い、sara-core を呼ぶモジュールは frontmatter の層を使わない。ファイルを読み、entry を作り、`patch` して書き戻す組み合わせは、
+frontmatter を書き換えるサブコマンドのモジュール `src/verify.rs` が持つ。手順は
+[verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) の「`verified` の書き換え」が持つ。
 
 ### `src/frontmatter.rs` の関数と型
 
@@ -176,11 +177,13 @@ frontmatter の層は sara-core を直接使わず、`frontmatter_block` が返�
 | `generated_entry` | `by` と `at` の文字列 | `String`（`generated` の entry） | なし |
 | `check_generated_by` | `by: &str` | `Result<(), GeneratedByError>`（空の値と、二重引用符・バックスラッシュ・LF・CR を含む値を拒む） | なし |
 | `verified_entry` | `verified` の要素（`by` と `at` の組）の列 | `String`（`verified` の entry） | なし |
+| `record_verification` | `entry: Option<&str>`（いまの `verified` の entry。キーが無ければ `None`）、`by: &str`、`at: &str` | `Result<String, VerifiedFormError>`（同じ `by` の最後の要素の `at` を替えるか、要素を末尾に足した entry） | なし |
 
 | 型 | 表すもの |
 |---|---|
 | `Frontmatter` | 読んだ frontmatter。OKF のキー（`generated`・`verified`・`stale_after`・`sources`）の値と、すべてのキーの名前と値を書かれた順に並べた `entries: Vec<(String, Value)>`、YAML のコメントを含む区切りの間の文字列の `raw: String` を持つ |
 | `GeneratedByError` | `generated.by` に使えない値。空の値（`Empty`。文は `is empty`）と、使えない文字を含む値（`Forbidden`。文は `has a double quote, a backslash or a line break`）を区別する |
+| `VerifiedFormError` | `verified` に書けない形。要素のあるインラインの形（`Inline`。文は `has a verified written inline`）、リストでない値（`NotList`。文は `has a verified that is not a list`）、ブロックのリストの中のインラインの要素（`InlineElement { index: usize }`。番号は 0 から数え、文は `has a verified[<n>] written inline`）、行の書き換えで扱えないほかの形（`Unsupported`。文は `has a verified that cannot be updated line by line`）を区別する |
 | `FrontmatterError` | frontmatter を読めなかった理由。区切りの切り出しの失敗（`Block`。`BlockError` を入れ子で持つ）、YAML として読めないこと（`Yaml`。メッセージを持つ）、YAML としては読めたがトップレベルが mapping でないこと（`NotMapping`）を区別する |
 
 frontmatter の `---` の区切りの切り出しは sara-core に委ねる。`read` は `frontmatter_block` を呼び、返った文字列を

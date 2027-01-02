@@ -23,7 +23,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T20:35:57+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:04:36+09:00"
@@ -35,7 +35,7 @@ verified:
 見直しの義務の 6 つの契約と、更新漏れの契約が比べる基準の側の内容の読み方を決める。`check` と `fresh` は、同じ契約をこのモジュールの
 同じ実装で判定する。契約の関数の形と `Violation` は [つながりの欠けの契約と到達率を契約のモジュールに置き、強さを持たない指摘を check と gap に返す](connection-contracts-shared-by-check-and-gap.md) が、`fresh` の手順は
 [fresh は前提と時刻を確かめてから見直しの義務の契約を呼び、該当をすべて失敗の item にする](fresh-checks-premises-then-reports-review-obligations.md) が、`check` の手順は [check は読み込みの結果から働かせる契約を決め、設定の強さを付けた指摘を契約の順の item にする](check-selects-contracts-then-applies-configured-strengths.md) が持つ。
-この設計の表に無い関数と型は、モジュールの外へ公開しない。
+この設計の表に無い関数と型は、ほかの設計の公開の項目の表にあるものを除き、モジュールの外へ公開しない。
 
 | 役割 | ファイル |
 |---|---|
@@ -97,11 +97,20 @@ frontmatter を読めなかった文書（`LoadedDoc::frontmatter` が `None`）
 - 上流 1 つは `Upstream` にし、上流の ID、relation の名前、上流の `generated.at` の書かれたままの文字列を持つ。上流の ID の順、同じ上流の中は
   relation の名前の順に並べる
 
-`newer_upstreams` は、該当する item と上流の列の組を返す。`stale_violations` は、それを上流を持つ違反にする。
+`newer_upstreams` は、該当する item と上流の列の組を返す。`propagating_edges` は、同じ relation の辺のすべてを、relation の名前を除いて、張る側と
+張り先の ID の組で返す。`stale_violations` は、`newer_upstreams` の結果を上流を持つ違反にする。
+
+### 確認済みの判定
+
+`confirmed` は、確認済みの item の ID を返す。確認済みの item は、有効な item のうち、人の確認（`Stamps::human_verified_at`）を持ち、
+`newer_upstreams` に当たらないものとする。`verify` の対話がこの関数を呼び、確認済みかを自分で判定しない。契約ではないので、違反を返さない。
+
+`verify` も `fresh` と同じく、呼ぶ前に `freshness::readable` を通す。`stamps` が誤りを返した item は、確認済みに数えない。
 
 ### git の呼び方
 
-git は次の表のとおりに呼ぶ。作業ディレクトリは設定ファイルのあるディレクトリにし、パスはどれもそこからの相対パスになる。
+`check` と `fresh` は、git を次の表のとおりに呼ぶ。`verify` が使う `uncommitted` と `commit` の呼び方は
+[verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) が持つ。作業ディレクトリは設定ファイルのあるディレクトリにし、パスはどれもそこからの相対パスになる。
 
 | 順 | 呼ぶ関数 | コマンド | 得るもの |
 |---|---|---|---|
@@ -197,6 +206,8 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `src/contract/freshness.rs` | `readable` | `docs: &[LoadedDoc]` | `Result<(), UnreadableStampsError>`（有効な item だけを調べる） |
 | `src/contract/freshness.rs` | `UnreadableStampsError` | なし | `stamps: Vec<UnreadableStamp>`（1 つ以上） |
 | `src/contract/freshness.rs` | `UnreadableStamp` | なし | 読めない値 1 つ。`id: String`、`path: PathBuf`（絶対パス）、`source: StampError` |
+| `src/contract/freshness.rs` | `propagating_edges` | `config: &Config`、`graph: &DocGraph` | `BTreeSet<(String, String)>`（張る側と張り先の ID の組。`deprecated` の item の辺を含む） |
+| `src/contract/freshness.rs` | `confirmed` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `BTreeSet<&'a str>`（確認済みの item の ID） |
 | `src/contract/freshness.rs` | `newer_upstreams` | `config: &Config`、`docs: &'a [LoadedDoc]`、`graph: &DocGraph` | `Vec<(&'a LoadedDoc, Vec<Upstream>)>`（該当する item だけ） |
 | `src/contract/freshness.rs` | `stale_violations` | `newer_upstreams` と同じ | `Vec<Violation<'a>>`（1 の契約） |
 | `src/contract/freshness.rs` | `item_violations` | `config: &Config`、`docs: &'a [LoadedDoc]`、`now: &Timestamp` | `Vec<Violation<'a>>`（3〜6 の契約を表の順に） |
@@ -230,6 +241,7 @@ JSON は、比べるものだけをこのモジュールが読む。
 | `GitError::NoMergeBase { revision }`（2 が exit code 1 で終わる） | ``the base revision `<revision>` has no merge base with HEAD`` | `E_NOTFOUND` |
 | `GitError::Run { source }`（git を起動できないか、パイプの読み書きに失敗した） | `cannot run git: <io の文>` | `E_IO` |
 | `GitError::Failed { command, message }`（ほかの終わり方と、読めない出力） | `git <command> failed: <message>` | `E_IO` |
+| `GitError::Interrupted { command }`（`commit` の git が 130 か SIGINT で終わった。`verify` だけ） | `git <command> was interrupted` | `E_IO` |
 
 - 基準の側のパスは、設定ファイルのあるディレクトリからの相対パスで書く。作業ツリーの側のパスは絶対パスで書く
 - `command` は git のサブコマンドの名前とする。`message` は、標準エラーの最初の行から `fatal: ` を除いた文とし、標準エラーが空なら

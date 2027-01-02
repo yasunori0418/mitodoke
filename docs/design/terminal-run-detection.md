@@ -9,8 +9,8 @@ satisfies:
   - "REQ-6ae12339-4f49-45f9-8b8a-b39d2da58a85"
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T19:01:51+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T08:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:40+09:00"
@@ -38,7 +38,7 @@ verified:
 
 | サブコマンド | 端末からの実行のとき | 端末からの実行でないとき |
 |---|---|---|
-| `verify` | 人が確認を入力したときだけ、`human:<id>` の要素を `verified` に書く | 確認の記録を書くことを拒む |
+| `verify` | `verify <item>` では渡した item に、対話では人が記録すると選んだ item に、`human:<id>` の確認を書く | 設定を読む前に、確認の記録を書くことを拒む |
 | `new`（`generated.by` を環境変数 `MITODOKE_GENERATED_BY` からも引数 `--by` からも取れないとき） | 設定のコマンドの出力から `human:<id>` を作り、`generated.by` に書く | 起票を拒む |
 
 判定を外す環境変数は、製品に持たない。エージェントや CI のような実行が、環境変数を設定して人の確認や人の

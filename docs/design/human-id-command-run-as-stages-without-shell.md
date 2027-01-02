@@ -14,7 +14,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-28T20:35:47+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:21+09:00"
@@ -97,7 +97,6 @@ human_id_command:
 |---|---|---|
 | 定数 `PREFIX` | なし | `human:` |
 | `human_id` | `stages: &[CommandStage]`、`working_dir: &Path` | `Result<String, HumanIdError>`（`human:<id>`）。段の列が空なら `NotConfigured` |
-| `id_of` | `output: &[u8]` | `Result<String, OutputError>`（検査を通った識別子。`human:` は付けない） |
 | `OutputError` | なし | 出力の誤り。`NotUtf8`・`Empty`・`MultipleLines`・`QuoteOrBackslash` |
 | `HumanIdError` | なし | 下の表の 4 つの variant |
 

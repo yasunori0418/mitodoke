@@ -12,7 +12,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T14:13:39+09:00"
+  at: "2027-01-01T08:45:47+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:33+09:00"
@@ -64,9 +64,10 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### 誤りの文
 
 - `Display` の文は、それだけで診断の 1 行になる文にする
-- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は 3 つある。`InventoryProblem::Command` は、
+- 自分の誤りを入れ子で持つ variant は `#[error(transparent)]` にし、下の層の文をそのまま出す。例外は 4 つある。`InventoryProblem::Command` は、
   `CommandError` の文の前にテスト資産の一覧の出どころを置く。`GeneratedUpdateError` の `Document` と `GeneratedAt` は、`FrontmatterError` と
-  `StampError` の文の前に基準の側のファイルのパスを置く。`StampError::Timestamp` は、`TimestampError` の文の前に読めないキーを置く
+  `StampError` の文の前に基準の側のファイルのパスを置く。`StampError::Timestamp` は、`TimestampError` の文の前に読めないキーを置く。`VerifyError::Commit` は、
+  `GitError` の文の前にコミットするファイルのパスを置く
 - `io::Error` を `#[source]` で持つ variant は、文の中にも原因の文を含める
 - 文字列の原因を持つ既存の variant の文は変えない。例外として、`BlockError::Other` の文は `cannot extract the
   frontmatter: ` のあとに sara-core の文を続ける形にし、`FrontmatterError` が `Block` を transparent で出したときに
@@ -80,9 +81,9 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 パスを自分で持たない誤りの型である。
 
 - 今ある写しは、`ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・`TemplateError`・`HumanIdError`・
-  `GitError`・`GeneratedUpdateError` の `RunError` への写しと、
+  `GitError`・`GeneratedUpdateError`・`DialogueError` の `RunError` への写しと、
   `UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
-  `MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`FreshError` の `Vec<RunError>` への写しである。
+  `MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`FreshError`・`VerifyError`・`InteractError` の `Vec<RunError>` への写しである。
   ほかの誤りの型の写しは、その型を使うサブコマンドを作るときに同じ場所へ加える
 - 原因のファイルのパスを自分で持たない誤りの型（`TimestampError`・`FrontmatterError` など）は、型ごとの `From`
   では原因を名指せないので、例外として、使うサブコマンドが原因のファイルのパスを添えて写す。`RenderError` は、
@@ -103,6 +104,8 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
   名指すので `detail` を置かない
 - `DuplicateAssetError` は、重複した資産（`DuplicateAsset`）1 つを `E_INPUT` の誤り 1 つにし、順を保つ。`message` は `DuplicateAsset` の文で、
   資産識別子とすべての出どころは文が名指すので `detail` を置かない
+- `VerifyError` の `Uncommitted` はファイル 1 つを、`Unrecordable` は item 1 つを `E_PRECONDITION` の誤り 1 つにし、順を保つ。パスは文が名指すので
+  `detail` を置かない
 - 自分の誤りの enum を分ける match と、sara-core の起票の誤りを写す match には、wildcard の腕を置かない。variant が
   増えたら、コンパイルの誤りで写し漏れに気づける。検証の指摘の種類から契約名を引く match も、wildcard の腕を置かない
 - `io::ErrorKind` から共通コードを選ぶ match と、sara-core の誤り（`SaraError`）を `BlockError::Other`・
@@ -111,7 +114,7 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 ### `io::ErrorKind` から共通コードを選ぶ規則
 
 `io::Error` を持つ variant の共通コードは、`io::ErrorKind` から選ぶ。選ぶ関数は `src/cli.rs` に非公開で 1 つ
-置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドと git の失敗は例外で、起動できないときも `io::ErrorKind` に依らず
+置き、`io::Error` を持つ variant の写しはどれもこの関数を使う。設定のコマンドと git の失敗、`DialogueError`（端末の読み書き、SIGINT の登録、一時ファイルの失敗）、`VerifyError::Questions` は例外で、起動できないときも `io::ErrorKind` に依らず
 `E_IO` にする。
 
 | `io::ErrorKind` | 共通コード |
@@ -154,16 +157,24 @@ CLI の誤りの型の書き方と、誤りから exit code 2 の誤り（`RunEr
 | `InventoryProblem::KindMismatch`（同じ資産識別子の行の間の種別の食い違い） | `E_INPUT` |
 | `CheckError::Generate`・`Load`・`Index`・`Inventory`・`Git`・`GeneratedUpdate` | 入れ子の誤りの写しのとおり |
 | `GitError::UnknownRevision`（基準のリビジョンを解決できない）・`NoMergeBase`（`HEAD` との merge-base が無い） | `E_NOTFOUND` |
-| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗） | `E_IO` |
+| `GitError::Run`（git を起動できない）・`Failed`（git リポジトリでないことを含む、ほかの git の失敗）・`Interrupted`（コミットの git が 130 か SIGINT で終わった。コミットが済んでいなかったときだけ、対話ではコミットの失敗に写し、`verify <item>` では誤りに写さず中断にする） | `E_IO` |
 | `GeneratedUpdateError::DuplicateId`・`Design`・`NotUtf8`・`Document`・`GeneratedAt`（基準の側の、比べるのに要るものを読めない） | `E_INPUT` |
 | `GeneratedUpdateError::Read`（作業ツリーの側の対の JSON の入出力の失敗） | `io::ErrorKind` から選ぶ |
-| `UnreadableStampsError`（有効な item の読めない時刻。`fresh` だけ） | 読めない値ごとに `E_INPUT` |
+| `UnreadableStampsError`（有効な item の読めない時刻。`fresh` と `verify`） | 読めない値ごとに `E_INPUT` |
 | `UnreadableDesignsError`（作業ツリーの側の読めない対の JSON。`fresh` だけ） | 対の JSON ごとに `E_INPUT` |
 | `FreshError` のどの variant も | 入れ子の誤りの写しのとおり |
+| `VerifyError::Generate`・`Load`・`Unreadable`・`Violation`・`Stamps`・`HumanId`・`Git`・`Dialogue` | 入れ子の誤りの写しのとおり |
+| `VerifyError::NotTerminal`・`Deprecated`・`EditorNotConfigured`・`Unrecordable`・`Uncommitted`・`Changed`（`verify` が自分の規則で拒んだ記録） | `E_PRECONDITION` |
+| `VerifyError::ItemNotFound`（`<item>` が指す item が無い） | `E_NOTFOUND` |
+| `VerifyError::CommentNotUtf8`（コメントのファイルが UTF-8 でない） | `E_INPUT` |
+| `VerifyError::Comment`・`Read`・`Write`・`Restore`（コメントか item のファイルを読めない・書けない） | `io::ErrorKind` から選ぶ |
+| `VerifyError::Questions`・`Commit`（確認の問いを標準エラーに書けない、コミットの失敗） | `E_IO` |
+| `DialogueError` のどの variant も | `E_IO` |
+| `InteractError` | 持つ誤りの写しのとおり |
 | `CheckError::TestDesign`（対の JSON のディレクトリかファイルを読めない） | `io::ErrorKind` から選ぶ |
 | `DuplicateAssetError`（`matrix` が読んだ一覧のテスト資産の重複） | 重複した資産ごとに `E_INPUT` |
 | `MatrixError::Generate`・`Load`・`Unreadable`・`Inventory`・`Duplicate` | 入れ子の誤りの写しのとおり |
-| `new` の `--` の前の `--by` の 2 回の指定、`check` と `fresh` の `--base` の 2 回の指定 | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
+| `new` の `--` の前の `--by` の 2 回の指定、`check` と `fresh` の `--base` の 2 回の指定、`verify` の引数の 3 つの誤り | `E_INPUT`（`src/cli.rs` が引数を読む段で出す） |
 
 ## 出典
 

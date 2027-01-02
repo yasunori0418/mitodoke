@@ -20,7 +20,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:46+09:00"
+  at: "2027-01-01T10:08:16+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-15T20:18:49+09:00"
@@ -76,6 +76,7 @@ derive、誤りの文面は、実装のときに決める。
 | chrono | `src/time.rs` の中だけ |
 | outturn | `src/outturn.rs` の中だけ。`serde_json` の `Map` と `Value` は `report` の引数に出してよい |
 | usage-rs | `src/cli.rs` の中だけ |
+| signal-hook | `src/dialogue.rs` の中だけ |
 | serde_yaml | `serde_yaml` の `Value` は、独自の定義を渡す `src/config.rs` と `src/generate.rs` の間と、frontmatter の値を渡す `src/frontmatter.rs` と契約のモジュールの間でだけ出してよい |
 
 `src/outturn.rs` は `src/time.rs` を使わず、実行の開始と終了の時刻を文字列で受ける。
@@ -90,7 +91,7 @@ derive、誤りの文面は、実装のときに決める。
 | `ConfigFile` | なし | 設定ファイルの絶対パス `path` と、設定ファイルのあるディレクトリ `dir` |
 | `ConfigFile::relative` | `&self`、`&Path` | `Option<PathBuf>`（設定ファイルのあるディレクトリからの相対パス） |
 | `read` | `file: &ConfigFile` | `Result<Config, ConfigError>`（読んで検証した設定） |
-| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions`・`generated_update_excluded_prefixes` を持つ |
+| `Config` | なし | 設定。`locations`・`test_categories`・`sections`・`term_languages`・`stale_after_days`・`risk_matrix`・`propagating_relations`・`custom`・`human_id_command`・`viewer_command`・`editor_command`・`quality_characteristic_exclusions`・`inspection_strengths`・`test_asset_commands`・`test_asset_files`・`test_asset_exclusions`・`generated_update_excluded_prefixes` を持つ |
 | `Config::strength_of` | `&self`、契約名 `&str` | `Strength`（`check` でその契約の指摘に働く強さ） |
 | `Config::risk_matrix_or_default` | `&self` | `RiskMatrix`（設定の導出表。無ければ既定の表） |
 | `relative_location` | `&Path` | `Option<PathBuf>`（畳んだ相対パス。空・絶対・`..` を含むパスは `None`） |
@@ -193,7 +194,7 @@ variant の文は [構造の契約を契約のモジュールに置き、item 1 
 | `Run` | なし | 実行 1 つ。`command`、`started_at`、`finished_at`、`working_directory`、`info` を持つ |
 | `RunInfo` | なし | トップレベルの `info`。`config_file`、`generated_by_env`、`human_id` を持つ |
 | `Report` | なし | 組み立てた結果 |
-| `Report::exit_code` | なし | `u8` |
+| `Report::exit_code` | なし | `u8`（0・1・2 と、割り込みの中断の 130） |
 | `Report::to_json` | なし | `String`（エンベロープ） |
 | `Report::to_text` | なし | `String`（汎用の text 出力） |
 | `report` | `&Run`、`CommandKind`、`Vec<ResultItem>`、`Option<serde_json::Map<String, serde_json::Value>>`（`result.info`） | `Report` |
@@ -214,6 +215,7 @@ variant の文は [構造の契約を契約のモジュールに置き、item 1 
 | `MatrixInfo` | なし | `matrix` の対応表。`assets: Vec<MatrixAsset>`、`excluded_assets: Vec<ExcludedAsset>`、`test_cases_without_asset: Vec<UnlistedCase>` を持つ。渡された順に出す |
 | `matrix_report` | `run: &Run`、`info: &MatrixInfo` | `Report`（`matrix` の結果。`MatrixInfo` を `result.info` に置き、item は持たず、text は対応表だけを出す） |
 | `error_report` | `&Run`、`Option<CommandKind>`、`Vec<RunError>` | `Report`（exit code 2 のエンベロープ） |
+| `interrupted_report` | `run: &Run`、`message: &str` | `Report`（割り込みの中断のエンベロープ。`errors[]` に `E_MITODOKE_INTERRUPTED` を 1 つ置き、`results[]` は空、`dryRun` は `false`、exit code は 130） |
 | `diagnostic_text` | `&[RunError]` | `String`（exit code 2 の診断の文） |
 
 ### exit code 2 の原因と共通コード
@@ -223,9 +225,9 @@ exit code 2 で終わる誤りには、原因ごとに次の共通コードを�
 
 | 原因 | 共通コード |
 |---|---|
-| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap` と `fresh`）、有効な item の読めない時刻（`fresh`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイル | `E_INPUT` |
-| 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと | `E_NOTFOUND` |
-| ファイルの読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
+| 引数の誤り（`new` では引数を読む段で分かる誤り）、不正な設定、組み込みの定義を変える設定、読めない内容のモデル、読み飛ばし（`check` のほかのサブコマンド）、「`sara check`」の項目の違反（`gap`・`fresh`・`verify`）、有効な item の読めない時刻（`fresh` と `verify`）、`check` のほかのサブコマンドと基準のリビジョンの側で読めない item か対の JSON（`check` の作業ツリーの側の読めない対の JSON は、構造の契約の違反にする）、テスト資産の一覧の行の誤りと種別の食い違い、テスト資産の重複（`matrix`）、UTF-8 でない列挙のコマンドの出力と一覧のファイルとコメントのファイル | `E_INPUT` |
+| 読むべき設定ファイルやモデルのファイル、テスト資産の一覧のファイルが無いこと、`init` の書く先の親のディレクトリが無いこと、基準のリビジョンを解決できないこと、merge-base が無いこと、`verify` の `<item>` が指す item か `-f` のファイルが無いこと | `E_NOTFOUND` |
+| ファイルか端末の読み書きの失敗、設定のコマンドか git の失敗 | `E_IO` |
 | 権限が足りないこと | `E_PERMISSION` |
 | 自分の規則で拒んだ起票・記録・初期化（`new` が引数で受けた値を拒むものを含む） | `E_PRECONDITION` |
 | モデルの install の失敗、想定外の誤り | `E_INTERNAL` |
@@ -276,7 +278,7 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 
 | 項目 | 引数 | 戻り値・中身 |
 |---|---|---|
-| `Output` | なし | 実行の結果。`stdout`、`stderr`、`exit_code` を持つ |
+| `Output` | なし | 実行の結果。`stdout`、`stderr`、`exit_code` を持つ。`verify` の対話の画面・警告・確認の問いは、`src/verify.rs` と `src/dialogue.rs` が途中で端末に出し、ここには入れない |
 | `run` | `args: &[OsString]`、`working_dir: &Path` | `Output` |
 | `From<ConfigError> for RunError` | `ConfigError` | `RunError`（設定ファイルの誤りの写し） |
 | `From<LoadError> for RunError` | `LoadError` | `RunError`（読み込みの誤りの写し） |
@@ -298,12 +300,15 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `From<InventoryError> for Vec<RunError>` | `InventoryError` | `Vec<RunError>`（テスト資産の一覧の誤りの写し。見つけた誤り 1 つを誤り 1 つにし、順を保つ） |
 | `From<MatrixError> for Vec<RunError>` | `MatrixError` | `Vec<RunError>`（`matrix` の誤りの写し。入れ子の誤りの写しのとおり） |
 | `From<DuplicateAssetError> for Vec<RunError>` | `DuplicateAssetError` | `Vec<RunError>`（テスト資産の重複の写し。重複した資産 1 つを `E_INPUT` の誤り 1 つにし、順を保つ） |
+| `From<DialogueError> for RunError` | `DialogueError` | `RunError`（端末とのやりとりの誤りの写し） |
+| `From<VerifyError> for Vec<RunError>` | `VerifyError` | `Vec<RunError>`（`verify` の誤りの写し。未コミットの変更はファイルごと、書けない `verified` は item ごとに 1 つ） |
+| `From<InteractError> for Vec<RunError>` | `InteractError` | `Vec<RunError>`（対話の誤りの写し。持つ誤りを順に写してつなぐ） |
 
-引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`fresh`・`check`・`matrix` である。`src/cli.rs` は、各モジュールの
+引数の型とサブコマンドの enum は非公開にする。登録するサブコマンドは `init`・`model`・`index`・`new`・`gap`・`fresh`・`check`・`matrix`・`verify` である。`src/cli.rs` は、各モジュールの
 誤りから `RunError` への写しを持ち、今あるのは `ConfigError`・`LoadError`・`GenerateError`・`ModelCommandError`・
 `TemplateError`・`HumanIdError`・`UnreadableError`・`IndexError`・`NewError`・`ViolationError`・`GapError`・`CheckError`・`InventoryError`・
-`MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`GitError`・`GeneratedUpdateError`・`FreshError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
-`Read` のときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
+`MatrixError`・`DuplicateAssetError`・`UnreadableStampsError`・`UnreadableDesignsError`・`GitError`・`GeneratedUpdateError`・`FreshError`・`DialogueError`・`VerifyError`・`InteractError` の写しである。設定ファイルを読めたかを判定する非公開の関数も持ち、`ConfigError` の `NotFound` と
+`Read` のときと、`verify` が設定を読む前に端末からの実行でないと分かったときだけ `configFile` を出さない。この判定は、`GenerateError` を受ける共通の関数と、サブコマンドの誤りの型ごとの関数に
 分け、どれも誤りの variant をすべて並べる match で書く。誤りの型ごとの関数は、`GenerateError` の variant の判定を共通の関数に任せる。写しの規則と共通コードの
 表は [誤りの型の書き方と、入力や環境の誤りへの写し](error-types-and-run-error-mapping.md) が持つ。
 
@@ -329,6 +334,9 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 - 引数を付けない実行とサブコマンドの無い実行は exit code 2 で終わる。text では使い方を標準エラーに出す。`--json`
   があればエンベロープに `E_INPUT` の誤りを載せ、`errors[].message` を `a subcommand is required` にして
   `detail` を出さない。名指す入力が無いので、この誤りは原因を名指す規則の対象にしない
+- `--by` と `--base` の 2 回の指定と、`verify` の 3 つの引数の誤りは、usage-rs が引数を読み終えた
+  あとに `src/cli.rs` が設定ファイルを探す前に拒む。`verify` の誤りの文と `detail.argument` は
+  [verify に item を渡した実行は、拒む条件を確かめてから 1 本を記録し、git のモジュールを通してコミットする](verify-records-one-item-and-commits-through-git.md) が持つ
 - 作業ディレクトリを取れないときは、エンベロープを出さずに診断の文を標準エラーに出して exit code 2 で終わる
 
 引数の誤りの診断だけは、outturn のモジュールでなく引数を読む crate が作る。
@@ -342,16 +350,26 @@ exit code 2 の診断の文は `error: <文>` の形で標準エラーに出し�
 | `fixture` | `name: &str` | `tempfile::TempDir`（`tests/fixtures/<名前>/` を写した一時ディレクトリ） |
 | `mitodoke` | `dir: &Path`、`args: &[&str]` | `Run` |
 | `mitodoke_env` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]` | `Run`（`mitodoke` に環境変数を足して実行した結果） |
-| `git` | `dir: &Path`、`args: &[&str]` | `String`（git の標準出力。失敗すればテストを止める） |
-| `git_repository` | `dir: &Path` | `String`（`dir` を git リポジトリにし、すべてのファイルを入れた最初のコミットの ID） |
-| `CountedGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド。`path: String`（代わりのコマンドを先頭に置いた `PATH` の値。`mitodoke_env` の環境変数に渡す）を持つ |
-| `CountedGit::new` | なし | `Self` |
-| `CountedGit::calls` | `&self` | `usize`（呼ばれた回数） |
+| 定数 `GENERATED_BY_ENV` | なし | `MITODOKE_GENERATED_BY`。実行する補助は、テストが渡さない限り、この環境変数を消す |
+| `git` | `dir: &Path`、`args: &[&str]` | なし（失敗すればテストを止める） |
+| `git_output` | `dir: &Path`、`args: &[&str]` | `String`（`git` と同じに実行し、パイプで受けた標準出力。`-c core.quotePath=false` を付け、ASCII でないパスも引用符で囲まずに出す） |
+| `git_repository` | `dir: &Path` | なし（`dir` を git リポジトリにし、コミットの名前とメールアドレスと `maintenance.auto=false` をその設定に書き、すべてのファイルをブランチ `main` の最初のコミットに入れる） |
+| `CountingGit` | なし | 呼ばれた回数を記録してから本物の git を起動する、代わりのコマンド |
+| `CountingGit::new` | なし | `Self` |
+| `CountingGit::mitodoke` | `&self`、`dir: &Path`、`args: &[&str]` | `(Run, usize)`（代わりのコマンドを `PATH` の先頭に置いて実行した結果と、その実行が git を呼んだ回数） |
 | `in_pty` | `program: &Path`、`args: &[&str]`、`dir: &Path` | `Run`（疑似端末で実行した結果） |
+| `in_pty_env` | `in_pty` の引数、`env: &[(&str, &str)]` | `Run`（`in_pty` に環境変数を足して実行した結果） |
+| `PtySession` | なし | 疑似端末を制御端末にして動かしている途中の mitodoke |
+| `PtyStderr` | なし | 標準エラーのつなぎ先。`Terminal`（同じ疑似端末）・`Piped` |
+| `PtySession::start` | `dir: &Path`、`args: &[&str]`、`env: &[(&str, &str)]`、`stderr: PtyStderr` | `Self` |
+| `PtySession::wait_for` | `&mut self`、`text: &str` | なし（まだ待っていない端末の出力に `text` が出るまで待つ。30 秒待っても出なければテストを止める） |
+| `PtySession::send` | `&mut self`、`input: &str` | なし（端末に入力を送る。Ctrl-C は `\x03`、Ctrl-D は `\x04`） |
+| `PtySession::interrupt` | `&self` | なし（mitodoke のプロセスだけに SIGINT を送る） |
+| `PtySession::finish` | `self` | `Run`（終わりを待った結果。30 秒待っても終わらなければテストを止める。`stdout` は始めからの端末の出力の全体で、`stderr` は `Piped` のときだけ入る） |
 | `sh` | なし | `PathBuf`（疑似端末で動かすシェルのパス） |
 
-受け入れテストは Rust の統合テストとして `tests/` に置き、fixture は `tests/fixtures/<名前>/` に置く。`openpty`
-の unsafe は `in_pty` に閉じる。git の補助と、git に渡す環境は [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](acceptance-test-execution.md) が持つ。疑似端末の補助を確かめるテストは `tests/cli.rs` に置く。
+受け入れテストは Rust の統合テストとして `tests/` に置き、fixture は `tests/fixtures/<名前>/` に置く。疑似端末の
+unsafe は `tests/common/mod.rs` の疑似端末の補助に閉じる。git の補助と、git に渡す環境は [受け入れテストは、ビルドしたバイナリを fixture のリポジトリに対して実行する](acceptance-test-execution.md) が持つ。疑似端末の補助を確かめるテストは `tests/cli.rs` に置く。
 
 ### 誤りの文の言語
 
