@@ -50,7 +50,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
 
 拾う失敗の向きは次の 3 つで、受け付ける側と拒む側は同じ境の両側にあるので 1 本で確かめる。
 
-- [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md):
+- [独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md):
   model.yaml が受け付ける書き方の一部を `mitodoke.yaml` に書けない
 - 同じ risk の、設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない向き
 - [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md): sara の model.yaml の

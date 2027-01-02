@@ -66,7 +66,7 @@ verified:
 
 ## 実現性
 
-likelihood は medium とした。変わりやすさは高い。10 のサブコマンドがあり、`--check` は `index` と `model`
+likelihood は medium とした。変わりやすさは高い。11 のサブコマンドがあり、`--check` は `index` と `model`
 だけが持つなど、約束がサブコマンドによって分かれる。見逃しやすさは低い。写した契約テストは
 `dev/tests/sara-gap.sh`・`dev/tests/sara-fresh.sh`・`dev/tests/sara-new.sh`・`dev/tests/sara-verify.sh` で
 exit code を、`dev/tests/okf-index.sh` で index の差分の検出を確かめている。

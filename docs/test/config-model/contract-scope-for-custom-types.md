@@ -35,7 +35,7 @@ verified:
 の型と置き場所の一致は、組み込みの名前を条件に持たない契約の 1 つで、独自の型の item にも働く。
 
 拾う失敗の向きは
-[独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
+[独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
 の次の 2 つである。
 
 - 組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない
