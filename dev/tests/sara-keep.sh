@@ -100,7 +100,7 @@ candidates() { SARA_FRESH_ROOT="$repo" sara-fresh --json 2>/dev/null; }
 # --- 書き込み -------------------------------------------------------------------
 
 make_repo "$work/write"
-run_keep "$repo" "$REQ_TWO" --reason $'理由の "文" # と: \\n \'\'\' 2 行目\n\t続き\\'
+TZ=JST-9 run_keep "$repo" "$REQ_TWO" --reason $'理由の "文" # と: \\n \'\'\' 2 行目\n\t続き\\'
 assert_eq "候補のある item は exit 0" 0 "$status"
 assert_eq "書いたファイルのパスを出す" "file: .mitodoke/keep.toml" "$out"
 assert_eq "トップレベルのキーは records だけ" '["records"]' "$(yq -p=toml -o=json -I=0 'keys' "$repo/.mitodoke/keep.toml")"
@@ -112,10 +112,10 @@ assert_eq "generated_at は上流の generated.at の値" '["2026-03-01T00:00:00
 assert_eq "by は SARA_NEW_GENERATED_BY の値" '"claude-code/fixture"' "$(record_of '.[0].by')"
 assert_eq "reason は引用符・バックスラッシュ・# ・改行・タブを含めて渡した文のまま" \
   $'理由の "文" # と: \\n \'\'\' 2 行目\n\t続き\\' "$(record_of '.[1].reason' | jq -r .)"
-if record_of '.[0].at' | grep -Eq '^"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}"$'; then
-  pass "at は UTC オフセット付きの ISO 8601"
+if record_of '.[0].at' | grep -Eq '^"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+09:00"$'; then
+  pass "at はローカルの UTC オフセットを付けた秒までの ISO 8601"
 else
-  fault "at は UTC オフセット付きの ISO 8601（実際: $(record_of '.[0].at')）"
+  fault "at はローカルの UTC オフセットを付けた秒までの ISO 8601（実際: $(record_of '.[0].at')）"
 fi
 assert_eq "コミットせず、書いたファイルのほかを変えない" "?? .mitodoke/" "$(git -C "$repo" status --porcelain)"
 assert_eq "sara-fresh が書いた記録を候補に添える" "claude-code/fixture claude-code/fixture" \
