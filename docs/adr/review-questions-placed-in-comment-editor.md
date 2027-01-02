@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-73949e27-20a9-4df4-9265-a7d7048d22fe"
 references:
-  - "ADR-b44e879d-082c-4ce5-8a53-42edd187da40"
+  - "ADR-d263b399-a3e6-4239-8bcd-b524b5e28a7a"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:10:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T01:36:48+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:10+09:00"
@@ -24,14 +24,14 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](verify-commits-recorded-items-per-file-with-comment-body.md), GitHub Issue #183
+- 関連: [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
 
 要件 [verify は、solution と use_case の確認を記録する前に確認の問いを表示する](../requirements/verify-shows-review-questions.md)
 は、記録する前に確認の問いを表示すると定めるだけで、コメントのエディタには触れない。
-[verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](verify-commits-recorded-items-per-file-with-comment-body.md)
+[verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
 は、コメントをエディタの文面から `#` で始まる行を除いたものとする。
 
 写した契約テストは、コメントのエディタの初期の文面に、確認の問いを `#` を付けた行で載せることを期待する。

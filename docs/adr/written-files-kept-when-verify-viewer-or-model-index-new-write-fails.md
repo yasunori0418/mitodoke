@@ -4,7 +4,7 @@ type: adr
 name: "verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える"
 description: "verify の対話の途中でビューアが失敗したときはそれまでの記録を、model と index の書き込みが途中で失敗したときは先に書いたファイルを、new の書き込みが途中で失敗したときは書きかけのファイルを残して exit code 2 で終わる。exit code 2 はファイルを書かずに終わるという共通の規則の例外を、この 4 つだけにする。"
 section: product-scope
-status: stable
+status: deprecated
 sources:
   - id: "issue-216"
     resource: "https://github.com/yasunori0418/mitodoke/issues/216"
@@ -32,7 +32,14 @@ verified:
 ---
 # verify の対話の途中でビューアが失敗したときと、model・index・new の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - `verify` の対話の途中でビューアが失敗したときは、それまでの記録を残して 2 で終わる → エディタ、入力の読み取り、`verified` の書き込み、コミットの失敗にも広げる決定に変えて [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md)
+> - `model` と `index` の書き込みが途中で失敗したときは、先に書いたファイルを残して 2 で終わる → [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md)
+> - `new` の書き込みが途中で失敗したときは、書きかけのファイルを消さずに 2 で終わる → [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md)
+> - 「ファイルを書かずに終わる」の例外は、この 4 つだけである → [verify の対話を始めたあとの失敗と、model・index・new の書き込みの途中の失敗では、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-fails-after-start-or-model-index-new-write-fails.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-19
 - 関連: [verify の対話の途中でビューアが失敗したときと、model の書き込みが途中で失敗したときは、それまでに書いたものを残して入力や環境の誤りで終える](written-files-kept-when-verify-viewer-or-model-write-fails.md), [exit code の規則を共通の規則として要件に置き、読めない対の JSON は作業ツリーの側だけを強さの設定に従わせる](exit-code-rule-shared-with-unreadable-base-paired-json-as-input-error.md), [人の割り込みで中断したときは、そこまでの記録を残し、割り込みを表す exit code で終える](interrupt-keeps-records-and-exits-as-interrupted.md), [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](model-writes-only-differing-files-and-reports-outdated-file.md), [index は生成した内容と違う index.md だけを書き、書いたファイルだけを結果に並べる](index-writes-only-differing-files.md), [new は入力を検査してから、実行時に差し替えた雛形と sara-core の起票で item のファイルを書く](new-writes-item-through-sara-core-init-with-runtime-template.md), GitHub Issue #216
 - 起点: issue #216 の設計の文書のレビュー（2026-12-19）で、index と new の書き込みの途中の失敗を例外に加えると決め、確定。verify のビューアの失敗と model の書き込みの失敗の 2 つを例外にした ADR を書き直した

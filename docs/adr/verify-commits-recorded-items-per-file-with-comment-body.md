@@ -4,7 +4,7 @@ type: adr
 name: "verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする"
 description: "verify は、記録した item を記録の順にファイルごとに 1 つのコミットにし、件名を docs(<型>): <ファイル名から .md を除いたもの>、本文を人が入力したコメントにする。確認の対象のファイルに未コミットの変更があれば、表示の前に記録を拒む。"
 section: verification
-status: stable
+status: deprecated
 sources:
   - id: "issue-183"
     resource: "https://github.com/yasunori0418/mitodoke/issues/183"
@@ -24,7 +24,17 @@ verified:
 ---
 # verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする
 
-- ステータス: stable
+> **廃止（2027-01-01）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 記録した item を、記録の順にファイルごとに 1 つのコミットにし、件名の形を決め、コメントを本文にする。対話では、対話を終えるときにコミットする → [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - コメントは、エディタの文面から `#` で始まる行と前後の空行を除いたものとする → [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - 現在のブランチにコミットし、ブランチの作成と push はしない → [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - コミットのあとに、記録で変えたファイルの未コミットの変更を残さない → コミットに失敗したときの扱いを加える決定に変えて [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - 中断したときとビューアが失敗したときも、そこまでに記録した item をコミットする → 対話を始めたあとのほかの失敗にも広げる決定に変えて [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - 確認の対象のファイルに未コミットの変更があれば、表示の前に拒む。対象でないファイルの変更では拒まない → 追跡していないファイルと ignore されたファイルも数える決定に変えて [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+> - `mitodoke verify <item>` も同じ件名の形でコミットする。コメントを入力できるかは決めない → コメントの受け方を別の ADR に任せる決定に変えて [verify は記録した item をファイルごとにコミットし、コミットに失敗したら、対話では記録を残し、item を渡した実行では元の内容に戻す](verify-commits-recorded-items-per-file-and-handles-failed-commits-by-run-kind.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-09
 - 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
