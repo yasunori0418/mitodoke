@@ -30,6 +30,8 @@ verified:
     at: "2026-12-20T23:28:55+09:00"
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:22+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T15:17:12+09:00"
 ---
 # verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く
 
