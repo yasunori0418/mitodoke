@@ -18,6 +18,9 @@ depends_on:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T13:56:25+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:01+09:00"
 ---
 # verify の対話は番号の行入力で選ばせ、設定のビューアとエディタを端末のまま起動し、終わり方ごとに記録をコミットする
 
