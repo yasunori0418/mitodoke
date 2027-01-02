@@ -30,7 +30,7 @@ verified:
 の根の候補と一覧の順と、
 [verify の対話は、選んだ枝の item を上流から順に表示する](verify-walk-shows-branch-upstream-first.md)
 の順と、
-[verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](verify-walk-targets-path-and-downstream.md)
+[verify の確認の対象は根から選んだ item までの経路と下流のすべてで、伝播する relation のすべてをたどり、deprecated の item を経由してしか届かない item を外す](verify-walk-targets-path-and-downstream.md)
 の範囲と、
 [verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](verify-offers-unconfirmed-items-and-marks-confirmed.md)
 の、確認済みの item と `deprecated` の item の規則を、次の入力で確かめる。

@@ -51,7 +51,7 @@
       ]
     },
     {
-      "name": "独自の relation の再確認待ちの伝播の宣言",
+      "name": "独自の relation の見直しの候補の伝播の宣言",
       "classes": [
         { "name": "宣言しない", "valid": true },
         { "name": "direction が upstream の relation に伝播させると宣言する", "valid": true },

@@ -62,10 +62,11 @@ item の `key` と `label` の向きは
 
 規則は次のサブコマンドのすべてで展開する。種類の代表 1 つで済ませると、サブコマンドによる食い違いを拾えない。
 
-- ファイルを書き、`--check` を付けない規則: `new`・`init`・`index`・`model`・`verify`
+- ファイルを書き、`--check` を付けない規則: `new`・`init`・`index`・`model`・`verify`・`keep`。`keep` では、item が書いた据え置きの記録の
+  ファイルを表し、渡した下流の item の文書を表さないことも確かめる
 - ファイルを書き、`--check` を付けた規則: `index`・`model`
 - 読むだけの規則: `check`・`gap`・`fresh`・`matrix`・`export`
-- exit code 2 の規則: 10 のサブコマンドのすべて
+- exit code 2 の規則: 11 のサブコマンドのすべて
 - exit code 130 の規則: `<item>` を渡した `verify`。`-e` のエディタが 130 で終わる実行と SIGINT で終わる実行、`-e` を付けずに
   コミットの git が 130 で終わる実行と SIGINT で終わる実行で確かめる。コミットの 2 つの実行では、未コミットの変更が残るようにする
 

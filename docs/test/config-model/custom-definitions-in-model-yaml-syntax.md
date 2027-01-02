@@ -37,7 +37,7 @@ verified:
 ## 検証のテーマ
 
 `mitodoke.yaml` に書いた独自の型・relation・フィールドの定義を、sara の model.yaml として成り立つかどうかの
-境で受け付けるか拒むかが分かれることを確かめる。独自の relation ごとの再確認待ちの伝播の宣言を受け付けて
+境で受け付けるか拒むかが分かれることを確かめる。独自の relation ごとの見直しの候補の伝播の宣言を受け付けて
 読み取り、`direction` が `upstream` でない relation、組み込みの relation、設定が定義していない relation への宣言と、
 同じ relation への 2 回の宣言を拒むことも確かめる。文字列の欄に引用符を付けずに書いた数値・真偽値・null は、sara-core が
 受け付けても mitodoke が不正と定めた書き方なので、拒むことを確かめる。

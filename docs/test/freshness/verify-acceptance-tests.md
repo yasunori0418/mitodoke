@@ -59,8 +59,8 @@ verified:
 - [verify の対話はビューアとエディタの設定が無くても警告を 1 回ずつ出して記録でき、item を渡した実行はエディタの設定が要るときだけ拒む](verify-dialogue-falls-back-with-warnings-without-viewer-or-editor.md)
 - [verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](verify-offers-unconfirmed-items-and-marks-confirmed.md)
 - [verify の対話は、選んだ枝の item を上流から順に表示する](verify-walk-shows-branch-upstream-first.md)
-- [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](verify-walk-targets-path-and-downstream.md)
-- [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](stale-follows-direct-edges-of-propagating-relations.md) の、対話が再確認待ちとする item
+- [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、伝播する relation のすべてをたどり、deprecated の item を経由してしか届かない item を外す](verify-walk-targets-path-and-downstream.md)
+- [再確認待ちは、refines の直接の辺だけを辿る](stale-follows-direct-edges-of-propagating-relations.md) の、対話が再確認待ちとする item
 - [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](human-verification-counted-by-actor-and-time.md) の、対話が確認済みとする確認
 - [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](stale-judged-against-reference-time.md) の、対話が再確認待ちとする item
 - [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](../foundation/config-read-from-working-directory.md)

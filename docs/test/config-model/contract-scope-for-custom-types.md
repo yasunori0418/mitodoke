@@ -43,7 +43,7 @@ verified:
   判定する場合を含む
 
 同じ risk の、index の見出しから独自の型を漏らす向きは、index の生成を確かめる authoring の区分の
-test_condition が拾う。独自の relation で再確認待ちを伝播させる範囲を誤る向きは、再確認待ちの伝播を
+test_condition が拾う。独自の relation で見直しの候補を伝える範囲を誤る向きは、見直しの候補の伝播を
 確かめる freshness の区分の test_condition が拾う。
 
 ## テスト設計
