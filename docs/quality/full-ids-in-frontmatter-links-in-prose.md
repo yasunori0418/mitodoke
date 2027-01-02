@@ -1,8 +1,8 @@
 ---
 id: "QA-1dd63789-24ed-4a86-bf12-b62d8c526ba5"
 type: quality
-name: "フル ID は frontmatter だけに書き、散文では item にリンクで触れる"
-description: "ID はフル UUIDv4 で frontmatter だけに書き、ファイル名は slug とし、散文では name を文字列にしたリンクで item に触れる"
+name: "フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる"
+description: "ID はフル UUIDv4 で frontmatter と据え置きの記録だけに書き、ファイル名は slug とし、散文では name を文字列にしたリンクで item に触れる"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
@@ -19,7 +19,7 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T16:12:12+09:00"
 ---
-# フル ID は frontmatter だけに書き、散文では item にリンクで触れる
+# フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる
 
 ## 仕様
 

@@ -117,7 +117,7 @@ PR ごとに未カバーの増減を見えるようにし、0 本にした節が
 
 ## ID 規約
 
-→ [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](../quality/full-ids-in-frontmatter-links-in-prose.md)
+→ [フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる](../quality/full-ids-in-frontmatter-links-in-prose.md)
 
 ## 検証の強度
 

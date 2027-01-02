@@ -5,7 +5,7 @@
 この文書は YAML だけでは読み取りにくい型・ID・フィールド・関係の意味を説明する。
 
 - [型と prefix・配置ディレクトリ・親の一覧](../dev/skills/sara-docs/SKILL.md)（「型セット」節）
-- ID 規約: [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](quality/full-ids-in-frontmatter-links-in-prose.md)
+- ID 規約: [フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる](quality/full-ids-in-frontmatter-links-in-prose.md)
 - ADR の規則: [ADR は 1 本に 1 つの決定を 4 節で書き、justifies は規範の形成に寄与した item へ張る](quality/adr-one-decision-four-sections-justifies-by-contribution.md)・[設計判断は ADR に記録し、改訂の書き戻しと item への接続を同じ変更の中で完了させる](quality/adr-decisions-recorded-and-connected.md)
 
 ## 型構成
@@ -38,7 +38,7 @@ sara の組み込みモデルの `hardware_requirement` / `hardware_detailed_des
 
 ## ID 形式
 
-ID の表記・ファイル名は [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](quality/full-ids-in-frontmatter-links-in-prose.md) が、
+ID の表記・ファイル名は [フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる](quality/full-ids-in-frontmatter-links-in-prose.md) が、
 起票の手順（`sara-new`）は [sara-docs のスキル](../dev/skills/sara-docs/SKILL.md) の「ID 規約（フル UUIDv4）」節が持つ。
 `model.yaml` の `id_format` はその規約をテンプレートで表したもので、全型が `{prefix}-{uuid4}` を使う。
 
