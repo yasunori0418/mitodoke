@@ -477,7 +477,7 @@ fn choose(dialogue: &Dialogue, heading: Option<&str>, choices: &[String]) -> Res
     }
 }
 
-/// 起点の型と、根か一覧の item を選ばせ、確認の対象を表示する順に返す。
+/// 起点の型と、根と枝か、一覧の item を選ばせ、確認の対象を表示する順に返す。
 fn choose_docs<'a>(
     dialogue: &Dialogue,
     file: &ConfigFile,
@@ -507,12 +507,7 @@ fn choose_docs<'a>(
                 &several[choose(dialogue, Some("Choose a solution:"), &labels)?]
             }
         };
-        // 確認済みの根は対象にしない。
-        return Ok(if root.confirmed {
-            Vec::new()
-        } else {
-            vec![root.doc]
-        });
+        return choose_branch(dialogue, file, &walk, root.doc);
     }
     let listed = walk.listed(type_id);
     if listed.is_empty() {
@@ -528,6 +523,34 @@ fn choose_docs<'a>(
         0 => listed,
         n => vec![listed[n - 1]],
     })
+}
+
+/// 根から子を 1 段ずつ選ばせて枝を決め、確認の対象を表示する順に返す。子の候補が無ければ、選ばせずにその item で決まる。
+fn choose_branch<'a>(
+    dialogue: &Dialogue,
+    file: &ConfigFile,
+    walk: &Walk<'a>,
+    root: &'a LoadedDoc,
+) -> Result<Vec<&'a LoadedDoc>, Stop> {
+    let mut current = root;
+    let mut path = vec![root.doc.id.as_str()];
+    loop {
+        let children = walk.children(&current.doc.id);
+        if children.is_empty() {
+            break;
+        }
+        let heading = format!("Current item: {} {}", current.doc.id, current.doc.name);
+        let labels = children.iter().map(|c| label(file, c));
+        let labels: Vec<String> = std::iter::once("this item".to_string())
+            .chain(labels)
+            .collect();
+        match choose(dialogue, Some(&heading), &labels)? {
+            0 => break,
+            n => current = children[n - 1].doc,
+        }
+        path.push(&current.doc.id);
+    }
+    Ok(walk.targets(&path))
 }
 
 /// 候補の item の表示。確認済みの item には印を付ける。
