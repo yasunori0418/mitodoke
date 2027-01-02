@@ -15,8 +15,8 @@ threatens:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
   - "REQ-5c52b41a-9015-4c68-8143-b813f13064fa"
 generated:
-  by: "claude-code/claude-fable-5-2"
-  at: "2026-12-31T02:38:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:03+09:00"

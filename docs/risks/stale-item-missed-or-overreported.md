@@ -13,8 +13,8 @@ threatens:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:40:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:06+09:00"

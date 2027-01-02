@@ -6,8 +6,8 @@ description: "品質について人間が検討・判断する際の成果物を
 status: stable
 stale_after: "2027-02-18T00:00:00+09:00"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-29T23:56:52+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:50:44+09:00"

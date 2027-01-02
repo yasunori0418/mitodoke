@@ -9,7 +9,7 @@ mitigates:
   - "RISK-53ac6801-326d-4313-90e6-077500b20891"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:24:38+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:07+09:00"

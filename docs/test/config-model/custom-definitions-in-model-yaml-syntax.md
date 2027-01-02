@@ -9,8 +9,8 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T23:09:52+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:28+09:00"

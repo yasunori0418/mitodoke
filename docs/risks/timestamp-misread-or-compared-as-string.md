@@ -14,8 +14,8 @@ threatens:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
   - "DSG-e5c2e54c-e8e3-429b-b640-9f30f74c223f"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:15:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:53+09:00"

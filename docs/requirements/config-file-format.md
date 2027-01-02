@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T22:48:10+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:56:51+09:00"
