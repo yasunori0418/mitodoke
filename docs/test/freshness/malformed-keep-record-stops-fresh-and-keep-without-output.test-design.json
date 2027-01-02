@@ -1,0 +1,43 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "記録のファイルの形",
+      "classes": [
+        { "name": "ファイルが無い", "valid": true },
+        { "name": "空である", "valid": true },
+        { "name": "コメントだけである", "valid": true },
+        { "name": "records = [] である", "valid": true },
+        { "name": "[[records]] の表で書いた決まった形", "valid": true },
+        { "name": "インラインの表の配列で書いた決まった形", "valid": true },
+        { "name": "TOML として読めない", "valid": false },
+        { "name": "1 つの表の中で同じキーが重なる", "valid": false },
+        { "name": "records が表の配列でない", "valid": false },
+        { "name": "要素に 6 つのキーのどれかが無い", "valid": false },
+        { "name": "要素の item・upstream・by・reason のどれかが空である", "valid": false },
+        { "name": "要素の item・upstream・by・reason のどれかが文字列でない", "valid": false },
+        { "name": "要素の reason が空白だけである", "valid": false },
+        { "name": "要素の generated_at か at が文字列でない", "valid": false },
+        { "name": "要素の generated_at か at を時刻として読めない", "valid": false },
+        { "name": "同じ下流と上流の組が 2 度ある", "valid": false },
+        { "name": "要素に定めていないキーがある", "valid": false },
+        { "name": "トップレベルに、records と並んで定めていないキーがある", "valid": false },
+        { "name": "records が無く、定めていないキーがある", "valid": false }
+      ]
+    },
+    {
+      "name": "誤りのある記録の item",
+      "classes": [
+        { "name": "候補の下流と上流", "valid": true },
+        { "name": "消えた item か外れた辺", "valid": true }
+      ]
+    },
+    {
+      "name": "サブコマンド",
+      "classes": [
+        { "name": "fresh", "valid": true },
+        { "name": "keep", "valid": true }
+      ]
+    }
+  ]
+}

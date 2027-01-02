@@ -1,0 +1,41 @@
+---
+id: "TC-05412e8f-5a55-4ec0-93d3-abe1ed5d3570"
+type: test_condition
+name: "keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる"
+description: "keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる"
+technique: equivalence_partitioning
+status: stable
+mitigates:
+  - "RISK-5114590f-1567-4729-a5e4-dd8bd44bb07f"
+generated:
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:44:48+09:00"
+---
+# keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる
+
+## 検証のテーマ
+
+`keep` が、理由が無いときと、当たる記録の無い見直しの候補が無い item を渡されたときに、何も書かずに exit code 2 で終わることを確かめる。
+規則は
+[keep は、見直しの候補を更新せずそのままにする判断を、理由を添えて記録する](../../requirements/keep-records-review-candidates-with-reason.md)
+が定める。
+
+拾う失敗の向きは
+[keep が、候補でない上流や誤った actor や理由の無い記録を書くか、当たる記録を失わせる](../../risks/keep-writes-wrong-or-unattributed-record.md)
+の次の 2 つである。
+
+- 2 つめのうち、`refines` の上流に書く向き
+- 3 つめ: 理由の無い記録を書くか、書く候補の無い item で誤りにせずに終わる
+
+## テスト設計
+
+技法は同値分割にする。拒むかは、理由、渡した item、item の指し方のそれぞれで決まり、どれか 1 つが無効なら拒む。無効の class は、ほかの
+因子を有効の class にして 1 つずつ確かめる。
+
+- 理由: 改行とタブを含む文は受け付け、書いた `reason` を TOML として読むと渡した文と同じになることを確かめる。空白だけの理由には、空の文字列も
+  含める
+- 渡した item: 候補が無い item には、新しい上流を持たないものと、`refines` の上流だけが新しい再確認待ちのものと、`deprecated` のものを分けて
+  選ぶ。候補の上流のすべてに当たる記録がある item では、いまある記録が変わらないことを確かめる
+- item の指し方: `verify <item>` と同じに決まる。ID の一部は、完全に一致しないので見つからない
+
+どの無効の class でも、記録のファイルが実行の前と同じ状態で残ることを、ファイルが無い場合とある場合で確かめる。

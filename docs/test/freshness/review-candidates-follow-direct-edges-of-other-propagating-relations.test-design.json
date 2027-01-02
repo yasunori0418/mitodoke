@@ -1,0 +1,46 @@
+{
+  "technique": "decision_table",
+  "conditions": [
+    "辺の relation が refines のほかの伝播する組み込みの 6 つの relation のどれかである",
+    "辺の relation が伝播させると設定で宣言した独自の relation である",
+    "比べる相手が直接の辺の先の item である"
+  ],
+  "actions": [
+    "上流と比べて見直しの候補を判定する",
+    "比べない"
+  ],
+  "rules": [
+    {
+      "when": {
+        "辺の relation が refines のほかの伝播する組み込みの 6 つの relation のどれかである": "Y",
+        "辺の relation が伝播させると設定で宣言した独自の relation である": "N",
+        "比べる相手が直接の辺の先の item である": "Y"
+      },
+      "then": ["上流と比べて見直しの候補を判定する"]
+    },
+    {
+      "when": {
+        "辺の relation が refines のほかの伝播する組み込みの 6 つの relation のどれかである": "N",
+        "辺の relation が伝播させると設定で宣言した独自の relation である": "Y",
+        "比べる相手が直接の辺の先の item である": "Y"
+      },
+      "then": ["上流と比べて見直しの候補を判定する"]
+    },
+    {
+      "when": {
+        "辺の relation が refines のほかの伝播する組み込みの 6 つの relation のどれかである": "N",
+        "辺の relation が伝播させると設定で宣言した独自の relation である": "N",
+        "比べる相手が直接の辺の先の item である": "Y"
+      },
+      "then": ["比べない"]
+    },
+    {
+      "when": {
+        "辺の relation が refines のほかの伝播する組み込みの 6 つの relation のどれかである": "-",
+        "辺の relation が伝播させると設定で宣言した独自の relation である": "-",
+        "比べる相手が直接の辺の先の item である": "N"
+      },
+      "then": ["比べない"]
+    }
+  ]
+}

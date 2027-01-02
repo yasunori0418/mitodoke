@@ -1,0 +1,61 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "当たる記録の無い候補の上流",
+      "classes": [
+        { "name": "1 つ", "valid": true },
+        { "name": "2 つ以上", "valid": true },
+        { "name": "同じ上流を 2 つの relation で指す", "valid": true }
+      ]
+    },
+    {
+      "name": "一緒に持つ上流",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "基準時刻より新しくない上流", "valid": true },
+        { "name": "refines の新しい上流", "valid": true }
+      ]
+    },
+    {
+      "name": "渡された item のいまある記録",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "ほかの候補の上流に当たる、別の者の記録", "valid": true },
+        { "name": "同じ上流の当たらなくなった記録", "valid": true },
+        { "name": "候補でない上流への記録", "valid": true }
+      ]
+    },
+    {
+      "name": "ほかの item の記録",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "当たる記録", "valid": true },
+        { "name": "当たらない記録", "valid": true },
+        { "name": "消えた item の記録", "valid": true }
+      ]
+    },
+    {
+      "name": "上流の generated.at の表記",
+      "classes": [
+        { "name": "実行する環境と同じ UTC オフセットの秒まで", "valid": true },
+        { "name": "違う UTC オフセットか小数の秒を含む", "valid": true }
+      ]
+    },
+    {
+      "name": "実行の前の記録のファイル",
+      "classes": [
+        { "name": ".mitodoke/ のディレクトリが無い", "valid": true },
+        { "name": "コメントの無いファイルがある", "valid": true },
+        { "name": "コメントのあるファイルがある", "valid": true }
+      ]
+    },
+    {
+      "name": "設定ファイルの場所",
+      "classes": [
+        { "name": "作業ディレクトリ", "valid": true },
+        { "name": "--config で指した別のディレクトリ", "valid": true }
+      ]
+    }
+  ]
+}

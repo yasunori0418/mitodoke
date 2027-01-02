@@ -32,6 +32,10 @@ verified:
 - 3 つめ: 直接の辺を越えて、上流の上流まで比べる
 - 5 つめ: 独自の型の item が張る `refines` の辺を辿らないか、伝播を宣言した独自の relation を辿る
 
+`refines` のほかの伝播する relation の下流を見直しの候補に挙げることは
+[見直しの候補は、refines のほかの組み込みの 6 つの relation と、伝播を宣言した独自の relation の直接の辺だけを辿る](review-candidates-follow-direct-edges-of-other-propagating-relations.md)
+が確かめる。
+
 ## テスト設計
 
 技法はデシジョンテーブルにする。辿るかは、辺の relation が `refines` であるかと、比べる相手が直接の辺の先にあるかで
