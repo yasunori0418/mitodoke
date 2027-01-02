@@ -12,7 +12,7 @@ satisfies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:45:47+09:00"
+  at: "2027-01-02T22:33:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:41+09:00"
@@ -166,7 +166,7 @@ text 出力にする。対話の `verify -i` は `--json` を持たず、エン�
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [1:1 と重複の違反は、直す場所に当たる資産・test_case の文書・設定ファイルの item にする](../adr/one-to-one-violations-placed-on-asset-document-or-config-file.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
-- [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](../adr/working-directory-and-implicit-inputs-recorded-in-envelope.md)
+- [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](../adr/working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md)
 - [info のキーのキャメルケースの綴りは、トップレベルの info に置く暗黙の入力の記録に限る](../adr/implicit-input-info-keys-in-camel-case.md)
 - [gap の text 出力は、item のあとに情報の一覧と到達率を result.info のキーと同じ見出しで出す](../adr/gap-text-shows-info-sections-after-items.md)
 - [matrix の text 出力は、result.info のキーを見出しにし、つながる item をタブの字下げで並べる](../adr/matrix-text-indents-linked-items-under-assets.md)

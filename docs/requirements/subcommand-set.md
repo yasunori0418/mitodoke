@@ -12,7 +12,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:50:35+09:00"
+  at: "2027-01-02T22:33:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -102,7 +102,7 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 
 根拠の決定は次の ADR が持つ。
 
-- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
+- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・keep・export・check に分ける](../adr/subcommands-split-eleven-ways-adding-keep.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
 - [基準のリビジョンは check と fresh の --base で渡し、2 回書いた --base は引数の誤りにする](../adr/base-revision-option-taken-by-check-and-fresh.md)

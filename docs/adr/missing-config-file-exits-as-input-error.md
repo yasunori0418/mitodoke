@@ -13,11 +13,11 @@ justifies:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 references:
   - "ADR-76779bbf-4740-4036-82cc-e882499d3a22"
-  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
+  - "ADR-ece53521-d8e1-4175-8864-3fc751b022d1"
   - "ADR-4fcaca23-95a6-483f-a62b-e59dca0857d0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:34+09:00"
+  at: "2027-01-02T22:33:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:53:28+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](config-read-only-from-working-directory-without-config-option.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #160
+- 関連: [設定ファイルは --config を省いたときは作業ディレクトリのものだけを読み、上のディレクトリへは探さない](config-read-only-from-working-directory-without-config-option.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md), [モデルを読めなければ exit 2 で終え、組み込みの型へ戻らない](unreadable-model-exits-without-builtin-fallback.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景

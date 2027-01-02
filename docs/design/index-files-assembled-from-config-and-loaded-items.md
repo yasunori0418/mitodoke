@@ -19,7 +19,7 @@ depends_on:
   - "DSG-93a931af-2ced-40de-8860-6f07c8a816ae"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T22:27:43+09:00"
+  at: "2027-01-02T22:33:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T12:22:13+09:00"
@@ -190,7 +190,7 @@ and the items`、`--check` を `Report index.md files that differ from the gener
 - [index.md の行の記号と空行、空の description と別言語の名前を、生成のスクリプトの出力に合わせる](../adr/index-line-marks-blank-lines-and-empty-values-follow-generation-script.md)
 - [index.md には型の置き場所の直下にある item だけを並べ、直下に無い item はどの index.md にも載せない](../adr/index-lists-only-items-directly-under-location.md)
 - [走査の根がまだ無いときは、読み飛ばしにせず item の無い読み込みにする](../adr/missing-scan-root-loaded-as-no-items.md)
-- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
+- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・keep・export・check に分ける](../adr/subcommands-split-eleven-ways-adding-keep.md)
 - [index の検査の実行は、生成の対象に無いのに残っている index.md も差分にする](../adr/index-check-reports-leftover-index-files.md)
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)
 - [model は生成した内容と違うファイルだけを書き、--check の差分の item の kind を outdated_file にする](../adr/model-writes-only-differing-files-and-reports-outdated-file.md)
