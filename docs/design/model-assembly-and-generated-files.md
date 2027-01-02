@@ -206,7 +206,7 @@ verified:
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)
 - [init が作る設定ファイルは、solution の stale_after の間隔を 90 日にする](../adr/init-sets-solution-interval-to-90-days.md)
 - [init は初期の mitodoke.yaml だけを作る](../adr/init-creates-nothing-but-config-file.md)
-- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](../adr/subcommands-split-ten-ways-with-init-creating-config.md)
+- [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・keep・export・check に分ける](../adr/subcommands-split-eleven-ways-adding-keep.md)
 - [組み込みの 12 型・relation・フィールドの定義をコードの 1 か所に持ち、名前をそこから公開する](../adr/builtin-definitions-held-in-one-place-in-code.md)
 - [組み込みの定義を Rust の定数で持ち、独自の定義は設定と生成のモジュールの間で YAML の値のまま渡す](../adr/builtin-definitions-as-rust-constants-and-custom-passed-as-yaml-values.md)
 - [model は model.yaml と sara.toml を設定ファイルのあるディレクトリの直下に書き、中のパスをそこからの相対パスにする](../adr/generated-model-files-written-beside-config.md)

@@ -15,7 +15,7 @@ justifies:
 supersedes:
   - "ADR-d9fcb647-d672-4925-be78-fc5f47154b02"
 references:
-  - "ADR-7f129590-f719-42a9-b50e-8f94392dcfb8"
+  - "ADR-26d5c45d-036f-40d5-bf7d-f6547a2df75c"
   - "ADR-877d0e25-9eb2-4090-8a0a-8748b3db4edb"
 generated:
   by: "claude-code/claude-opus-5-6"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・export・check に分け、init は初期の設定ファイルを生成する](subcommands-split-ten-ways-with-init-creating-config.md), [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md), GitHub Issue #408
+- 関連: [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・keep・export・check に分ける](subcommands-split-eleven-ways-adding-keep.md), [上流の新旧は、有効な item どうしの直接の辺だけで比べる](upstream-compared-only-on-direct-edges-between-active-items.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定。item を指定しない verify が対話で枝をたどる ADR の、対話の決定を書き直した
 
 ## 背景
