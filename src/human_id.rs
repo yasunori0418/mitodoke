@@ -55,7 +55,7 @@ pub fn human_id(stages: &[CommandStage], working_dir: &Path) -> Result<String, H
 }
 
 /// 出力の末尾の改行（LF か CRLF）を 1 つ除き、識別子として受け付けられるかを確かめる。
-pub fn id_of(output: &[u8]) -> Result<String, OutputError> {
+fn id_of(output: &[u8]) -> Result<String, OutputError> {
     let text = std::str::from_utf8(output).map_err(|_| OutputError::NotUtf8)?;
     let id = text
         .strip_suffix("\r\n")

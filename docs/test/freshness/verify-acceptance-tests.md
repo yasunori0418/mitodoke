@@ -35,7 +35,7 @@ follows:
   - "TP-8c2f612e-bc08-438f-a6cd-9b73028084b7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T13:15:26+09:00"
+  at: "2027-01-01T13:42:41+09:00"
 ---
 
 # verify の受け入れテスト
@@ -46,7 +46,7 @@ generated:
 `verify <item>` と、対話の `verify -i` を確かめる。対話は、画面の文を待ってから入力とシグナルを送って進める。次の test_condition の規則を確かめる。
 
 - [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](human-id-rejected-on-invalid-command-output.md) の、`<item>` を渡した実行と、拒む class の対話
-- [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](verify-appends-verified-preserving-frontmatter.md) の、`<item>` を渡した実行
+- [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](verify-appends-verified-preserving-frontmatter.md) の、`<item>` を渡した実行と、書き足せない形を拒む対話
 - [verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む](verify-item-argument-resolved-and-option-combinations-rejected.md)
 - [verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる](verify-stops-on-unreadable-timestamps.md)
 - [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](verify-commits-recorded-items-per-file.md) の、入力の読み取りの失敗を除く部分
@@ -61,7 +61,7 @@ generated:
 - [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](human-verification-counted-by-actor-and-time.md) の、対話が確認済みとする確認
 - [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](stale-judged-against-reference-time.md) の、対話が再確認待ちとする item
 - [設定ファイルは、--config を省いた実行では作業ディレクトリからだけ読まれ、上のディレクトリは探されない](../foundation/config-read-from-working-directory.md)
-- [どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く](../foundation/envelope-shape-by-subcommand-kind.md) の、ファイルを書く規則と exit code 2 の規則
+- [どのサブコマンドの --json も、exit code 2 でなければ results[] を subject.name が documents の 1 つの要素にまとめてサブコマンドの種類に合う dryRun と changes[] を出し、exit code 2 なら results[] を空にして誤りをトップレベルの errors[] に置く](../foundation/envelope-shape-by-subcommand-kind.md) の、ファイルを書く規則と、exit code 2 の規則と、exit code 130 の規則
 - [人の確認と human: の generated.by は、標準入力と標準出力の両方が端末である実行でだけ書かれる](../foundation/human-record-only-from-terminal.md)
 - [エンベロープは作業ディレクトリを workingDirectory に出し、読んだ設定ファイルの絶対パスと実際に使った暗黙の入力の値だけを info に記録する](../foundation/implicit-inputs-recorded-in-info.md)
 - [exit code 2 で終わるときの診断の文は、原因のオプション・環境変数・ファイルのパス・ref を名指す](../foundation/input-error-diagnostic-names-its-cause.md) の、オプションと、ファイルのパスの class
@@ -80,7 +80,7 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 入力 | 結果 |
 |---|---|
 | `--json` の記録 | exit code 0 で、`command` が `verify`、`dryRun` が偽、`results[]` は `documents` の 1 つの要素になる。item は書いたファイル 1 つで `label` が相対パス、`changes[]` はその item の `modify` 1 つになる。`info` は設定ファイルの絶対パスと人の識別子を持つ。`at` は実行の前後の時刻の間にある |
-| text の記録 | `## file` と `## changes` の節だけが標準出力に出る。全文で確かめる |
+| text の記録。設定ファイルのあるディレクトリと、別のディレクトリで実行する | `## file` と `## changes` の節だけが標準出力に出て、`key` と `label` は、どちらでも設定ファイルのあるディレクトリからの相対パスになる。全文で確かめる |
 | `verified` の、キーが無い、値の無い、コメントの付いた、null、空のリスト | 要素 1 つのブロックの形になり、コメントが残る |
 | `by` が一致する要素が 1 つ（末尾にあるもの、後ろに別の人の要素が続きほかのキーと行末のコメントを持つもの）と 2 つ | 一致する最後の要素の `at` の行の値だけが変わる |
 | 前方だけ一致する別の人の要素と、`human:` でない要素だけを持つ | 末尾に要素が 1 つ足される |
@@ -120,7 +120,7 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 接続漏れ、壊れた参照、空の `stale_after`、読み飛ばすファイル（既定の強さと、報告に下げた設定） | どちらの設定でも `E_INPUT` で、`detail` がファイルの絶対パスと、違反では契約名を持つ |
 | 作業ディレクトリに設定が無い（上のディレクトリにある、どこにも無い）、`--config` が無いファイルを指す | `E_NOTFOUND` で、文が設定ファイルのパスを名指し、`info` を出さない |
 | 作業ディレクトリに不正な設定、上のディレクトリに正しい設定がある | `--config` を省くと作業ディレクトリの設定の誤りになり、上の設定を指すと記録できる。上の設定を指した対話でも記録できる |
-| 記録と item の無い誤りと `--help` を、`C` と日本語の言語の設定で実行する | 出力が一致し、「…」のほかは ASCII の文字だけになる |
+| 記録（確認の問いを出すものを含む）と、item の無い誤りと、`--help` と、`solution` の枝をたどる対話を、`C` と日本語の言語の設定で実行する | 出力が一致し、item の中身と確認の問いと name と「…」のほかは ASCII の文字だけになる |
 | 設定の無いディレクトリでの `--help` と `-h`（`--json` との組と、後ろに引数の誤りがある組を含む） | 使い方だけを出して exit code 0 で終わる |
 | 設定の無いディレクトリでの、`<item>` の無い実行、`--all`、余分な引数、知らないオプション（後ろに `--help` がある組を含む）、値の無い `--config`・`-m`・`-f`、`-m "-x"`、`-m`・`-f`・`-e` のうち 2 つの併用の 3 組、2 回の `-m` と 2 回の `-f` と 2 回の `-e`（短い形と長い形を 1 回ずつ書く組を含む）、`-f -` | exit code 2 で、診断が原因の引数を名指す。`--json` では `E_INPUT` で、`detail.argument` がその引数になる |
 | `verify <item>` のコミットの git が、コミットせずに 130 か SIGINT で終わる。`-e` を付けた実行も流す | 記録する前の内容に戻り、exit code 130 になる。text では標準エラーに、`--json` ではエンベロープの `E_MITODOKE_INTERRUPTED` の 1 つだけの誤りに、中断したことが出る |
@@ -147,9 +147,11 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 |---|---|
 | `adr` か `ubiquitous_term` を選び、ファイル名のバイト順が ID の順とも辞書の順とも違う 4 本の一覧からすべてを選ぶ | 一覧の順に 4 本を表示する。どれも記録しなければ、何も書かれずに exit code 0 で終わる。画面の全文を比べる |
 | `--interactive` で始め、一覧から、改行で終わらない 1 本を選んで記録する。ほかの item に未コミットの変更がある | その 1 本だけを表示して記録し、本文の無いコミットにする。ほかの item の変更は、拒まれずコミットにも入らない。画面の全文を比べる |
+| `ubiquitous_term` の 2 本の一覧から 1 本を選んで記録する | その 1 本だけを表示して記録し、件名が `docs(ubiquitous_term): <ファイル名から .md を除いたもの>` のコミットにする。画面の全文を比べる |
 | 空の行、0、候補に無い番号、文字、符号の付いた番号、2 つの番号、桁の多い番号 | 番号の範囲を示して訊き直し、そのあとの正しい番号（前後に空白のあるものを含む）で続く。画面の全文を比べる |
 | `draft` と `deprecated` の `adr`、人の確認が `generated.at` より前・同じ時刻の `adr`、`human:` でない確認だけの `adr`、確認を伝える独自の relation の上流が、確認のあと・同じ時刻・前に変わった `adr`（人の確認のあとにエージェントの確認があるものと、最も新しい確認が中央にあるものを含む） | 一覧に、有効で、確認済みでない item だけが、印を付けずに出る |
 | `adr` か `ubiquitous_term` のただ 1 本が、確認済みか `deprecated` のグラフ | 対象が無いことを表示して exit code 0 で終わる |
+| item が 0 件のグラフで、3 つの起点の型のそれぞれを選ぶ | 対象が無いことを表示して exit code 0 で終わる |
 | 確認の対象が自分に残る `solution` が 1 本と、確認済みの `solution` と `deprecated` の `solution` | 選ばせずに根にして、枝を選ぶ画面を出す。根で決めると、根の中身、確認の問い、記録するかの候補の順に表示し、下流へ進む。画面の全文を比べる |
 | 根になる `solution` が確認済みで、下流にだけ確認の対象が残る | 枝を選ぶ画面を出し、根で決めると、根を表示せずに下流の対象から表示する |
 | 確認の対象が残る `solution` が 3 本（うち 1 本は確認済みで、下流に対象が残る）と、対象の残らない `solution` が 1 本。ID の順とファイル名の順が食い違う | 3 本が ID の順に並び、確認済みのものにだけ印が付く。確認済みのものを選ぶと、その下流の対象を表示する。下流の無いものを選ぶと、枝を選ばせずにそれだけを表示する |
@@ -170,7 +172,8 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | 3 本を記録し、最後の 1 本のほかのコミットを、hook が失敗させるか git に SIGINT を送るか、代わりの git が exit code 130 で終わって失敗させる。最後まで終えるときと、Ctrl-C で中断するとき | 失敗した 2 本を順に診断に並べて exit code 2 になる。その 2 本は記録が作業ツリーに残り、最後の 1 本はコミットされる |
 | 1 本を記録したあと、2 本めを書き換えてから記録を選び、1 本めのコミットも hook が失敗させる | 2 本めの誤り、1 本めのコミットの失敗の順に診断に並べて exit code 2 になり、1 本めの記録が作業ツリーに残る |
 | 一覧の 3 本のうち 2 本の `verified` がインラインのリスト | どの item も表示せず、2 本を並べて exit code 2 で終わる |
-| 一覧の 2 本が、変更した・追跡していない・ignore されたもの | 同じ |
+| 一覧の 2 本のうち 1 本だけの `verified` が、ブロックのリストの中にインラインの要素を持つ | どの item も表示せず、その 1 本を示して exit code 2 で終わる |
+| 一覧の 2 本が、変更した・追跡していない・ignore されたもの | どの item も表示せず、2 本を並べて exit code 2 で終わる |
 | git リポジトリでないディレクトリと、`PATH` に git が無い実行 | どの item も表示せずに exit code 2 で終わる |
 | 拒む識別子のコマンド、有効な item の読めない時刻、`sara check` の項目の違反、読み飛ばすファイル、無い設定、端末でない実行 | 標準出力に何も出さず、`<item>` を渡した実行と同じ文を標準エラーに出して exit code 2 で終わる |
 | 設定のキー `viewer_command` と `editor_command` の有無の 4 つの組 | 無いキーの警告だけが、初めの画面より前に 1 行ずつ出る |
@@ -188,6 +191,12 @@ fixture は、`solution` を指す確認の問いと `use_case` を指す確認�
 | `-i` と、`<item>`・`-m`・`-f`・`-e`・`--json` の併用、2 回の `-i` | 設定を探す前に exit code 2 で拒む。`--json` との併用では、エンベロープの `detail.argument` が `--json` になる |
 
 ## 範囲
+
+次の 13 本の test_condition はほかのサブコマンドと共有し、この test_case は `verify` の分だけを持つ。リンクは「確かめること」の一覧にある。
+
+- 区分 `freshness` の 3 本: 人の確認の数え方、再確認待ちの基準時刻、再確認待ちがたどる relation。対話が、item を確認済みと再確認待ちのどちらとするかで確かめる
+- 区分 `foundation` の 10 本: 設定ファイルの探し方、エンベロープの外形、端末からの実行、`info` に記録する暗黙の入力、診断が名指す原因、
+  書いたファイルの item の `key` と `label`、共通の引数と exit code、英語の出力、書く時刻の形、読めない入力
 
 次のものは範囲の外とする。
 
