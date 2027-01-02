@@ -15,16 +15,17 @@ justifies:
 references:
   - "ADR-26447f75-8fbe-4d26-b1fc-7a64b15feb57"
   - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"
+  - "ADR-f6b9c0f0-c5f1-4008-9c23-2a32b4b15b55"
   - "ADR-325bf792-a25d-4b71-8258-ae2713c01549"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T22:37:14+09:00"
+  at: "2027-01-02T22:48:37+09:00"
 ---
 # 据え置きの記録をした者は --by、環境変数、端末からの実行に限る人の識別子の順に取り、渡された human: の値を拒む
 
 - ステータス: stable
 - 日付: 2027-01-02
-- 関連: [据え置きの記録は、下流の item を 1 つ取る keep で、当たる記録の無い見直しの候補のすべてに 1 度に書く](keep-records-unrecorded-candidates-of-one-item-at-once.md), [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), GitHub Issue #438
+- 関連: [据え置きの記録は、下流の item を 1 つ取る keep で、当たる記録の無い見直しの候補のすべてに 1 度に書く](keep-records-unrecorded-candidates-of-one-item-at-once.md), [generated.by は --by、環境変数、端末からの実行に限る人の識別子の順に取る](generated-by-taken-from-flag-env-then-terminal-human-id.md), [generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md), [端末からの実行は stdin と stdout の両方が端末であることで判定する](terminal-run-judged-by-stdin-and-stdout.md), GitHub Issue #438
 - 起点: issue #438 の計画の grilling（2027-01-02）で確定
 
 ## 背景
@@ -42,6 +43,10 @@ generated:
 1. 引数 `--by` の値
 2. 環境変数 `MITODOKE_KEEP_BY` の値
 3. どちらも無いときは、端末からの実行に限り、設定に定義したコマンドの出力から作った `human:<id>`
+
+出どころは、値が空かどうかではなく、指定があるかで選ぶ。`new` の `generated.by` と同じ取り方である
+（[generated.by の出どころは指定があるかで選び、選んだ値が空なら次の出どころへ移らずに起票を拒む](generated-by-source-chosen-by-presence.md)）。
+選んだ出どころの値が空なら、引数の誤りとして拒み、次の出どころへは移らない。
 
 `--by` か環境変数で渡された値が `human:` で始まるときは、引数の誤りにする。`human:` の識別子は、端末からの実行で、設定のコマンドの
 出力からだけ取る。制御文字・二重引用符・バックスラッシュを含む値も拒む。
@@ -64,6 +69,10 @@ generated:
 ### 人だけが端末から書ける
 
 下流を直さないと判断するのは、多くの場合エージェントである。記録が残らないか、人が数十件を書くことになる。
+
+### 空の値を指定なしとみなして、次の出どころへ移る
+
+環境変数を空に設定した誤りに気づけない。端末で動くエージェントの実行に、人の識別子が書かれうる。
 
 ### 記録の形と読み取りだけを決め、書く手段は後の作業に回す
 
