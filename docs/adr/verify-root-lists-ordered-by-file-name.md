@@ -19,6 +19,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:38+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:32+09:00"
 ---
 # verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる
 
