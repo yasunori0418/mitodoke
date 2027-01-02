@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T01:35:18+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:33+09:00"
 ---
 # verify の対話は、確認の対象が残る solution が 1 本だけなら、選ばせずに根にする
 
