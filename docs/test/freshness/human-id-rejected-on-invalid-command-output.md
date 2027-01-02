@@ -9,7 +9,7 @@ mitigates:
   - "RISK-4a3f5500-55ca-4930-9bc9-34bfa416b055"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:50:35+09:00"
+  at: "2027-01-01T13:56:25+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:02+09:00"
@@ -27,8 +27,8 @@ verified:
 
 拾う失敗の向きは、
 [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](../../risks/verify-corrupts-item-or-writes-wrong-record.md)
-の 2 つめの、不正な出力や失敗したコマンドの出力を `human:<id>` に書く向きである。risk の本文が確かめて
-いないとするコマンドの失敗も含める。
+の 2 つめの、不正な出力や失敗したコマンドの出力を `human:<id>` に書く向きである。出力の不正と、コマンドの
+失敗の両方を含める。
 
 ## テスト設計
 
