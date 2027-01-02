@@ -42,7 +42,7 @@ generated:
 
 - 候補は、`result.info` のキー `review_candidates` に、下流の item の ID の順の配列で置く。要素は次のキーを持つ
   - `id`: 下流の item の ID
-  - `file`: 下流の item の文書のファイルのパス
+  - `file`: 下流の item の文書のファイルの、設定ファイルのあるディレクトリからの相対パス
   - `upstreams`: この判定で辿る relation の上流のうち、基準時刻より新しいものの配列。`refines` の上流は入れない
 - `upstreams` は、再確認待ちの item に添える `upstreams` と同じ形にする。上流と relation の組ごとに 1 要素を置き、上流の ID の順、同じ上流の中は relation の名前の順に並べる。要素は次のキーを持つ
   - `id`: 上流の item の ID
@@ -52,6 +52,7 @@ generated:
 - 同じ上流を 2 つの relation で指すときは、2 つの要素のどちらにも、同じ記録の `kept` を置く
 - 当たる記録があっても、候補は一覧に残す
 - text 出力は、同じ内容を見出し `## review_candidates` の節に出す
+- 候補が 0 件のときは、`review_candidates` を空の配列で出し、text 出力は見出しを出す
 
 据え置きの記録の形と、記録が候補に当たる条件は
 [据え置きの記録は、1 つの TOML のファイルに、下流と上流の組ごとに 1 つずつ持つ](keep-record-file-format.md) が定める。
