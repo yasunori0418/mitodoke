@@ -15,7 +15,7 @@ justifies:
 references:
   - "ADR-de680290-f34d-4283-8f47-6cd21ed8b73e"
   - "ADR-c40b2700-401d-4a80-b01a-7841fd8ff37c"
-  - "ADR-7875434f-978c-4f4b-b57d-81d2bbaacd10"
+  - "ADR-ece53521-d8e1-4175-8864-3fc751b022d1"
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-23T00:54:34+09:00"
@@ -29,7 +29,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-15
-- 関連: [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](input-error-diagnostics-name-the-cause.md), [作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する](working-directory-and-implicit-inputs-recorded-in-envelope.md), GitHub Issue #30
+- 関連: [不正な設定と組み込みの定義を変える設定は、設定を読むサブコマンドが処理を始める前に exit 2 で拒む](invalid-config-rejected-before-processing.md), [入力や環境の誤りで終えるときの診断の文は、原因になった入力を名指す](input-error-diagnostics-name-the-cause.md), [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md), GitHub Issue #30
 - 起点: issue #30 の計画の grilling（2026-12-15）で確定
 
 ## 背景

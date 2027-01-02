@@ -4,7 +4,7 @@ type: adr
 name: "作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する"
 description: "作業ディレクトリはエンベロープの `workingDirectory` に出し、読んだ設定ファイルの絶対パスは `--config` の有無に依らず、環境変数と設定のコマンドから取った値は実際に使ったときに、トップレベルの `info` に記録する。"
 section: json-output
-status: stable
+status: deprecated
 sources:
   - id: "issue-217"
     resource: "https://github.com/yasunori0418/mitodoke/issues/217"
@@ -25,7 +25,14 @@ verified:
 ---
 # 作業ディレクトリは workingDirectory に出し、読んだ設定ファイルのパスと暗黙の入力の値をトップレベルの info に記録する
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 作業ディレクトリは `workingDirectory` に出し、`info` には書かない → [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md)
+> - 読んだ設定ファイルの絶対パスを、常にトップレベルの `info` に記録する → [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md)
+> - `MITODOKE_GENERATED_BY` から取った値と、設定のコマンドから作った人の識別子を、トップレベルの `info` に記録する → `MITODOKE_KEEP_BY` から取った値も記録する決定に変えて [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md)
+> - 環境変数の値を記録するのは、実際に環境変数から `generated.by` を取ったときだけにする → 据え置きの記録をした者を環境変数から取ったときも記録する決定に変えて [作業ディレクトリは workingDirectory に出し、設定ファイルのパスと、actor の環境変数を含む暗黙の入力の値を info に記録する](working-directory-and-implicit-inputs-including-keep-actor-recorded-in-envelope.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-23
 - 関連: [設定ファイルを mitodoke.yaml にし、独自の定義は sara の model.yaml と同じ書き方にする](config-file-mitodoke-yaml.md), GitHub Issue #217
 - 起点: issue #217 の計画の grilling（2026-12-23）で確定。作業ディレクトリは workingDirectory に出し、設定ファイルのパスは常に info に記録する ADR の「決定」節のうち、作業ディレクトリと、設定ファイルのパスと、暗黙の入力の記録の決定を書き直した
