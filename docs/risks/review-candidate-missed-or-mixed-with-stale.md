@@ -15,7 +15,7 @@ threatens:
   - "REQ-ebc63f3a-1d6f-4001-9f74-ce7157371cd7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:50:31+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 ---
 # 見直しの候補を見逃すか余分に挙げ、または再確認待ちや exit code に混ぜる
 

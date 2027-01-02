@@ -9,7 +9,7 @@ mitigates:
   - "RISK-d540e9a3-d52e-48b4-905b-fd6fe7311d8d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:50:31+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 ---
 # 見直しの候補は、refines のほかの組み込みの 6 つの relation と、伝播を宣言した独自の relation の直接の辺だけを辿る
 

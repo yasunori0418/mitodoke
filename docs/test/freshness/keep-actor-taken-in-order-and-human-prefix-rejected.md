@@ -9,7 +9,7 @@ mitigates:
   - "RISK-5114590f-1567-4729-a5e4-dd8bd44bb07f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:50:31+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 ---
 # keep は、記録した者を --by、環境変数、端末の人の識別子の順に取り、渡された human: の値を拒む
 
