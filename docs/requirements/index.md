@@ -14,7 +14,7 @@
 * [検査が独自の型に及ぶ範囲を、全型に働く契約と組み込みの型だけに働く契約に分ける](./inspection-scope-for-custom-types.md) - 組み込みの型・relation・フィールドの名前を条件に持つ契約は組み込みの型の item だけに、それ以外の契約は独自の型を含むすべての型の item に働かせる。
 * [model.yaml と sara.toml は設定ファイルから生成し、生成物との差分を確かめる](./model-and-sara-toml-generated-from-config.md) - model.yaml と sara.toml は設定ファイルから生成してコミットし、生成し直した結果との差分が無いことを CI で確かめる。
 * [level の導出表は設定で変えられ、設定が無ければ既定の表を使う](./risk-matrix-configuration.md) - risk の level を採点の軸の値の組から導く表は設定で変えられ、設定で採点の軸を追加でき、設定に無ければ既定の表を使い、値の集合は low・medium・high に固定する。
-* [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](./staleness-propagation-declared-for-custom-relations.md) - 再確認待ちの判定は、組み込みの 7 relation に加えて、設定で伝播させると宣言した独自の relation も辿る。
+* [独自の relation は、見直しの候補を伝えるかを設定で宣言する](./staleness-propagation-declared-for-custom-relations.md) - 見直しの候補の判定は、組み込みの 6 つの relation に加えて、設定で伝播させると宣言した独自の relation も辿る。
 * [用語の別言語の名前のフィールドは設定で選んだ言語から生成する](./term-name-languages.md) - 設定で選んだ言語ごとに、ubiquitous_term の name_<言語> のフィールドを生成する。
 * [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](./test-categories-from-config.md) - テストの区分は製品の概念で、中身は設定の 1 つの一覧で決め、テスト条件とテストケースの置き場所・risk の section の値・index の見出しをその一覧から導く。
 * [組み込みの型は 12 型で、すべて必須とする](./twelve-builtin-types.md) - 製品の組み込みの型は 12 型とし、どの適用先の製品でもすべてを持ち、設定で選ばない。
@@ -26,9 +26,11 @@
 * [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](./default-inspection-strength.md) - 検査の既定の強さを、構造の契約は失敗、つながりの欠けと見直しの義務は報告とし、どの検査の強さも設定で変えられるようにする。
 * [fresh は、人の確認の無い high の risk・solution・use_case、期限切れ、期限の間隔の超過を報告する](./fresh-reports-unverified-validation-and-expiry.md) - mitodoke fresh は人の確認の無い有効な high の risk と solution と use_case、stale_after の期限切れ、stale_after の間隔の超過を見直しの義務として報告する。
 * [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](./gap-reports-upstream-and-quality-characteristic-gaps.md) - mitodoke gap はつながりの欠けの 8 項目を報告する。そのうち、有効な requirement を持たない有効な use_case、親の use_case がすべて deprecated の有効な requirement、有効な risk を持たず対象外にもしていない品質特性、follows の先の test_plan がすべて deprecated の有効な test_case の 4 項目の細目を定める。human_judgement を持つ有効な test_condition、infrastructure_exempt を持つ有効な quality、risk_exempt を持つ有効な requirement の一覧と到達率を情報として出す。infrastructure_exempt を持つ quality は satisfies されない quality として、risk_exempt を持つ requirement は threatens されない requirement として報告しない。
+* [据え置きの記録は、1 つの TOML のファイルに、下流と上流の組ごとに 1 つずつ持つ](./keep-record-file-format.md) - 据え置きの記録は、設定ファイルのあるディレクトリの .mitodoke/keep.toml に下流と上流の組ごとの表を 1 つずつ並べて持ち、上流の generated.at が同じ時刻のあいだだけ候補に当て、決まった形でないファイルは入力の誤りにする。
 * [matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](./matrix-lists-test-cases-conditions-and-risks-per-asset.md) - mitodoke matrix は、テスト資産ごとに、その資産を指す有効な test_case と、その先の有効な test_condition と risk を対応表に並べ、対応の付かない資産と test_case と、設定で外した資産も出す。対応表は result.info に置き、exit code を変えない。
 * [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](./okf-key-inspection.md) - OKF のキーをどの型の item でも受け付け、その形と値が OKF v0.2 の定義に従っているかを構造の契約として検査する。
-* [下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](./staleness-judgement.md) - 上流の relation 7 つの直接の辺で、下流の item の基準時刻より上流の item の generated.at が新しければ、その下流の item を再確認待ちとして報告し、verified は自動で加えない。
+* [fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する](./review-candidates-listed-by-fresh.md) - mitodoke fresh は、refines のほかの組み込みの 6 つの relation と、伝播を宣言した独自の relation で上流が新しくなった下流を、見直しの候補として result.info に列挙し、item にも exit code にも影響させない。
+* [refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](./staleness-judgement.md) - refines の直接の辺で、上流の item の generated.at が下流の item の基準時刻より新しければ、その下流の item を再確認待ちとして報告し、verified は自動で加えない。
 * [用語の一覧と avoid を JSON で出力する](./terms-and-avoid-exported-as-json.md) - 用語の一覧と各用語の avoid を JSON で出力し、避ける綴りの検査そのものは mitodoke に持たない。
 * [test_case は covers と follows をそれぞれ 1 本以上持たなければならない](./test-case-link-contract.md) - test_case が covers と follows をそれぞれ 1 本以上持つことを構造の契約とし、どちらかが欠けた test_case を違反とする。
 * [テスト設計の対の JSON は、test_condition との対と Schema への適合を構造の契約として検査する](./test-design-json-pair.md) - technique を持つ test_condition と同じ slug の対の JSON について、孤立した JSON、JSON の欠け、technique の不一致、JSON として読めないこと、Schema に合わないことを構造の契約の違反とする。
@@ -38,17 +40,18 @@
 
 * [generated.by は自由な文字列とし、空の値と引用符・バックスラッシュ・改行を含む値だけを拒む](./generated-by-format.md) - generated.by の値は書式を限らず、空の値と二重引用符・バックスラッシュ・改行を含む値だけを、起票の入力と check による既存の item の検査の両方で拒み、値を判定には使わない。
 * [generated.by は環境変数か引数から取り、どちらも無ければ端末からの実行に限り人の識別子とする](./generated-by-source.md) - mitodoke new は generated.by を MITODOKE_GENERATED_BY か --by から取り、どちらも無いときは端末からの実行に限り human:<id> を書き、端末からの実行でないときは起票を拒む。
-* [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](./human-id-command.md) - mitodoke verify は、human:<id> の <id> を設定に定義したコマンドの出力から取り、出力が不正なときやコマンドが失敗したときは何も書かずにエラーにする。
+* [人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない](./human-id-command.md) - mitodoke verify と keep は、human:<id> の <id> を設定に定義したコマンドの出力から取り、出力が不正なときやコマンドが失敗したときは何も書かずにエラーにする。
 * [verify は端末での人の入力があるときだけ人の確認を記録する](./human-verification-recording.md) - mitodoke verify は、端末で人が確認を入力したときだけ human:<id> と現在時刻を記録し、端末からの実行でないときは拒む。
 * [index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](./index-md-shape.md) - index が生成する index.md の集合、1 行の形、節の分け方と並び、末尾の節、止まる条件を、設定の表と item の frontmatter から決まる形で定める。
 * [init は初期の mitodoke.yaml だけを作り、既存のものを上書きしない](./init-creates-config-file-only.md) - mitodoke init は、初期の mitodoke.yaml だけを作り、型ごとの置き場所のディレクトリを作らず、書く先にすでにあるものは上書きせずに拒み、文書管理の規範を適用先の製品へ複製しない。
 * [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](./interactive-verification-walk.md) - mitodoke verify -i は、対話で枝を選ばせ、上流から順に item を表示して人の確認を記録し、表示のビューアとコメントのエディタを mitodoke.yaml で設定できるようにする。
+* [keep は、見直しの候補を更新せずそのままにする判断を、理由を添えて記録する](./keep-records-review-candidates-with-reason.md) - mitodoke keep は、下流の item を 1 つ取り、当たる据え置きの記録の無い見直しの候補の上流のすべてに、理由と記録した者を添えた記録を 1 度に書く。
 * [new は区切りの後のオプションで新しい item の frontmatter の値を受け取る](./new-field-options.md) - new は区切りの後に、モデルがその型に持つフィールドごとのオプションと name・description のオプションを受け取り、型に無いオプションと使えない値を拒み、name が無ければ slug を name にして、検査に違反しない frontmatter と name の見出しだけの本文を書く。
 * [new は引数の置き場所を型ごとの置き場所と比べ、合わなければ起票を拒む](./new-location-check.md) - mitodoke new は置き場所を引数で受け取り、設定の型ごとの置き場所と合わない起票を拒む。
 * [new は採番した ID と書いたファイルのパスを id: と file: の 2 行で出す](./new-prints-id-and-file.md) - new は ID を型の ID の書式に従って採番し、起票に成功したときに、書いた item の ID と書いたファイルのパスを id: と file: の 2 行でこの順に出す。
 * [new は section を持つ型の section、solution の stale_after、risk の quality_characteristic を省いた起票を拒む](./new-requires-section-stale-after-quality-characteristic.md) - new は section を持つ型で section の無い起票、solution で stale_after の無い起票、risk で quality_characteristic の無い起票を拒む。
 * [new は item を置き場所と slug から決まるファイルに書き、使えない slug と既にある出力先を拒む](./new-slug-filename.md) - new は item を置き場所と slug から決まるファイルに書き、英小文字・数字・ハイフンでない slug とハイフンで始まる slug と index の slug と既にある出力先を拒み、成功した起票では書いたファイルと作ったディレクトリのほかに何も残さない。
-* [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](./subcommand-set.md) - mitodoke の CLI は、初期化・起票・報告・生成・確認の記録・出力・検査を、機能ごとに分けた 10 個のサブコマンドで提供する。
+* [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](./subcommand-set.md) - mitodoke の CLI は、初期化・起票・報告・生成・確認の記録・出力・検査を、機能ごとに分けた 11 個のサブコマンドで提供する。
 * [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](./test-asset-inventory-sources.md) - mitodoke はテスト資産の列挙を内蔵せず、設定に書いた列挙のコマンドの出力とコミットした一覧のファイルを合わせて 1 つの一覧にし、同じ資産識別子が 2 か所から出たら失敗にする。
 * [verify は、solution と use_case の確認を記録する前に確認の問いを表示する](./verify-shows-review-questions.md) - mitodoke verify は solution と use_case に人の確認を記録する前に、その型に当てる確認の問いを表示し、答えは記録しない。
 

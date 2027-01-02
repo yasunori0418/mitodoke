@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T21:51:04+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -47,7 +47,7 @@ verified:
 - `adr` と `ubiquitous_term` を選んだときは、その型の確認の対象の item をファイル名の順（バイト順）に並べた一覧から、すべてを順に確認するか、1 本を選ばせる。すべてを選んだときは一覧の順に表示し、1 本を選んだときはその item だけを表示する。一覧には、ほかの型の item と、表示しない item を出さない。一覧に出す item が無いときは、exit code 0 で終わる
 - `solution` を選んだときの根の候補は、確認の対象が自分か下流に残る `solution` とする。候補が 1 本なら選ばせずに根にし、2 本以上なら ID の順の一覧から選ばせ、0 本なら確認の対象が無いとして exit code 0 で終わる
 - 根の `solution` からは、子の item を 1 段ずつ人に選ばせる。どの段でも、いま選んでいる item で枝を決められる。子の item が無い item まで降りたときは、その item で枝が決まる
-- 子の item は、いま選んでいる item を、再確認待ちの判定でたどる relation で指している item とする
+- 子の item は、いま選んでいる item を、伝播する relation で指している item とする。伝播する relation は、組み込みの `refines`・`derives_from`・`satisfies`・`threatens`・`mitigates`・`covers`・`follows` の 7 つと、設定で伝播を宣言した独自の relation である。`refines` だけを辿る再確認待ちの判定とは別に決める
 - 選んだ枝の確認の対象は、根から選んだ item までの経路の item と、選んだ item の下流のすべての item とする
 - 候補には番号を付けて並べ、番号と Enter の行入力で選ばせる。不正な入力は、誤りで終わらずに訊き直す。番号を打っても、Enter を押す前に入力が終わったときは、その番号を選ばずに、対話の中断を選んだものとして扱う
 - 対話の表示（候補、確認の問い、入力を促す行）は、すべて標準出力に出す
@@ -80,7 +80,7 @@ verified:
 - 1 本のコミットが失敗しても、残りのファイルのコミットを試みる。コミットに失敗したファイルは、記録を作業ツリーに残し、すべて診断に並べて、exit code 2 で終わる。割り込みで中断したあとのコミットの失敗でも 2 にする
 
 再確認待ちの条件は
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](staleness-judgement.md)、
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](staleness-judgement.md)、
 人の確認を記録してよい実行の条件、`verified` の書き方、`verified` の形と時刻で拒む条件は
 [verify は端末での人の入力があるときだけ人の確認を記録する](human-verification-recording.md)、
 `solution` と `use_case` で記録の前に示す確認の問いは

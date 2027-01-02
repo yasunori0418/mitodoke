@@ -24,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T22:19:03+09:00"
+  at: "2027-01-02T23:21:18+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -117,7 +117,7 @@ PR ごとに未カバーの増減を見えるようにし、0 本にした節が
 
 ## ID 規約
 
-→ [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](../quality/full-ids-in-frontmatter-links-in-prose.md)
+→ [フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる](../quality/full-ids-in-frontmatter-links-in-prose.md)
 
 ## 検証の強度
 

@@ -15,7 +15,7 @@ threatens:
   - "REQ-815ed66d-90b4-46ea-8c8c-d381052d9a03"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T22:24:36+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:50:03+09:00"
@@ -63,7 +63,7 @@ verified:
 - `matrix` が、対応の付かない資産か test_case を対応表から落とすか、`deprecated` の文書を載せるか、test_case・test_condition・risk の
   つながりを誤るか、text 出力と `--json` で違う対応を出す
 
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
 への辺は、この一覧を使う `check` の構造の契約のうち、test_case とテスト資産の 1:1 とテスト資産の重複を指す。
 [matrix は、テスト資産ごとに test_case・test_condition・risk を並べ、対応の付かない資産と test_case も出す](../requirements/matrix-lists-test-cases-conditions-and-risks-per-asset.md)
 への辺は、この一覧から作る `matrix` の対応表を指す。

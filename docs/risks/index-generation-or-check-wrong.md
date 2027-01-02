@@ -15,8 +15,8 @@ threatens:
   - "REQ-9ab110e1-6a93-4c21-b5c3-d9023a77d5c1"
   - "REQ-22777b11-c3be-4c74-b4f6-49885253b6e1"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:29+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:49:39+09:00"
@@ -56,7 +56,7 @@ verified:
   食い違う。テストの置き場所の `index.md` の区分の順や、`section` の節の見出しと順が設定と食い違うか、item の
   無い節が出る。節の中の並びがファイル名の順でない。置き場所の直下に無い item を載せる。deprecated の item が主題の並びに出るか、有効な item が
   末尾の節に出る。見出しを持たない `section` の値の item を、見出しの無い節に出すか読み落として生成を続ける
-- [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../requirements/subcommand-set.md)
+- [サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../requirements/subcommand-set.md)
   の `index --check` が、生成した結果とコミットされた `index.md` の差分を見逃し、exit code 0 で終わる。生成の対象に
   無いのに残っている `index.md` を見逃す向きもここに入る
 - `--check` の無い `index` が、生成した内容と同じ `index.md` も書き、加えていない変更を `changes[]` で報告する

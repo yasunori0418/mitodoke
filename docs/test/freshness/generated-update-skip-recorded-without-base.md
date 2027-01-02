@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:40:37+09:00"
@@ -24,7 +24,7 @@ verified:
 
 ## 検証のテーマ
 
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 と
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
 のとおり、基準のリビジョンを渡さない `check` と `fresh` が、generated の更新漏れを検査せず、検査しなかった

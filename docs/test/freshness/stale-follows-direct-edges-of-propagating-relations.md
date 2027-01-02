@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T07:09:12+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:08+09:00"
@@ -21,9 +21,9 @@ verified:
 ## 検証のテーマ
 
 再確認待ちの判定が、
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 の組み込みの 7 つの relation と、
-[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
+[独自の relation は、見直しの候補を伝えるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
 で伝播させると宣言した独自の relation の、直接の辺だけを辿ることを確かめる。
 
 拾う失敗の向きは
@@ -55,7 +55,7 @@ verified:
 
 「上流を向いている」は、relation の `direction` が `upstream` であることを指す。そのとき、組み込みの relation
 と独自の relation のどちらでも、relation を宣言している item が下流で、指されている item が上流になる。
-[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
+[独自の relation は、見直しの候補を伝えるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
 は、伝播の宣言を `direction` が `upstream` の relation にだけ書けるとし、ほかの relation への宣言を exit code 2
 で拒む。そのため、伝播を宣言した独自の relation の規則 2 では relation は上流を向いていて、上流を向かない
 伝播を宣言した独自の relation の組はこの表の入力にならないので規則に置かない。

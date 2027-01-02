@@ -1,15 +1,15 @@
 ---
 id: "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 type: requirement
-name: "下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する"
-description: "上流の relation 7 つの直接の辺で、下流の item の基準時刻より上流の item の generated.at が新しければ、その下流の item を再確認待ちとして報告し、verified は自動で加えない。"
+name: "refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する"
+description: "refines の直接の辺で、上流の item の generated.at が下流の item の基準時刻より新しければ、その下流の item を再確認待ちとして報告し、verified は自動で加えない。"
 section: inspection
 status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T21:51:04+09:00"
+  at: "2027-01-02T23:30:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:41+09:00"
@@ -18,28 +18,29 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:04:14+09:00"
 ---
-# 下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する
+# refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する
 
 ## 仕様
 
-下流の item の基準時刻より上流の item の `generated.at` が新しければ、その下流の item を再確認待ちとして報告する。
+`refines` で指す上流の item の `generated.at` が、下流の item の基準時刻より新しければ、その下流の item を再確認待ちとして
+報告する。再確認待ちは、人の確認が必ず要る状態である。
 
 - 基準時刻は、その item の `generated.at` と、`generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻とする。`verified` が無ければ `generated.at` とする
-- 辿る組み込みの relation は `refines`・`derives_from`・`satisfies`・`threatens`・`mitigates`・`covers`・`follows` の 7 つとする。relation を宣言している item が下流で、指されている item が上流である
-- `justifies` と、peer の relation（`depends_on`・`supersedes`・`references`）は辿らない
+- 辿る relation は `refines` だけとする。relation を宣言している item が下流で、指されている item が上流である。組み込みのモデルでは、`solution` が変わったときの `use_case` だけが当たる。独自の型の item が `refines` を張る辺も、判定に含める
+- `refines` のほかの relation は、組み込みでも独自でも辿らない。独自の relation をこの判定に加える設定のキーは持たない
 - `status` が `deprecated` の item は、上流としても下流としても対象から外す
 - 比べるのは直接の辺だけとする
 - `generated.at` と `verified[].at` は、文字列ではなく時刻として読んで比べる。UTC オフセットの違う時刻を並べても、順序を誤らない
 - `human:` 以外の actor の `verified` は、基準時刻には数えるが、人の確認には数えない
-- 再確認待ちの item には、基準時刻より新しい `generated.at` を持つ上流を、上流と relation の組ごとに添える。
+- 再確認待ちの item には、`refines` の上流のうち、基準時刻より新しい `generated.at` を持つものを、上流と relation の組ごとに添える。
   それぞれ、上流の ID、たどった relation の名前、上流の `generated.at` の書かれたままの値を持ち、上流の ID の
   順に、同じ上流の中は relation の名前の順に並べる。結果の JSON では、item の `info` のキー `upstreams` の配列に、
   `id`・`relation`・`at` のキーで置く
 - 結果は報告に留め、`verified` を自動で加えない
 
-独自の relation を辿るかは
-[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](staleness-propagation-declared-for-custom-relations.md)
-が定め、この要件では定めない。
+`refines` のほかの伝播する relation で上流が新しくなった下流は、再確認待ちにしない。その扱いは
+[fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する](review-candidates-listed-by-fresh.md)
+が定める。
 
 ## 出典
 

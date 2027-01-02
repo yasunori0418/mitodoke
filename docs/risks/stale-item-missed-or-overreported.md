@@ -13,8 +13,8 @@ threatens:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:40:56+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:06+09:00"
@@ -33,7 +33,7 @@ verified:
 
 ## リスク
 
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md)
 が破れ、再確認待ちを見逃すか余分に報告する懸念である。失敗の向きは次の 6 つある。
 
 - 基準時刻に、`generated.at` 以降の `verified[].at` か `human:` 以外の actor の `verified` を数えず、
@@ -45,7 +45,7 @@ verified:
 - 再確認待ちの item に添える上流を誤る。基準時刻より新しくない上流を添えるか、上流と relation の組を
   取りこぼすか、たどった relation の名前か上流の `generated.at` の値を誤るか、上流を ID の順に並べない
 
-[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md)
+[独自の relation は、見直しの候補を伝えるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md)
 への辺は、5 つめの向きを指す。独自の relation でも、relation を宣言している item を
 下流とする。設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない懸念は
 [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](custom-definitions-rejected-or-out-of-scope.md)

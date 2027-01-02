@@ -9,7 +9,7 @@ mitigates:
   - "RISK-9ed4873c-9822-4f24-bcee-279cc363b2cf"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T20:39:05+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:36+09:00"
@@ -28,7 +28,7 @@ generated の更新漏れの判定が、基準のリビジョンとの差分で�
 時刻として変わっていない item だけを挙げることを確かめる。本文に数える範囲は、
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
 と
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 の generated の更新漏れの規則に従う。
 
 拾う失敗の向きは、

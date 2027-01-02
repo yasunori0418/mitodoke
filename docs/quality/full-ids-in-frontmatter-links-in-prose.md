@@ -1,14 +1,14 @@
 ---
 id: "QA-1dd63789-24ed-4a86-bf12-b62d8c526ba5"
 type: quality
-name: "フル ID は frontmatter だけに書き、散文では item にリンクで触れる"
-description: "ID はフル UUIDv4 で frontmatter だけに書き、ファイル名は slug とし、散文では name を文字列にしたリンクで item に触れる"
+name: "フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる"
+description: "ID はフル UUIDv4 で frontmatter と据え置きの記録だけに書き、ファイル名は slug とし、散文では name を文字列にしたリンクで item に触れる"
 status: stable
 derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T22:19:03+09:00"
+  at: "2027-01-02T23:30:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:29+09:00"
@@ -19,20 +19,21 @@ verified:
   - by: "human:yasunori0418"
     at: "2026-12-29T16:12:12+09:00"
 ---
-# フル ID は frontmatter だけに書き、散文では item にリンクで触れる
+# フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる
 
 ## 仕様
 
 | 用途 | 形式 | 例 |
 |---|---|---|
-| フル ID（frontmatter の `id:`・relation リスト）| `<PREFIX>-<フル UUIDv4>` | — |
+| フル ID（frontmatter の `id:`・relation リスト、据え置きの記録）| `<PREFIX>-<フル UUIDv4>` | — |
 | ファイル名 | `<slug>.md` | `retry-on-timeout.md` |
 | 散文中の参照 | `[item の name](相対パス)` | `[タイムアウトした処理は再試行する](../requirements/retry-on-timeout.md)` |
 
-フル ID を書くのは frontmatter の `id:` と relation リストだけにする。item 本文の H1 見出しは
+フル ID を書くのは frontmatter の `id:` と relation リスト、据え置きの記録だけにする。据え置きの記録は、見直しの候補を
+更新せずそのままにする判断を文書の外のファイルに残すもので、下流の item と上流の item をフル ID で指す。item 本文の H1 見出しは
 `# <name>` とし、ID を書かない。8 文字の省略形は使わない。散文で item に触れるときは Markdown
 リンクにし、リンク文字列にも ID を書かない。ID をそのまま grep すれば frontmatter の `id:` と
-relation に当たり、`sara query` へ渡しても同じものに当たる。省略形からフル ID を探す手順は
+relation と据え置きの記録に当たる。`sara query` へ渡せば、グラフの中の `id:` と relation に当たる。省略形からフル ID を探す手順は
 要らない。
 
 - `name` と H1 に `<name>` のような `<…>` を含む語があれば、コードスパンに入れる。Markdown で

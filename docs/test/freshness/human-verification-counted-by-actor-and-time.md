@@ -9,7 +9,7 @@ mitigates:
   - "RISK-522048a1-0b1a-456c-9e65-dd673038d421"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:26+09:00"
@@ -43,7 +43,7 @@ high の risk と solution と use_case だけであることを確かめる。
 
 条件と規則は、fresh の要件の仕様の 1 つめ、2 つめ、4 つめの項目と、OKF に重ねる制約の要件の数え方の規則から
 取った。`human:` 以外の actor の `verified` を受け付けて人の確認に数えないことは、
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 の仕様の 7 つめの項目から取った。起点は数えた要素のうち最も新しい時刻で、数える要素が無ければ `generated.at` になる。test_case
 では数える要素と数えない要素を同じ item に混ぜて、起点が数えた要素から決まることを確かめる。
 

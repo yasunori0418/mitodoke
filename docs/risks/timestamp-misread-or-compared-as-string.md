@@ -14,8 +14,8 @@ threatens:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
   - "DSG-e5c2e54c-e8e3-429b-b640-9f30f74c223f"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:15:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:53+09:00"
@@ -45,7 +45,7 @@ verified:
 `generated.at` と `verified[].at` の時刻を誤って扱う懸念である。失敗の向きは次の 3 つある。
 
 - 時刻を文字列として比べ、UTC オフセットの違う時刻の順序を誤る。
-  [下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md)
+  [refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md)
   の判定が狂い、再確認待ちを見逃すか余分に報告する
 - [OKF のキーは型を問わず受け付け、OKF v0.2 の形と値を検査する](../requirements/okf-key-inspection.md)
   が受け付ける書式（小数の秒と `Z`）を違反にするか、現在時刻より先の時刻を通す

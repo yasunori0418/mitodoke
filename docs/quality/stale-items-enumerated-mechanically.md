@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T21:51:04+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:10:32+09:00"
@@ -29,14 +29,21 @@ verified:
 
 sara の構造の検査は、型・relation・接続性が正しいかを見るが、上流の本文が変わったあとに下流が
 古い前提のまま残っているかは見ない。本 item は `generated`・`verified`・`stale_after` を使って、
-読み直しの要る item を次の 4 つの観点で、機械的に列挙する。
+読み直しの要る item と、直す可能性のある item を、次の 5 つの観点で機械的に列挙する。
 
-再確認待ちは上流の relation を辿って鮮度を比べる。item の基準時刻は、その item の `generated.at` と、
-`generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻とする。`refines`・`derives_from`・
-`satisfies`・`threatens`・`mitigates`・`covers`・`follows` の relation を宣言している item は、指している item の
-`generated.at` が自身の基準時刻より新しいとき、再確認待ちとして挙げる。`justifies` と peer の relation は辿らず、
-`status` が `deprecated` の item は両端のどちらでも除く。辿る relation・基準時刻・除く item の理由は
-[再確認待ちは、refines の辺だけで判定する](../adr/stale-judged-only-on-refines-edges.md) が持つ。
+再確認待ちと見直しの候補は、上流の relation を辿って鮮度を比べる。item の基準時刻は、その item の `generated.at` と、
+`generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻とする。`refines` を宣言している item は、指している item の
+`generated.at` が自身の基準時刻より新しいとき、再確認待ちとして挙げる。`derives_from`・`satisfies`・`threatens`・
+`mitigates`・`covers`・`follows` を宣言している item は、同じ条件で、見直しの候補として挙げる。比べるのは直接の辺だけとし、
+`justifies` と peer の relation は辿らず、`status` が `deprecated` の item は両端のどちらでも除く。この決定と理由は、次の ADR が持つ。
+
+- 再確認待ちで辿る relation: [再確認待ちは、refines の辺だけで判定する](../adr/stale-judged-only-on-refines-edges.md)
+- 見直しの候補で辿る relation: [refines のほかの伝播する relation で上流が新しくなった item は、見直しの候補として挙げるだけにする](../adr/review-candidates-only-listed-for-other-propagating-relations.md)
+- 基準時刻: [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](../adr/reference-time-from-generated-at-and-later-verified.md)
+- 比べる辺と除く item: [上流の新旧は、有効な item どうしの直接の辺だけで比べる](../adr/upstream-compared-only-on-direct-edges-between-active-items.md)
+
+再確認待ちの item には、人の確認が必ず要る。見直しの候補は挙げるだけで、人の確認を必須にしない。候補を更新せずそのままに
+する判断は、人も人以外も、理由を添えた据え置きの記録に残せる。記録があっても、候補は一覧に残す。
 
 `generated` の更新漏れは、base との差分で本文が変わったのに `generated.at` が変わっていない
 item を挙げる。比べる 2 点は `git merge-base <base> HEAD` のコミットと作業ツリーで、本文は
@@ -69,7 +76,7 @@ item と削除した item は比べず、改名した item は旧パスの内容
 
 どの列挙も、挙がったことは何かが破損したことを意味しない。上流を書き換えれば、下流の読み直しが
 済むまで件数が増える。そのため結果は報告に留め、マージの条件にしない。
-挙がった item をどう扱うかは人が判断する。件数を減らすために `verified` を足したり `generated.at` を
+見直しの候補を直すかの判断は、人以外に任せてよい。ほかの列挙に挙がった item をどう扱うかは、人が判断する。件数を減らすために `verified` を足したり `generated.at` を
 動かしたりしない。
 
 列挙の実装と CI での実行は infrastructure の item が持つ。

@@ -9,7 +9,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:14+09:00"
@@ -80,6 +80,10 @@ verified:
   `infrastructure_exempt` を持つ `quality` の一覧）と到達率は、item にせず、`result.info` に置く。一覧の
   行が持つ文書のファイルのパスも、設定ファイルのあるディレクトリからの相対パスにする。`check` は、これらの一覧と
   到達率を、`result.info` にも text 出力にも出さない
+- `fresh` の見直しの候補は、item にせず、`result.info` のキー `review_candidates` に置く。候補が何件あっても `fresh` の
+  exit code は変わらない。`check` は、見直しの候補を `result.info` にも text 出力にも出さない。要素の形は
+  [fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する](review-candidates-listed-by-fresh.md)
+  が定める
 - `check` が欠けたグラフで働かせなかった契約の名前は、item にせず、結果の情報に 1 つのキーで記録する。値は契約名の列で、
   item の並びと同じ順にする。並べる契約が無い実行では、キーを出さない。text 出力は、同じ結果から 1 行を出す
 - 基準のリビジョンを渡さない `check` と `fresh` で、generated の更新漏れを検査しなかったことは、item に
@@ -99,6 +103,7 @@ verified:
 - [指摘に働く強さを、その実行の exit code を 0 でなくするかで決める](../adr/finding-strength-decided-by-nonzero-exit-code.md)
 - [失敗の指摘は failed の item の error で、報告の指摘は success の item の warnings で表す](../adr/findings-as-failed-items-or-success-item-warnings-by-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
+- [見直しの候補は fresh の result.info に並べ、item にも契約にもしない](../adr/review-candidates-placed-in-fresh-result-info-not-as-items.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
 - [更新漏れを検査しなかったことと、欠けたグラフで働かせなかった契約の名前を、result.info の 2 つのキーに分けて記録する](../adr/update-check-skip-and-contracts-not-run-recorded-in-result-info.md)
 - [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](../adr/gap-and-fresh-items-ordered-by-id.md)

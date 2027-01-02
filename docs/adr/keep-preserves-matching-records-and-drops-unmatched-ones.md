@@ -11,6 +11,8 @@ sources:
     title: "epic: 再確認待ちの判定の伝わり方を見直し、直す可能性のある下流を必須でなく列挙できるようにする"
 justifies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
+  - "REQ-21b7d950-c68d-452e-9c3e-bc23b2498886"
+  - "REQ-923588d9-7f6a-499f-9afd-1fed7e7420db"
 references:
   - "ADR-26447f75-8fbe-4d26-b1fc-7a64b15feb57"
   - "ADR-37ca0d47-53ed-4b0f-b8c5-c4d73d0e0113"

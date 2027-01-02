@@ -12,6 +12,7 @@ sources:
 justifies:
   - "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
   - "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
+  - "REQ-923588d9-7f6a-499f-9afd-1fed7e7420db"
 references:
   - "ADR-26447f75-8fbe-4d26-b1fc-7a64b15feb57"
   - "ADR-4cbb4837-44f7-474e-bf56-805dd237e325"

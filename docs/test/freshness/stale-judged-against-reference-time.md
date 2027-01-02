@@ -8,8 +8,8 @@ status: stable
 mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-02T23:48:43+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:43:04+09:00"
@@ -20,7 +20,7 @@ verified:
 
 ## 検証のテーマ
 
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 の基準時刻の規則で、再確認待ちの判定が、下流の `generated.at` と、`generated.at` 以降の `verified[].at`
 （actor を問わない）のうち最も新しいものを基準時刻にして、上流の `generated.at` と比べることを確かめる。
 

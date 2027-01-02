@@ -9,7 +9,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:45:57+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:03:02+09:00"
@@ -57,8 +57,9 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 
 - `results[]` の要素は常に 1 つにし、`subject.name` は固定の文字列 `documents` にする。exit code 2 か
   130 で終わるときだけは例外で、`results[]` を空にする
-- ファイルを書くサブコマンド（`new`・`init`・`index`・`model`・`verify`）は、書いたファイル 1 つを item
+- ファイルを書くサブコマンド（`new`・`init`・`index`・`model`・`verify`・`keep`）は、書いたファイル 1 つを item
   1 つにし、`changes[]` に `add` か `modify` を並べ、`dryRun` を `false` にする
+- `keep` の item は、渡された下流の item の文書ではなく、書いた据え置きの記録のファイル 1 つとする
 - `index` と `model` の `--check` は、`dryRun` を `true` にし、差分のあるファイルを `failed` の item に
   して、`changes[]` に書くはずだった変更を並べ、差分があれば exit code 1 で終わる
 - 読むだけのサブコマンド（`check`・`gap`・`fresh`・`matrix`・`export`）は、`dryRun` を `true` にし、
@@ -77,6 +78,7 @@ exit code 1 を返すときは、その該当を `status` が `failed` の item 
 - [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](../adr/envelope-results-emptied-on-input-errors-and-interruption.md)
 - [エンベロープの subject.name は固定の文字列 documents にする](../adr/envelope-subject-name-fixed-to-documents.md)
 - [changes・dryRun・label はファイルを書くかで分け、ID の無い item はパスで表す](../adr/envelope-changes-dry-run-label-and-path-keys.md)
+- [keep の結果は、書いた記録のファイル 1 つを item にする](../adr/keep-result-lists-written-record-file-as-item.md)
 - [使い方の表示と引数の誤りは先に現れたほうで決め、使い方の表示が決めた実行は --json があっても使い方だけを出す](../adr/help-or-argument-error-decided-by-first-occurrence.md)
 - [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](../adr/verify-item-comment-given-by-message-file-or-editor-option.md)
 - [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)

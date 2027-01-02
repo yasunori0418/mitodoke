@@ -1,8 +1,8 @@
 ---
 id: "REQ-058df54b-eeb6-4074-9c9f-c303bd6d3273"
 type: requirement
-name: "サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする"
-description: "mitodoke の CLI は、初期化・起票・報告・生成・確認の記録・出力・検査を、機能ごとに分けた 10 個のサブコマンドで提供する。"
+name: "サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする"
+description: "mitodoke の CLI は、初期化・起票・報告・生成・確認の記録・出力・検査を、機能ごとに分けた 11 個のサブコマンドで提供する。"
 section: commands
 status: stable
 derives_from:
@@ -12,7 +12,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T22:33:10+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -37,22 +37,23 @@ verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:23:50+09:00"
 ---
-# サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする
+# サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする
 
 ## 仕様
 
-`mitodoke` の CLI は、機能ごとに分けた次の 10 個のサブコマンドを持つ。
+`mitodoke` の CLI は、機能ごとに分けた次の 11 個のサブコマンドを持つ。
 
 | サブコマンド | 機能 |
 |---|---|
 | `mitodoke init` | 初期の設定ファイルの生成 |
 | `mitodoke new` | item の起票 |
 | `mitodoke gap` | つながりの欠けの報告と、人が最終的に判断するテスト条件の一覧 |
-| `mitodoke fresh` | 再確認待ち・`generated` の更新漏れ（基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない item）・人の確認が要るのに無い item・`stale_after` の期限切れと間隔の超過の報告 |
+| `mitodoke fresh` | 再確認待ち・`generated` の更新漏れ（基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない item）・人の確認が要るのに無い item・`stale_after` の期限切れと間隔の超過の報告と、見直しの候補の列挙 |
 | `mitodoke index` | index.md の生成 |
 | `mitodoke matrix` | テスト資産とテストケース・テスト条件・リスクの対応表の生成 |
 | `mitodoke model` | 設定からの model.yaml の生成 |
 | `mitodoke verify` | 人の確認の記録。`<item>` を渡すと 1 本を記録し、`-i` を渡すと対話で選んだ枝をたどる |
+| `mitodoke keep` | 見直しの候補を更新せずそのままにする判断の、据え置きの記録 |
 | `mitodoke export` | item の一覧の JSON の出力 |
 | `mitodoke check` | 検査 |
 
@@ -75,6 +76,10 @@ verified:
 対話の動きは [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](interactive-verification-walk.md)、
 `<item>` を渡した実行の動きとコメントのオプションは
 [verify は端末での人の入力があるときだけ人の確認を記録する](human-verification-recording.md) が定める。
+
+`keep` の引数と動きは
+[keep は、見直しの候補を更新せずそのままにする判断を、理由を添えて記録する](keep-records-review-candidates-with-reason.md)
+が定める。
 
 基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
@@ -103,6 +108,10 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 根拠の決定は次の ADR が持つ。
 
 - [サブコマンドを init・new・gap・fresh・index・matrix・model・verify・keep・export・check に分ける](../adr/subcommands-split-eleven-ways-adding-keep.md)
+- [据え置きの記録は、下流の item を 1 つ取る keep で、当たる記録の無い見直しの候補のすべてに 1 度に書く](../adr/keep-records-unrecorded-candidates-of-one-item-at-once.md)
+- [据え置きの記録は、理由の文を必須で持つ](../adr/keep-requires-reason.md)
+- [据え置きの記録をした者は --by、環境変数、端末からの実行に限る人の識別子の順に取り、渡された human: の値を拒む](../adr/keep-actor-from-option-env-then-terminal-rejecting-human-prefix.md)
+- [据え置きの記録を読めないとき、fresh と keep は入力の誤りで終える](../adr/malformed-keep-record-stops-fresh-and-keep.md)
 - [text 出力の見出しと診断の文を英語に固定する](../adr/text-output-and-diagnostics-in-english.md)
 - [generated の更新漏れの検査は frontmatter の外の行と対の JSON を本文に数え、基準の側の読めない対の JSON は入力の誤りにする](../adr/generated-update-check-separates-unreadable-json-in-base-and-working-tree.md)
 - [基準のリビジョンは check と fresh の --base で渡し、2 回書いた --base は引数の誤りにする](../adr/base-revision-option-taken-by-check-and-fresh.md)

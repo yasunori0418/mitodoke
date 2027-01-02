@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-a81ec7f7-0fb1-4ada-ae7c-0a20cdc0b074"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T22:48:10+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:56:51+09:00"
@@ -52,7 +52,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
   引用符を付けずに書いた設定も含む。独自の定義の中でも外でも、キーに書く型の名前でも同じに扱う。引用符で囲んだ値は、
   文字列として受け付ける
 - 1 度だけ書く名前が重なる設定。独自の型と組み込みの型への追加の `id`、独自の relation の `id`、型の `prefix`（組み込みの
-  型の `prefix` との重なりを含む）、同じ型の中のフィールドの名前、再確認待ちの伝播を宣言する relation の名前が当たる
+  型の `prefix` との重なりを含む）、同じ型の中のフィールドの名前、見直しの候補の伝播を宣言する relation の名前が当たる
 - 型ごとに値を書く項目（置き場所、`section` の値、`stale_after` の間隔）に、組み込みの型でも独自の型でもない名前を書いた設定
 
 ## 出典

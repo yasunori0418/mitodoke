@@ -9,7 +9,7 @@ mitigates:
   - "RISK-4a3f5500-55ca-4930-9bc9-34bfa416b055"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T07:43:02+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:49+09:00"
@@ -24,7 +24,7 @@ verified:
 確かめる。`<item>` の指し方とコメントのオプションは
 [verify は端末での人の入力があるときだけ人の確認を記録する](../../requirements/human-verification-recording.md)、
 引数の形は
-[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・export・check とする](../../requirements/subcommand-set.md)
+[サブコマンドは init・new・gap・fresh・index・matrix・model・verify・keep・export・check とする](../../requirements/subcommand-set.md)
 が定める。
 
 拾う失敗の向きは、

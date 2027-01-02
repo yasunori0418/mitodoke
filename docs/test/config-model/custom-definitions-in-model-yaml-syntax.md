@@ -9,8 +9,8 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T23:09:52+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:28+09:00"
@@ -44,7 +44,7 @@ verified:
 [設定ファイルは YAML の mitodoke.yaml とする](../../requirements/config-file-format.md) は、独自の定義を、
 mitodoke が組み込む版の sara-core が model.yaml として受け付ける書き方（YAML のタグ、アンカー、エイリアスを
 含む）で、要件が不正とする書き方を除いて書けることと、不正な設定を exit code 2 で拒むことを求める。
-[独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
+[独自の relation は、見直しの候補を伝えるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
 は、独自の relation ごとに伝播を宣言できることと、宣言を `direction` が `upstream` の relation に限ることを
 求める。
 
@@ -77,7 +77,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
   値が、同じ定義を sara-core に直接読ませた結果と一致することを確かめる。列を書く欄の null は、その欄を省いたときと同じ結果に
   なることを確かめる
 - 成り立たない書き方: [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md)
-- 伝播の宣言と、`upstream` でない relation への宣言: [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
+- 伝播の宣言と、`upstream` でない relation への宣言: [独自の relation は、見直しの候補を伝えるかを設定で宣言する](../../requirements/staleness-propagation-declared-for-custom-relations.md)
 
 書き方の正本は組み込む版の sara-core で、要件は書き方の一覧を持たない。クラスには、要件が名指す
 書き方と、`docs/model.yaml` が使う `field_type` を代表として選んだ。無効のクラスの設定は、不正な設定として、

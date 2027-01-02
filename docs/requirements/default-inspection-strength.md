@@ -9,7 +9,7 @@ derives_from:
   - "UC-630b51c7-5880-4cbb-b2b4-b05422061b0c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T22:19:03+09:00"
+  at: "2027-01-02T23:03:20+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T13:44:02+09:00"
@@ -108,12 +108,16 @@ exit code 2 で終わる。
 
 見直しの義務は次のものとする。
 
-- 上流の変更による再確認待ち
+- 上流の変更による再確認待ち（`refines` の辺だけで判定する）
 - generated の更新漏れ（基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない item）
 - 人の確認が無い high の risk
 - 人の確認が無い有効な solution と use_case
 - stale_after の期限切れ
 - stale_after の間隔の超過
+
+見直しの候補は、見直しの義務に数えない。契約名も強さも持たず、`check` の結果にも出さない。見直しの候補は
+[fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する](review-candidates-listed-by-fresh.md)
+が定める。
 
 基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の
@@ -193,11 +197,11 @@ sara-core の読み込みが読み飛ばしたファイル（scan warning）と�
   item で表し、exit code 1 で終わる。読み飛ばしは、構造の契約・つながりの欠け・見直しの義務のどれにも
   入れない
 - ファイルが読み飛ばされたとき、ドキュメントグラフを読み込むほかのサブコマンド（`new`・`index`・`gap`・
-  `fresh`・`matrix`・`verify`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
-  `new` と `verify` も書き込みを拒む
-- ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify` は、処理を
+  `fresh`・`matrix`・`verify`・`keep`・`export`）は、処理を始めずに、入力の誤りとして exit code 2 で終わる。
+  `new` と `verify` と `keep` も書き込みを拒む
+- ドキュメントグラフが構造の契約の「`sara check`」の項目に違反しているとき、`gap`・`fresh`・`verify`・`keep` は、処理を
   始めずに、入力の誤りとして exit code 2 で終わる。壊れた参照のほか、接続漏れと、`solution` の
-  空の文字列の `stale_after` でも止まる。この 3 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
+  空の文字列の `stale_after` でも止まる。この 4 つのサブコマンドでは、この違反を読み込みの前提として扱い、強さの設定の対象にしない。
   `check` は、この違反を構造の契約の違反として、強さの設定に従って item で報告する。`new`・`index`・`matrix`・
   `export` は、この違反では止めない
 - モデルを読めないときと、モデルの install が失敗したときは、`check` とドキュメントグラフを読み込む
@@ -241,6 +245,7 @@ item 1 つで判定できる契約は、構造の契約の次の 7 項目と、�
 - [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、stale_after の欠けを空の値に限って列挙を閉じる](../adr/default-strength-with-closed-lists-and-stale-after-limited-to-empty-value.md)
 - [検査の強さは、契約名を単位に設定する](../adr/inspection-strength-set-per-contract-name.md)
 - [構造の契約の sara check の項目に違反するグラフでは、gap・fresh・verify が処理を始めずに終える](../adr/sara-check-violations-stop-gap-fresh-and-verify.md)
+- [keep は、fresh と同じ読み込みの前提が成り立たないとき、何も書かずに終える](../adr/keep-stops-on-same-graph-premises-as-fresh.md)
 - [item は sara-core の読み込みが返したファイルとし、mitodoke は自分で走査しない](../adr/items-are-files-returned-by-sara-core-loader.md)
 - [ID の置き場所の検査は、フル ID を id・すべての relation・item を指すフィールドの値に限り、UUID を持たない ID の形の型を外す](../adr/id-placement-check-by-id-format-allowing-relations-and-item-refs.md)
 - [frontmatter の形の契約は、generated と verified の形と、型が宣言したフィールドと relation の値の型を確かめる](../adr/frontmatter-form-covers-provenance-shape-and-declared-value-types.md)
