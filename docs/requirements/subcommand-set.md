@@ -12,7 +12,7 @@ derives_from:
   - "UC-9fe6f27f-f51e-4532-838b-e84a57fa7eac"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T20:39:05+09:00"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-23T12:54:16+09:00"
@@ -97,3 +97,4 @@ base に同じパスが無い item は、同じ ID を持つ base のファイ�
 - [index と model の --check は、比べるコミットしたファイルが無いことも差分として exit 1 で終える](../adr/missing-committed-file-counted-as-check-diff.md)
 - [index の検査の実行は、生成の対象に無いのに残っている index.md も差分にする](../adr/index-check-reports-leftover-index-files.md)
 - [index の検査の実行は、残った index.md を kind が outdated_file の failed の item にし、指摘の文を is not a generated file にする](../adr/index-check-reports-leftover-file-as-outdated-file.md)
+- [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)

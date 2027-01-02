@@ -12,10 +12,10 @@ sources:
 justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
-  - "ADR-d9fcb647-d672-4925-be78-fc5f47154b02"
+  - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-04T06:55:19+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:58:49+09:00"
@@ -24,12 +24,12 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #160
+- 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定
 
 ## 背景
 
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md)
+[verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md)
 で、item を指定しない `mitodoke verify` は、選んだ枝の item を上流から順に表示すると決めた。根拠は、上流から
 順に読めば、下流を読むときには、その前提の上流をすでに確かめているからである。「上流から順」の定義と、
 複数の経路で届く item をどの位置で示すかは決めていなかった。

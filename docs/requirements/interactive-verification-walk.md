@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:38:43+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T01:22:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -67,7 +67,8 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](../adr/verify-walks-branch-interactively.md)
+- [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](../adr/verify-dialogue-started-only-by-interactive-option.md)
+- [verify のビューアとエディタは、設定のキー viewer_command と editor_command にコマンド 1 つずつで書く](../adr/viewer-and-editor-commands-as-single-mapping-keys.md)
 - [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](../adr/verify-walk-layers-by-longest-path.md)
 - [人の確認を記録する対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/verify-targets-items-awaiting-reconfirmation-as-unconfirmed.md)
 - [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](../adr/verify-starts-from-solution-adr-or-term.md)
@@ -77,3 +78,5 @@ verified:
 - [verify の all のオプションは、確認済みの item を候補と一覧にも出し、deprecated の item は出さない](../adr/verify-all-option-offers-confirmed-items-in-candidates.md)
 - [verify は item ごとに、記録する・次へ進む・中断するを選ばせる](../adr/verify-offers-record-skip-or-abort-per-item.md)
 - [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
+- [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
+- [verified の at には、人が記録すると決めた時点の時刻を書く](../adr/verified-at-written-with-time-of-recording.md)

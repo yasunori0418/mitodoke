@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T16:37:33+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T01:22:06+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:55+09:00"
@@ -37,9 +37,14 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [verify は、端末で人が確認を入力したときだけ確認の記録を書く](../adr/verify-records-human-only-from-terminal.md)
+- [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](../adr/verify-records-human-verification-only-in-terminal-runs.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
-- [verify は verified の末尾に要素を足すだけで、ほかのキーと generated を変えない](../adr/verify-appends-verified-without-changing-other-keys.md)
+- [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す](../adr/verify-updates-own-latest-verified-element-or-appends-in-block-style.md)
 - [verify は記録した item をファイルごとにコミットし、人のコメントをコミットの本文にする](../adr/verify-commits-recorded-items-per-file-with-comment-body.md)
 - [generated.at は本文を意味のある形で変えたときだけ動かす](../adr/generated-at-moves-only-when-body-changes.md)
+- [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)
+- [verify に渡す item は、ID の完全一致、ファイルのパスの順に解決する](../adr/verify-item-argument-resolved-by-id-then-path.md)
+- [verify に item を渡した実行のコメントは、-m・-f・-e のどれか 1 つで渡し、渡さなくてもよい](../adr/verify-item-comment-given-by-message-file-or-editor-option.md)
+- [verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える](../adr/verify-stops-when-judgement-timestamps-unreadable.md)
+- [verified の at には、人が記録すると決めた時点の時刻を書く](../adr/verified-at-written-with-time-of-recording.md)

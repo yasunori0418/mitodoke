@@ -8,8 +8,8 @@ status: stable
 derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:12:25+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:02+09:00"
@@ -37,3 +37,4 @@ verified:
 - [同じ型を指す確認の問いが複数あるときは、quality の ID の順につないで出す](../adr/review-questions-shown-in-id-order.md)
 - [確認の問いを持つ quality が無い型では、問いを出さずに記録できる](../adr/recording-allowed-without-review-questions.md)
 - [コメントのエディタの初期の文面に、確認の問いをコメントの行として載せる](../adr/review-questions-placed-in-comment-editor.md)
+- [verify に item を渡した実行は、対話を持たずに 1 本の人の確認を記録する](../adr/verify-with-item-records-without-dialogue.md)

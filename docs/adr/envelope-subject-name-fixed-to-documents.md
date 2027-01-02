@@ -19,8 +19,8 @@ supersedes:
 references:
   - "ADR-b13e4beb-303c-4428-9d5c-c0cb165c3039"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-20T17:13:32+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:48:30+09:00"
@@ -31,7 +31,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-04
-- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りはトップレベルの errors[] に置いて results[] を空にする](envelope-results-emptied-on-input-errors.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #74, GitHub Issue #160
+- 関連: [エンベロープの subject は固定の documents 1 つにする](envelope-subject-fixed-to-documents.md), [results[] は 1 つの要素にし、exit 2 の誤りと人の割り込みではトップレベルの errors[] に誤りを置いて results[] を空にする](envelope-results-emptied-on-input-errors-and-interruption.md), [すべてのサブコマンドの --json を outturn のエンベロープにし、standalone まで適合させる](all-subcommand-json-as-outturn-envelope-up-to-standalone.md), GitHub Issue #74, GitHub Issue #160
 - 起点: issue #160 の grilling（2026-12-04）で確定。エンベロープの subject を固定の documents 1 つにする ADR の subject.name の決定を写した
 
 ## 背景

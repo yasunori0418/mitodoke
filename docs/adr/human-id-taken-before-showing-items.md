@@ -13,10 +13,10 @@ justifies:
   - "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
 references:
   - "ADR-f314f58d-3de1-43af-ac8d-4409b1611d6d"
-  - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
+  - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T18:21:03+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:12+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](human-id-from-command-output-after-one-trailing-newline.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #183
+- 関連: [人の識別子は設定のコマンドの出力から末尾の改行を 1 つ除いて取り、残る改行や不正な出力では何も書かない](human-id-from-command-output-after-one-trailing-newline.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
@@ -38,7 +38,7 @@ verified:
 も、同じ「端末での確認のあと」を決定に持つ。
 
 写した契約テストは、識別子が不正なときに item を 1 つも表示せず、何も書かずに exit code 2 で終わることを期待する。
-[verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md)
+[verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md)
 は、「確認」を端末かどうかの判定の意味でも使っている。
 
 ## 決定
@@ -54,7 +54,7 @@ exit code 2 で終わる。
 ## 根拠
 
 - 表示の前に拒めば、人が item を読んだあとで記録できないと分かる無駄が無い
-- [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md) の「確認」の使い方と合う
+- [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md) の「確認」の使い方と合う
 
 ## 棄却した代替案
 

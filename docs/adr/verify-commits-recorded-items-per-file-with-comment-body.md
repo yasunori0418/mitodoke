@@ -13,11 +13,11 @@ justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
   - "REQ-47318ae1-da64-4e9e-9345-60f39648ff05"
 references:
-  - "ADR-d9fcb647-d672-4925-be78-fc5f47154b02"
-  - "ADR-118fc416-3137-43b9-ab5b-49899dd4b2dc"
+  - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
+  - "ADR-5475649a-5578-4ccf-82ac-e878d5c37b57"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:35:45+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-31T23:49:46+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:30+09:00"
@@ -26,14 +26,14 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md), [verify は、端末で人が確認を入力したときだけ確認の記録を書く](verify-records-human-only-from-terminal.md), GitHub Issue #183
+- 関連: [verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md), [verify は端末からの実行でだけ人の確認を記録し、item を渡した実行そのものを確認の入力とみなす](verify-records-human-verification-only-in-terminal-runs.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定。写した契約テストの期待にだけある verify の挙動を、要件に起こすと決めた
 
 ## 背景
 
 要件 [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、確認を記録するときに人がコメントを入力できると定める。コメントの行き先と、記録をコミットするかは定めていない。
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどり、ビューアとエディタを設定で選べる](verify-walks-branch-interactively.md)
+[verify の対話は -i のオプションを渡したときだけ始め、選んだ枝を上流から順にたどる](verify-dialogue-started-only-by-interactive-option.md)
 も、コメントの行き先と、記録をコミットまで自動でするかは決めていない。
 
 写した契約テストは、記録した item を、対話を終えるときに記録の順でファイルごとに 1 つのコミットにすることを期待する。
