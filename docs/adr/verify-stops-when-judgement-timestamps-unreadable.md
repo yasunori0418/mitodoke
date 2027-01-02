@@ -17,6 +17,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:45:11+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:35+09:00"
 ---
 # verify は、有効な item の時刻を fresh と同じ範囲で確かめ、読めなければ item を表示する前に終える
 
