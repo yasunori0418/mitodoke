@@ -38,8 +38,10 @@
         { "name": "有効な item の時刻をすべて読める", "valid": true },
         { "name": "deprecated の item だけが、読めない時刻を持つ", "valid": true },
         { "name": "有効な item に generated が無い", "valid": false },
+        { "name": "有効な item の generated.at を時刻として読めない", "valid": false },
         { "name": "有効な item の verified がリストでない", "valid": false },
-        { "name": "有効な item の generated.at・verified[].at・stale_after のどれかを時刻として読めない", "valid": false }
+        { "name": "有効な item の verified[].at を時刻として読めない", "valid": false },
+        { "name": "有効な item の stale_after を時刻として読めない", "valid": false }
       ]
     },
     {
