@@ -4,6 +4,7 @@ mod cli;
 mod command;
 mod config;
 mod contract;
+mod dialogue;
 mod fresh;
 mod frontmatter;
 mod gap;
@@ -42,6 +43,7 @@ mod testutil;
 )]
 mod time;
 mod verify;
+mod walk;
 
 use std::process::ExitCode;
 

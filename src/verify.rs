@@ -1,4 +1,5 @@
-//! サブコマンド `verify`。渡された item 1 つに、拒む条件を確かめてから人の確認を記録し、そのファイルをコミットする。
+//! サブコマンド `verify`。渡された item か、対話で人が選んだ item に、拒む条件を確かめてから人の確認を記録し、
+//! 記録したファイルをコミットする。
 //! git は git のモジュールを通してだけ呼ぶ。
 
 use std::fs::{self, File};
@@ -6,15 +7,18 @@ use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
 use crate::builtin;
-use crate::config::ConfigFile;
+use crate::config::{Config, ConfigFile};
+use crate::contract;
 use crate::contract::freshness::{self, UnreadableStampsError};
+use crate::dialogue::{Answer, Dialogue, DialogueError};
 use crate::frontmatter::{self, VerifiedFormError};
 use crate::generate::{self, GenerateError};
 use crate::git::{self, GitError};
 use crate::human_id::{self, HumanIdError};
-use crate::load::{self, LoadError, LoadedDoc, UnreadableError, ViolationError};
-use crate::sara::{self, Edit, PatchError};
+use crate::load::{self, Conforming, LoadError, LoadedDoc, UnreadableError, ViolationError};
+use crate::sara::{self, DocGraph, Edit, PatchError};
 use crate::time;
+use crate::walk::{Candidate, ROOT_TYPES, Walk};
 
 /// 記録する item と、コミットの本文にするコメント。
 #[derive(Debug, Clone, Copy)]
@@ -46,6 +50,39 @@ pub struct Environment<'a> {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Used {
     pub human_id: Option<String>,
+}
+
+/// item を渡した実行の終わり方。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    /// 記録してコミットした。パスは設定ファイルのあるディレクトリからの相対パスである。
+    Recorded(PathBuf),
+    /// コミットの git が割り込みで終わったので、ファイルを元の内容に戻した。
+    Interrupted,
+}
+
+/// 対話の終わり方。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending {
+    /// 最後まで終えたか、中断が選ばれたか、入力が終わったか、対象が無い。
+    Finished,
+    /// 入力待ちで割り込みを受けた。
+    Interrupted,
+}
+
+/// 対話の誤り。`errors` は 1 つ以上で、対話を止めた誤り、コミットの失敗の順に並ぶ。
+#[derive(Debug, thiserror::Error)]
+#[error("the dialogue ended with {} errors", errors.len())]
+pub struct InteractError {
+    pub errors: Vec<VerifyError>,
+}
+
+impl From<VerifyError> for InteractError {
+    fn from(error: VerifyError) -> Self {
+        Self {
+            errors: vec![error],
+        }
+    }
 }
 
 /// 記録の誤り。断りの無いパスは絶対パスである。
@@ -103,6 +140,8 @@ pub enum VerifyError {
         #[source]
         source: io::Error,
     },
+    #[error(transparent)]
+    Dialogue(#[from] DialogueError),
     #[error("cannot commit {}: {source}", path.display())]
     Commit {
         path: PathBuf,
@@ -151,22 +190,15 @@ pub enum UnrecordableReason {
     Patch(#[from] PatchError),
 }
 
-/// `request` の item に人の確認を記録してコミットし、設定ファイルのあるディレクトリからの相対パスを返す。
-/// 失敗した実行は、item のファイルを変えないか、元の内容に戻す。
+/// `request` の item に人の確認を記録してコミットする。失敗か中断で終わった実行は、item のファイルを変えないか、
+/// 元の内容に戻す。記録を書く直前までの SIGINT では、プロセスがその場で終わる。
 pub fn run(
     file: &ConfigFile,
     request: Request<'_>,
     env: Environment<'_>,
     used: &mut Used,
-) -> Result<PathBuf, VerifyError> {
-    if !env.terminal {
-        return Err(VerifyError::NotTerminal);
-    }
-    let prepared = generate::prepare(file)?;
-    let by = human_id::human_id(&prepared.config.human_id_command, env.working_dir)?;
-    used.human_id = Some(by.clone());
-    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
-    let docs = load::conforming(load::readable(loaded)?)?.docs;
+) -> Result<Outcome, VerifyError> {
+    let Opened { by, docs, .. } = open(file, env, used)?;
     let doc = find(&docs, request.item, env.working_dir);
     let doc = doc.ok_or_else(|| VerifyError::ItemNotFound {
         item: request.item.to_string(),
@@ -194,15 +226,318 @@ pub fn run(
     if read(&path)? != original {
         return Err(VerifyError::Changed { path });
     }
+    // 書いたあとの SIGINT でプロセスが終わらないように、コミットが終わるまで受け続ける。
+    let _dialogue = Dialogue::start()?;
     write(&path, &recorded(doc, &original, &by, &at)?, &original)?;
-    git::commit(&file.dir, &relative, &message(doc, &comment)).map_err(|source| {
-        let cause = VerifyError::Commit {
+    let cause = match commit(&file.dir, &relative, &message(doc, &comment)) {
+        Ok(()) => return Ok(Outcome::Recorded(relative)),
+        Err(error @ GitError::Interrupted { .. }) => VerifyError::Git(error),
+        Err(source) => VerifyError::Commit {
             path: path.clone(),
             source,
+        },
+    };
+    match restored(&path, &original, cause) {
+        // 戻せたときだけ、渡した割り込みの誤りがそのまま返る。
+        VerifyError::Git(GitError::Interrupted { .. }) => Ok(Outcome::Interrupted),
+        error => Err(error),
+    }
+}
+
+/// ファイル 1 つをコミットする。git が割り込みで終わっても、コミットが済んでいれば成功にする。
+fn commit(dir: &Path, relative: &Path, message: &str) -> Result<(), GitError> {
+    let committed = git::commit(dir, relative, message);
+    if let Err(GitError::Interrupted { .. }) = committed
+        && git::uncommitted(dir, &[relative.to_path_buf()])?.is_empty()
+    {
+        return Ok(());
+    }
+    committed
+}
+
+/// 記録を始めるのに要るもの。
+struct Opened {
+    config: Config,
+    /// 書く `verified[].by`。
+    by: String,
+    docs: Vec<LoadedDoc>,
+    graph: DocGraph,
+}
+
+/// 端末からの実行であることを確かめ、設定と人の識別子と item を読む。
+fn open(file: &ConfigFile, env: Environment<'_>, used: &mut Used) -> Result<Opened, VerifyError> {
+    if !env.terminal {
+        return Err(VerifyError::NotTerminal);
+    }
+    let prepared = generate::prepare(file)?;
+    let by = human_id::human_id(&prepared.config.human_id_command, env.working_dir)?;
+    used.human_id = Some(by.clone());
+    let loaded = load::load(&prepared.model_yaml, &file.path, &prepared.roots())?;
+    let Conforming { docs, graph } = load::conforming(load::readable(loaded)?)?;
+    Ok(Opened {
+        config: prepared.config,
+        by,
+        docs,
+        graph,
+    })
+}
+
+/// 対話で item を選ばせ、人が記録すると選んだ item に確認を書き、終わるときにファイルごとにコミットする。
+/// 画面は標準出力に、設定に無いキーの警告は標準エラーに、その場で出す。
+pub fn interact(file: &ConfigFile, env: Environment<'_>) -> Result<Ending, InteractError> {
+    let opened = open(file, env, &mut Used::default())?;
+    freshness::readable(&opened.docs).map_err(VerifyError::from)?;
+    // 警告を出せなくても対話はできるので、書き込みの失敗では止めない。
+    let _ = io::stderr().write_all(missing_command_warnings(&opened.config).as_bytes());
+    let dialogue = Dialogue::start().map_err(VerifyError::from)?;
+    let mut records = Vec::new();
+    let (ending, mut errors) = match record_chosen(&dialogue, file, &opened, &mut records) {
+        Ok(()) => (Ending::Finished, Vec::new()),
+        Err(Stop::Ended(ending)) => (ending, Vec::new()),
+        Err(Stop::Failed(error)) => (Ending::Finished, vec![error]),
+    };
+    for record in records {
+        if let Err(error) = commit_record(&dialogue, file, record) {
+            errors.push(error);
+        }
+    }
+    if errors.is_empty() {
+        Ok(ending)
+    } else {
+        Err(InteractError { errors })
+    }
+}
+
+/// 対話を最後まで進めずに止めた理由。
+enum Stop {
+    Ended(Ending),
+    Failed(VerifyError),
+}
+
+impl From<VerifyError> for Stop {
+    fn from(error: VerifyError) -> Self {
+        Self::Failed(error)
+    }
+}
+
+impl From<DialogueError> for Stop {
+    fn from(error: DialogueError) -> Self {
+        Self::Failed(error.into())
+    }
+}
+
+/// 対話で確認の対象にする item 1 つ。
+struct Target<'a> {
+    doc: &'a LoadedDoc,
+    path: PathBuf,
+    /// 設定ファイルのあるディレクトリからの相対パス。
+    relative: PathBuf,
+    /// 書けることを確かめたときの中身。
+    original: String,
+}
+
+/// 書いた記録 1 つの、コミットするファイルとメッセージ。
+struct Record {
+    path: PathBuf,
+    relative: PathBuf,
+    message: String,
+}
+
+/// 設定に無いコマンドのキーごとの警告。
+fn missing_command_warnings(config: &Config) -> String {
+    let warnings = [
+        (
+            &config.viewer_command,
+            "viewer_command; items are printed to stdout",
+        ),
+        (
+            &config.editor_command,
+            "editor_command; comments are left empty",
+        ),
+    ];
+    let missing = warnings.iter().filter(|(command, _)| command.is_none());
+    missing
+        .map(|(_, rest)| format!("warning: the config file does not set {rest}\n"))
+        .collect()
+}
+
+/// 対象を選ばせて順に表示し、記録すると選ばれたものを書いて `records` に足す。
+fn record_chosen(
+    dialogue: &Dialogue,
+    file: &ConfigFile,
+    opened: &Opened,
+    records: &mut Vec<Record>,
+) -> Result<(), Stop> {
+    let docs = choose_docs(dialogue, file, opened)?;
+    if docs.is_empty() {
+        dialogue.show(b"nothing to verify\n")?;
+        return Ok(());
+    }
+    let targets = recordable(file, &docs, &opened.by)?;
+    for (n, target) in targets.iter().enumerate() {
+        let (id, name) = (&target.doc.doc.id, &target.doc.doc.name);
+        let (count, relative) = (targets.len(), target.relative.display());
+        let content = &target.original;
+        let newline = if content.ends_with('\n') { "" } else { "\n" };
+        let screen = format!(
+            "[{}/{count}] {id} {name}\n{relative}\n{content}{newline}",
+            n + 1
+        );
+        dialogue.show(screen.as_bytes())?;
+        match choose(
+            dialogue,
+            None,
+            &["record", "next", "stop"].map(String::from),
+        )? {
+            0 => records.push(record(target, &opened.by)?),
+            1 => {}
+            // 残るのは stop だけである。
+            _ => return Err(Stop::Ended(Ending::Finished)),
+        }
+    }
+    Ok(())
+}
+
+/// 選ばれた候補の位置を返す。入力の終わりと割り込みでは対話を止める。
+fn choose(dialogue: &Dialogue, heading: Option<&str>, choices: &[String]) -> Result<usize, Stop> {
+    match dialogue.choose(heading, choices)? {
+        Answer::Chosen(position) => Ok(position),
+        Answer::End => Err(Stop::Ended(Ending::Finished)),
+        Answer::Interrupted => Err(Stop::Ended(Ending::Interrupted)),
+    }
+}
+
+/// 起点の型と、根か一覧の item を選ばせ、確認の対象を表示する順に返す。
+fn choose_docs<'a>(
+    dialogue: &Dialogue,
+    file: &ConfigFile,
+    opened: &'a Opened,
+) -> Result<Vec<&'a LoadedDoc>, Stop> {
+    let Opened {
+        config,
+        docs,
+        graph,
+        ..
+    } = opened;
+    let confirmed = freshness::confirmed(config, docs, graph);
+    let walk = Walk::new(
+        docs,
+        &freshness::propagating_edges(config, graph),
+        &confirmed,
+    );
+    let types = ROOT_TYPES.map(String::from);
+    let type_id = ROOT_TYPES[choose(dialogue, Some("Start from:"), &types)?];
+    if type_id == builtin::SOLUTION {
+        let roots = walk.roots();
+        let root = match roots.as_slice() {
+            [] => return Ok(Vec::new()),
+            [only] => only,
+            several => {
+                let labels: Vec<String> = several.iter().map(|c| label(file, c)).collect();
+                &several[choose(dialogue, Some("Choose a solution:"), &labels)?]
+            }
         };
-        restored(&path, &original, cause)
-    })?;
-    Ok(relative)
+        // 確認済みの根は対象にしない。
+        return Ok(if root.confirmed {
+            Vec::new()
+        } else {
+            vec![root.doc]
+        });
+    }
+    let listed = walk.listed(type_id);
+    if listed.is_empty() {
+        return Ok(listed);
+    }
+    let labels = listed.iter().map(|doc| {
+        // 一覧に出るのは、確認済みでない item だけである。
+        let confirmed = false;
+        label(file, &Candidate { doc, confirmed })
+    });
+    let labels: Vec<String> = std::iter::once("all".to_string()).chain(labels).collect();
+    Ok(match choose(dialogue, Some("Items to verify:"), &labels)? {
+        0 => listed,
+        n => vec![listed[n - 1]],
+    })
+}
+
+/// 候補の item の表示。確認済みの item には印を付ける。
+fn label(file: &ConfigFile, candidate: &Candidate<'_>) -> String {
+    let doc = candidate.doc;
+    let path = contract::file_of(doc, file);
+    let mark = if candidate.confirmed {
+        " [verified]"
+    } else {
+        ""
+    };
+    format!("{} {} ({}){mark}", doc.doc.id, doc.doc.name, path.display())
+}
+
+/// すべての item に `by` の確認を書けることと、未コミットの変更が無いことを確かめる。`docs` は 1 つ以上で渡す。
+fn recordable<'a>(
+    file: &ConfigFile,
+    docs: &[&'a LoadedDoc],
+    by: &str,
+) -> Result<Vec<Target<'a>>, VerifyError> {
+    let (mut targets, mut items) = (Vec::new(), Vec::new());
+    for &doc in docs {
+        let path = path_of(doc);
+        let original = read(&path)?;
+        if let Err(error) = recorded(doc, &original, by, &now()) {
+            items.extend(error.items);
+        }
+        targets.push(Target {
+            doc,
+            relative: contract::file_of(doc, file),
+            path,
+            original,
+        });
+    }
+    if !items.is_empty() {
+        return Err(UnrecordableError { items }.into());
+    }
+    let files: Vec<PathBuf> = targets.iter().map(|t| t.relative.clone()).collect();
+    let paths = git::uncommitted(&file.dir, &files)?;
+    if !paths.is_empty() {
+        return Err(UncommittedError { paths }.into());
+    }
+    Ok(targets)
+}
+
+/// 現在時刻の確認をファイルに書く。コミットはしない。
+fn record(target: &Target<'_>, by: &str) -> Result<Record, VerifyError> {
+    let Target {
+        doc,
+        path,
+        relative,
+        original,
+    } = target;
+    let at = now();
+    if read(path)? != *original {
+        return Err(VerifyError::Changed { path: path.clone() });
+    }
+    write(path, &recorded(doc, original, by, &at)?, original)?;
+    Ok(Record {
+        path: path.clone(),
+        relative: relative.clone(),
+        message: message(doc, ""),
+    })
+}
+
+/// 記録したファイルをコミットして、そのことを表示する。失敗しても、書いた記録は残す。
+fn commit_record(
+    dialogue: &Dialogue,
+    file: &ConfigFile,
+    record: Record,
+) -> Result<(), VerifyError> {
+    let Record {
+        path,
+        relative,
+        message,
+    } = record;
+    commit(&file.dir, &relative, &message)
+        .map_err(|source| VerifyError::Commit { path, source })?;
+    dialogue.show(format!("committed {}\n", relative.display()).as_bytes())?;
+    Ok(())
 }
 
 /// ID が完全に一致する item を探し、無ければ、作業ディレクトリからの相対パスか絶対パスが指すファイルの item を探す。

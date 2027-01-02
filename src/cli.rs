@@ -14,6 +14,7 @@ use crate::contract::freshness::{UnreadableStamp, UnreadableStampsError};
 use crate::contract::generated_update::{
     GeneratedUpdateError, UnreadableDesign, UnreadableDesignsError,
 };
+use crate::dialogue::DialogueError;
 use crate::fresh::{self, FreshError};
 use crate::gap::{self, GapError};
 use crate::generate::GenerateError;
@@ -30,7 +31,10 @@ use crate::outturn::{self, Change, CommandKind, CommonCode, ResultItem, Run, Run
 use crate::sara::{Finding, ModelError};
 use crate::terminal;
 use crate::time;
-use crate::verify::{self, CommentSource, UncommittedError, UnrecordableError, VerifyError};
+use crate::verify::{
+    self, CommentSource, Ending, InteractError, Outcome, UncommittedError, UnrecordableError,
+    VerifyError,
+};
 
 /// Check that quality documents keep their traceability.
 #[derive(Debug, Cli)]
@@ -137,6 +141,9 @@ struct VerifyArgs {
     /// The ID or the file of the item to record
     #[usage(arg, value_name = "item")]
     item: Option<String>,
+    /// Choose items and record them in a dialogue
+    #[usage(short, long, conflicts("item", "--message", "--file"))]
+    interactive: bool,
     /// The comment, used as the body of the commit message
     #[usage(short, long, value_name = "text", group = "comment")]
     message: Option<String>,
@@ -202,6 +209,7 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     let mut fresh_info = None;
     let mut check_info = None;
     let mut matrix_info = None;
+    let mut interrupted = false;
     let (command, kind, result) = match args.command {
         Command::Init(InitArgs) => (
             "init",
@@ -340,6 +348,9 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                 });
             ("matrix", CommandKind::ReadOnly, result)
         }
+        Command::Verify(verify_args) if verify_args.interactive && !args.json => {
+            return interactive_verify(args.config.as_deref(), working_dir);
+        }
         Command::Verify(verify_args) => {
             let result = verify_request(&verify_args).and_then(|request| {
                 let file = config::locate(working_dir, args.config.as_deref())
@@ -354,8 +365,13 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
                     info.config_file = Some(file.path.clone());
                 }
                 info.human_id = used.human_id;
-                let written = result.map_err(Vec::from)?;
-                Ok(vec![ResultItem::file(written, Change::Modify)])
+                Ok(match result.map_err(Vec::from)? {
+                    Outcome::Recorded(path) => vec![ResultItem::file(path, Change::Modify)],
+                    Outcome::Interrupted => {
+                        interrupted = true;
+                        Vec::new()
+                    }
+                })
             });
             ("verify", CommandKind::Writes, result)
         }
@@ -369,6 +385,20 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
         working_directory: working_dir.to_path_buf(),
         info,
     };
+    if interrupted {
+        let message = "verify was interrupted; nothing is recorded";
+        let report = outturn::interrupted_report(&run, message);
+        let (stdout, stderr) = if args.json {
+            (report.to_json(), String::new())
+        } else {
+            (String::new(), format!("error: {message}\n"))
+        };
+        return Output {
+            stdout,
+            stderr,
+            exit_code: report.exit_code(),
+        };
+    }
     match (
         created,
         gap_info,
@@ -441,6 +471,26 @@ fn dispatch(args: Args, working_dir: &Path, clock: (time::Timestamp, time::Local
     }
 }
 
+/// 対話の `verify` を実行する。画面は途中で端末に出ているので、結果は exit code と誤りの診断だけにする。
+fn interactive_verify(config: Option<&Path>, working_dir: &Path) -> Output {
+    let env = verify::Environment {
+        terminal: terminal::current_run_is_terminal(),
+        working_dir,
+    };
+    let located = config::locate(working_dir, config).map_err(|e| vec![e.into()]);
+    let result = located.and_then(|file| verify::interact(&file, env).map_err(Vec::from));
+    let (stderr, exit_code) = match result {
+        Ok(Ending::Finished) => (String::new(), 0),
+        Ok(Ending::Interrupted) => (String::new(), 130),
+        Err(errors) => (outturn::diagnostic_text(&errors), 2),
+    };
+    Output {
+        stdout: String::new(),
+        stderr,
+        exit_code,
+    }
+}
+
 /// `--base` の値を返す。2 回書いた `--base` は、同じ値でも引数の誤りにする。
 fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     match base {
@@ -453,7 +503,8 @@ fn single_base(base: &[String]) -> Result<Option<&str>, Vec<RunError>> {
     }
 }
 
-/// `verify` の引数から記録の要求を作る。item が無いことと、標準入力を指す `--file` は引数の誤りにする。
+/// `verify` の引数から記録の要求を作る。item が無いことと、標準入力を指す `--file` と、`--json` を付けた対話は
+/// 引数の誤りにする。`--json` の無い対話は渡さない。
 fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError>> {
     let error = |message: &str, argument: &str| {
         vec![RunError {
@@ -462,8 +513,12 @@ fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError
             detail: vec![("argument".to_string(), argument.to_string())],
         }]
     };
+    if args.interactive {
+        let message = "--interactive cannot be used with --json";
+        return Err(error(message, "--json"));
+    }
     let item = args.item.as_deref();
-    let item = item.ok_or_else(|| error("verify needs an item", "item"))?;
+    let item = item.ok_or_else(|| error("verify needs an item or --interactive", "item"))?;
     let comment = match (&args.message, &args.file) {
         (Some(text), _) => CommentSource::Message(text),
         (None, Some(path)) if path.as_os_str() == "-" => {
@@ -594,6 +649,7 @@ fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
             | VerifyError::Read { .. }
             | VerifyError::Changed { .. }
             | VerifyError::Write { .. }
+            | VerifyError::Dialogue(_)
             | VerifyError::Commit { .. }
             | VerifyError::Restore { .. },
         ) => true,
@@ -839,7 +895,9 @@ impl From<GitError> for RunError {
     fn from(error: GitError) -> Self {
         let code = match &error {
             GitError::UnknownRevision { .. } | GitError::NoMergeBase { .. } => CommonCode::NotFound,
-            GitError::Run { .. } | GitError::Failed { .. } => CommonCode::Io,
+            GitError::Run { .. } | GitError::Interrupted { .. } | GitError::Failed { .. } => {
+                CommonCode::Io
+            }
         };
         RunError {
             code,
@@ -948,6 +1006,22 @@ impl From<MatrixError> for Vec<RunError> {
     }
 }
 
+/// 端末とのやりとりの誤り。理由に依らず `E_IO` にする。
+impl From<DialogueError> for RunError {
+    fn from(error: DialogueError) -> Self {
+        let code = match &error {
+            DialogueError::Signal { .. }
+            | DialogueError::Read { .. }
+            | DialogueError::Write { .. } => CommonCode::Io,
+        };
+        RunError {
+            code,
+            message: error.to_string(),
+            detail: Vec::new(),
+        }
+    }
+}
+
 /// verify の誤り。未コミットの変更はファイルごと、書けない `verified` は item ごとの誤りにし、
 /// verify が自分の規則で拒んだ記録は `E_PRECONDITION` にする。
 impl From<VerifyError> for Vec<RunError> {
@@ -960,6 +1034,7 @@ impl From<VerifyError> for Vec<RunError> {
             VerifyError::Violation(error) => return error.into(),
             VerifyError::Stamps(error) => return error.into(),
             VerifyError::Git(error) => return vec![error.into()],
+            VerifyError::Dialogue(error) => return vec![error.into()],
             VerifyError::Unrecordable(UnrecordableError { items }) => {
                 return items.iter().map(|i| refused(i.to_string())).collect();
             }
@@ -983,6 +1058,14 @@ impl From<VerifyError> for Vec<RunError> {
             message: error.to_string(),
             detail: Vec::new(),
         }]
+    }
+}
+
+/// 対話の誤り。持つ誤りを順に写してつなぐ。
+impl From<InteractError> for Vec<RunError> {
+    fn from(error: InteractError) -> Self {
+        let errors = error.errors.into_iter();
+        errors.flat_map(Vec::<RunError>::from).collect()
     }
 }
 
@@ -1929,6 +2012,26 @@ mod tests {
             ),
             (VerifyError::Questions { source: denied() }, "E_IO", true),
             (
+                DialogueError::Signal { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Read { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Write { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                GitError::Interrupted { command: "commit" }.into(),
+                "E_IO",
+                true,
+            ),
+            (
                 VerifyError::Read {
                     path: path(),
                     source: denied(),
@@ -1971,6 +2074,38 @@ mod tests {
             assert_eq!(errors.len(), 1, "{message}");
             assert_eq!(errors[0].code.as_str(), code, "{message}");
         }
+    }
+
+    #[test]
+    fn dialogue_errors_keep_their_order() {
+        let paths = vec![PathBuf::from("a.md"), PathBuf::from("b.md")];
+        let error = InteractError {
+            errors: vec![
+                UncommittedError { paths }.into(),
+                VerifyError::Commit {
+                    path: PathBuf::from("/work/c.md"),
+                    source: GitError::Interrupted { command: "commit" },
+                },
+            ],
+        };
+
+        let errors = Vec::<RunError>::from(error);
+
+        let errors: Vec<_> = errors
+            .iter()
+            .map(|e| (e.code.as_str(), e.message.as_str()))
+            .collect();
+        assert_eq!(
+            errors,
+            [
+                ("E_PRECONDITION", "a.md has uncommitted changes"),
+                ("E_PRECONDITION", "b.md has uncommitted changes"),
+                (
+                    "E_IO",
+                    "cannot commit /work/c.md: git commit was interrupted"
+                ),
+            ]
+        );
     }
 
     #[test]
