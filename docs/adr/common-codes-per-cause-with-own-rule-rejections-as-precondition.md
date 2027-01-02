@@ -26,6 +26,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-20T23:26:16+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:03+09:00"
 ---
 # 入力や環境の誤りの原因ごとに outturn の共通コードを割り当て、自分の規則で拒んだ起票・記録・初期化を E_PRECONDITION にする
 
