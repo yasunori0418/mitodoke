@@ -21,7 +21,7 @@ references:
   - "ADR-ece53521-d8e1-4175-8864-3fc751b022d1"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-23T00:54:34+09:00"
+  at: "2027-01-02T22:33:10+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:52:25+09:00"
