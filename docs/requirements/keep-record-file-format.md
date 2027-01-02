@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:21:18+09:00"
+  at: "2027-01-02T23:30:03+09:00"
 ---
 # 据え置きの記録は、1 つの TOML のファイルに、下流と上流の組ごとに 1 つずつ持つ
 
