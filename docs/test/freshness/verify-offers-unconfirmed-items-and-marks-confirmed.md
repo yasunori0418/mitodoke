@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:04:12+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:45+09:00"
 ---
 # verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない
 
