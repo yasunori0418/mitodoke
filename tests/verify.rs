@@ -80,6 +80,11 @@ fn append(dir: &Path, path: &str, text: &str) {
     fs::write(dir.join(path), read(dir, path) + text).unwrap();
 }
 
+/// 設定の先頭に、トップレベルのキーの行を足す。
+fn add_keys(dir: &Path, keys: &str) {
+    fs::write(dir.join(CONFIG), keys.to_string() + &read(dir, CONFIG)).unwrap();
+}
+
 fn set_command(dir: &Path, stages: &str) {
     let config = read(dir, CONFIG);
     let at = config.find("human_id_command:").unwrap();
@@ -713,41 +718,48 @@ const BODIES: [(&str, &str); 4] = [
     ),
 ];
 
+/// 型 `item_type` を指す問いを、本文が `BODIES` の `form` 番めの形の 1 本か、`deprecated` を除いて 3 本にする。
+fn set_questions(dir: &Path, form: usize, item_type: &str, several: bool) {
+    let body = |q: &str| BODIES[form].0.replace("{q}", q);
+    add_question(dir, QA_UC, 11, "use_case", "stable", &body("問 11"));
+    if several {
+        // ID の順は fixture の quality・b・a で、ファイル名の順と slug の順と name の順では a・b・fixture の quality になる。
+        let a = "docs/quality/a.md";
+        add_question(dir, a, 30, item_type, "draft", &body("問 30"));
+        let b = "docs/quality/b.md";
+        add_question(dir, b, 20, item_type, "stable", &body("問 20"));
+        let c = "docs/quality/c.md";
+        add_question(dir, c, 15, item_type, "deprecated", &body("問 15"));
+    }
+    add_question(dir, QA, 10, "solution", "stable", &body("問 10"));
+}
+
+/// `set_questions` で作った問いの表示。
+fn questions(form: usize, item_type: &str, several: bool) -> String {
+    let question = |n: u32| {
+        let shown = BODIES[form].1.replace("{q}", &format!("問 {n}"));
+        format!("Review questions: {}\n\n{shown}\n\n", question_name(n))
+    };
+    let own = if item_type == "solution" { 10 } else { 11 };
+    let others = if several { &[20, 30][..] } else { &[] };
+    let all = std::iter::once(&own).chain(others);
+    all.map(|n| question(*n)).collect()
+}
+
 #[test]
 fn questions_of_the_type_are_shown_in_id_order_whatever_the_body_form() {
-    for (form, (body, shown)) in BODIES.iter().enumerate() {
+    for form in 0..BODIES.len() {
         for (item_type, path, several) in [
             ("solution", SOL, form % 2 == 0),
             ("use_case", UC, form % 2 == 1),
         ] {
-            let body = |q: &str| body.replace("{q}", q);
-            let question = |n: u32| {
-                let shown = shown.replace("{q}", &format!("問 {n}"));
-                format!("Review questions: {}\n\n{shown}\n\n", question_name(n))
-            };
-            let dir = repository_with(|dir| {
-                add_question(dir, QA_UC, 11, "use_case", "stable", &body("問 11"));
-                if several {
-                    // ID の順は fixture の quality・b・a で、ファイル名の順と slug の順と name の順では a・b・fixture の quality になる。
-                    let a = "docs/quality/a.md";
-                    add_question(dir, a, 30, item_type, "draft", &body("問 30"));
-                    let b = "docs/quality/b.md";
-                    add_question(dir, b, 20, item_type, "stable", &body("問 20"));
-                    let c = "docs/quality/c.md";
-                    add_question(dir, c, 15, item_type, "deprecated", &body("問 15"));
-                }
-                add_question(dir, QA, 10, "solution", "stable", &body("問 10"));
-            });
-            let own = if path == SOL { 10 } else { 11 };
-            let mut expected = question(own);
-            if several {
-                expected += &(question(20) + &question(30));
-            }
+            let dir = repository_with(|dir| set_questions(dir, form, item_type, several));
+            let expected = questions(form, item_type, several);
 
             let run = run(dir.path(), &["--json", "verify", path]);
 
             assert_eq!(run.code, Some(0), "{run:?}");
-            assert_eq!(run.stderr, expected, "{item_type}: {body}", body = body(""));
+            assert_eq!(run.stderr, expected, "{item_type}: {form}");
             // 標準出力はエンベロープだけで、問いは載らない。
             let v = envelope(&run);
             assert_eq!(v["results"][0]["result"]["items"][0]["label"], path);
@@ -813,8 +825,15 @@ fn field_of_the_same_name_on_another_type_is_not_a_question() {
 }
 
 #[test]
-fn refusals_come_before_the_comment_file_and_the_questions() {
-    let changed = repository();
+fn refusals_come_before_the_comment_and_the_questions() {
+    let editor = TestCommand::new("");
+    let repository = |change: &dyn Fn(&Path)| {
+        repository_with(|dir| {
+            add_keys(dir, &editor.key("editor_command"));
+            change(dir);
+        })
+    };
+    let changed = repository(&|_| {});
     append(changed.path(), SOL, "変更\n");
     let deprecated = |dir: &Path| replace(dir, SOL, "status: stable", "status: deprecated");
     let unreadable = |dir: &Path| replace(dir, REQ, MADE, "x");
@@ -825,19 +844,22 @@ fn refusals_come_before_the_comment_file_and_the_questions() {
     };
     for (dir, code) in [
         (changed, "E_PRECONDITION"),
-        (repository_with(deprecated), "E_PRECONDITION"),
-        (repository_with(unreadable), "E_INPUT"),
-        (repository_with(inline), "E_PRECONDITION"),
+        (repository(&deprecated), "E_PRECONDITION"),
+        (repository(&unreadable), "E_INPUT"),
+        (repository(&inline), "E_PRECONDITION"),
     ] {
         // コメントのファイルを先に読めば E_NOTFOUND に、問いを先に出せば標準エラーに問いが出る。
-        let errors = refused(dir.path(), &["verify", SOL, "-f", "none.txt"], true);
+        for options in [&["-f", "none.txt"][..], &["-e"]] {
+            let errors = refused(dir.path(), &[&["verify", SOL], options].concat(), true);
 
-        assert_eq!(
-            (errors.len(), &errors[0]["code"]),
-            (1, &json!(code)),
-            "{errors:?}"
-        );
+            assert_eq!(
+                (errors.len(), &errors[0]["code"]),
+                (1, &json!(code)),
+                "{errors:?}"
+            );
+        }
     }
+    assert!(editor.calls().is_empty());
 }
 
 #[test]
@@ -1369,6 +1391,13 @@ fn help_and_argument_errors_are_decided_before_the_config_is_searched() {
         (&["verify", "--file", "a", "--interactive"], "interactive"),
         (&["verify", "-i", "--interactive"], "interactive"),
         (&["verify", "x", "--file=-"], "--file"),
+        (&["verify", "x", "-e", "-m", "a"], "editor"),
+        (&["verify", "x", "--message", "a", "--editor"], "editor"),
+        (&["verify", "x", "-f", "a", "-e"], "editor"),
+        (&["verify", "x", "-e", "-e"], "editor"),
+        (&["verify", "x", "-e", "--editor"], "editor"),
+        (&["verify", "-i", "-e"], "interactive"),
+        (&["verify", "--editor", "--interactive"], "interactive"),
     ] {
         let text = mitodoke(dir, args);
         let json = mitodoke(dir, &[&["--json"], args].concat());
@@ -1478,7 +1507,13 @@ fn copy_item(dir: &Path, from: &str, file: &str, n: u32) {
 
 /// `adr` を `docs/adr/` の `adr.md`・`b.md`・`c.md`・`d.md` の 4 本にした fixture の写し。
 fn four_adrs() -> TempDir {
+    four_adrs_with("")
+}
+
+/// 設定に `keys` の行を足した `four_adrs`。
+fn four_adrs_with(keys: &str) -> TempDir {
     repository_with(|dir| {
+        add_keys(dir, keys);
         for (file, n) in [("b.md", 30), ("c.md", 20), ("d.md", 10)] {
             copy_item(dir, ADR, file, n);
         }
@@ -1522,10 +1557,19 @@ fn listed(dir: &Path, paths: &[&str]) -> String {
 
 /// item を表示して、記録するかを選ぶ画面。
 fn shown(dir: &Path, count: &str, path: &str) -> String {
-    let title = titled(dir, path);
+    asked(dir, count, path, &printed(dir, path))
+}
+
+/// ビューアの設定が無いときの item の中身の表示。
+fn printed(dir: &Path, path: &str) -> String {
     let content = read(dir, path);
     let newline = if content.ends_with('\n') { "" } else { "\n" };
-    let item = format!("[{count}] {title}\n{path}\n{content}{newline}");
+    content + newline
+}
+
+/// item の見出しのあとに `body` を出して、記録するかを選ぶ画面。
+fn asked(dir: &Path, count: &str, path: &str, body: &str) -> String {
+    let item = format!("[{count}] {}\n{path}\n{body}", titled(dir, path));
     choices(&item, &["record", "next", "stop"].map(String::from))
 }
 
@@ -1745,7 +1789,8 @@ fn only_candidate_solution_is_the_root_without_asking() {
         others(dir);
         unverify_solution(dir, SOL);
     });
-    let expected = types() + &shown(dir.path(), "1/1", SOL) + &format!("committed {SOL}\n");
+    let body = printed(dir.path(), SOL) + SOL_QUESTIONS;
+    let expected = types() + &asked(dir.path(), "1/1", SOL, &body) + &format!("committed {SOL}\n");
     let run = interact(dir.path(), &["1", "1"]);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
     assert_eq!(committed(dir.path(), 1), [SOL]);
@@ -1780,7 +1825,9 @@ fn candidate_solutions_are_listed_in_id_order() {
 
     let expected = screens.clone() + "nothing to verify\n";
     assert_eq!((confirmed.code, confirmed.stdout), (Some(0), expected));
-    let expected = screens + &shown(dir.path(), "1/1", "docs/solution/a.md");
+    let path = "docs/solution/a.md";
+    let body = printed(dir.path(), path) + SOL_QUESTIONS;
+    let expected = screens + &asked(dir.path(), "1/1", path, &body);
     assert_eq!((unconfirmed.code, unconfirmed.stdout), (Some(0), expected));
 }
 
@@ -1816,7 +1863,8 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
         unverify_solution(dir, other);
     });
     let run = interact(dir.path(), &["1", "2"]);
-    let expected = types() + &shown(dir.path(), "1/1", other);
+    let body = printed(dir.path(), other) + SOL_QUESTIONS;
+    let expected = types() + &asked(dir.path(), "1/1", other, &body);
     assert_eq!((run.code, run.stdout), (Some(0), expected));
 }
 
@@ -1824,7 +1872,8 @@ fn solution_without_reachable_targets_is_not_a_candidate() {
 fn only_chosen_items_are_recorded_until_the_dialogue_stops() {
     // 3 つめは、番号のあとに Enter を押さずに入力を終える。
     for stop in ["3", "\x04", "1\x04\x04"] {
-        let dir = four_adrs();
+        let editor = TestCommand::new("");
+        let dir = four_adrs_with(&editor.key("editor_command"));
         let before = snapshot(dir.path());
         let mut session = dialogue(dir.path(), &[]);
         answer(&mut session, "2");
@@ -1841,8 +1890,10 @@ fn only_chosen_items_are_recorded_until_the_dialogue_stops() {
 
         let run = lf(session.finish());
 
-        assert_eq!((run.code, run.stderr), (Some(0), warnings()));
+        assert_eq!((run.code, run.stderr.as_str()), (Some(0), VIEWER_WARNING));
         assert!(!run.stdout.contains("[4/4]"), "{}", run.stdout);
+        // 記録すると選んだ item でだけ、エディタを開く。
+        assert_eq!(editor.calls().len(), 1);
         let content = read(dir.path(), ADR);
         let at = recorded_at(&content);
         let first = String::from_utf8(before[ADR].clone()).unwrap();
@@ -2077,34 +2128,41 @@ fn commit_done_before_an_interrupt_is_not_a_failure() {
     }
 }
 
+/// `verify <item>` の実行が、何も残さずに中断の exit code で終わることを、`--json` と text の両方で確かめる。
+fn assert_interrupted(dir: &Path, args: &[&str], env: &[(&str, &str)]) {
+    let message = "verify was interrupted; nothing is recorded";
+    let before = snapshot(dir);
+
+    let text = run_env(dir, args, env);
+    let json = run_env(dir, &[&["--json"], args].concat(), env);
+
+    assert_eq!((text.code, text.stdout.as_str()), (Some(130), ""));
+    assert_eq!(text.stderr, format!("error: {message}\n"));
+    assert_eq!((json.code, json.stderr.as_str()), (Some(130), ""));
+    let v = envelope(&json);
+    assert_eq!((&v["results"], &v["dryRun"]), (&json!([]), &json!(false)));
+    assert_eq!(
+        (&v["command"], &v["status"]),
+        (&json!("verify"), &json!("error"))
+    );
+    assert_eq!(v["info"]["humanId"], "human:alice", "{v}");
+    let errors = v["errors"].as_array().unwrap();
+    assert_error(errors, "E_MITODOKE_INTERRUPTED", message);
+    assert!(snapshot(dir) == before);
+    assert_eq!(commits(dir), 1);
+    assert_eq!(git_output(dir, &["status", "--porcelain"]), "");
+}
+
 #[test]
 fn interrupted_commit_of_an_item_restores_the_file_and_exits_130() {
-    let message = "verify was interrupted; nothing is recorded";
+    let editor = TestCommand::new("");
     for by_signal in [true, false] {
-        let dir = repository();
-        let git = interrupted_before_commit(dir.path(), by_signal);
-        let path = path_env(git.as_ref());
-        let env = [("PATH", path.as_str())];
-        let before = snapshot(dir.path());
-
-        let text = run_env(dir.path(), &["verify", DSG], &env);
-        let json = run_env(dir.path(), &["--json", "verify", DSG], &env);
-
-        assert_eq!((text.code, text.stdout.as_str()), (Some(130), ""));
-        assert_eq!(text.stderr, format!("error: {message}\n"));
-        assert_eq!((json.code, json.stderr.as_str()), (Some(130), ""));
-        let v = envelope(&json);
-        assert_eq!((&v["results"], &v["dryRun"]), (&json!([]), &json!(false)));
-        assert_eq!(
-            (&v["command"], &v["status"]),
-            (&json!("verify"), &json!("error"))
-        );
-        assert_eq!(v["info"]["humanId"], "human:alice", "{v}");
-        let errors = v["errors"].as_array().unwrap();
-        assert_error(errors, "E_MITODOKE_INTERRUPTED", message);
-        assert!(snapshot(dir.path()) == before);
-        assert_eq!(commits(dir.path()), 1);
-        assert_eq!(git_output(dir.path(), &["status", "--porcelain"]), "");
+        for args in [&["verify", DSG][..], &["verify", DSG, "-e"]] {
+            let dir = repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+            let git = interrupted_before_commit(dir.path(), by_signal);
+            let path = path_env(git.as_ref());
+            assert_interrupted(dir.path(), args, &[("PATH", &path)]);
+        }
     }
 }
 
@@ -2149,17 +2207,22 @@ fn interrupted_commit_that_cannot_be_settled_exits_two() {
 
 #[test]
 fn interrupt_is_taken_only_after_the_item_is_written_or_the_dialogue_starts() {
-    let start = |dir: &Path, target: &str| {
-        let mut session = PtySession::start(dir, &["verify", target], &[], PtyStderr::Terminal);
+    let start = |dir: &Path, args: &[&str]| {
+        let args = [&["verify"], args].concat();
+        let mut session = PtySession::start(dir, &args, &[], PtyStderr::Terminal);
         session.wait_for("waiting");
         session
     };
     // 記録を書く前と、対話を始める前は、SIGINT の既定の動作で終わる。
     let wait = "human_id_command:\n  - {command: sh, args: [-c, 'echo waiting >&2; sleep 30']}\n";
-    let dir = repository_with(|dir| set_command(dir, wait));
+    let editor = TestCommand::new("");
+    let dir = repository_with(|dir| {
+        set_command(dir, wait);
+        add_keys(dir, &editor.key("editor_command"));
+    });
     let before = snapshot(dir.path());
-    for target in [DSG, "-i"] {
-        let mut session = start(dir.path(), target);
+    for args in [&[DSG][..], &[DSG, "-e"], &["-i"]] {
+        let mut session = start(dir.path(), args);
         session.send("\x03");
         let run = session.finish();
         assert_eq!(run.code, None, "{run:?}");
@@ -2171,7 +2234,7 @@ fn interrupt_is_taken_only_after_the_item_is_written_or_the_dialogue_starts() {
     let hook = dir.path().join(".git/hooks/pre-commit");
     write_script(&hook, "echo waiting >&2; sleep 30");
     let before = snapshot(dir.path());
-    let mut session = start(dir.path(), DSG);
+    let mut session = start(dir.path(), &[DSG]);
     session.send("\x03");
     let run = session.finish();
     assert_eq!(run.code, Some(130), "{run:?}");
@@ -2184,7 +2247,7 @@ fn interrupt_is_taken_only_after_the_item_is_written_or_the_dialogue_starts() {
         go.display()
     );
     write_script(&hook, &wait);
-    let session = start(dir.path(), DSG);
+    let session = start(dir.path(), &[DSG]);
     session.interrupt();
     fs::write(go, "").unwrap();
     let run = session.finish();
@@ -2274,10 +2337,7 @@ fn each_missing_key_is_warned_once_before_the_dialogue() {
         (editor, VIEWER_WARNING.to_string()),
         (&(viewer.to_string() + editor), String::new()),
     ] {
-        let dir = repository_with(|dir| {
-            let config = read(dir, CONFIG);
-            fs::write(dir.join(CONFIG), format!("{keys}{config}")).unwrap();
-        });
+        let dir = repository_with(|dir| add_keys(dir, keys));
         let mut session =
             PtySession::start(dir.path(), &["verify", "-i"], &[], PtyStderr::Terminal);
         answer(&mut session, "\x04");
@@ -2311,5 +2371,571 @@ fn environment_commands_are_not_started_and_warnings_are_not_repeated() {
     for commit in ["HEAD", "HEAD~1"] {
         let body = git_output(dir.path(), &["log", "-1", "--format=%b", commit]);
         assert_eq!(body.trim(), "");
+    }
+}
+
+/// 設定のビューアかエディタに書くコマンド。起動されるたびに、作業ディレクトリ・端末につながる標準入出力の番号・引数と、
+/// 最後の引数のファイルの中身を、リポジトリの外に記録してから `body` を実行する。
+/// `body` では、何回めの起動かを `$n`、開くファイルを `$file`、記録を置くディレクトリを `$here` で使える。
+struct TestCommand {
+    dir: TempDir,
+}
+
+impl TestCommand {
+    fn new(body: &str) -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let record = r#"here=${0%/*}
+for file; do :; done
+n=1
+while [ -e "$here/call.$n" ]; do n=$((n + 1)); done
+terminals=
+for fd in 0 1 2; do if [ -t "$fd" ]; then terminals=$terminals$fd; fi; done
+cat "$file" >"$here/opened.$n"
+{ pwd -P; printf '%s\n' "$terminals" "$@"; } >"$here/call.$n""#;
+        write_script(&dir.path().join("command"), &format!("{record}\n{body}"));
+        Self { dir }
+    }
+
+    fn file(&self, name: &str) -> String {
+        self.dir.path().join(name).to_str().unwrap().to_string()
+    }
+
+    /// 設定のキー `name` の行。コマンドの引数の初めの 1 つは、記録に出ない。
+    fn key(&self, name: &str) -> String {
+        self.key_with(name, "")
+    }
+
+    fn key_with(&self, name: &str, args: &str) -> String {
+        let script = self.file("command");
+        format!("{name}: {{command: sh, args: ['{script}'{args}]}}\n")
+    }
+
+    /// 起動の記録の行を、起動の順に返す。
+    fn calls(&self) -> Vec<Vec<String>> {
+        let call = |n: u32| fs::read_to_string(self.file(&format!("call.{n}"))).ok();
+        let lines = |call: String| call.lines().map(String::from).collect();
+        (1..).map_while(call).map(lines).collect()
+    }
+
+    /// `n` 回めに起動されたときの、開いたファイルの中身。
+    fn opened(&self, n: u32) -> String {
+        fs::read_to_string(self.file(&format!("opened.{n}"))).unwrap()
+    }
+}
+
+/// エディタの初期の文面。
+fn initial(path: &str, questions: &str) -> String {
+    let question = |line: &str| match line {
+        "" => "#\n".to_string(),
+        line => format!("# {line}\n"),
+    };
+    let separator = if questions.is_empty() { "" } else { "#\n" };
+    let questions: String = questions.lines().map(question).collect();
+    format!("\n# {path}\n{separator}{questions}")
+}
+
+/// 最後のコミットのメッセージ。
+fn message(dir: &Path) -> String {
+    let message = git_output(dir, &["log", "-1", "--format=%B"]);
+    message.trim_end_matches('\n').to_string()
+}
+
+#[test]
+fn viewer_and_editor_get_the_terminal_and_the_absolute_path_without_a_shell() {
+    let viewer = TestCommand::new("echo viewing");
+    // エディタは端末から 1 行を読む。
+    let editor = TestCommand::new("echo editing; read -r line; echo \"$line\" >\"$file\"");
+    let keys = viewer.key_with("viewer_command", ", -R, 'a  b; $HOME *'")
+        + &editor.key_with("editor_command", ", --wait");
+    let dir = four_adrs_with(&keys);
+    let below = dir.path().join("docs/risks");
+    let temporary = tempfile::tempdir().unwrap();
+    let env = [("TMPDIR", temporary.path().to_str().unwrap())];
+    let args = ["--config", "../../mitodoke.yaml", "verify", "-i"];
+    let before = [ADR, "docs/adr/b.md"].map(|path| asked(dir.path(), "N/4", path, "viewing\n"));
+    let list = listed(
+        dir.path(),
+        &[ADR, "docs/adr/b.md", "docs/adr/c.md", "docs/adr/d.md"],
+    );
+
+    let mut session = PtySession::start(&below, &args, &env, PtyStderr::Terminal);
+    for input in ["2", "1", "1"] {
+        answer(&mut session, input);
+    }
+    session.wait_for("editing");
+    session.send("端末から\n");
+    answer(&mut session, "2");
+    answer(&mut session, "3");
+    let run = lf(session.finish());
+
+    assert_eq!(run.code, Some(0), "{run:?}");
+    // 警告は出ず、item の中身は mitodoke が出さない。
+    let [first, second] = before;
+    let screen =
+        types() + &list + &first.replace("N/", "1/") + "editing\n" + &second.replace("N/", "2/");
+    assert!(run.stdout.starts_with(&screen), "{}", run.stdout);
+    let cwd = below.canonicalize().unwrap().display().to_string();
+    let viewed = |path: &str| {
+        let path = absolute(dir.path(), path);
+        [&cwd, "012", "-R", "a  b; $HOME *", &path].map(String::from)
+    };
+    let expected = [ADR, "docs/adr/b.md", "docs/adr/c.md"].map(viewed);
+    assert_eq!(viewer.calls(), expected);
+    let calls = editor.calls();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls[0][..3], [&cwd, "012", "--wait"]);
+    let file = Path::new(&calls[0][3]);
+    assert!(file.starts_with(temporary.path()), "{file:?}");
+    let name = file.file_name().unwrap().to_str().unwrap();
+    assert!(
+        name.starts_with("mitodoke-") && name.ends_with(".txt"),
+        "{name}"
+    );
+    assert_eq!(fs::read_dir(temporary.path()).unwrap().count(), 0);
+    assert_eq!(message(dir.path()), "docs(adr): adr\n\n端末から");
+
+    // item を渡した実行のエディタ。
+    let args = ["--config", "../../mitodoke.yaml", "verify", "dsg.md", "-e"];
+    let design = dir.path().join("docs/design");
+    let mut session = PtySession::start(&design, &args, &env, PtyStderr::Terminal);
+    session.wait_for("editing");
+    session.send("一本\n");
+    let run = session.finish();
+    assert_eq!(run.code, Some(0), "{run:?}");
+    let cwd = design.canonicalize().unwrap().display().to_string();
+    assert_eq!(editor.calls()[1][..3], [&cwd, "012", "--wait"]);
+    assert_eq!(fs::read_dir(temporary.path()).unwrap().count(), 0);
+    assert_eq!(message(dir.path()), "docs(design): dsg\n\n一本");
+}
+
+#[test]
+fn commands_replace_the_printed_item_and_the_empty_comment_only_where_configured() {
+    let path = "docs/adr/c.md";
+    for (has_viewer, has_editor) in [(true, true), (false, true), (true, false)] {
+        let viewer = TestCommand::new("echo viewing");
+        let editor = TestCommand::new("echo 本文 >\"$file\"");
+        let other = TestCommand::new("");
+        let mut keys = String::new();
+        let mut expected = String::new();
+        if has_viewer {
+            keys += &viewer.key("viewer_command");
+        } else {
+            expected += VIEWER_WARNING;
+        }
+        if has_editor {
+            keys += &editor.key("editor_command");
+        } else {
+            expected += EDITOR_WARNING;
+        }
+        let dir = four_adrs_with(&keys);
+        let command = other.file("command");
+        let env = ["EDITOR", "VISUAL", "PAGER"].map(|key| (key, command.as_str()));
+        let body = if has_viewer {
+            "viewing\n".to_string()
+        } else {
+            printed(dir.path(), path)
+        };
+        let screen = asked(dir.path(), "3/4", path, &body);
+
+        // 記録しない item では、エディタを開かない。
+        let run = interact_env(dir.path(), &["2", "1", "1", "2", "3"], &env);
+
+        assert_eq!((run.code, run.stderr), (Some(0), expected));
+        assert!(run.stdout.contains(&screen), "{}", run.stdout);
+        let (views, edits) = (viewer.calls().len(), editor.calls().len());
+        let expected = (3 * usize::from(has_viewer), usize::from(has_editor));
+        assert_eq!((views, edits), expected);
+        let comment = if has_editor { "\n\n本文" } else { "" };
+        assert_eq!(message(dir.path()), format!("docs(adr): adr{comment}"));
+        assert_eq!(committed(dir.path(), 1), [ADR]);
+
+        // item を渡した実行は、-e を付けたときだけエディタを開き、ビューアは使わない。
+        let run = run_env(dir.path(), &["verify", DSG], &env);
+        assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+        assert_eq!((viewer.calls().len(), editor.calls().len()), (views, edits));
+        if has_editor {
+            let run = run_env(dir.path(), &["verify", REQ, "-e"], &env);
+            assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+            let calls = (viewer.calls().len(), editor.calls().len());
+            assert_eq!(calls, (views, edits + 1));
+        }
+        assert!(other.calls().is_empty());
+    }
+}
+
+#[test]
+fn editor_option_without_the_key_is_refused() {
+    let viewer = TestCommand::new("");
+    let other = TestCommand::new("");
+    let command = other.file("command");
+    let env = ["EDITOR", "VISUAL", "PAGER"].map(|key| (key, command.as_str()));
+    for keys in [String::new(), viewer.key("viewer_command")] {
+        let dir = repository_with(|dir| add_keys(dir, &keys));
+        let run = run_env(dir.path(), &["verify", SOL, "-e"], &env);
+        assert_eq!((run.code, other.calls().len()), (Some(2), 0), "{run:?}");
+        for option in ["-e", "--editor"] {
+            // 確認の問いを持つ型でも、標準エラーには誤りだけが出る。
+            let errors = refused(dir.path(), &["verify", SOL, option], true);
+
+            let message = "--editor needs editor_command in the config file";
+            assert_error(&errors, "E_PRECONDITION", message);
+        }
+    }
+    assert!(viewer.calls().is_empty());
+}
+
+#[test]
+fn comment_of_the_editor_leaves_out_comment_lines_and_outer_blank_lines() {
+    const TEXT: &str = "\n# 1\n \n 本文 \n#2\n\n # 字下げ\n終\n\n# 3\n\t\n";
+    const BODY: &str = "\n\n 本文 \n\n # 字下げ\n終";
+    for (text, save, body) in [
+        (TEXT, "cat \"$here/text\" >\"$file\"", BODY),
+        // 別のファイルに書いてから置き換えるエディタ。
+        (
+            TEXT,
+            "cp \"$here/text\" \"$file.new\"; mv \"$file.new\" \"$file\"",
+            BODY,
+        ),
+        ("\n# 1\n \n#\n", "cat \"$here/text\" >\"$file\"", ""),
+        ("", ": >\"$file\"", ""),
+        // 初期の文面のまま終える。
+        ("", "", ""),
+    ] {
+        let editor = TestCommand::new(save);
+        fs::write(editor.file("text"), text).unwrap();
+        let dir = repository_with(|dir| {
+            add_keys(dir, &editor.key("editor_command"));
+            unverify_solution(dir, SOL);
+        });
+
+        let run = interact(dir.path(), &["1", "1"]);
+        assert_eq!((run.code, run.stderr.as_str()), (Some(0), VIEWER_WARNING));
+        assert_eq!(message(dir.path()), format!("docs(solution): sol{body}"));
+
+        for (path, option, subject) in [
+            (DSG, "-e", "docs(design): dsg"),
+            (UC, "--editor", "docs(use_case): uc"),
+        ] {
+            // エンベロープは、エディタが終わったあとに 1 つだけ出る。
+            let run = run_env(dir.path(), &["--json", "verify", path, option], &[]);
+            assert_eq!(run.code, Some(0), "{run:?}");
+            let v = envelope(&run);
+            assert_eq!(v["results"][0]["result"]["items"][0]["label"], path);
+            assert_eq!(message(dir.path()), format!("{subject}{body}"));
+            assert_eq!(committed(dir.path(), 1), [path]);
+        }
+        assert_eq!(editor.calls().len(), 3);
+    }
+}
+
+#[test]
+fn questions_are_shown_before_the_choice_and_put_in_the_editor() {
+    for form in 0..BODIES.len() {
+        for several in [true, false] {
+            let editor = TestCommand::new("");
+            let dir = repository_with(|dir| {
+                add_keys(dir, &editor.key("editor_command"));
+                unverify_solution(dir, SOL);
+                set_questions(dir, form, "solution", several);
+            });
+            let expected = questions(form, "solution", several);
+            let body = printed(dir.path(), SOL) + &expected;
+            let screen = types() + &asked(dir.path(), "1/1", SOL, &body);
+
+            let run = interact(dir.path(), &["1", "1"]);
+
+            let committed = format!("committed {SOL}\n");
+            assert_eq!((run.code, run.stdout), (Some(0), screen + &committed));
+            assert_eq!(run.stderr, VIEWER_WARNING);
+            assert_eq!(editor.opened(1), initial(SOL, &expected));
+            assert!(!read(dir.path(), SOL).contains('問'));
+        }
+    }
+}
+
+#[test]
+fn questions_shown_for_an_item_are_put_in_the_editor() {
+    for form in 0..BODIES.len() {
+        for (item_type, path, several) in [
+            ("solution", SOL, form % 2 == 0),
+            ("use_case", UC, form % 2 == 1),
+        ] {
+            let editor = TestCommand::new("");
+            let dir = repository_with(|dir| {
+                add_keys(dir, &editor.key("editor_command"));
+                set_questions(dir, form, item_type, several);
+            });
+            let expected = questions(form, item_type, several);
+
+            let run = run_env(dir.path(), &["--json", "verify", path, "-e"], &[]);
+
+            assert_eq!((run.code, &run.stderr), (Some(0), &expected), "{run:?}");
+            assert_eq!(editor.opened(1), initial(path, &expected));
+        }
+    }
+}
+
+#[test]
+fn editor_has_only_the_path_when_no_question_is_shown() {
+    let editor = TestCommand::new("");
+    let keys = editor.key("editor_command");
+    // solution と use_case を指す問いは、どれも deprecated である。
+    let dir = repository_with(|dir| {
+        add_keys(dir, &keys);
+        unverify_solution(dir, SOL);
+        for path in [QA, QA_UC] {
+            replace(dir, path, "status: stable", "status: deprecated");
+        }
+    });
+    let screen = types() + &shown(dir.path(), "1/1", SOL);
+    let run = interact(dir.path(), &["1", "1"]);
+    assert_eq!(run.code, Some(0), "{run:?}");
+    assert!(run.stdout.starts_with(&screen), "{}", run.stdout);
+    assert_eq!(editor.opened(1), initial(SOL, ""));
+    let run = run_env(dir.path(), &["verify", UC, "-e"], &[]);
+    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+    assert_eq!(editor.opened(2), initial(UC, ""));
+
+    // ほかの型では、solution と use_case を指す問いがあっても載せない。
+    let dir = four_adrs_with(&keys);
+    let screen = shown(dir.path(), "1/1", "docs/adr/b.md");
+    let run = interact(dir.path(), &["2", "3", "1"]);
+    assert_eq!(run.code, Some(0), "{run:?}");
+    assert!(run.stdout.contains(&screen), "{}", run.stdout);
+    assert_eq!(editor.opened(3), initial("docs/adr/b.md", ""));
+    let run = run_env(dir.path(), &["verify", QA, "-e"], &[]);
+    assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+    assert_eq!(editor.opened(4), initial(QA, ""));
+}
+
+/// 子の終わり方と、対話の exit code と、標準エラーに出る理由。割り込みでは理由が無い。
+const ENDINGS: [(&str, i32, &str); 4] = [
+    ("exit 3", 2, "`sh` exited with status 3"),
+    ("kill -TERM $$", 2, "`sh` was terminated by signal 15"),
+    ("exit 130", 130, ""),
+    ("kill -INT $$", 130, ""),
+];
+
+#[test]
+fn failed_or_interrupted_command_ends_the_dialogue_after_committing_the_earlier_records() {
+    let outside = tempfile::tempdir().unwrap();
+    let once = outside.path().join("once");
+    let missing = once.to_str().unwrap();
+    let mut endings = ENDINGS
+        .map(|(body, code, reason)| (Some(body), code, reason.to_string()))
+        .to_vec();
+    // 1 回めの起動で自分を消し、2 回めは起動できないコマンド。
+    endings.push((None, 2, format!("cannot run `{missing}`: ")));
+    for (name, other) in [
+        ("viewer_command", EDITOR_WARNING),
+        ("editor_command", VIEWER_WARNING),
+    ] {
+        for (body, code, reason) in &endings {
+            let command = body.map(|body| TestCommand::new(&format!("[ $n = 1 ] || {body}")));
+            let key = command.as_ref().map(|c| c.key(name));
+            let key = key.unwrap_or_else(|| {
+                write_script(&once, "rm \"$0\"");
+                format!("{name}: {{command: '{missing}'}}\n")
+            });
+            let dir = four_adrs_with(&key);
+            let temporary = tempfile::tempdir().unwrap();
+            let env = [("TMPDIR", temporary.path().to_str().unwrap())];
+            let before = read(dir.path(), "docs/adr/b.md");
+            // エディタが失敗するのは、2 本めで記録を選んだあとである。
+            let record = (name == "editor_command").then_some("1");
+            let answers = ["2", "1", "1"].into_iter().chain(record);
+
+            let run = interact_env(dir.path(), &answers.collect::<Vec<_>>(), &env);
+
+            assert_eq!(run.code, Some(*code), "{name} {body:?}: {run:?}");
+            if reason.is_empty() {
+                assert_eq!(run.stderr, other, "{name} {body:?}");
+            } else {
+                let expected = format!("{other}error: {reason}");
+                assert!(run.stderr.starts_with(&expected), "{}", run.stderr);
+                assert_eq!(run.stderr.lines().count(), 2, "{}", run.stderr);
+            }
+            assert!(run.stdout.ends_with(&format!("committed {ADR}\n")));
+            assert!(!run.stdout.contains("[3/4]"), "{}", run.stdout);
+            assert_eq!(commits(dir.path()), 2);
+            assert_eq!(committed(dir.path(), 1), [ADR]);
+            assert_eq!(read(dir.path(), "docs/adr/b.md"), before);
+            assert_eq!(git_output(dir.path(), &["status", "--porcelain"]), "");
+            assert_eq!(fs::read_dir(temporary.path()).unwrap().count(), 0);
+        }
+    }
+}
+
+#[test]
+fn failed_or_interrupted_editor_of_an_item_writes_nothing() {
+    for (body, code, reason) in ENDINGS {
+        let editor = TestCommand::new(&format!("echo 本文 >\"$file\"; {body}"));
+        let dir = repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+        if code == 130 {
+            assert_interrupted(dir.path(), &["verify", DSG, "-e"], &[]);
+        } else {
+            let errors = refused(dir.path(), &["verify", DSG, "-e"], true);
+            assert_error(&errors, "E_IO", reason);
+        }
+        assert_eq!(editor.calls().len(), 2);
+    }
+
+    let comment = "cannot use the temporary file of the comment: ";
+    let none = "editor_command: {command: /nonexistent/editor}\n".to_string();
+    let missing = "cannot run `/nonexistent/editor`: ";
+    let latin1 = TestCommand::new("printf 'caf\\351' >\"$file\"");
+    let removed = TestCommand::new("rm \"$file\"");
+    for (key, message) in [
+        (none, missing),
+        (latin1.key("editor_command"), comment),
+        (removed.key("editor_command"), comment),
+    ] {
+        let dir = repository_with(|dir| add_keys(dir, &key));
+        let errors = refused(dir.path(), &["verify", DSG, "-e"], true);
+        assert_eq!((errors.len(), &errors[0]["code"]), (1, &json!("E_IO")));
+        let got = errors[0]["message"].as_str().unwrap();
+        assert!(got.starts_with(message), "{got}");
+    }
+}
+
+#[test]
+fn item_changed_by_the_editor_is_not_overwritten() {
+    let path = "docs/adr/b.md";
+    let editor = TestCommand::new(&format!("[ $n = 1 ] || echo 変更 >>{path}"));
+    let dir = four_adrs_with(&editor.key("editor_command"));
+    let before = read(dir.path(), path);
+
+    let run = interact(dir.path(), &["2", "1", "1", "1"]);
+
+    let changed = absolute(dir.path(), path);
+    let error = format!("error: {changed} changed while verify was running\n");
+    assert_eq!(
+        (run.code, run.stderr),
+        (Some(2), VIEWER_WARNING.to_string() + &error)
+    );
+    assert_eq!(read(dir.path(), path), before + "変更\n");
+    assert_eq!(commits(dir.path()), 2);
+    assert_eq!(committed(dir.path(), 1), [ADR]);
+
+    let editor = TestCommand::new(&format!("echo 変更 >>{DSG}"));
+    let dir = repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+    let before = read(dir.path(), DSG);
+    let v = json_run(dir.path(), &["verify", DSG, "-e"], 2);
+    let path = absolute(dir.path(), DSG);
+    let message = format!("{path} changed while verify was running");
+    assert_error(v["errors"].as_array().unwrap(), "E_PRECONDITION", &message);
+    assert_eq!(read(dir.path(), DSG), before + "変更\n");
+    assert_eq!(commits(dir.path()), 1);
+}
+
+#[test]
+fn time_is_taken_before_the_editor_opens() {
+    let editor = TestCommand::new("sleep 1.1");
+    let dir = repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+    let item = ["verify", DSG, "-e"];
+    for (path, run) in [
+        (ADR, interact(dir.path(), &["2", "1", "1"])),
+        (DSG, run_env(dir.path(), &item, &[])),
+    ] {
+        assert_eq!(run.code, Some(0), "{run:?}");
+        let at = recorded_at(&read(dir.path(), path));
+        let at = DateTime::parse_from_rfc3339(&at).unwrap().timestamp();
+        let commit = git_output(dir.path(), &["log", "-1", "--format=%ct", "--", path]);
+        assert!(at < commit.trim().parse().unwrap(), "{at} {commit}");
+    }
+}
+
+#[test]
+fn interrupt_while_a_command_runs_is_judged_by_how_the_command_ends() {
+    // 始まったことを知らせ、待つ間に割り込まれなければ、go のファイルができるまで待って 0 で終わる。
+    let wait = "echo waiting; while [ ! -e \"$here/go\" ]; do sleep 0.05; done";
+    for name in ["viewer_command", "editor_command"] {
+        let before: &[&str] = match name {
+            "viewer_command" => &["2", "1"],
+            _ => &["2", "1", "1"],
+        };
+        // mitodoke だけが受けた SIGINT は捨てられ、次の入力待ちを中断しない。
+        let command = TestCommand::new(wait);
+        let dir = four_adrs_with(&command.key(name));
+        let mut session = dialogue(dir.path(), &[]);
+        for input in before {
+            answer(&mut session, input);
+        }
+        session.wait_for("waiting");
+        session.interrupt();
+        fs::write(command.file("go"), "").unwrap();
+        let rest: &[&str] = match name {
+            "viewer_command" => &["1", "3"],
+            _ => &["3"],
+        };
+        for input in rest {
+            answer(&mut session, input);
+        }
+        let run = session.finish();
+        assert_eq!(run.code, Some(0), "{name}: {run:?}");
+        assert_eq!(committed(dir.path(), 1), [ADR]);
+
+        // 端末の Ctrl-C は子にも届き、子が割り込みで終わる。
+        let command = TestCommand::new(wait);
+        let dir = four_adrs_with(&command.key(name));
+        let mut session = dialogue(dir.path(), &[]);
+        for input in before {
+            answer(&mut session, input);
+        }
+        session.wait_for("waiting");
+        session.send("\x03");
+        let run = session.finish();
+        assert_eq!(run.code, Some(130), "{name}: {run:?}");
+        assert_eq!(commits(dir.path()), 1);
+    }
+
+    let args = ["verify", DSG, "-e"];
+    for by_key in [false, true] {
+        let editor = TestCommand::new(wait);
+        let dir = repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+        let before = snapshot(dir.path());
+        let mut session = PtySession::start(dir.path(), &args, &[], PtyStderr::Terminal);
+        session.wait_for("waiting");
+        if by_key {
+            session.send("\x03");
+        } else {
+            session.interrupt();
+            fs::write(editor.file("go"), "").unwrap();
+        }
+        let run = session.finish();
+        let (code, count) = if by_key { (130, 1) } else { (0, 2) };
+        assert_eq!((run.code, commits(dir.path())), (Some(code), count));
+        assert_eq!(snapshot(dir.path()) == before, by_key);
+    }
+}
+
+#[test]
+fn commit_after_the_editor_is_settled_as_without_it() {
+    let editor = TestCommand::new("echo 本文 >\"$file\"");
+    let repository = || repository_with(|dir| add_keys(dir, &editor.key("editor_command")));
+    for by_signal in [true, false] {
+        let dir = repository();
+        let git = interrupted_after_commit(dir.path(), by_signal);
+        let path = path_env(git.as_ref());
+        let run = run_env(dir.path(), &["verify", DSG, "-e"], &[("PATH", &path)]);
+        assert_eq!((run.code, run.stderr.as_str()), (Some(0), ""), "{run:?}");
+        assert_eq!(message(dir.path()), "docs(design): dsg\n\n本文");
+    }
+
+    for (hook, cause) in [
+        (
+            "exit 1",
+            "cannot commit {path}: git commit failed: exited with status 1",
+        ),
+        ("kill -INT $PPID", "git commit was interrupted"),
+    ] {
+        let dir = repository();
+        let script = dir.path().join(".git/hooks/pre-commit");
+        write_script(&script, &format!("rm {DSG}; mkdir {DSG}; {hook}"));
+        let v = json_run(dir.path(), &["verify", DSG, "-e"], 2);
+        let path = absolute(dir.path(), DSG);
+        let expected = cause.replace("{path}", &path) + &format!("; cannot restore {path}: ");
+        let got = v["errors"][0]["message"].as_str().unwrap();
+        assert!(got.starts_with(&expected), "{got}");
     }
 }

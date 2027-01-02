@@ -142,7 +142,7 @@ struct VerifyArgs {
     #[usage(arg, value_name = "item")]
     item: Option<String>,
     /// Choose items and record them in a dialogue
-    #[usage(short, long, conflicts("item", "--message", "--file"))]
+    #[usage(short, long, conflicts("item", "--message", "--file", "--editor"))]
     interactive: bool,
     /// The comment, used as the body of the commit message
     #[usage(short, long, value_name = "text", group = "comment")]
@@ -150,6 +150,9 @@ struct VerifyArgs {
     /// The file that holds the comment
     #[usage(short, long, value_name = "path", group = "comment")]
     file: Option<PathBuf>,
+    /// Write the comment with editor_command of the config file
+    #[usage(short, long, group = "comment")]
+    editor: bool,
 }
 
 /// 1 つの実行の出力。`main` はこれを書き出して exit code で終える。
@@ -526,6 +529,7 @@ fn verify_request(args: &VerifyArgs) -> Result<verify::Request<'_>, Vec<RunError
             return Err(error(message, "--file"));
         }
         (None, Some(path)) => CommentSource::File(path),
+        (None, None) if args.editor => CommentSource::Editor,
         (None, None) => CommentSource::None,
     };
     Ok(verify::Request { item, comment })
@@ -639,6 +643,7 @@ fn verify_read_config<T>(result: &Result<T, VerifyError>) -> bool {
             | VerifyError::Violation(_)
             | VerifyError::ItemNotFound { .. }
             | VerifyError::Deprecated { .. }
+            | VerifyError::EditorNotConfigured
             | VerifyError::Stamps(_)
             | VerifyError::Unrecordable(_)
             | VerifyError::Git(_)
@@ -1012,7 +1017,9 @@ impl From<DialogueError> for RunError {
         let code = match &error {
             DialogueError::Signal { .. }
             | DialogueError::Read { .. }
-            | DialogueError::Write { .. } => CommonCode::Io,
+            | DialogueError::Write { .. }
+            | DialogueError::Comment { .. }
+            | DialogueError::Command(_) => CommonCode::Io,
         };
         RunError {
             code,
@@ -1045,6 +1052,7 @@ impl From<VerifyError> for Vec<RunError> {
             VerifyError::ItemNotFound { .. } => CommonCode::NotFound,
             VerifyError::NotTerminal
             | VerifyError::Deprecated { .. }
+            | VerifyError::EditorNotConfigured
             | VerifyError::Changed { .. } => CommonCode::Precondition,
             VerifyError::CommentNotUtf8 { .. } => CommonCode::Input,
             VerifyError::Questions { .. } | VerifyError::Commit { .. } => CommonCode::Io,
@@ -1992,6 +2000,7 @@ mod tests {
                 true,
             ),
             (git().into(), "E_IO", true),
+            (VerifyError::EditorNotConfigured, "E_PRECONDITION", true),
             (
                 VerifyError::Changed { path: path() },
                 "E_PRECONDITION",
@@ -2023,6 +2032,20 @@ mod tests {
             ),
             (
                 DialogueError::Write { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Comment { source: denied() }.into(),
+                "E_IO",
+                true,
+            ),
+            (
+                DialogueError::Command(CommandError::Run {
+                    command: "x".to_string(),
+                    source: denied(),
+                })
+                .into(),
                 "E_IO",
                 true,
             ),
