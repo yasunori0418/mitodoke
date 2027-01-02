@@ -54,8 +54,8 @@ rg -n -F '<綴り>' docs README.md README.ja.md AGENTS.md -g '!docs/adr/**' -g '
 <sara> sara-fresh --base <親のブランチ>
 ```
 
-`generated` の更新漏れの節に item が挙がらなければよい。再確認待ちの節に下流の item が挙がるのは、そのままにする。
-exit 1 は、どれかの節に item があることを表す。
+`generated` の更新漏れの節に item が挙がらなければよい。再確認待ちと見直しの候補の節に下流の item が挙がるのは、そのままにする。
+exit 1 は、見直しの候補のほかのどれかの節に item があることを表す。
 
 ## 現在の時刻（generated.at に書く値）
 

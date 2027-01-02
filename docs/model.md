@@ -142,8 +142,9 @@ item の**基準時刻**はその item の `generated.at` と、`generated.at` �
 
 `generated` と `verified` は文書の鮮度と信頼を確かめる 4 つの確認に使われる。どれも結果を報告に留める。
 
-- 再確認待ち: 上流の relation のうち `justifies` を除く 7 種で指している item の `generated.at` が、
-  自身の基準時刻より新しい item を挙げる。peer の relation は対象にしない（→ [上流より古い item と generated の更新漏れは機械的に列挙する](quality/stale-items-enumerated-mechanically.md)）
+- 再確認待ち: `refines` で指している item の `generated.at` が、自身の基準時刻より新しい item を挙げる。
+  `derives_from`・`satisfies`・`threatens`・`mitigates`・`covers`・`follows` で同じ条件に当たる item は、見直しの候補として別の節に
+  挙げ、必須の確認の対象にしない。`justifies` と peer の relation は対象にしない（→ [上流より古い item と generated の更新漏れは機械的に列挙する](quality/stale-items-enumerated-mechanically.md)）
 - `generated` の更新漏れ: base との差分で本文（`test_condition` ではテスト設計の対の JSON を含む）が変わったのに
   `generated.at` が変わっていない item を挙げる
   （→ 同上）
@@ -152,7 +153,7 @@ item の**基準時刻**はその item の `generated.at` と、`generated.at` �
 - 人の確認が無い `solution` と `use_case`: 有効な（`status` が `deprecated` でないもの。`draft` を含む） `solution` と `use_case` のうち、
   `generated.at` 以降の `human:` の `verified` を持たないものを挙げる（→ 同上）
 
-再確認待ちと人の確認が無い high の risk は、devShell の `sara-fresh` が列挙する。`generated` の更新漏れは、`--base <ref>` を渡した `sara-fresh` が列挙する。
+再確認待ちと見直しの候補と人の確認が無い high の risk は、devShell の `sara-fresh` が列挙する。`generated` の更新漏れは、`--base <ref>` を渡した `sara-fresh` が列挙する。
 人の確認の記録には devShell の `sara-verify` を使える。`solution` から枝を選んで上流から順に item を表示するか、`solution` から辿れない `adr` と `ubiquitous_term` を一覧から選んで表示して、記録すると決めた item の `verified` に `human:` の要素を足し、ファイルごとにコミットする。
 
 ### `stale_after`

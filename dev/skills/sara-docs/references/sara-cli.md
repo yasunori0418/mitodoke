@@ -152,23 +152,25 @@ JSON 形状の異常は 2。
 sara 本体ではなく devShell 同梱の独立コマンド。valid なグラフに対してだけ動く
 （`sara check` が落ちる間は exit 2 で一覧を出さない）。工程スキルは着手点の特定に使う。
 
-## 別コマンド sara-fresh による再確認待ち・generated の更新漏れ・人の確認の欠け・期限切れ・間隔の超過の列挙
+## 別コマンド sara-fresh による再確認待ち・generated の更新漏れ・人の確認の欠け・期限切れ・間隔の超過・見直しの候補の列挙
 
 ```bash
-sara-fresh                     # text: 節 1・節 3〜6 の見出し + 各行
-sara-fresh --base main         # text: 節 1〜6 の見出し + 各行
+sara-fresh                     # text: 節 1・節 3〜7 の見出し + 各行
+sara-fresh --base main         # text: 節 1〜7 の見出し + 各行
 sara-fresh --json [--base <ref>]  # {stale, generated_not_updated, unverified_high_risk,
-                                  #  unverified_validation, expired, stale_after_beyond_interval}
+                                  #  unverified_validation, expired, stale_after_beyond_interval,
+                                  #  review_candidates}
 ```
 
 | 節 | `--json` のキー | 内容 |
 |---|---|---|
-| 1 | `stale` | `refines` / `derives_from` / `satisfies` / `threatens` / `mitigates` / `covers` / `follows` で指している上流の `generated.at` が、自身の基準時刻より新しい item。text の行末に、その上流のフル ID をカンマ区切りで足す |
+| 1 | `stale` | `refines` で指している上流の `generated.at` が、自身の基準時刻より新しい item。text の行末に、その上流のフル ID をカンマ区切りで足す |
 | 2 | `generated_not_updated` | `--base <ref>` を渡したときだけ出す。`git merge-base <ref> HEAD` のコミットと作業ツリーを比べ、本文が変わったのに `generated.at` の値が変わっていない item |
 | 3 | `unverified_high_risk` | `level: high` の `risk` のうち、`by` が `human:` で始まり `at` が `generated.at` 以降の `verified` を持たないもの |
 | 4 | `unverified_validation` | `solution` と `use_case` のうち、`by` が `human:` で始まり `at` が `generated.at` 以降の `verified` を持たないもの |
 | 5 | `expired` | `stale_after` が現在時刻より前の item。型を問わない |
 | 6 | `stale_after_beyond_interval` | 間隔の TSV に行のある型の item のうち、`stale_after` が起点から N 日より先のもの。起点は `generated.at` 以降で `by` が `human:` で始まる `verified[].at` のうち最も新しい時刻で、無ければ `generated.at` |
+| 7 | `review_candidates` | `derives_from` / `satisfies` / `threatens` / `mitigates` / `covers` / `follows` で指している上流の `generated.at` が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない。text の行は `<フル ID>\t<file>\t<新しい上流のフル ID>` |
 
 基準時刻は `generated.at` と `generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻。
 `justifies` と peer の relation（`depends_on` / `supersedes` / `references`）は辿らない。`status: deprecated` の
@@ -183,7 +185,8 @@ base 側のファイルを旧パスとみなして比べる。未コミットの
 exit 2 で終わる。
 
 `stale` の `--json` の要素は `{id, name, file, upstreams}` で、`upstreams` は上流ごとの
-`{id, relation, at}`（`at` は上流の `generated.at`）。節 2〜6 の要素は `{id, name, file}`。`--base` を
+`{id, relation, at}`（`at` は上流の `generated.at`）。節 2〜6 の要素は `{id, name, file}`。
+`review_candidates` の要素は `{id, file, upstreams}` で、`upstreams` の形は `stale` と同じ。`--base` を
 渡さないとき、`--json` に `generated_not_updated` のキーは無い。
 
 節 5 の現在時刻は環境変数 `SARA_FRESH_NOW`（UTC オフセット付きの ISO 8601）で差し替えられる。節 6 の間隔は
@@ -192,7 +195,7 @@ exit 2 で終わる。
 節 6 の検査をしない。行の無い型も検査しない。期限を延ばすには、人の確認を `verified` に記録してから
 `stale_after` を書き換える。
 
-exit code は、出力したどの節も空なら 0、いずれかの節に item があれば 1。引数の誤り、`sara check` の失敗、
+exit code は、節 1〜6 のうち出力したものがどれも空なら 0、いずれかに item があれば 1。引数の誤り、`sara check` の失敗、
 JSON 形状の異常、frontmatter を YAML として読めない item、`verified` がリストでない item、`generated.at`・
 `verified` の `at`・`stale_after` を時刻として読めない item があるとき、`SARA_FRESH_NOW` を時刻として読めない
 とき、`--base` で比べる対の JSON を JSON として読めないとき、`--base` の ref を解決できないとき、`--base` の ref と
@@ -223,7 +226,7 @@ sara-verify --all  # 確認済みの item も対象にする
   複数の親から届く item は最初の 1 度だけ対象にする。`status: deprecated` の item と、確認済みの item は外す
   （`--all` では確認済みの item も対象にする）。`deprecated` の item を経由してしか届かない item も対象にしない
 - 確認済みの item: `generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item。再確認待ちは、
-  上流の `generated.at` が自身の基準時刻より新しい item で、`sara-fresh` の `stale` の節と同じ item になる。
+  `refines` の上流の `generated.at` が自身の基準時刻より新しい item で、`sara-fresh` の `stale` の節と同じ item になる。
   人の確認を記録すると基準時刻が進み、再確認待ちでなくなる
 - item ごとの流れ: `leaf <ファイル>` で表示し、閉じたら「記録する・飛ばす・中断する」を選ぶ。`solution` と `use_case`
   では選ぶ前に、`review_question_for` がその型を指す `quality` の item の確認の問い（本文の `## 仕様` 節。無ければ本文の全体）を出す。

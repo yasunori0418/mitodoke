@@ -79,7 +79,7 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
 ## ID 規約（フル UUIDv4）
 
 - ID とファイル名の形式・フル ID を書く場所・散文での item への触れ方・ADR の採番は
-  [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](../../../docs/quality/full-ids-in-frontmatter-links-in-prose.md)。
+  [フル ID は frontmatter と据え置きの記録だけに書き、散文では item にリンクで触れる](../../../docs/quality/full-ids-in-frontmatter-links-in-prose.md)。
 - 起票は ADR を含め **`sara-new` コマンド**。採番とファイル名規約の適用、`sara new` の
   呼び出しまでを一手で済ませ、`id:` / `file:` の 2 行を返す。連番を手で振らない
   （並列レーンでの採番衝突を構造的に避けるため）。手順は
@@ -120,15 +120,16 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
   `exempt_quality` = `infrastructure_exempt` を持つ有効な `quality`（情報））。
   「有効な」は `status` が `deprecated` でないことを指し、`draft` を含む。
   exit 0 = 情報の節（`exempt`・`human_judgement`・`exempt_quality`）以外がすべて空で、到達率がすべて 1 / 1 = それ以外 / 2 = check 失敗。
-- **`sara-fresh`**: valid なグラフから、`generated`・`verified`・`stale_after` で見て確かめ直しが要る item を 6 節で出す
-  （`stale` = 上流の `generated.at` が自身の基準時刻より新しい item、
+- **`sara-fresh`**: valid なグラフから、`generated`・`verified`・`stale_after` で見て確かめ直しが要る item を 7 節で出す
+  （`stale` = `refines` の上流の `generated.at` が自身の基準時刻より新しい item、
   `generated_not_updated` = `--base <ref>` を渡したときだけ出す節で、ref との merge-base から本文が変わったのに `generated.at` が変わっていない item、
   `unverified_high_risk` = `generated.at` 以降の `human:` の `verified` を持たない high の `risk`、
   `unverified_validation` = `generated.at` 以降の `human:` の `verified` を持たない `solution` と `use_case`、
   `expired` = `stale_after` が現在時刻より前の item、
-  `stale_after_beyond_interval` = 間隔を決めた型の item のうち、`stale_after` が起点から間隔の日数より先のもの）。
+  `stale_after_beyond_interval` = 間隔を決めた型の item のうち、`stale_after` が起点から間隔の日数より先のもの、
+  `review_candidates` = `refines` のほかの relation の上流の `generated.at` が自身の基準時刻より新しい item（情報））。
   上流の item を書き換えた後に、下流で読み直す item を探すのに使う。結果は報告に留め、`verified` は自動で付けない。
-  exit 0 = どの節も空 / 1 = いずれかの節に item がある / 2 = check 失敗か frontmatter を読めない item がある、`SARA_FRESH_NOW` を時刻として読めない、または `--base` の ref を解決できないか merge-base が無い。
+  exit 0 = 情報の節（`review_candidates`）以外がどれも空 / 1 = それ以外 / 2 = check 失敗か frontmatter を読めない item がある、`SARA_FRESH_NOW` を時刻として読めない、または `--base` の ref を解決できないか merge-base が無い。
 - **`sara-verify`**: 人の確認を記録する対話のコマンド。起点の型（`solution`・`adr`・`ubiquitous_term`）を選ぶ。
   `solution` では枝を選んで上流から順に、`adr` と `ubiquitous_term` では一覧から選んだ item を表示し、人が記録すると決めた item の
   `verified` に `human:` の要素を足して、ファイルごとにコミットする。人が端末で使うもので、エージェントは実行しない

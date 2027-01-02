@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sara-fresh（再確認待ちの item・generated の更新漏れ・人の確認が無い high の risk と solution・use_case・
-# stale_after の期限切れと間隔の超過の列挙コマンド）の検証。
+# stale_after の期限切れと間隔の超過・見直しの候補の列挙コマンド）の検証。
 # item と sara.toml は一時ディレクトリに作り、実物の docs/model.yaml を重ねる。
 #
 # 実行:
@@ -390,11 +390,12 @@ generated:
 YAML
 }
 
-h_stale='## 再確認待ち（上流の generated.at が基準時刻より新しい item）'
+h_stale='## 再確認待ち（refines の上流の generated.at が基準時刻より新しい item）'
 h_risk='## human: の verified が無い high の risk'
 h_validation='## human: の verified が無い solution と use_case'
 h_expired='## stale_after の期限切れ（stale_after が現在時刻より前の item）'
 h_interval='## stale_after の間隔の超過（stale_after が起点 + 間隔の日数より先の item）'
+h_candidates='## 見直しの候補（refines のほかの relation で、上流の generated.at が基準時刻より新しい item）'
 
 # 型と日数の TSV を <パス> に書く。1 行目はヘッダで、残りの引数は「型:日数」。
 write_intervals() {
@@ -427,33 +428,39 @@ run_fresh env SARA_FRESH_ROOT="$base" sara-fresh
 out="$stdout_capture"
 
 assert_eq "列挙があれば exit 1" 1 "$status_capture"
-assert_eq "見出しを 5 つ、この順に出す" "$(printf '%s\n' "$h_stale" "$h_risk" "$h_validation" "$h_expired" "$h_interval")" "$(grep '^## ' <<<"$out")"
+assert_eq "見出しを 6 つ、この順に出す" "$(printf '%s\n' "$h_stale" "$h_risk" "$h_validation" "$h_expired" "$h_interval" "$h_candidates")" "$(grep '^## ' <<<"$out")"
 
 sec_stale="$(section_body "$h_stale" "$out")"
-assert_has "上流が新しい下流を挙げる" "^$REQ_STALE"$'\t' "$sec_stale"
-assert_lacks "上流が古い下流を挙げない" "^$REQ_FRESH" "$sec_stale"
-assert_lacks "上流と同じ時刻の下流を挙げない" "^$REQ_EQUAL" "$sec_stale"
-assert_lacks "UTC オフセットを揃えて比べる（文字列順では古く見える下流を挙げない）" "^$REQ_OFFSET" "$sec_stale"
-assert_lacks "generated.at 以降の verified で基準時刻が進んだ下流を挙げない" "^$REQ_VER_AFTER" "$sec_stale"
-assert_has "generated.at より前の verified は基準時刻に効かない" "^$REQ_VER_BEFORE"$'\t' "$sec_stale"
-assert_lacks "justifies の辺は挙げない" "^$ADR" "$sec_stale"
-assert_lacks "peer の relation（depends_on）の辺は挙げない" "^$REQ_PEER" "$sec_stale"
-assert_lacks "deprecated の上流しか指さない下流を挙げない" "^$REQ_DEP_UP" "$sec_stale"
-assert_lacks "deprecated の下流を挙げない" "^$REQ_DEP_DOWN" "$sec_stale"
-assert_lacks "上流より新しい根とユースケースを挙げない" "^($SOL|$UC)" "$sec_stale"
-assert_has "threatens で新しい上流を指す下流を挙げる" "^$RISK_OLD"$'\t' "$sec_stale"
-assert_has "mitigates で新しい上流を指す下流を挙げる" "^$TC_OLD"$'\t' "$sec_stale"
-assert_has "satisfies で新しい上流を指す下流を挙げる" "^$DSG_OLD"$'\t' "$sec_stale"
-assert_has "covers と follows で新しい上流を指す下流を挙げる" "^$CASE_OLD"$'\t' "$sec_stale"
-assert_has "refines で新しい上流を指す下流を挙げる" "^$UC_OLD"$'\t' "$sec_stale"
-assert_eq "節 1 は 8 件" 8 "$(grep -c '' <<<"$sec_stale")"
+assert_eq "refines で新しい上流を指す下流だけを再確認待ちに挙げる" \
+  "$UC_OLD"$'\t'"根より古いユースケース"$'\t'"docs/uc-old.md"$'\t'"$SOL_NEW" "$sec_stale"
 
-assert_eq "行が <フル ID>\\t<name>\\t<file>\\t<新しい上流の ID> の形" \
-  "$REQ_STALE"$'\t'"上流より古い要求"$'\t'"docs/req-stale.md"$'\t'"$UC" \
-  "$(grep "^$REQ_STALE" <<<"$sec_stale")"
+# --- 1b. 節 7: 見直しの候補 -----------------------------------------------------
+
+sec_candidates="$(section_body "$h_candidates" "$out")"
+assert_has "上流が新しい下流を挙げる" "^$REQ_STALE"$'\t' "$sec_candidates"
+assert_lacks "上流が古い下流を挙げない" "^$REQ_FRESH" "$sec_candidates"
+assert_lacks "上流と同じ時刻の下流を挙げない" "^$REQ_EQUAL" "$sec_candidates"
+assert_lacks "UTC オフセットを揃えて比べる（文字列順では古く見える下流を挙げない）" "^$REQ_OFFSET" "$sec_candidates"
+assert_lacks "generated.at 以降の verified で基準時刻が進んだ下流を挙げない" "^$REQ_VER_AFTER" "$sec_candidates"
+assert_has "generated.at より前の verified は基準時刻に効かない" "^$REQ_VER_BEFORE"$'\t' "$sec_candidates"
+assert_lacks "justifies の辺は挙げない" "^$ADR" "$sec_candidates"
+assert_lacks "peer の relation（depends_on）の辺は挙げない" "^$REQ_PEER" "$sec_candidates"
+assert_lacks "deprecated の上流しか指さない下流を挙げない" "^$REQ_DEP_UP" "$sec_candidates"
+assert_lacks "deprecated の下流を挙げない" "^$REQ_DEP_DOWN" "$sec_candidates"
+assert_lacks "上流より新しい根とユースケースを挙げない" "^($SOL|$UC)" "$sec_candidates"
+assert_has "threatens で新しい上流を指す下流を挙げる" "^$RISK_OLD"$'\t' "$sec_candidates"
+assert_has "mitigates で新しい上流を指す下流を挙げる" "^$TC_OLD"$'\t' "$sec_candidates"
+assert_has "satisfies で新しい上流を指す下流を挙げる" "^$DSG_OLD"$'\t' "$sec_candidates"
+assert_has "covers と follows で新しい上流を指す下流を挙げる" "^$CASE_OLD"$'\t' "$sec_candidates"
+assert_lacks "refines で新しい上流を指す下流は挙げない" "^$UC_OLD" "$sec_candidates"
+assert_eq "節 7 は 7 件" 7 "$(grep -c '' <<<"$sec_candidates")"
+
+assert_eq "行が <フル ID>\\t<file>\\t<新しい上流の ID> の形" \
+  "$REQ_STALE"$'\t'"docs/req-stale.md"$'\t'"$UC" \
+  "$(grep "^$REQ_STALE" <<<"$sec_candidates")"
 assert_eq "新しい上流が複数なら ID 順にカンマ区切りで並べる" \
-  "$REQ_TWO"$'\t'"新しい上流を 2 つ持つ要求"$'\t'"docs/req-two.md"$'\t'"$UC,$UC_NEW" \
-  "$(grep "^$REQ_TWO" <<<"$sec_stale")"
+  "$REQ_TWO"$'\t'"docs/req-two.md"$'\t'"$UC,$UC_NEW" \
+  "$(grep "^$REQ_TWO" <<<"$sec_candidates")"
 
 # --- 2. human: の verified が無い high の risk ----------------------------------
 
@@ -475,7 +482,7 @@ run_fresh env SARA_FRESH_ROOT="$base" sara-fresh --json
 json="$stdout_capture"
 
 assert_eq "--json でも exit code は同じ（列挙あり = 1）" 1 "$status_capture"
-assert_eq "--json は 5 つの節のキーを持つ" "expired,stale,stale_after_beyond_interval,unverified_high_risk,unverified_validation" \
+assert_eq "--json は 6 つの節のキーを持つ" "expired,review_candidates,stale,stale_after_beyond_interval,unverified_high_risk,unverified_validation" \
   "$(jq -r 'keys | join(",")' <<<"$json" 2>/dev/null)"
 assert_eq "stale の要素のキーは file / id / name / upstreams" '["file,id,name,upstreams"]' \
   "$(jq -c '[.stale[] | keys | join(",")] | unique' <<<"$json" 2>/dev/null)"
@@ -483,13 +490,17 @@ assert_eq "upstreams の要素のキーは at / id / relation" '["at,id,relation
   "$(jq -c '[.stale[].upstreams[] | keys | join(",")] | unique' <<<"$json" 2>/dev/null)"
 assert_eq "unverified_high_risk の要素のキーは file / id / name" '["file,id,name"]' \
   "$(jq -c '[.unverified_high_risk[] | keys | join(",")] | unique' <<<"$json" 2>/dev/null)"
-assert_eq "stale の ID は text と同じ 8 件を ID 順に並べる" "$CASE_OLD,$DSG_OLD,$REQ_STALE,$REQ_VER_BEFORE,$REQ_TWO,$RISK_OLD,$TC_OLD,$UC_OLD" \
+assert_eq "review_candidates の要素のキーは file / id / upstreams" '["file,id,upstreams"]' \
+  "$(jq -c '[.review_candidates[] | keys | join(",")] | unique' <<<"$json" 2>/dev/null)"
+assert_eq "stale の ID は refines の下流だけ" "$UC_OLD" \
   "$(jq -r '[.stale[].id] | join(",")' <<<"$json" 2>/dev/null)"
+assert_eq "review_candidates の ID は text と同じ 7 件を ID 順に並べる" "$CASE_OLD,$DSG_OLD,$REQ_STALE,$REQ_VER_BEFORE,$REQ_TWO,$RISK_OLD,$TC_OLD" \
+  "$(jq -r '[.review_candidates[].id] | join(",")' <<<"$json" 2>/dev/null)"
 assert_eq "upstreams は上流の ID・relation・generated.at の元の文字列を持つ" \
   "[{\"id\":\"$UC\",\"relation\":\"derives_from\",\"at\":\"2026-03-01T00:00:00+09:00\"}]" \
-  "$(jq -c --arg id "$REQ_STALE" '.stale[] | select(.id == $id) | .upstreams' <<<"$json" 2>/dev/null)"
-assert_eq "upstreams の relation は宣言した relation の名前" "covers,follows,satisfies,threatens,mitigates,refines" \
-  "$(jq -r '[.stale[] | select(.id | test("^(CASE|DSG|RISK|TC|UC)-")) | .upstreams[].relation] | join(",")' <<<"$json" 2>/dev/null)"
+  "$(jq -c --arg id "$REQ_STALE" '.review_candidates[] | select(.id == $id) | .upstreams' <<<"$json" 2>/dev/null)"
+assert_eq "upstreams の relation は宣言した relation の名前" "covers,follows,satisfies,threatens,mitigates" \
+  "$(jq -r '[.review_candidates[] | select(.id | test("^(CASE|DSG|RISK|TC)-")) | .upstreams[].relation] | join(",")' <<<"$json" 2>/dev/null)"
 assert_eq "unverified_high_risk の ID は 3 件を ID 順に並べる" "$RISK_NONE,$RISK_AGENT,$RISK_HUMAN_BEFORE" \
   "$(jq -r '[.unverified_high_risk[].id] | join(",")' <<<"$json" 2>/dev/null)"
 assert_eq "--json の file は docs/ 前置" "docs/risk-none.md" \
@@ -611,11 +622,30 @@ verify_upper "$clean"
 
 run_fresh env SARA_FRESH_ROOT="$clean" sara-fresh
 assert_eq "列挙が空なら exit 0" 0 "$status_capture"
-assert_eq "空の節は「なし」と出す" 5 "$(grep -c '^なし$' <<<"$stdout_capture")"
+assert_eq "空の節は「なし」と出す" 6 "$(grep -c '^なし$' <<<"$stdout_capture")"
 
 run_fresh env SARA_FRESH_ROOT="$clean" sara-fresh --json
-assert_eq "--json でも列挙が空なら exit 0 で 5 配列が空" '0:{"stale":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[]}' \
+assert_eq "--json でも列挙が空なら exit 0 で 6 配列が空" '0:{"stale":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[],"review_candidates":[]}' \
   "$status_capture:$(jq -c '.' <<<"$stdout_capture" 2>/dev/null)"
+
+# 見直しの候補だけが残っても exit 0 のまま、一覧には出す。
+only_candidate="$work/only-candidate"
+make_graph "$only_candidate"
+rm "$only_candidate"/docs/{req-ver-before,req-two,risk-old,tc-old,case-old,dsg-old,uc-old,risk-none,risk-agent,risk-human-before}.md
+verify_upper "$only_candidate"
+run_fresh env SARA_FRESH_ROOT="$only_candidate" sara-fresh --json
+assert_eq "見直しの候補だけなら exit 0" "0:$REQ_STALE" \
+  "$status_capture:$(jq -r '[.review_candidates[].id] | join(",")' <<<"$stdout_capture" 2>/dev/null)"
+
+# 人の確認のあとに refines の上流が新しくなった use_case だけが残っても exit 1 になる。
+only_stale="$work/only-stale"
+make_graph "$only_stale"
+rm "$only_stale"/docs/{req-stale,req-ver-before,req-two,risk-old,tc-old,case-old,dsg-old,risk-none,risk-agent,risk-human-before}.md
+verify_upper "$only_stale"
+sed -i 's|^generated:$|verified:\n  - by: "human:fixture"\n    at: "2026-03-01T00:00:00+09:00"\ngenerated:|' "$only_stale/docs/uc-old.md"
+run_fresh env SARA_FRESH_ROOT="$only_stale" sara-fresh --json
+assert_eq "再確認待ちだけで exit 1" "1:$UC_OLD" \
+  "$status_capture:$(jq -r '[.[] | .[].id] | join(",")' <<<"$stdout_capture" 2>/dev/null)"
 
 # 欠けの無いグラフで、人の確認の欠けだけが残っても exit 1 になる。
 only_unverified="$work/only-unverified"
@@ -727,7 +757,7 @@ expect_exit2 "exit 0 でも valid: false の JSON" env SARA_FRESH_ROOT="$base" S
 
 fake_sara "$work/fake-empty" '{"items": [], "valid": true}'
 run_fresh env SARA_FRESH_ROOT="$base" SARA_FRESH_SARA="$work/fake-empty" sara-fresh --json
-assert_eq "item が 0 件なら exit 0" '0:{"stale":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[]}' \
+assert_eq "item が 0 件なら exit 0" '0:{"stale":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[],"review_candidates":[]}' \
   "$status_capture:$(jq -c '.' <<<"$stdout_capture" 2>/dev/null)"
 
 # --- 6. 走査先をリポジトリルート基準で解決する ---------------------------------
@@ -760,9 +790,9 @@ g add -A
 g commit -q -m base
 run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
 assert_eq "--base で全節が空なら exit 0" 0 "$status_capture"
-assert_eq "--base で空の 6 節は「なし」と出す" 6 "$(grep -c '^なし$' <<<"$stdout_capture")"
+assert_eq "--base で空の 7 節は「なし」と出す" 7 "$(grep -c '^なし$' <<<"$stdout_capture")"
 run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main --json
-assert_eq "--base の --json で全節が空なら exit 0 で 6 配列が空" '0:{"stale":[],"generated_not_updated":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[]}' \
+assert_eq "--base の --json で全節が空なら exit 0 で 7 配列が空" '0:{"stale":[],"generated_not_updated":[],"unverified_high_risk":[],"unverified_validation":[],"expired":[],"stale_after_beyond_interval":[],"review_candidates":[]}' \
   "$status_capture:$(jq -c '.' <<<"$stdout_capture" 2>/dev/null)"
 printf '本文を足した。\n' >>"$grepo/docs/req-fresh.md"
 run_fresh env SARA_FRESH_ROOT="$grepo" sara-fresh --base main
@@ -825,7 +855,7 @@ printf '未コミットの改名で本文も変えた。\n' >>"$diffrepo/docs/tc
 run_fresh env SARA_FRESH_ROOT="$diffrepo" sara-fresh --base main
 out="$stdout_capture"
 assert_eq "--base で更新漏れがあれば exit 1" 1 "$status_capture"
-assert_eq "--base では見出しを 6 つ、節の番号順に出す" "$(printf '%s\n' "$h_stale" "$h_gen" "$h_risk" "$h_validation" "$h_expired" "$h_interval")" "$(grep '^## ' <<<"$out")"
+assert_eq "--base では見出しを 7 つ、節の番号順に出す" "$(printf '%s\n' "$h_stale" "$h_gen" "$h_risk" "$h_validation" "$h_expired" "$h_interval" "$h_candidates")" "$(grep '^## ' <<<"$out")"
 
 sec_gen="$(section_body "$h_gen" "$out")"
 assert_has "本文を変えて generated.at を据え置いた item を挙げる" "^$REQ_STALE"$'\t' "$sec_gen"
@@ -850,7 +880,7 @@ assert_eq "節 2 の行は <フル ID>\\t<name>\\t<file> の形" \
 
 run_fresh env SARA_FRESH_ROOT="$diffrepo" sara-fresh --base main --json
 json="$stdout_capture"
-assert_eq "--base の --json は generated_not_updated のキーを足す" "expired,generated_not_updated,stale,stale_after_beyond_interval,unverified_high_risk,unverified_validation" \
+assert_eq "--base の --json は generated_not_updated のキーを足す" "expired,generated_not_updated,review_candidates,stale,stale_after_beyond_interval,unverified_high_risk,unverified_validation" \
   "$(jq -r 'keys | join(",")' <<<"$json" 2>/dev/null)"
 assert_eq "generated_not_updated は 5 件を ID 順に並べる" "$REQ_STALE,$REQ_DEP_UP,$RISK_OLD,$TC_OLD,$UC_NEW" \
   "$(jq -r '[.generated_not_updated[].id] | join(",")' <<<"$json" 2>/dev/null)"
@@ -858,7 +888,7 @@ assert_eq "generated_not_updated の要素のキーは file / id / name" '["file
   "$(jq -c '[.generated_not_updated[] | keys | join(",")] | unique' <<<"$json" 2>/dev/null)"
 
 run_fresh env SARA_FRESH_ROOT="$diffrepo" sara-fresh
-assert_eq "--base が無ければ節 2 を出さない" "$(printf '%s\n' "$h_stale" "$h_risk" "$h_validation" "$h_expired" "$h_interval")" "$(grep '^## ' <<<"$stdout_capture")"
+assert_eq "--base が無ければ節 2 を出さない" "$(printf '%s\n' "$h_stale" "$h_risk" "$h_validation" "$h_expired" "$h_interval" "$h_candidates")" "$(grep '^## ' <<<"$stdout_capture")"
 
 expect_exit2 "解決できない --base の ref" env SARA_FRESH_ROOT="$diffrepo" sara-fresh --base no-such-ref
 assert_has "解決できない ref は stderr に ref を挙げる" 'no-such-ref' \
