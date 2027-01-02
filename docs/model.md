@@ -154,6 +154,12 @@ item の**基準時刻**はその item の `generated.at` と、`generated.at` �
   `generated.at` 以降の `human:` の `verified` を持たないものを挙げる（→ 同上）
 
 再確認待ちと見直しの候補と人の確認が無い high の risk は、devShell の `sara-fresh` が列挙する。`generated` の更新漏れは、`--base <ref>` を渡した `sara-fresh` が列挙する。
+
+見直しの候補を更新せずそのままにすると判断したら、devShell の `sara-keep` で、理由を添えた据え置きの記録を `.mitodoke/keep.toml` に書く。
+記録は `item`・`upstream`・`generated_at`・`by`・`at`・`reason` を持つ表で、上流の `generated.at` が `generated_at` と同じ時刻のあいだだけ候補に当たり、
+`sara-fresh` が候補に添える。据え置きの記録は `verified` ではなく、基準時刻を動かさない
+（→ [据え置きの記録は、1 つの TOML のファイルに、下流と上流の組ごとに 1 つずつ持つ](requirements/keep-record-file-format.md)）。
+
 人の確認の記録には devShell の `sara-verify` を使える。`solution` から枝を選んで上流から順に item を表示するか、`solution` から辿れない `adr` と `ubiquitous_term` を一覧から選んで表示して、記録すると決めた item の `verified` に `human:` の要素を足し、ファイルごとにコミットする。
 
 ### `stale_after`
