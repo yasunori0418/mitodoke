@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T07:43:43+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:36+09:00"
 ---
 # verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ末尾に要素を足す
 
