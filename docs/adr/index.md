@@ -328,7 +328,7 @@
 * [テスト資産の重複の判定は、設定で外す前の一覧に当てる](./inventory-duplicates-judged-before-exclusion.md) - テスト資産の重複の判定は、設定で外す前の一覧に当てる。外した資産でも、2 か所以上の出どころから出れば失敗にする。 (stable)
 * [据え置きの記録をした者は --by、環境変数、端末からの実行に限る人の識別子の順に取り、渡された human: の値を拒む](./keep-actor-from-option-env-then-terminal-rejecting-human-prefix.md) - keep は記録した者を --by、環境変数 MITODOKE_KEEP_BY、端末からの実行に限る設定のコマンドから作った人の識別子の順に取り、オプションか環境変数で渡された human: で始まる値を引数の誤りにする。 (stable)
 * [据え置きの記録は、下流の item を 1 つ取る keep で、当たる記録の無い見直しの候補のすべてに 1 度に書く](./keep-records-unrecorded-candidates-of-one-item-at-once.md) - サブコマンド keep は下流の item を 1 つ取り、当たる据え置きの記録の無い見直しの候補の上流のすべてに記録を 1 度に書き、書く候補が無ければ入力の誤りで終え、コミットはしない。 (stable)
-* [据え置きの記録は、理由の文を必須で持つ](./keep-requires-reason.md) - 据え置きの記録は理由の文を必須で持ち、keep は理由を --reason で受け取り、無ければ引数の誤りとして何も書かずに終える。 (stable)
+* [据え置きの記録は、理由の文を必須で持つ](./keep-requires-reason.md) - 据え置きの記録は理由の文を必須で持ち、keep は理由を --reason で受け取り、無いか受け付けない文なら引数の誤りとして何も書かずに終える。 (stable)
 * [据え置きの記録を読めないとき、fresh と keep は入力の誤りで終える](./malformed-keep-record-stops-fresh-and-keep.md) - 記録のファイルを TOML として読めないか、決まった形でないとき、fresh と keep は入力の誤りとして exit code 2 で終わり、ファイルが無いときと記録が 1 件も無いときは 0 件として受け付ける。 (stable)
 * [手順書の種別は procedure、テストチャーターの種別は charter と書き、種別の値は検証しない](./manual-test-asset-kinds-spelled-procedure-and-charter.md) - テスト資産の一覧で、手順書の種別は procedure、テストチャーターの種別は charter と書く。ほかの種別の値は製品が決め、mitodoke は種別の値を検証しない。 (stable)
 * [matrix はテスト資産の重複を、入力の誤りとして exit 2 で終える](./matrix-duplicate-test-assets-exit-as-input-error.md) - 同じ資産識別子が 2 か所以上の出どころから出たとき、matrix は入力の誤りとして exit 2 で終える。check では構造の契約の違反のままにする。 (stable)

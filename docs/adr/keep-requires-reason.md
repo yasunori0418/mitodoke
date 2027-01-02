@@ -2,7 +2,7 @@
 id: "ADR-5c1ed073-4278-42e8-b419-dd8858807010"
 type: adr
 name: "据え置きの記録は、理由の文を必須で持つ"
-description: "据え置きの記録は理由の文を必須で持ち、keep は理由を --reason で受け取り、無ければ引数の誤りとして何も書かずに終える。"
+description: "据え置きの記録は理由の文を必須で持ち、keep は理由を --reason で受け取り、無いか受け付けない文なら引数の誤りとして何も書かずに終える。"
 section: commands
 status: stable
 sources:
