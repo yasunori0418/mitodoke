@@ -15,6 +15,8 @@ verified:
     at: "2026-11-28T21:00:02+09:00"
   - by: "human:yasunori0418"
     at: "2026-12-12T01:01:23+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:23:54+09:00"
 ---
 # verify は、solution と use_case の確認を記録する前に確認の問いを表示する
 
