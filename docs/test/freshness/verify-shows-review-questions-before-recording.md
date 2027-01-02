@@ -17,6 +17,8 @@ verified:
     at: "2026-12-12T01:03:21+09:00"
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:33+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T15:17:22+09:00"
 ---
 # verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
 

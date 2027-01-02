@@ -13,6 +13,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:41+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T15:17:40+09:00"
 ---
 # verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる
 

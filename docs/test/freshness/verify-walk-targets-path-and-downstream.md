@@ -15,6 +15,8 @@ verified:
     at: "2026-12-12T01:04:15+09:00"
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:46+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T15:17:48+09:00"
 ---
 # verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す
 
