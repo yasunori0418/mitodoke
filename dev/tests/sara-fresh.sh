@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sara-fresh（再確認待ちの item・generated の更新漏れ・人の確認が無い high の risk と solution・use_case・
-# stale_after の期限切れと間隔の超過の列挙コマンド）の検証。
+# stale_after の期限切れと間隔の超過・見直しの候補の列挙コマンド）の検証。
 # item と sara.toml は一時ディレクトリに作り、実物の docs/model.yaml を重ねる。
 #
 # 実行:
@@ -636,6 +636,16 @@ verify_upper "$only_candidate"
 run_fresh env SARA_FRESH_ROOT="$only_candidate" sara-fresh --json
 assert_eq "見直しの候補だけなら exit 0" "0:$REQ_STALE" \
   "$status_capture:$(jq -r '[.review_candidates[].id] | join(",")' <<<"$stdout_capture" 2>/dev/null)"
+
+# 人の確認のあとに refines の上流が新しくなった use_case だけが残っても exit 1 になる。
+only_stale="$work/only-stale"
+make_graph "$only_stale"
+rm "$only_stale"/docs/{req-stale,req-ver-before,req-two,risk-old,tc-old,case-old,dsg-old,risk-none,risk-agent,risk-human-before}.md
+verify_upper "$only_stale"
+sed -i 's|^generated:$|verified:\n  - by: "human:fixture"\n    at: "2026-03-01T00:00:00+09:00"\ngenerated:|' "$only_stale/docs/uc-old.md"
+run_fresh env SARA_FRESH_ROOT="$only_stale" sara-fresh --json
+assert_eq "再確認待ちだけで exit 1" "1:$UC_OLD" \
+  "$status_capture:$(jq -r '[.[] | .[].id] | join(",")' <<<"$stdout_capture" 2>/dev/null)"
 
 # 欠けの無いグラフで、人の確認の欠けだけが残っても exit 1 になる。
 only_unverified="$work/only-unverified"
