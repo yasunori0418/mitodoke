@@ -14,7 +14,7 @@ threatens:
   - "REQ-73e736ca-7c31-4c0a-9448-80fb29347f1d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:56:26+09:00"
+  at: "2027-01-03T00:03:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:02:06+09:00"
@@ -66,8 +66,8 @@ verified:
 
 likelihood は medium とした。変わりやすさは低い。採点した向きの規則は、`refines` の辺を辿り、
 relation を宣言している item を下流とすることだけで、分岐を持たない。見逃しやすさも低い。写した
-`dev/tests/sara-fresh.sh` は、7 つの relation ごとの下流、`justifies` と `depends_on` を辿らないこと、
-`generated.at` の前後の `verified`、`deprecated` の上流と下流、UTC オフセットの違う時刻を確かめている。
+`dev/tests/sara-fresh.sh` は、`refines` の下流だけを再確認待ちに、ほかの 6 つの relation の下流を見直しの候補に挙げること、
+`justifies` と `depends_on` を辿らないこと、`generated.at` の前後の `verified`、`deprecated` の上流と下流、UTC オフセットの違う時刻を確かめている。
 採点していない独自の relation の宣言は確かめていない。両方が低いときは low とする読み替えの規則に当てると
 low になる。それでも medium としたのは、同じ判定を `fresh` と `check` が共有し、基準時刻、
 直接の辺、`deprecated` の扱いを見直しの候補の判定とも揃えるので、辺を再確認待ちと見直しの候補に振り分ける
