@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T11:35:50+09:00"
+  at: "2027-01-02T22:19:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:09:29+09:00"
@@ -55,7 +55,7 @@ relation に当たり、`sara query` へ渡しても同じものに当たる。�
 根拠の決定は次の ADR が持つ。
 
 - [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
-- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
+- [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](../adr/full-ids-written-only-in-frontmatter-and-keep-records.md)
 - [山括弧を含む name と見出しはコードスパンに入れる](../adr/angle-bracket-names-in-code-spans.md)
 - [item のファイル名を同じディレクトリで一意な slug だけにする](../adr/item-filenames-are-unique-slugs.md)
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)

@@ -24,7 +24,7 @@ satisfies:
   - "QA-d40ee9e1-0c84-415c-bd3b-ea3c590d4f97"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:36:48+09:00"
+  at: "2027-01-02T22:19:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:16:59+09:00"
@@ -144,7 +144,7 @@ error となり `sara check` は exit 1 を返す（→ [sara check を strict �
 [ADR の改訂は、狭める・広げる変更と読み替えも含めて丸ごとの置き換えで表す](../adr/adr-revised-by-whole-replacement-including-narrowing-and-readings.md)、
 [構造の契約は失敗、つながりの欠けと見直しの義務は報告を既定にし、テスト設計の対の JSON を含めて列挙を閉じる](../adr/default-strength-with-closed-lists-including-test-design-pair.md)、
 [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)、
-[フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)、
+[フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](../adr/full-ids-written-only-in-frontmatter-and-keep-records.md)、
 [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](../adr/frontmatter-only-ids-checked-by-contract-test.md)、
 [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)。
 

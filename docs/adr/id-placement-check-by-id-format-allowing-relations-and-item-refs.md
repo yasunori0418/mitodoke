@@ -14,12 +14,12 @@ justifies:
 supersedes:
   - "ADR-ff21526c-db0c-4fa9-b1f3-c0fa60889bfd"
 references:
-  - "ADR-71df7cf4-e940-4705-84e2-1a41c1670eb2"
+  - "ADR-c85c0904-78d8-4b49-8997-9402a965ab13"
   - "ADR-4b2212ca-92b5-419a-a0c4-6dd5a9413406"
   - "ADR-a777cb18-5b0e-4c55-af79-28772e1528cf"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:09+09:00"
+  at: "2027-01-02T22:19:03+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-28T17:46:25+09:00"
@@ -28,7 +28,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-25
-- 関連: [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md), [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md), [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](builtin-only-contracts-closed-by-rule.md), GitHub Issue #336
+- 関連: [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md), [frontmatter の外のフル ID と省略形は起票の機械化と契約テストで防ぐ](frontmatter-only-ids-checked-by-contract-test.md), [組み込みの型・relation・フィールドの名前を条件に持つ契約を、組み込みの型の item だけに働かせる](builtin-only-contracts-closed-by-rule.md), GitHub Issue #336
 - 起点: issue #336 の計画の grilling（2026-12-25）で確定。ID の置き場所の検査は、モデルが持つすべての型の接頭辞を拾い、フル ID を書いてよい場所と省略形の形を定める ADR を書き直した
 
 ## 背景
@@ -72,8 +72,8 @@ relation と item を指すフィールドの値に書いた ID は、sara-core 
 省略形の前後の境界は、語に続く文字列や、より長い 16 進の並びを省略形と取り違えないために置く。小文字に限るのは、写した
 契約テストが小文字だけを拾い、その期待のまま確かめられるためである。
 
-文書の書き方の規範 [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](ids-written-only-in-frontmatter-links-in-body.md) は、フル ID を `id` と relation のリストだけに書くと
-決めている。この検査は、独自の item を指すフィールドの分だけ規範より緩い。書き方の規範は変えない。用語の
+文書の書き方の規範 [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md) は、フル ID を `id` と relation のリストと
+据え置きの記録だけに書くと決めている。この検査は、独自の item を指すフィールドの分だけ規範より緩い。書き方の規範は変えない。用語の
 [フル ID](../ubiquitous-language/full-id.md) は UUIDv4 の形だけを指すので、UUIDv7 の形は「UUIDv7 の ID」と書き分ける。
 
 ## 棄却した代替案

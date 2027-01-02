@@ -4,7 +4,7 @@ type: adr
 name: "フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる"
 description: "フル ID は frontmatter の id と relation リストだけに書き、H1 は name だけ、省略形は使わない。本文の散文では item に Markdown リンクで触れ、リンクの直後に name を繰り返さない。"
 section: ids-and-filenames
-status: stable
+status: deprecated
 sources:
   - id: "issue-181"
     resource: "https://github.com/yasunori0418/mitodoke/issues/181"
@@ -25,7 +25,14 @@ verified:
 ---
 # フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - フル ID を書くのは frontmatter の `id:` と relation リストだけにする → 据え置きの記録にも書く決定に変えて [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md)
+> - H1 は `# <name>` とし、8 文字の省略形は使わない → [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md)
+> - 散文では item に Markdown リンクで触れ、リンク文字列にも ID を書かない → [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md)
+> - リンクの直後に同じ name を繰り返さず、契約テストが検出する → [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](full-ids-written-only-in-frontmatter-and-keep-records.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-06
 - 関連: [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](ids-written-only-in-frontmatter.md), [規範は本文の仕様節に置き、frontmatter に規範文のフィールドを持たない](norms-held-in-body-specification-section.md), [ADR の起点は本文の起点の行にだけ書き、frontmatter に持たない](adr-origin-written-only-in-body-line.md), GitHub Issue #181, GitHub Issue #27
 - 起点: issue #181 の grilling（2026-12-06）で確定。フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる ADR を書き直した
