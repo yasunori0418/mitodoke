@@ -49,6 +49,8 @@ verified:
 への辺は、5 つめの向きのうち、伝播を宣言した独自の relation を再確認待ちの判定でも辿る向きを指す。独自の relation の
 宣言は、見直しの候補だけを伝える。設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない懸念は
 [独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](custom-definitions-rejected-or-out-of-scope.md)
+が持つ。見直しの候補の側で辿る relation や出力を誤る懸念は
+[見直しの候補を見逃すか余分に挙げ、または再確認待ちや exit code に混ぜる](review-candidate-missed-or-mixed-with-stale.md)
 が持つ。
 
 最も重い向きは、`refines` の辺を辿らずに再確認待ちを見逃す向きで、この risk は
