@@ -33,7 +33,7 @@ verified:
 更新せずそのままにする判断を文書の外のファイルに残すもので、下流の item と上流の item をフル ID で指す。item 本文の H1 見出しは
 `# <name>` とし、ID を書かない。8 文字の省略形は使わない。散文で item に触れるときは Markdown
 リンクにし、リンク文字列にも ID を書かない。ID をそのまま grep すれば frontmatter の `id:` と
-relation と据え置きの記録に当たり、`sara query` へ渡しても同じものに当たる。省略形からフル ID を探す手順は
+relation と据え置きの記録に当たる。`sara query` へ渡せば、グラフの中の `id:` と relation に当たる。省略形からフル ID を探す手順は
 要らない。
 
 - `name` と H1 に `<name>` のような `<…>` を含む語があれば、コードスパンに入れる。Markdown で

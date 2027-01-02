@@ -20,7 +20,7 @@ generated:
 
 ### 記録する範囲
 
-- `<item>` は下流の item の ID かファイルのパスで、1 つだけ取る。指す item は `mitodoke verify <item>` と同じに決める。ID が完全に一致する item を探し、無ければ `<item>` を実行したディレクトリからの相対パスか絶対パスとして読み、そのパスのファイルを持つ item を探す。どちらでも見つからなければ、何も書かずに exit code 2 で終わる
+- `<item>` は下流の item の ID かファイルのパスで、1 つだけ取る。指す item は `mitodoke verify <item>` と同じに決める。ID が完全に一致する item を探し、無ければ `<item>` を実行したディレクトリからの相対パスか絶対パスとして読み、そのパスのファイルを持つ item を探す。どちらでも見つからなければ、何も書かずに exit code 2 で終わる。`verify` の決め方は [verify は端末での人の入力があるときだけ人の確認を記録する](human-verification-recording.md) が定める
 - `<item>` の見直しの候補の上流のうち、当たる記録の無いもののすべてに、記録を 1 度に書く
 - 見直しの候補が無い item と、候補の上流のすべてに当たる記録がある item では、入力の誤りとして exit code 2 で終わり、何も書かない
 - `refines` の辺の再確認待ちには、記録を書かない
@@ -83,3 +83,4 @@ generated:
 - [端末からの実行は stdin と stdout の両方が端末であることで判定する](../adr/terminal-run-judged-by-stdin-and-stdout.md)
 - [keep は、渡された item の記録のうち、まだ当たっているものを残し、当たらないものを落として、上流ごとに 1 つだけにする](../adr/keep-preserves-matching-records-and-drops-unmatched-ones.md)
 - [keep は、fresh と同じ読み込みの前提が成り立たないとき、何も書かずに終える](../adr/keep-stops-on-same-graph-premises-as-fresh.md)
+- [verify に渡す item は、ID の完全一致、ファイルのパスの順に解決する](../adr/verify-item-argument-resolved-by-id-then-path.md)

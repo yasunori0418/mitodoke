@@ -26,8 +26,7 @@ verified:
 報告する。再確認待ちは、人の確認が必ず要る状態である。
 
 - 基準時刻は、その item の `generated.at` と、`generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻とする。`verified` が無ければ `generated.at` とする
-- 辿る relation は `refines` だけとする。relation を宣言している item が下流で、指されている item が上流である。組み込みのモデルでは、`solution` が変わったときの `use_case` だけが当たる
-- 独自の型の item が `refines` を張る辺も、判定に含める
+- 辿る relation は `refines` だけとする。relation を宣言している item が下流で、指されている item が上流である。組み込みのモデルでは、`solution` が変わったときの `use_case` だけが当たる。独自の型の item が `refines` を張る辺も、判定に含める
 - `refines` のほかの relation は、組み込みでも独自でも辿らない。独自の relation をこの判定に加える設定のキーは持たない
 - `status` が `deprecated` の item は、上流としても下流としても対象から外す
 - 比べるのは直接の辺だけとする

@@ -71,3 +71,4 @@ generated:
 - [据え置きの記録を読めないとき、fresh と keep は入力の誤りで終える](../adr/malformed-keep-record-stops-fresh-and-keep.md)
 - [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](../adr/full-ids-written-only-in-frontmatter-and-keep-records.md)
 - [keep は、渡された item の記録のうち、まだ当たっているものを残し、当たらないものを落として、上流ごとに 1 つだけにする](../adr/keep-preserves-matching-records-and-drops-unmatched-ones.md)
+- [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
