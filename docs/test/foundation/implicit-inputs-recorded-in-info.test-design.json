@@ -3,7 +3,7 @@
   "conditions": [
     "--config で指した",
     "--by を渡した",
-    "環境変数 MITODOKE_GENERATED_BY がある",
+    "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある",
     "設定のコマンドの出力から人の識別子を作った",
     "verify で実行した",
     "設定ファイルを読めずに exit code 2 で終わる"
@@ -21,7 +21,7 @@
       "when": {
         "--config で指した": "-",
         "--by を渡した": "Y",
-        "環境変数 MITODOKE_GENERATED_BY がある": "Y",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "Y",
         "設定のコマンドの出力から人の識別子を作った": "N",
         "verify で実行した": "N",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -36,7 +36,7 @@
       "when": {
         "--config で指した": "-",
         "--by を渡した": "N",
-        "環境変数 MITODOKE_GENERATED_BY がある": "Y",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "Y",
         "設定のコマンドの出力から人の識別子を作った": "N",
         "verify で実行した": "N",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -51,7 +51,7 @@
       "when": {
         "--config で指した": "-",
         "--by を渡した": "N",
-        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "Y",
         "verify で実行した": "N",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -66,7 +66,7 @@
       "when": {
         "--config で指した": "-",
         "--by を渡した": "N",
-        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "Y",
         "verify で実行した": "Y",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -81,7 +81,7 @@
       "when": {
         "--config で指した": "Y",
         "--by を渡した": "N",
-        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "N",
         "verify で実行した": "-",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -95,7 +95,7 @@
       "when": {
         "--config で指した": "N",
         "--by を渡した": "N",
-        "環境変数 MITODOKE_GENERATED_BY がある": "N",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "N",
         "設定のコマンドの出力から人の識別子を作った": "N",
         "verify で実行した": "-",
         "設定ファイルを読めずに exit code 2 で終わる": "N"
@@ -109,7 +109,7 @@
       "when": {
         "--config で指した": "-",
         "--by を渡した": "-",
-        "環境変数 MITODOKE_GENERATED_BY がある": "-",
+        "actor の環境変数（new は MITODOKE_GENERATED_BY、keep は MITODOKE_KEEP_BY）がある": "-",
         "設定のコマンドの出力から人の識別子を作った": "-",
         "verify で実行した": "-",
         "設定ファイルを読めずに exit code 2 で終わる": "Y"

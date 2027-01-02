@@ -14,7 +14,7 @@ threatens:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T20:50:57+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:53:21+09:00"
@@ -57,16 +57,16 @@ sara-core の読み込みがファイルを読み飛ばしたこと（scan warni
   出す。逆に、item 1 つで判定できる契約まで働かせず、違反を隠す向きもここに入る
 - `check` が、働かせなかった契約があることを結果に記録しない。検証の前段の違反を報告に下げた設定では、exit code 0 で
   終わるので、検査しなかった契約に気づけない
-- `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`export` が exit code 2 で止まらず、欠けたグラフで
-  報告を出すか、`new` と `verify` が書き込む
-- `gap`・`fresh`・`verify` が、構造の契約の「`sara check`」の項目に違反したグラフで exit code 2 で止まらず、
-  欠けた結果を出すか、`verify` が書き込む
+- `new`・`index`・`gap`・`fresh`・`matrix`・`verify`・`keep`・`export` が exit code 2 で止まらず、欠けたグラフで
+  報告を出すか、`new`・`verify`・`keep` が書き込む
+- `gap`・`fresh`・`verify`・`keep` が、構造の契約の「`sara check`」の項目に違反したグラフで exit code 2 で止まらず、
+  欠けた結果を出すか、`verify` と `keep` が書き込む
 - モデルを読めないときに組み込みの型へ戻り、適用先の独自の定義を無視して検査する
 - item が 0 件のグラフを誤りか該当にして、exit code 0 以外で終わる
 - sara-core の読み込みが item として返したファイルと違う集合を item にする。自分でディレクトリを走査して
   frontmatter の無い文書を item に数えるか、返されたファイルを落とす
 
-最も重い向きは、欠けたグラフのまま `new` と `verify` が書き込む向きで、この risk はこの向きで採点する。
+最も重い向きは、欠けたグラフのまま `new`・`verify`・`keep` が書き込む向きで、この risk はこの向きで採点する。
 読み飛ばされたファイルは item の集合から黙って消えるので、つながりの欠けも再確認待ちも少なく出るだけで、
 誤りとしては目に見えない。
 
@@ -77,9 +77,9 @@ sara-core の読み込みがファイルを読み飛ばしたこと（scan warni
 
 ## 実現性
 
-likelihood は high とした。変わりやすさは高い。扱いが `check` とほかの 7 つのサブコマンドで分かれ、
-書き込む 2 つのサブコマンドには拒む規則が加わり、`init` と `model` は対象から外れるので、分岐が多い。
-構造の契約の「`sara check`」の項目の違反は `gap`・`fresh`・`verify` だけを止めるので、分岐がさらに増える。
+likelihood は high とした。変わりやすさは高い。扱いが `check` とほかの 8 つのサブコマンドで分かれ、
+書き込む 3 つのサブコマンドには拒む規則が加わり、`init` と `model` は対象から外れるので、分岐が多い。
+構造の契約の「`sara check`」の項目の違反は `gap`・`fresh`・`verify`・`keep` だけを止めるので、分岐がさらに増える。
 見逃しやすさも高い。写した契約テスト（`dev/tests/` の shell script）は、壊れた参照を持つグラフで
 `gap`・`fresh`・`verify` が止まることを確かめるが、読み飛ばしとモデルを読めない場合はどれも確かめていない。
 

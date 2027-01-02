@@ -7,8 +7,8 @@ status: stable
 mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-17T21:08:34+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-18T21:39:02+09:00"
@@ -26,7 +26,7 @@ verified:
 この 2 つのフィールドを mitodoke が独自の型にも生成すると定める。
 
 拾う失敗の向きは
-[独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
+[独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
 の、すべての型に働く契約を独自の型に働かせない向きである。フィールドが無ければ、`status` と `stale_after` を条件に持つ契約が
 独自の型の item に働かない。
 

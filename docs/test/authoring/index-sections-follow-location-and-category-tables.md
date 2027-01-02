@@ -8,8 +8,8 @@ mitigates:
   - "RISK-30c42d07-666a-4ed2-904f-4be233bf35c6"
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-19T17:22:31+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:38+09:00"
@@ -36,7 +36,7 @@ verified:
 [テストの区分は設定で決め、置き場所・risk の section・index の見出しを導く](../../requirements/test-categories-from-config.md) の区分の一覧から導かれる。節は表の順に並び、節の中の item はファイル名順に並ぶ。
 
 拾う失敗の向きは、[index の見出しと並びが置き場所と区分の表と食い違うか、--check が差分を見逃す](../../risks/index-generation-or-check-wrong.md) のうち、見出しが置き場所の表と食い違う向きと、区分の節が欠けるか一覧に
-無い節が出る向きである。あわせて [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md) のうち、独自の型の置き場所を設定から読まず、index の
+無い節が出る向きである。あわせて [独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md) のうち、独自の型の置き場所を設定から読まず、index の
 見出しから漏らす向きを拾う。そのため fixture の設定には、組み込みの型に加えて独自の型の置き場所を持たせる。
 
 あわせて、[index は型ごとと区分ごとの index.md を、設定の表と item の frontmatter から決まった形で生成する](../../requirements/index-md-shape.md) が定める生成する `index.md` の集合と節の形を確かめる。

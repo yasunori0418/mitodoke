@@ -12,8 +12,8 @@ status: stable
 threatens:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:02:41+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:03+09:00"
@@ -33,8 +33,8 @@ verified:
 
 - `--config` を省いたときに、作業ディレクトリに設定ファイルが無いと上のディレクトリを探し、別の製品の
   設定で検査や生成をする
-- エンベロープの `info` に、読んだ設定ファイルの絶対パスや、環境変数 `MITODOKE_GENERATED_BY` と設定の
-  コマンドから得た値を記録しないか、`--by` が優先されて使わなかった環境変数の値を記録する。作業ディレクトリを
+- エンベロープの `info` に、読んだ設定ファイルの絶対パスや、環境変数 `MITODOKE_GENERATED_BY`・`MITODOKE_KEEP_BY` と
+  設定のコマンドから得た値を記録しないか、`--by` が優先されて使わなかった環境変数の値を記録する。作業ディレクトリを
   `workingDirectory` ではなく `info` に書くことも含む
 
 最も重い向きは、別の設定で検査や生成をする向きで、この risk はこの向きで採点する。上のディレクトリの設定

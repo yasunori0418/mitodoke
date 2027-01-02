@@ -9,7 +9,7 @@ mitigates:
   - "RISK-a13b5a14-d002-403c-8aed-fd1409fd6350"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-25T21:21:16+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:29:46+09:00"
@@ -35,7 +35,7 @@ verified:
 の型と置き場所の一致は、組み込みの名前を条件に持たない契約の 1 つで、独自の型の item にも働く。
 
 拾う失敗の向きは
-[独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
+[独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md)
 の次の 2 つである。
 
 - 組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない
@@ -43,7 +43,7 @@ verified:
   判定する場合を含む
 
 同じ risk の、index の見出しから独自の型を漏らす向きは、index の生成を確かめる authoring の区分の
-test_condition が拾う。独自の relation で再確認待ちを伝播させる範囲を誤る向きは、再確認待ちの伝播を
+test_condition が拾う。独自の relation で見直しの候補を伝える範囲を誤る向きは、見直しの候補の伝播を
 確かめる freshness の区分の test_condition が拾う。
 
 ## テスト設計

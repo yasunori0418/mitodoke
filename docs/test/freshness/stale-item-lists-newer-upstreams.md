@@ -9,7 +9,7 @@ mitigates:
   - "RISK-7c88c702-81f4-4424-b82a-ff9f3e978a7a"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:03:20+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:04:29+09:00"
@@ -32,14 +32,15 @@ verified:
 
 ## テスト設計
 
-技法は `equivalence_partitioning` にした。添える上流は、上流の数、同じ上流への relation の数、基準時刻より
+技法は `equivalence_partitioning` にした。添える上流は、上流の数と、基準時刻より
 新しくない上流の有無で変わり、どの水準も入力として有効である。
 
 - 上流が 2 つ以上の水準で、上流の ID の順を確かめる
-- 同じ上流を 2 つの relation で指す水準で、組ごとに 1 つずつ添え、relation の名前の順に並べることを確かめる。
-  frontmatter に書いた順と名前の順が食い違う組を選ぶ
 - 基準時刻より新しくない上流を持つ水準で、その上流を添えないことを確かめる。基準時刻と同じ `generated.at` を
   持つ上流も、新しくない上流として添えない
+
+再確認待ちの判定が辿る relation は `refines` だけなので、同じ上流を指す relation の数は因子にしない。どの test_case でも、
+`refines` のほかの伝播する relation で指す新しい上流を一緒に持たせ、その上流を添えないことを確かめる。
 
 `info.upstreams` は、単体の `fresh` の `failed` の item と、`check` の報告の `success` の item の両方で見る。
 

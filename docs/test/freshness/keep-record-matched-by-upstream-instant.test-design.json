@@ -1,0 +1,39 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "記録の generated_at",
+      "classes": [
+        { "name": "いまの上流の generated.at と同じ表記", "valid": true },
+        { "name": "同じ時刻の別の表記", "valid": true },
+        { "name": "いまの上流の generated.at より古い時刻", "valid": true },
+        { "name": "いまの上流の generated.at より新しい時刻", "valid": true }
+      ]
+    },
+    {
+      "name": "記録の下流と上流の組",
+      "classes": [
+        { "name": "候補の辺と同じ", "valid": true },
+        { "name": "下流だけが候補の辺と同じ", "valid": true },
+        { "name": "上流だけが候補の辺と同じ", "valid": true },
+        { "name": "外れた辺", "valid": true },
+        { "name": "消えた item を含む", "valid": true },
+        { "name": "refines の辺", "valid": true }
+      ]
+    },
+    {
+      "name": "候補の上流を指す relation の数",
+      "classes": [
+        { "name": "1", "valid": true },
+        { "name": "2", "valid": true }
+      ]
+    },
+    {
+      "name": "記録した者",
+      "classes": [
+        { "name": "human: で始まる", "valid": true },
+        { "name": "human: で始まらない", "valid": true }
+      ]
+    }
+  ]
+}

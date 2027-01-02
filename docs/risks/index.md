@@ -14,7 +14,7 @@
 ## config-model
 
 * [設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる](./config-alters-builtin-definitions.md) - 設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる
-* [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](./custom-definitions-rejected-or-out-of-scope.md) - 独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る
+* [独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](./custom-definitions-rejected-or-out-of-scope.md) - 独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る
 * [設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す](./generated-model-diverges-from-config.md) - 設定から生成した model.yaml と sara.toml が設定や組み込みの定義と食い違うか、--check が差分を見逃す
 * [init が既存の mitodoke.yaml を上書きするか、規範を適用先へ複製する](./init-overwrites-existing-config.md) - init が既存の mitodoke.yaml を上書きするか、規範を適用先へ複製する
 * [不正な設定を受け付け、誤った前提で検査する](./invalid-config-accepted.md) - 不正な設定を受け付け、誤った前提で検査する
@@ -39,6 +39,9 @@
 ## freshness
 
 * [generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る](./generated-update-omission-misjudged.md) - generated の更新漏れで、本文に数える範囲か、基準のリビジョンが無い実行の扱いを誤る
+* [据え置きの記録を、変わったあとの上流に当てるか、当たる候補に当てない](./keep-record-applied-to-wrong-candidate.md) - 据え置きの記録を、変わったあとの上流に当てるか、当たる候補に当てない
+* [keep が、候補でない上流や誤った actor や理由の無い記録を書くか、当たる記録を失わせる](./keep-writes-wrong-or-unattributed-record.md) - keep が、候補でない上流や誤った actor や理由の無い記録を書くか、当たる記録を失わせる
+* [見直しの候補を見逃すか余分に挙げ、または再確認待ちや exit code に混ぜる](./review-candidate-missed-or-mixed-with-stale.md) - 見直しの候補を見逃すか余分に挙げ、または再確認待ちや exit code に混ぜる
 * [基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する](./stale-item-missed-or-overreported.md) - 基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する
 * [人の確認の無い item、期限切れ、間隔の超過の報告で、数える verified か起点を誤る](./unverified-or-expiry-report-wrong.md) - 人の確認の無い item、期限切れ、間隔の超過の報告で、数える verified か起点を誤る
 * [verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く](./verify-corrupts-item-or-writes-wrong-record.md) - verify が frontmatter を壊すか、不正な識別子や誤った item に確認を書く

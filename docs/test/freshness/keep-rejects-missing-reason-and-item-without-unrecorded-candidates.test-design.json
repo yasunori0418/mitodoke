@@ -1,0 +1,55 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "--reason の値",
+      "classes": [
+        { "name": "1 行の文", "valid": true },
+        { "name": "改行かタブを含む文", "valid": true },
+        { "name": "二重引用符かバックスラッシュを含む文", "valid": true },
+        { "name": "渡さない", "valid": false },
+        { "name": "空白だけである", "valid": false },
+        { "name": "改行とタブのほかの制御文字を含む", "valid": false }
+      ]
+    },
+    {
+      "name": "渡した item",
+      "classes": [
+        { "name": "当たる記録の無い候補の上流がある", "valid": true },
+        { "name": "新しい上流が無い", "valid": false },
+        { "name": "refines の上流だけが新しい", "valid": false },
+        { "name": "deprecated である", "valid": false },
+        { "name": "候補の上流のすべてに当たる記録がある", "valid": false }
+      ]
+    },
+    {
+      "name": "item の指し方",
+      "classes": [
+        { "name": "ID", "valid": true },
+        { "name": "実行したディレクトリからの相対パス", "valid": true },
+        { "name": "絶対パス", "valid": true },
+        { "name": "どの item にも一致しない ID", "valid": false },
+        { "name": "item の無いパス", "valid": false }
+      ]
+    },
+    {
+      "name": "グラフにある item の時刻",
+      "classes": [
+        { "name": "有効な item の時刻をすべて読める", "valid": true },
+        { "name": "deprecated の item だけが、読めない時刻を持つ", "valid": true },
+        { "name": "有効な item に generated が無い", "valid": false },
+        { "name": "有効な item の generated.at を時刻として読めない", "valid": false },
+        { "name": "有効な item の verified がリストでない", "valid": false },
+        { "name": "有効な item の verified[].at を時刻として読めない", "valid": false },
+        { "name": "有効な item の stale_after を時刻として読めない", "valid": false }
+      ]
+    },
+    {
+      "name": "実行の前の記録のファイル",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "ある", "valid": true }
+      ]
+    }
+  ]
+}

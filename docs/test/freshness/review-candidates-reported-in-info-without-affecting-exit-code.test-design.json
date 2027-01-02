@@ -1,0 +1,52 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "見直しの候補の数",
+      "classes": [
+        { "name": "0", "valid": true },
+        { "name": "1", "valid": true },
+        { "name": "2 以上", "valid": true }
+      ]
+    },
+    {
+      "name": "候補の基準時刻より新しい上流",
+      "classes": [
+        { "name": "1 つの上流を 1 つの relation で指す", "valid": true },
+        { "name": "2 つ以上の上流を指す", "valid": true },
+        { "name": "同じ上流を 2 つの relation で指す", "valid": true }
+      ]
+    },
+    {
+      "name": "候補が一緒に持つ上流",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "基準時刻より新しくない上流", "valid": true },
+        { "name": "refines の新しい上流", "valid": true }
+      ]
+    },
+    {
+      "name": "見直しの義務の該当",
+      "classes": [
+        { "name": "無い", "valid": true },
+        { "name": "ある", "valid": true }
+      ]
+    },
+    {
+      "name": "実行の仕方",
+      "classes": [
+        { "name": "fresh の --json", "valid": true },
+        { "name": "fresh の text 出力", "valid": true },
+        { "name": "check の --json", "valid": true },
+        { "name": "check の text 出力", "valid": true }
+      ]
+    },
+    {
+      "name": "設定ファイルの場所",
+      "classes": [
+        { "name": "作業ディレクトリ", "valid": true },
+        { "name": "--config で指した別のディレクトリ", "valid": true }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ threatens:
   - "REQ-1477f1b9-06c6-4f55-8bce-7239bba01d9c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:03:20+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:52:30+09:00"
@@ -66,7 +66,7 @@ verified:
 
 ## 実現性
 
-likelihood は medium とした。変わりやすさは高い。10 のサブコマンドがあり、`--check` は `index` と `model`
+likelihood は medium とした。変わりやすさは高い。11 のサブコマンドがあり、`--check` は `index` と `model`
 だけが持つなど、約束がサブコマンドによって分かれる。見逃しやすさは低い。写した契約テストは
 `dev/tests/sara-gap.sh`・`dev/tests/sara-fresh.sh`・`dev/tests/sara-new.sh`・`dev/tests/sara-verify.sh` で
 exit code を、`dev/tests/okf-index.sh` で index の差分の検出を確かめている。

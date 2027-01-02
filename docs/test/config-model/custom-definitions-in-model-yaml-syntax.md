@@ -10,7 +10,7 @@ mitigates:
   - "RISK-20b9b69f-34cb-4509-a8aa-ff856889c323"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:03:20+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:30:28+09:00"
@@ -37,7 +37,7 @@ verified:
 ## 検証のテーマ
 
 `mitodoke.yaml` に書いた独自の型・relation・フィールドの定義を、sara の model.yaml として成り立つかどうかの
-境で受け付けるか拒むかが分かれることを確かめる。独自の relation ごとの再確認待ちの伝播の宣言を受け付けて
+境で受け付けるか拒むかが分かれることを確かめる。独自の relation ごとの見直しの候補の伝播の宣言を受け付けて
 読み取り、`direction` が `upstream` でない relation、組み込みの relation、設定が定義していない relation への宣言と、
 同じ relation への 2 回の宣言を拒むことも確かめる。文字列の欄に引用符を付けずに書いた数値・真偽値・null は、sara-core が
 受け付けても mitodoke が不正と定めた書き方なので、拒むことを確かめる。
@@ -50,7 +50,7 @@ mitodoke が組み込む版の sara-core が model.yaml として受け付ける
 
 拾う失敗の向きは次の 3 つで、受け付ける側と拒む側は同じ境の両側にあるので 1 本で確かめる。
 
-- [独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md):
+- [独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](../../risks/custom-definitions-rejected-or-out-of-scope.md):
   model.yaml が受け付ける書き方の一部を `mitodoke.yaml` に書けない
 - 同じ risk の、設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない向き
 - [不正な設定を受け付け、誤った前提で検査する](../../risks/invalid-config-accepted.md): sara の model.yaml の

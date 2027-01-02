@@ -9,13 +9,6 @@
       ]
     },
     {
-      "name": "同じ上流を指す relation の数",
-      "classes": [
-        { "name": "1", "valid": true },
-        { "name": "2 以上", "valid": true }
-      ]
-    },
-    {
       "name": "基準時刻より新しくない上流",
       "classes": [
         { "name": "無い", "valid": true },

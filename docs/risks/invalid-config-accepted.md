@@ -25,7 +25,7 @@ threatens:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:03:20+09:00"
+  at: "2027-01-02T23:56:26+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -81,7 +81,7 @@ verified:
 - [組み込みの定義は設定で削除も変更もできない](../requirements/builtin-definitions-immutable.md):
   使えない名前のフィールドを持つ独自の型
 - [独自の relation は、見直しの候補を伝えるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
-  `direction` が `downstream` か `peer` の relation に再確認待ちの伝播を宣言した設定
+  `direction` が `downstream` か `peer` の relation に見直しの候補の伝播を宣言した設定
 - [gap は、要件の無い要求、廃止した要求の下の要件、リスクを持たない品質特性を報告し、人が判断するテスト条件を一覧にする](../requirements/gap-reports-upstream-and-quality-characteristic-gaps.md):
   品質特性の 9 つの値に無い特性名、特性か理由の無い宣言、理由が長さ 0 の宣言、同じ特性を 2 回以上重ねた宣言のような、対象外の品質特性の
   宣言の誤り
@@ -101,7 +101,7 @@ verified:
 集合を変える設定や、組み込みの採点の軸を導出表から外す設定は
 [設定が組み込みの型・relation・フィールドや、likelihood・impact・level の値の集合を削除または変更できる](config-alters-builtin-definitions.md)
 が持ち、正しい独自の定義を受け付けない懸念は
-[独自の型・relation・フィールドを設定に書けないか、契約と再確認待ちの伝播が独自の定義に及ぶ範囲を誤る](custom-definitions-rejected-or-out-of-scope.md)
+[独自の型・relation・フィールドを設定に書けないか、契約と見直しの候補の伝播が独自の定義に及ぶ範囲を誤る](custom-definitions-rejected-or-out-of-scope.md)
 が持つ。
 
 ## 実現性
