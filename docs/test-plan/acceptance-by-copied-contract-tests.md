@@ -113,7 +113,7 @@ fixture と同じ期待で確かめる。
 根拠の決定は次の ADR が持つ。
 
 - [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](../adr/copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md)
-- [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](../adr/conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
+- [要件と食い違う写した期待はテスト計画に件ごとに挙げて読み替え、script と契約テストは直すと決めたときだけ直す](../adr/conflicting-expectations-reinterpreted-with-scripts-changed-only-by-decision.md)
 - [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](../adr/acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
 - [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](../adr/verify-has-no-all-option-and-never-targets-confirmed-items.md)
