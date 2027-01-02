@@ -175,6 +175,10 @@ pub struct Config {
     pub custom: Custom,
     /// 人の識別子を取るコマンドの段の列。空ならコマンドは無い。
     pub human_id_command: Vec<CommandStage>,
+    /// `verify` の対話が item を表示するコマンド。書いていなければ `None`。
+    pub viewer_command: Option<CommandStage>,
+    /// `verify` がコメントを書かせるコマンド。書いていなければ `None`。
+    pub editor_command: Option<CommandStage>,
     /// 対象外にした品質特性の宣言。空なら対象外の特性は無い。
     pub quality_characteristic_exclusions: Vec<QualityCharacteristicExclusion>,
     /// 契約名から、設定に書いた強さ。書いていない契約は持たない。
@@ -264,6 +268,8 @@ struct RawConfig {
     propagating_relations: Option<Vec<String>>,
     custom: Option<RawCustom>,
     human_id_command: Option<Vec<RawCommandStage>>,
+    viewer_command: Option<RawCommand>,
+    editor_command: Option<RawCommand>,
     quality_characteristic_exclusions: Option<Vec<QualityCharacteristicExclusion>>,
     inspection_strengths: Option<BTreeMap<String, RawStrength>>,
     test_asset_commands: Option<Vec<Vec<RawCommandStage>>>,
@@ -285,6 +291,14 @@ enum RawStrength {
 #[serde(deny_unknown_fields)]
 struct RawCommandStage {
     command: String,
+    args: Option<Vec<String>>,
+}
+
+/// 中身が空の `viewer_command` と `editor_command` を省いたときと同じに扱うために、キーの有無を残して読む。
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawCommand {
+    command: Option<String>,
     args: Option<Vec<String>>,
 }
 
@@ -325,6 +339,7 @@ fn parse(text: &str) -> Result<Config, Problem> {
         .and_then(check_risk_matrix)
         .and_then(check_propagating_relations)
         .and_then(check_human_id_command)
+        .and_then(check_viewer_and_editor_commands)
         .and_then(check_quality_characteristic_exclusions)
         .and_then(check_inspection_strengths)
         .and_then(check_test_asset_commands)
@@ -368,6 +383,11 @@ fn reject_non_strings(text: &str) -> Result<(), Problem> {
     }
     for (i, stage) in seq_at(&root, "human_id_command").iter().enumerate() {
         check_stage_texts(stage, &format!("human_id_command[{i}]"))?;
+    }
+    for key in ["viewer_command", "editor_command"] {
+        if let Some(command) = root.get(key) {
+            check_stage_texts(command, key)?;
+        }
     }
     for (i, exclusion) in seq_at(&root, "quality_characteristic_exclusions")
         .iter()
@@ -523,6 +543,8 @@ fn config_of(raw: RawConfig) -> Config {
             .into_iter()
             .map(stage_of)
             .collect(),
+        viewer_command: raw.viewer_command.and_then(command_of),
+        editor_command: raw.editor_command.and_then(command_of),
         quality_characteristic_exclusions: raw
             .quality_characteristic_exclusions
             .unwrap_or_default(),
@@ -551,6 +573,15 @@ fn stage_of(raw: RawCommandStage) -> CommandStage {
         command: raw.command,
         args: raw.args.unwrap_or_default(),
     }
+}
+
+/// 要素のある `args` だけを書いたコマンドは、`command` を空にして残し、ビューアとエディタのステップで拒む。
+fn command_of(raw: RawCommand) -> Option<CommandStage> {
+    let args = raw.args.unwrap_or_default();
+    (raw.command.is_some() || !args.is_empty()).then(|| CommandStage {
+        command: raw.command.unwrap_or_default(),
+        args,
+    })
 }
 
 fn strength_of(raw: RawStrength) -> Strength {
@@ -1130,6 +1161,19 @@ fn check_human_id_command(config: Config) -> Result<Config, Problem> {
     }
 }
 
+/// ビューアとエディタのコマンドが、書いてあれば空でない `command` を持つことを確かめる。
+fn check_viewer_and_editor_commands(config: Config) -> Result<Config, Problem> {
+    for (key, command) in [
+        ("viewer_command", &config.viewer_command),
+        ("editor_command", &config.editor_command),
+    ] {
+        if command.as_ref().is_some_and(|c| c.command.is_empty()) {
+            return invalid(format!("{key}.command is missing or empty"));
+        }
+    }
+    Ok(config)
+}
+
 /// 対象外の宣言が、9 つの品質特性のどれかを 1 回ずつ、空でない理由とともに名指すことを確かめる。
 fn check_quality_characteristic_exclusions(config: Config) -> Result<Config, Problem> {
     let mut seen = BTreeSet::new();
@@ -1461,6 +1505,8 @@ test_categories: [general]
         assert!(config.propagating_relations.is_empty());
         assert_eq!(config.custom, Custom::default());
         assert!(config.human_id_command.is_empty());
+        assert_eq!(config.viewer_command, None);
+        assert_eq!(config.editor_command, None);
         assert!(config.quality_characteristic_exclusions.is_empty());
         assert!(config.inspection_strengths.is_empty());
         assert!(config.test_asset_commands.is_empty());
@@ -1476,6 +1522,7 @@ test_categories: [general]
             + "term_languages: [ja]\nstale_after_days: {solution: 90}\n"
             + "propagating_relations: [specified_by]\n"
             + "human_id_command:\n  - {command: git, args: [config, user.name]}\n  - command: cat\n  - {command: sort, args: ~}\n"
+            + "viewer_command: {command: less, args: [-R, --tabs=4]}\neditor_command: {command: vi}\n"
             + "quality_characteristic_exclusions:\n  - {quality_characteristic: safety, reason: No hazard}\n  - {reason: One platform, quality_characteristic: compatibility}\n"
             + "test_asset_commands:\n  - - {command: git, args: [ls-files]}\n    - {command: sort, args: ~}\n  - [{command: list-manuals}]\n"
             + "test_asset_files: [./docs/./assets.tsv/, manuals.tsv]\n"
@@ -1541,6 +1588,11 @@ test_categories: [general]
             args: args.iter().map(|a| (*a).to_string()).collect(),
         };
         assert_eq!(
+            config.viewer_command,
+            Some(stage("less", &["-R", "--tabs=4"]))
+        );
+        assert_eq!(config.editor_command, Some(stage("vi", &[])));
+        assert_eq!(
             config.test_asset_commands,
             [
                 vec![stage("git", &["ls-files"]), stage("sort", &[])],
@@ -1586,6 +1638,10 @@ test_categories: [general]
             "sections:\n  design: []\n",
             "human_id_command:\n",
             "human_id_command: []\n",
+            "viewer_command:\neditor_command:\n",
+            "viewer_command: {}\neditor_command: {}\n",
+            "viewer_command: {args: ~}\neditor_command: {args: ~}\n",
+            "viewer_command: {args: []}\neditor_command: {args: []}\n",
             "quality_characteristic_exclusions:\n",
             "quality_characteristic_exclusions: []\n",
             "inspection_strengths:\n",
@@ -1881,6 +1937,10 @@ test_categories: [general]
                 "human_id_command[1].command is empty",
             ),
             (
+                with("viewer_command: {command: ''}\n"),
+                "viewer_command.command is missing or empty",
+            ),
+            (
                 with(
                     "quality_characteristic_exclusions: [{quality_characteristic: nosuch, reason: r}]\n",
                 ),
@@ -2080,7 +2140,7 @@ test_categories: [general]
     /// 文字列の欄 1 つ。誤りの文が名指す位置と、欄に値を書いた設定を作る関数と、読んだ設定から欄の文字を取り出す関数。
     type TextField = (&'static str, fn(&str) -> String, fn(&Config) -> &str);
 
-    const TEXT_FIELDS: [TextField; 19] = [
+    const TEXT_FIELDS: [TextField; 23] = [
         (
             "locations.solution.path",
             |v| replacing("path: docs/solution", &format!("path: {v}")),
@@ -2151,6 +2211,26 @@ test_categories: [general]
                 ))
             },
             |c| &c.human_id_command[0].args[1],
+        ),
+        (
+            "viewer_command.command",
+            |v| with(&format!("viewer_command: {{command: {v}}}\n")),
+            |c| &c.viewer_command.as_ref().unwrap().command,
+        ),
+        (
+            "viewer_command.args[1]",
+            |v| with(&format!("viewer_command: {{command: a, args: [b, {v}]}}\n")),
+            |c| &c.viewer_command.as_ref().unwrap().args[1],
+        ),
+        (
+            "editor_command.command",
+            |v| with(&format!("editor_command: {{command: {v}}}\n")),
+            |c| &c.editor_command.as_ref().unwrap().command,
+        ),
+        (
+            "editor_command.args[1]",
+            |v| with(&format!("editor_command: {{command: a, args: [b, {v}]}}\n")),
+            |c| &c.editor_command.as_ref().unwrap().args[1],
         ),
         (
             "quality_characteristic_exclusions[0].quality_characteristic",
@@ -2488,6 +2568,41 @@ test_categories: [general]
                 .unwrap();
         assert_eq!(config.stale_after_days["solution"], 90);
         assert_eq!(config.stale_after_days["adr"], 1);
+    }
+
+    #[test]
+    fn viewer_and_editor_commands_are_single_commands() {
+        for key in ["viewer_command", "editor_command"] {
+            let text = |value: &str| with(&format!("{key}: {value}\n"));
+
+            for value in ["{command: a}", "{command: a, args: ~}"] {
+                let config = check_viewer_and_editor_commands(draft(&text(value))).unwrap();
+                let commands = [config.viewer_command, config.editor_command];
+                let read: Vec<CommandStage> = commands.into_iter().flatten().collect();
+                let expected = CommandStage {
+                    command: "a".to_string(),
+                    args: Vec::new(),
+                };
+                assert_eq!(read, [expected], "{key}: {value}");
+            }
+            for value in ["{args: [-R]}", "{command: ''}", "{command: '', args: [-R]}"] {
+                assert_eq!(
+                    check_viewer_and_editor_commands(draft(&text(value))),
+                    Err(Problem::Invalid(format!(
+                        "{key}.command is missing or empty"
+                    ))),
+                    "{key}: {value}"
+                );
+            }
+            for (value, needle) in [
+                ("[{command: a}]", "invalid type"),
+                ("a", "invalid type"),
+                ("{command: a, args: b}", "invalid type"),
+                ("{command: a, type: b}", "unknown field `type`"),
+            ] {
+                assert_invalid(parse(&text(value)), needle);
+            }
+        }
     }
 
     #[test]

@@ -108,6 +108,17 @@ stale_after_days:
 #   - command: gh
 #     args: [api, user, --jq, .login]
 
+# The command that shows an item in the dialogue of verify. It runs without a shell, in the working
+# directory, with the path of the item file as its last argument. Without it, the file is printed.
+# viewer_command:
+#   command: less
+#   args: [-R]
+
+# The command that opens an editor for the comment of a verification. It runs like viewer_command, but
+# its last argument is the path of a temporary file that holds the comment.
+# editor_command:
+#   command: vi
+
 # Quality characteristics that need no risk. Each entry gives one characteristic and the reason
 # that it is out of scope.
 # quality_characteristic_exclusions:
@@ -366,6 +377,13 @@ mod tests {
             config.human_id_command[0].args,
             ["api", "user", "--jq", ".login"]
         );
+        let viewer = config.viewer_command.unwrap();
+        assert_eq!(
+            (viewer.command.as_str(), &viewer.args[..]),
+            ("less", &["-R".to_string()][..])
+        );
+        let editor = config.editor_command.unwrap();
+        assert_eq!((editor.command.as_str(), &editor.args[..]), ("vi", &[][..]));
         assert_eq!(
             config.quality_characteristic_exclusions[0].quality_characteristic,
             "safety"
