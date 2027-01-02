@@ -2,7 +2,7 @@
 id: "REQ-fa6eaf70-fdfb-4a93-9922-37ec17a625e6"
 type: requirement
 name: "人の確認に書く識別子は設定のコマンドの出力から取り、不正な出力では何も書かない"
-description: "mitodoke verify は、human:<id> の <id> を設定に定義したコマンドの出力から取り、出力が不正なときやコマンドが失敗したときは何も書かずにエラーにする。"
+description: "mitodoke verify と keep は、human:<id> の <id> を設定に定義したコマンドの出力から取り、出力が不正なときやコマンドが失敗したときは何も書かずにエラーにする。"
 section: commands
 status: stable
 derives_from:

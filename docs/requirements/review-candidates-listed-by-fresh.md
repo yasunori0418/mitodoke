@@ -43,7 +43,7 @@ generated:
 - 候補は、`result.info` のキー `review_candidates` に、下流の item の ID の順の配列で置く。要素は次のキーを持つ
   - `id`: 下流の item の ID
   - `file`: 下流の item の文書のファイルのパス
-  - `upstreams`: 基準時刻より新しい上流の配列
+  - `upstreams`: この判定で辿る relation の上流のうち、基準時刻より新しいものの配列。`refines` の上流は入れない
 - `upstreams` は、再確認待ちの item に添える `upstreams` と同じ形にする。上流と relation の組ごとに 1 要素を置き、上流の ID の順、同じ上流の中は relation の名前の順に並べる。要素は次のキーを持つ
   - `id`: 上流の item の ID
   - `relation`: たどった relation の名前

@@ -33,7 +33,7 @@ verified:
 - 比べるのは直接の辺だけとする
 - `generated.at` と `verified[].at` は、文字列ではなく時刻として読んで比べる。UTC オフセットの違う時刻を並べても、順序を誤らない
 - `human:` 以外の actor の `verified` は、基準時刻には数えるが、人の確認には数えない
-- 再確認待ちの item には、基準時刻より新しい `generated.at` を持つ上流を、上流と relation の組ごとに添える。
+- 再確認待ちの item には、`refines` の上流のうち、基準時刻より新しい `generated.at` を持つものを、上流と relation の組ごとに添える。
   それぞれ、上流の ID、たどった relation の名前、上流の `generated.at` の書かれたままの値を持ち、上流の ID の
   順に、同じ上流の中は relation の名前の順に並べる。結果の JSON では、item の `info` のキー `upstreams` の配列に、
   `id`・`relation`・`at` のキーで置く
