@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 上流より古い item、generated の更新漏れ、人の確認が無い high の risk と solution・use_case、
-# stale_after の期限切れと間隔の超過を列挙する。
+# 再確認待ちの item、generated の更新漏れ、人の確認が無い high の risk と solution・use_case、
+# stale_after の期限切れと間隔の超過、見直しの候補を列挙する。
 #
 #   sara-fresh [--json] [--base <ref>]
 #
-# exit code は 0 = 列挙なし / 1 = 列挙あり / 2 = 引数の誤り・sara check の失敗・JSON の形の異常・
+# exit code は 0 = 見直しの候補のほかに列挙なし / 1 = 列挙あり / 2 = 引数の誤り・sara check の失敗・JSON の形の異常・
 # frontmatter を読めない item・対の JSON を読めない・SARA_FRESH_NOW を時刻として読めない・
 # --base の ref を解決できないか merge-base が無い。
 
@@ -15,8 +15,7 @@ usage() {
 usage: sara-fresh [--json] [--base <ref>]
 
 sara ドキュメントグラフの item を generated / verified で確かめ、次の節で出す:
-  1. 再確認待ち: refines / derives_from / satisfies / threatens / mitigates / covers / follows で
-     指している上流の generated.at が、自身の基準時刻より新しい item
+  1. 再確認待ち: refines で指している上流の generated.at が、自身の基準時刻より新しい item
   2. generated の更新漏れ（--base を渡したときだけ）: git merge-base <ref> HEAD のコミットと
      作業ツリーを比べ、本文が変わったのに generated.at が変わっていない item。本文は frontmatter の外の
      行から、"# " で始まる H1 の行・"- ステータス:" で始まる行・空白だけの差を除いたもの。
@@ -29,6 +28,8 @@ sara ドキュメントグラフの item を generated / verified で確かめ�
   5. stale_after が現在時刻より前の item（期限切れ）
   6. 間隔の TSV に行のある型の item のうち、stale_after が「起点 + N 日」より先のもの（間隔の超過）。
      起点は generated.at 以降の最新の human: の verified の時刻で、無ければ generated.at
+  7. 見直しの候補: derives_from / satisfies / threatens / mitigates / covers / follows で指している
+     上流の generated.at が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない
 
 基準時刻は generated.at と、generated.at 以降の verified[].at のうち最も新しい時刻。
 status が deprecated の item はどの節でも扱わない。
@@ -37,8 +38,8 @@ TSV（1 行目はヘッダ）から読む。パスは既定で <リポジトリ�
 SARA_FRESH_INTERVALS で差し替えられる。ファイルが無ければ節 6 の検査をしない。
 
 exit code:
-  0  出力したどの節も空
-  1  いずれかの節が空でない
+  0  節 1〜6 のうち出力したものがどれも空
+  1  節 1〜6 のいずれかが空でない
   2  引数の誤り・sara check の失敗・JSON の形の異常・frontmatter を読めない item・
      --base で比べる対の JSON を JSON として読めない・SARA_FRESH_NOW を時刻として読めない・
      --base の ref を解決できないか HEAD との merge-base が無い
@@ -157,7 +158,9 @@ if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontma
                  else ((.h | tonumber) * 3600 + (.m | tonumber) * 60) * (if .s == "+" then 1 else -1 end) end)
             end) // null
     end;
-  def upstream_relations: ["refines", "derives_from", "satisfies", "threatens", "mitigates", "covers", "follows"];
+  # 再確認待ちは refines だけで判定し、ほかの伝播する relation は見直しの候補にする。
+  def stale_relations: ["refines"];
+  def candidate_relations: ["derives_from", "satisfies", "threatens", "mitigates", "covers", "follows"];
 
   ($now_raw | if . == "" then now else epoch end) as $now_ep
   | ([$intervals | split("\n") | .[1:][] | split("\t") | select(.[0] != "")
@@ -188,16 +191,18 @@ if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontma
       ($items | map(.gen_ep as $g | . + {base_ep: ([$g] + [(.verified // [])[] | .ep | select(. >= $g)]) | max})
        | map({key: .id, value: .}) | from_entries) as $by_id
       | def row: {id, name, file: (.file | ltrimstr("./"))};
-      {
-        stale: ([$by_id[]
+      # 基準時刻より新しい上流を持つ item を、上流の一覧とともに ID の順に並べる。
+      def newer($relations): [$by_id[]
           | . as $down
-          | [upstream_relations[] as $rel
+          | [$relations[] as $rel
              | ($down.relations[$rel]? // [])[]
              | $by_id[.] // empty
              | select(.gen_ep > $down.base_ep)
              | {id, relation: $rel, at: .gen_at}] | sort_by(.id, .relation)
           | select(length > 0) as $ups
-          | $down | row + {upstreams: $ups}] | sort_by(.id)),
+          | $down | row + {upstreams: $ups}] | sort_by(.id);
+      {
+        stale: newer(stale_relations),
         unverified_high_risk: ([$by_id[]
           | select(.type == "risk" and .fields.level? == "high")
           | .gen_ep as $g
@@ -217,7 +222,8 @@ if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontma
           | .gen_ep as $g
           | ([$g] + [(.verified // [])[] | select((.by | startswith("human:")) and .ep >= $g) | .ep] | max) as $origin
           | select(.stale_ep > $origin + $interval_days[$t] * 86400)
-          | row] | sort_by(.id))
+          | row] | sort_by(.id)),
+        review_candidates: (newer(candidate_relations) | map(del(.name)))
       }
     end'); then
   echo "sara-fresh: sara check の JSON と frontmatter を突き合わせられない" >&2
@@ -316,7 +322,8 @@ if [ "$base_set" -eq 1 ]; then
   # result は引数長の上限を超えうるため標準入力で渡す。
   result=$(printf '%s' "$result" | jq --rawfile rows <(printf '%s' "$rows") '
     ([$rows | split("\n")[] | select(. != "") | split("\t") | {id: .[0], name: .[1], file: .[2]}] | sort_by(.id)) as $gen
-    | {stale, generated_not_updated: $gen, unverified_high_risk, unverified_validation, expired, stale_after_beyond_interval}')
+    | {stale, generated_not_updated: $gen, unverified_high_risk, unverified_validation, expired, stale_after_beyond_interval,
+       review_candidates}')
 fi
 
 if [ "$json_out" -eq 1 ]; then
@@ -326,7 +333,7 @@ else
     def section(title; rows):
       ["## " + title]
       + (if (rows | length) == 0 then ["なし"] else rows end);
-    section("再確認待ち（上流の generated.at が基準時刻より新しい item）";
+    section("再確認待ち（refines の上流の generated.at が基準時刻より新しい item）";
       [.stale[] | "\(.id)\t\(.name)\t\(.file)\t\([.upstreams[].id] | unique | join(","))"])
     + (if has("generated_not_updated") then
         [""]
@@ -345,9 +352,13 @@ else
     + [""]
     + section("stale_after の間隔の超過（stale_after が起点 + 間隔の日数より先の item）";
       [.stale_after_beyond_interval[] | "\(.id)\t\(.name)\t\(.file)"])
+    + [""]
+    + section("見直しの候補（refines のほかの relation で、上流の generated.at が基準時刻より新しい item）";
+      [.review_candidates[] | "\(.id)\t\(.file)\t\([.upstreams[].id] | unique | join(","))"])
     | .[]'
 fi
 
+# 見直しの候補は情報なので数えない。
 if printf '%s' "$result" | jq -e '[.stale, .generated_not_updated // [], .unverified_high_risk, .unverified_validation,
   .expired, .stale_after_beyond_interval | length] | add > 0' >/dev/null; then
   exit 1
