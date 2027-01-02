@@ -55,7 +55,7 @@ relation に当たり、`sara query` へ渡しても同じものに当たる。�
 根拠の決定は次の ADR が持つ。
 
 - [フル ID を frontmatter の id と relation だけに書き、散文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter.md)
-- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
+- [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](../adr/full-ids-written-only-in-frontmatter-and-keep-records.md)
 - [山括弧を含む name と見出しはコードスパンに入れる](../adr/angle-bracket-names-in-code-spans.md)
 - [item のファイル名を同じディレクトリで一意な slug だけにする](../adr/item-filenames-are-unique-slugs.md)
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)

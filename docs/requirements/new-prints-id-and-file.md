@@ -35,7 +35,7 @@ verified:
 
 - [ADR も UUID で採番する](../adr/adr-numbered-by-uuid.md)
 - [new は型の ID の書式に従って採番し、採番と ID の重複の確かめは既存の item のグラフを渡して sara-core に任せる](../adr/new-numbers-ids-by-type-id-format-with-existing-items-graph.md)
-- [フル ID を frontmatter の id と relation だけに書き、本文では item にリンクで触れる](../adr/ids-written-only-in-frontmatter-links-in-body.md)
+- [フル ID を frontmatter の id と relation と据え置きの記録だけに書き、本文では item にリンクで触れる](../adr/full-ids-written-only-in-frontmatter-and-keep-records.md)
 - [写した契約テストを CLI の受け入れテストにし、写した fixture と同じ期待で確かめる](../adr/copied-contract-tests-run-as-cli-acceptance-with-same-expectations.md)
 - [new は引数の置き場所を畳んでから型の置き場所と要素ごとに比べ、畳んだ形を file: に出す](../adr/new-location-folded-and-matched-by-element.md)
 - [new は起票に成功したときの 2 行を id: → file: の順に固定する](../adr/new-prints-id-line-then-file-line.md)
