@@ -20,6 +20,9 @@ references:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2026-12-31T23:47:26+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:40+09:00"
 ---
 # verify のビューアとエディタは、設定のキー viewer_command と editor_command にコマンド 1 つずつで書く
 
