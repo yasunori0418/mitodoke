@@ -10,7 +10,14 @@
 * [基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない](./generated-update-skip-recorded-without-base.md) - 基準のリビジョンを渡さない check と fresh は、generated の更新漏れを検査せず、検査しなかったことを結果に記録し、基準のリビジョンを渡した実行ではその記録のキーを出さない
 * [識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる](./human-id-rejected-on-invalid-command-output.md) - 識別子のコマンドの出力が空・複数行・二重引用符やバックスラッシュを含むか、コマンドが失敗したとき、verify は何も書かずにエラーで終わる
 * [人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める](./human-verification-counted-by-actor-and-time.md) - 人の確認には、by が human: で始まり at が generated.at 以降の verified の要素だけを数え、間隔の起点もその要素から決める
-* [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](./stale-follows-direct-edges-of-propagating-relations.md) - 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
+* [keep は、記録した者を --by、環境変数、端末の人の識別子の順に取り、渡された human: の値を拒む](./keep-actor-taken-in-order-and-human-prefix-rejected.md) - keep は、記録した者を --by、環境変数、端末の人の識別子の順に取り、渡された human: の値を拒む
+* [据え置きの記録は、上流の generated.at が記録と同じ時刻のときだけ候補に添えられ、候補は一覧に残る](./keep-record-matched-by-upstream-instant.md) - 据え置きの記録は、上流の generated.at が記録と同じ時刻のときだけ候補に添えられ、候補は一覧に残る
+* [keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる](./keep-rejects-missing-reason-and-item-without-unrecorded-candidates.md) - keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる
+* [keep は、当たる記録の無い見直しの候補の上流のすべてに記録を 1 つずつ書き、当たる記録とほかの item の記録を変えずに残し、渡された item の当たらない記録を落とす](./keep-writes-only-unrecorded-candidates-and-drops-unmatched-records.md) - keep は、当たる記録の無い見直しの候補の上流のすべてに記録を 1 つずつ書き、当たる記録とほかの item の記録を変えずに残し、渡された item の当たらない記録を落とす
+* [据え置きの記録のファイルが TOML でないか決まった形でないとき、fresh と keep は結果を出さず何も書かずに exit code 2 で終わる](./malformed-keep-record-stops-fresh-and-keep-without-output.md) - 据え置きの記録のファイルが TOML でないか決まった形でないとき、fresh と keep は結果を出さず何も書かずに exit code 2 で終わる
+* [見直しの候補は、refines のほかの組み込みの 6 つの relation と、伝播を宣言した独自の relation の直接の辺だけを辿る](./review-candidates-follow-direct-edges-of-other-propagating-relations.md) - 見直しの候補は、refines のほかの組み込みの 6 つの relation と、伝播を宣言した独自の relation の直接の辺だけを辿る
+* [見直しの候補は fresh の result.info に下流の ID の順で並び、item にも exit code にも check の結果にも出ない](./review-candidates-reported-in-info-without-affecting-exit-code.md) - 見直しの候補は fresh の result.info に下流の ID の順で並び、item にも exit code にも check の結果にも出ない
+* [再確認待ちは、refines の直接の辺だけを辿る](./stale-follows-direct-edges-of-propagating-relations.md) - 再確認待ちは、refines の直接の辺だけを辿る
 * [再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる](./stale-item-lists-newer-upstreams.md) - 再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる
 * [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](./stale-judged-against-reference-time.md) - 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
 * [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](./verify-appends-verified-preserving-frontmatter.md) - verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す
@@ -23,7 +30,7 @@
 * [verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる](./verify-starts-from-root-type-and-lists-adr-and-term.md) - verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる
 * [verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる](./verify-stops-on-unreadable-timestamps.md) - verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる
 * [verify の対話は、選んだ枝の item を上流から順に表示する](./verify-walk-shows-branch-upstream-first.md) - verify の対話は、選んだ枝の item を上流から順に表示する
-* [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](./verify-walk-targets-path-and-downstream.md) - verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す
+* [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、伝播する relation のすべてをたどり、deprecated の item を経由してしか届かない item を外す](./verify-walk-targets-path-and-downstream.md) - verify の確認の対象は根から選んだ item までの経路と下流のすべてで、伝播する relation のすべてをたどり、deprecated の item を経由してしか届かない item を外す
 
 ## テストケース（`test_case`）
 

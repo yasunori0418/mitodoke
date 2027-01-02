@@ -9,7 +9,7 @@ mitigates:
   - "RISK-7f29ecf3-8664-4cc1-98fc-2367d8aacd84"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:44:47+09:00"
+  at: "2027-01-02T23:45:44+09:00"
 ---
 # 据え置きの記録は、上流の generated.at が記録と同じ時刻のときだけ候補に添えられ、候補は一覧に残る
 

@@ -14,7 +14,7 @@ threatens:
   - "REQ-21b7d950-c68d-452e-9c3e-bc23b2498886"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:42:21+09:00"
+  at: "2027-01-02T23:45:44+09:00"
 ---
 # keep が、候補でない上流や誤った actor や理由の無い記録を書くか、当たる記録を失わせる
 

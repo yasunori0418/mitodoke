@@ -12,8 +12,8 @@ status: stable
 threatens:
   - "REQ-ecc41a24-b465-4ab9-ba1b-e56dc5f8a17c"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T09:02:41+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T23:45:44+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:04:03+09:00"

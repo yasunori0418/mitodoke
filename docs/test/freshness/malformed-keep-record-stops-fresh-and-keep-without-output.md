@@ -9,7 +9,7 @@ mitigates:
   - "RISK-7f29ecf3-8664-4cc1-98fc-2367d8aacd84"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:44:47+09:00"
+  at: "2027-01-02T23:45:44+09:00"
 ---
 # 据え置きの記録のファイルが TOML でないか決まった形でないとき、fresh と keep は結果を出さず何も書かずに exit code 2 で終わる
 
