@@ -15,7 +15,7 @@ references:
   - "ADR-bf8f1365-3494-4853-8d70-fa938bb0c5f1"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:50:35+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:33+09:00"

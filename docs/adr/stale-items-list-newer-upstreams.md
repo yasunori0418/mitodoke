@@ -12,8 +12,8 @@ sources:
 justifies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:37:53+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:19+09:00"

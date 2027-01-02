@@ -15,7 +15,7 @@ references:
   - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T02:50:35+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:58:49+09:00"
