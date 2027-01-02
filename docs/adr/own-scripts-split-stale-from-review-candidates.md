@@ -2,7 +2,7 @@
 id: "ADR-b1510e74-d7c1-4784-b115-26136fb1e6bd"
 type: adr
 name: "mitodoke 自身の文書に使う script も、再確認待ちと見直しの候補を分ける"
-description: "mitodoke 自身の文書に使う script を CLI に置き換えるまでのあいだ、sara-fresh は再確認待ちと見直しの候補を別の節に出し、sara-verify は refines の辺の再確認待ちだけを確認の対象に戻す。"
+description: "mitodoke 自身の文書に使う script を CLI に置き換えるまでのあいだ、sara-fresh は再確認待ちと見直しの候補を別の節に出し、sara-verify は再確認待ちを refines の辺だけで判定する。"
 section: verification
 status: stable
 sources:
@@ -17,7 +17,7 @@ references:
   - "ADR-d1f2d28b-31d4-42b6-a10c-7467a8a7b395"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T21:50:36+09:00"
+  at: "2027-01-02T21:59:52+09:00"
 ---
 # mitodoke 自身の文書に使う script も、再確認待ちと見直しの候補を分ける
 
@@ -38,7 +38,8 @@ mitodoke 自身の文書は、CLI が完成するまで、写した shell script
 CLI に置き換えるまでのあいだ、script も再確認待ちと見直しの候補を分ける。
 
 - `sara-fresh` は、再確認待ちと見直しの候補を、2 つの節に分けて出す
-- `sara-verify` は、`refines` の辺の再確認待ちだけを、確認済みとせずに確認の対象にする
+- `sara-verify` は、確認済みかを決めるときの再確認待ちの判定を、`refines` の辺だけで行う。人の確認がまだ無い item を確認の対象にすることは変えない
+- この 2 つの script の契約テストも、同じ分け方に合わせて直す
 
 2 つの状態の定義は
 [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md) と

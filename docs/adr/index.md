@@ -57,7 +57,7 @@
 * [stale_after を持たない item は、期限切れと間隔の超過のどちらでも検査しない](./items-without-stale-after-skip-expiry-checks.md) - fresh は、stale_after を持たない item を、期限切れとしても間隔の超過としても検査しない。 (stable)
 * [verify の対話は、ビューアの設定が無ければ item の中身を stdout に出し、エディタの設定が無ければ空のコメントで記録する](./missing-viewer-prints-item-and-missing-editor-records-empty-comment.md) - verify の対話は、viewer_command が無ければ item のファイルの中身をそのまま stdout に出し、editor_command が無ければエディタを開かずに空のコメントで記録する。無いキーごとに、警告 1 行を対話の前に 1 回だけ stderr に出す。 (stable)
 * [mitodoke 自身の文書では、- ステータス: で始まる行を更新漏れの比較から除く](./own-docs-exclude-status-line-from-update-check.md) - mitodoke 自身のリポジトリの文書では、generated の更新漏れの比較で、設定で除く行として - ステータス: で始まる行を除く。 (stable)
-* [mitodoke 自身の文書に使う script も、再確認待ちと見直しの候補を分ける](./own-scripts-split-stale-from-review-candidates.md) - mitodoke 自身の文書に使う script を CLI に置き換えるまでのあいだ、sara-fresh は再確認待ちと見直しの候補を別の節に出し、sara-verify は refines の辺の再確認待ちだけを確認の対象に戻す。 (stable)
+* [mitodoke 自身の文書に使う script も、再確認待ちと見直しの候補を分ける](./own-scripts-split-stale-from-review-candidates.md) - mitodoke 自身の文書に使う script を CLI に置き換えるまでのあいだ、sara-fresh は再確認待ちと見直しの候補を別の節に出し、sara-verify は再確認待ちを refines の辺だけで判定する。 (stable)
 * [確認の問いを持つ quality が無い型では、問いを出さずに記録できる](./recording-allowed-without-review-questions.md) - その型を指す quality が無いとき、verify は確認の問いを表示せずに人の確認を記録する。 (stable)
 * [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](./reference-time-from-generated-at-and-later-verified.md) - item の基準時刻を、generated.at と generated.at 以降の verified の at のうち最も新しい時刻とし、actor を問わず、再確認待ちと見直しの候補の両方の判定に使う。 (stable)
 * [更新漏れの検査で、改名した item の旧パスは base にある同じ ID の item で見つける](./renamed-item-found-by-same-id.md) - generated の更新漏れの検査で、base に同じパスが無い item は、同じ ID を持つ base のファイルを旧パスとして比べ、同じ ID が base に無ければ新しく足した item として比べない。 (stable)
