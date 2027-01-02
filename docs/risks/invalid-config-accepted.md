@@ -22,9 +22,10 @@ threatens:
   - "REQ-69c1c6b2-bbb7-425b-8256-9f340d9ad36f"
   - "REQ-da3bf704-20f3-4c26-bd7a-c25adb45b733"
   - "REQ-3e39ec3b-6f45-4b66-a31a-0b9d489a0076"
+  - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-01T06:27:41+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:48:10+09:00"
@@ -90,6 +91,8 @@ verified:
 - [テスト資産の一覧は設定のコマンドとファイルから読み、併用した一覧の重複は失敗とする](../requirements/test-asset-inventory-sources.md):
   段の列の列でないか、段を 1 つも持たないコマンド、空か絶対か `..` を含む一覧のファイルのパス、`resource` か `reason` を欠くか
   長さ 0 で書いた除外、同じ `resource` を重ねた除外
+- [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md):
+  対応でないか、`args` が列でないか、`args` だけを持って `command` を欠くか、`command` を空にするか、定めていないキーを持つ `viewer_command` と `editor_command`
 
 どの向きも、誤った前提での検査になる点で同じ重さである。組の欠けた導出表では、表に無い組の risk の
 `level` を確かめられず、その risk の検査が抜けるが、何も報告されないので誤りは表に出ない。組み込みの値の

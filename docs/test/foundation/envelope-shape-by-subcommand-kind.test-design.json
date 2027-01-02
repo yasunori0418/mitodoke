@@ -3,7 +3,8 @@
   "conditions": [
     "ファイルを書くサブコマンドである",
     "--check を付けた",
-    "入力や環境の誤りで exit code 2 で終わる"
+    "入力や環境の誤りで exit code 2 で終わる",
+    "人の割り込みで中断され exit code 130 で終わる"
   ],
   "actions": [
     "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -12,14 +13,16 @@
     "dryRun を true にする",
     "書いたファイルを 1 つずつ item で表し、changes[] に add か modify を並べる",
     "changes[] に書くはずだった変更を並べ、差分のあるファイルを status が failed の item で表す",
-    "changes[] を出さない"
+    "changes[] を出さない",
+    "results[] を空にし、E_MITODOKE_INTERRUPTED だけをトップレベルの errors[] に置く"
   ],
   "rules": [
     {
       "when": {
         "ファイルを書くサブコマンドである": "Y",
         "--check を付けた": "N",
-        "入力や環境の誤りで exit code 2 で終わる": "N"
+        "入力や環境の誤りで exit code 2 で終わる": "N",
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -31,7 +34,8 @@
       "when": {
         "ファイルを書くサブコマンドである": "Y",
         "--check を付けた": "Y",
-        "入力や環境の誤りで exit code 2 で終わる": "N"
+        "入力や環境の誤りで exit code 2 で終わる": "N",
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -43,7 +47,8 @@
       "when": {
         "ファイルを書くサブコマンドである": "N",
         "--check を付けた": "-",
-        "入力や環境の誤りで exit code 2 で終わる": "N"
+        "入力や環境の誤りで exit code 2 で終わる": "N",
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] の要素を 1 つにし、subject.name を documents にする",
@@ -55,10 +60,22 @@
       "when": {
         "ファイルを書くサブコマンドである": "-",
         "--check を付けた": "-",
-        "入力や環境の誤りで exit code 2 で終わる": "Y"
+        "入力や環境の誤りで exit code 2 で終わる": "Y",
+        "人の割り込みで中断され exit code 130 で終わる": "N"
       },
       "then": [
         "results[] を空にし、誤りをトップレベルの errors[] に outturn の共通コードで置く"
+      ]
+    },
+    {
+      "when": {
+        "ファイルを書くサブコマンドである": "Y",
+        "--check を付けた": "N",
+        "入力や環境の誤りで exit code 2 で終わる": "N",
+        "人の割り込みで中断され exit code 130 で終わる": "Y"
+      },
+      "then": [
+        "results[] を空にし、E_MITODOKE_INTERRUPTED だけをトップレベルの errors[] に置く"
       ]
     }
   ]

@@ -1,0 +1,32 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "verified の形",
+      "classes": [
+        { "name": "キーが無い", "valid": true },
+        { "name": "null", "valid": true },
+        { "name": "空のリスト", "valid": true },
+        { "name": "要素のあるブロックの形のリスト", "valid": true },
+        { "name": "要素のあるインラインの形", "valid": false },
+        { "name": "リストでない値", "valid": false },
+        { "name": "ブロックのリストの中にインラインで書いた要素を持つ", "valid": false }
+      ]
+    },
+    {
+      "name": "by が今回書く値と一致する要素の数",
+      "classes": [
+        { "name": "0", "valid": true },
+        { "name": "1 つ", "valid": true },
+        { "name": "2 つ以上", "valid": true }
+      ]
+    },
+    {
+      "name": "verified のキーの位置",
+      "classes": [
+        { "name": "frontmatter の最後のキー", "valid": true },
+        { "name": "後ろに別のキーが続く", "valid": true }
+      ]
+    }
+  ]
+}

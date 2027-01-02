@@ -17,7 +17,7 @@ references:
   - "ADR-b043c22d-601a-468f-baed-8dc9d06f3f06"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:36:48+09:00"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:45+09:00"
@@ -34,7 +34,7 @@ verified:
 ## 背景
 
 要件
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、選んだ枝の item を上流から順に表示するとだけ書き、枝の中身と選び方を定めていない。写した契約テストは、
 根の `solution` から子の item を 1 段ずつ選び、どの段でも枝を決められ、確認の対象が根から選んだ item までの経路と、
 選んだ item の下流のすべてであることを期待する。契約テストがたどる relation は組み込みの 7 つで、フィクスチャに

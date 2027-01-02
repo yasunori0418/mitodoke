@@ -12,7 +12,9 @@
         { "name": "末尾の改行を 1 つ除いても CR が残る出力", "valid": false },
         { "name": "二重引用符を含む出力", "valid": false },
         { "name": "バックスラッシュを含む出力", "valid": false },
-        { "name": "コマンドの失敗", "valid": false }
+        { "name": "最後の段が失敗するコマンド", "valid": false },
+        { "name": "途中の段だけが失敗するコマンド", "valid": false },
+        { "name": "最後でない段が SIGPIPE で終わり、最後の段が受け付けられる 1 行を出力するコマンド", "valid": true }
       ]
     }
   ]

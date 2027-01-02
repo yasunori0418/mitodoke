@@ -14,8 +14,8 @@ justifies:
 references:
   - "ADR-319f319a-e826-4709-a779-55155e332340"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:35:45+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:38+09:00"
@@ -34,7 +34,7 @@ verified:
 この一覧がファイル名の順に並ぶことを期待する。
 
 要件
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、枝の同じ層の中を ID の順に表示すると定めるが、一覧の並びは定めていない。ID は UUID で、ID の順は人には意味を持たない。
 
 ## 決定

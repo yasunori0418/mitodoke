@@ -14,8 +14,8 @@ justifies:
 references:
   - "ADR-6c9fbfe1-67d5-4c69-8423-a96d912878e5"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:35:45+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:33+09:00"
@@ -30,7 +30,7 @@ verified:
 ## 背景
 
 要件
-[item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
+[verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md)
 は、`status` が `deprecated` の item を表示しないと定める。再確認待ちの判定は `deprecated` の item を上流としても下流としても
 対象から外し、`gap` と `fresh` は両端が有効な item の辺だけを数える。`deprecated` の item を経由してしか届かない item を
 対話でどう扱うかは、どこにも無い。写した契約テストは、そのような item を確認の対象にしないことを期待する。

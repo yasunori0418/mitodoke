@@ -1,0 +1,50 @@
+{
+  "technique": "equivalence_partitioning",
+  "factors": [
+    {
+      "name": "引数の形",
+      "classes": [
+        { "name": "<item> だけを渡す", "valid": true },
+        { "name": "-i だけを渡す", "valid": true },
+        { "name": "<item> も -i も渡さない", "valid": false },
+        { "name": "-i と <item> を渡す", "valid": false },
+        { "name": "-i と --json を渡す", "valid": false },
+        { "name": "--all を渡す", "valid": false }
+      ]
+    },
+    {
+      "name": "<item> の指し方",
+      "classes": [
+        { "name": "ID の完全一致", "valid": true },
+        { "name": "ID の完全一致で、同じ名前のファイルもある", "valid": true },
+        { "name": "実行したディレクトリからの相対パス", "valid": true },
+        { "name": "絶対パス", "valid": true },
+        { "name": "ID の一部", "valid": false },
+        { "name": "item のファイルでないパス", "valid": false },
+        { "name": "無いファイルのパス", "valid": false }
+      ]
+    },
+    {
+      "name": "コメントのオプション",
+      "classes": [
+        { "name": "どれも渡さない", "valid": true },
+        { "name": "-m・-f・-e のどれか 1 つ", "valid": true },
+        { "name": "-e と --json", "valid": true },
+        { "name": "2 つ以上の併用", "valid": false },
+        { "name": "同じオプションを 2 回書く", "valid": false },
+        { "name": "-i との併用", "valid": false },
+        { "name": "-m に - で始まる値を渡す", "valid": false },
+        { "name": "-f に - を渡す", "valid": false },
+        { "name": "-f に無いか読めないファイルを渡す", "valid": false }
+      ]
+    },
+    {
+      "name": "渡した item の状態",
+      "classes": [
+        { "name": "確認済みでない", "valid": true },
+        { "name": "確認済み", "valid": true },
+        { "name": "status が deprecated", "valid": false }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:41:17+09:00"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:00:02+09:00"
@@ -25,7 +25,8 @@ verified:
 - 確認の問いとして表示するのは、`quality` の item の本文の最初の「## 仕様」節の中身とする。節の見出しと、中身の前後の空行は表示せず、節の中の小節は含める。節は、次の `##` の見出しの前か、本文の末尾で終わる
 - 「## 仕様」節を持たない `quality` の item は、H1 を含む本文の全体を問いとして表示する
 - 同じ型を指す `quality` の item が複数あるときは、その問いを `quality` の ID の順に続けて表示する
-- その型を指す `quality` の item が無いときは、問いを表示せずに記録する
+- `status` が `deprecated` の `quality` の item は、確認の問いを持つ item に数えない。その型を指す有効な `quality` の item が無いときは、問いを表示せずに記録する
+- 問いは、`mitodoke verify -i` では標準出力に、`mitodoke verify <item>` では標準エラーに出す
 - コメントのエディタを開くときは、その初期の文面に、表示した確認の問いを `#` で始まる行として載せる
 
 ## 出典

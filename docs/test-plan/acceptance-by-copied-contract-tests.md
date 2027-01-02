@@ -8,7 +8,7 @@ derives_from:
   - "SOL-951ca4d0-8d09-4e41-967b-71315dbf5cf3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-01T07:57:15+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T21:08:35+09:00"
@@ -72,6 +72,19 @@ fixture と同じ期待で確かめる。
   読み替える
 - 端末の判定を `SARA_VERIFY_TTY=1` で外して流す期待は、環境変数を使わずに疑似端末で流す。端末でない実行で
   exit code 2 になる期待は、疑似端末を使わない実行で確かめる
+- `sara-verify` を引数なしで起動する期待は、`mitodoke verify -i` を起動する期待に読み替える
+- `fzf` のスタブに渡る候補と選択の期待は、標準出力に番号を付けて並ぶ候補と、番号の行入力で確かめる。`fzf` の表示の
+  オプションの期待と、エディタの文面の 1 行目から item のパスを取る作りは引き継がない
+- 環境変数 `SARA_VERIFY_HUMAN_ID`・`SARA_VERIFY_LEAF`・`EDITOR` で差し替える識別子・ビューア・エディタは、fixture の
+  設定の `human_id_command`・`viewer_command`・`editor_command` として読む
+- ビューアの実行中に親が SIGINT を受けて exit code 130 で終わる期待は、入力待ちに SIGINT を送る形に読み替える。
+  ビューアが 0 で終わったときは、実行中に SIGINT を受けていても対話を続けることを確かめる。`fzf` での Ctrl-C の期待も、
+  入力待ちの Ctrl-C で確かめる
+- `--all` の期待は引き継がない。確認済みの印は、下に確認の対象が残る確認済みの item で確かめる。`verified` が
+  最後のキーでも要素を足す期待は、`--all` でなく `mitodoke verify <item>` で確かめる
+- 選んだ枝を幅優先で並べる期待は、根からの最も長い経路の長さで決まる層の順に読み替える
+- 確認済みの印、選択肢、確認の問いの見出しの日本語の文言の期待は、文言を確かめない期待に読み替える。印の有無と、
+  問いの中身と順は確かめる
 - テスト資産の一覧か test_case の片方だけが 0 件のときに、診断だけを出して exit code 1 で打ち切る期待は、
   test_case とテスト資産の 1:1 の違反を `failed` の item で出して exit code 1 で終わる期待に読み替える
 - 除外の一覧に外す理由の無い行があるときに exit code 1 で終わる期待は、不正な設定として exit code 2 で拒む期待に
@@ -101,3 +114,5 @@ fixture と同じ期待で確かめる。
 - [要件と食い違う写した期待は、script と契約テストを変えずに、テスト計画に件ごとに挙げて読み替える](../adr/conflicting-expectations-reinterpreted-in-test-plan-without-changing-scripts.md)
 - [受け入れテストは、単体の報告のサブコマンドの exit code 1 を確かめ、check の強さの設定とは別に扱う](../adr/acceptance-tests-check-standalone-report-exit-apart-from-check-strength.md)
 - [gap の情報の節と到達率は item にせず result.info に置き、節の該当は failed の item だけで表す](../adr/gap-info-sections-and-reach-in-result-info-not-items.md)
+- [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](../adr/verify-has-no-all-option-and-never-targets-confirmed-items.md)
+- [verify は、入力待ちの割り込みと、ビューアかエディタが割り込みで終わったことと、item を渡した実行のコミットが割り込みで済まなかったことを中断とし、割り込みを表す exit code で終える](../adr/interrupt-at-prompt-or-in-viewer-or-editor-exits-as-interrupted.md)

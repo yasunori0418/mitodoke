@@ -13,13 +13,16 @@
 * [再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る](./stale-follows-direct-edges-of-propagating-relations.md) - 再確認待ちは、組み込みの 7 つの relation と伝播を宣言した独自の relation の直接の辺だけを辿る
 * [再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる](./stale-item-lists-newer-upstreams.md) - 再確認待ちの item は、基準時刻より新しい上流を、上流と relation の組ごとに上流の ID・relation の名前・generated.at の値で持ち、上流の ID の順に並べる
 * [再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる](./stale-judged-against-reference-time.md) - 再確認待ちの判定は、下流の generated.at と generated.at 以降の verified の時刻のうち最も新しいものを基準時刻にして、上流の generated.at と比べる
-* [verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す](./verify-appends-verified-preserving-frontmatter.md) - verify は verified に要素を 1 つ加えるだけで、既存の要素とほかのキーを保ち、YAML として読める frontmatter を残す
+* [verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す](./verify-appends-verified-preserving-frontmatter.md) - verify は同じ人の最後の verified の要素の at だけを書き換え、無ければ要素を 1 つ足し、ほかの要素とキーを保って YAML として読める frontmatter を残す
 * [verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む](./verify-commits-recorded-items-per-file.md) - verify は記録した item をどの終わり方でもファイルごとにコミットし、確認の対象のファイルに未コミットの変更があれば表示の前に拒む
-* [verify は all のオプションが無ければ確認済みの item を表示せず一覧からも外し、deprecated の item は出さず、候補と一覧の確認済みの item に印を付ける](./verify-offers-unconfirmed-items-and-marks-confirmed.md) - verify は all のオプションが無ければ確認済みの item を表示せず一覧からも外し、deprecated の item は出さず、候補と一覧の確認済みの item に印を付ける
-* [verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く](./verify-records-only-chosen-items.md) - verify は、item を指定した実行でも対話の実行でも、人が記録すると選んだ item にだけ人の確認を書く
+* [verify の対話はビューアとエディタの設定が無くても警告を 1 回ずつ出して記録でき、item を渡した実行はエディタの設定が要るときだけ拒む](./verify-dialogue-falls-back-with-warnings-without-viewer-or-editor.md) - verify の対話はビューアとエディタの設定が無くても警告を 1 回ずつ出して記録でき、item を渡した実行はエディタの設定が要るときだけ拒む
+* [verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む](./verify-item-argument-resolved-and-option-combinations-rejected.md) - verify は渡された item を ID の完全一致、パスの順に決め、決まらない指し方と、引数の形やオプションの併用の誤りを、何も書かずに exit code 2 で拒む
+* [verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない](./verify-offers-unconfirmed-items-and-marks-confirmed.md) - verify の対話は確認済みの item を表示せず一覧からも外し、下に確認の対象が残るときだけ印を付けて枝の候補に出し、deprecated の item は出さない
+* [verify は、item を渡した実行では渡した item にだけ、対話では人が記録すると選んだ item にだけ人の確認を書く](./verify-records-only-chosen-items.md) - verify は、item を渡した実行では渡した item にだけ、対話では人が記録すると選んだ item にだけ人の確認を書く
 * [verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない](./verify-shows-review-questions-before-recording.md) - verify は solution と use_case に人の確認を記録する前に、その型を指す quality の確認の問いをすべて表示し、答えをグラフに書かない
 * [verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる](./verify-starts-from-root-type-and-lists-adr-and-term.md) - verify は起点の型を solution・adr・ubiquitous_term から選ばせ、adr と用語はファイル名の順の一覧から選ばせる
-* [item を指定しない verify は、選んだ枝の item を上流から順に表示する](./verify-walk-shows-branch-upstream-first.md) - item を指定しない verify は、選んだ枝の item を上流から順に表示する
+* [verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる](./verify-stops-on-unreadable-timestamps.md) - verify は有効な item の時刻を読めないとき、generated が無いとき、verified がリストでないときに、item を表示せず何も書かずに exit code 2 で終わる
+* [verify の対話は、選んだ枝の item を上流から順に表示する](./verify-walk-shows-branch-upstream-first.md) - verify の対話は、選んだ枝の item を上流から順に表示する
 * [verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す](./verify-walk-targets-path-and-downstream.md) - verify の確認の対象は根から選んだ item までの経路と下流のすべてで、再確認待ちの判定と同じ relation をたどり、deprecated の item を経由してしか届かない item を外す
 
 ## テストケース（`test_case`）

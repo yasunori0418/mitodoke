@@ -15,7 +15,7 @@ references:
   - "ADR-07b4beb7-5cbc-4d32-91f4-743acccc1f1c"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-31T23:49:46+09:00"
+  at: "2027-01-01T02:50:35+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-05T21:58:49+09:00"
@@ -46,7 +46,7 @@ item を指定しない `mitodoke verify` は、選んだ枝の item を次の�
 - item の層は、枝の根からたどる最も長い経路の長さで決める。複数の経路で届く item は 1 度だけ、最も深い層で示す
 - 同じ層の中は ID の順にする
 
-順の規範は [item を指定しない verify は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md) が定める。
+順の規範は [verify -i は、対話で選んだ枝を上流から順にたどって人の確認を記録する](../requirements/interactive-verification-walk.md) が定める。
 
 ## 根拠
 
