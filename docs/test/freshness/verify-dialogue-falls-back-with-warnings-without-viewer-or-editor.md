@@ -10,6 +10,9 @@ mitigates:
 generated:
   by: "claude-code/claude-opus-5-6"
   at: "2027-01-01T06:23:38+09:00"
+verified:
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:24:55+09:00"
 ---
 # verify の対話はビューアとエディタの設定が無くても警告を 1 回ずつ出して記録でき、item を渡した実行はエディタの設定が要るときだけ拒む
 
