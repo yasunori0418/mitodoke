@@ -13,7 +13,7 @@ depends_on:
   - "DSG-4e5433cd-56bb-4008-a16b-f42f236f19c4"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:45:47+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:24:06+09:00"
@@ -103,9 +103,9 @@ A ← D
 - [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](../adr/verify-starts-from-solution-adr-or-term.md)
 - [verify の対話は、確認の対象が残る solution が 1 本だけなら、選ばせずに根にする](../adr/verify-starts-from-only-candidate-solution-without-asking.md)
 - [verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる](../adr/verify-root-lists-ordered-by-file-name.md)
-- [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](../adr/verify-walk-targets-path-and-all-downstream.md)
+- [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](../adr/verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
 - [item を指定しない verify は、枝の根からの最も長い経路で層を決め、どの item もその上流より先に示さない](../adr/verify-walk-layers-by-longest-path.md)
 - [deprecated の item を経由してしか届かない item は、verify の対象にも候補にもしない](../adr/verify-excludes-items-reached-only-through-deprecated.md)
 - [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
 - [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](../adr/verify-has-no-all-option-and-never-targets-confirmed-items.md)
-- [再確認待ちは、設定で宣言した独自の relation も辿る](../adr/custom-relations-declare-staleness-propagation.md)
+- [見直しの候補の判定は、設定で宣言した独自の relation も辿る](../adr/declared-custom-relations-propagate-review-candidates.md)

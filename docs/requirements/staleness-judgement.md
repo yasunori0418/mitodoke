@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-30T13:22:36+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:41+09:00"
@@ -45,7 +45,10 @@ verified:
 
 根拠の決定は次の ADR が持つ。
 
-- [鮮度は上流の relation を辿って下流へ伝播させる](../adr/freshness-propagates-along-upstream-relations.md)
+- [再確認待ちは、refines の辺だけで判定する](../adr/stale-judged-only-on-refines-edges.md)
+- [refines のほかの伝播する relation で上流が新しくなった item は、見直しの候補として挙げるだけにする](../adr/review-candidates-only-listed-for-other-propagating-relations.md)
+- [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](../adr/reference-time-from-generated-at-and-later-verified.md)
+- [上流の新旧は、有効な item どうしの直接の辺だけで比べる](../adr/upstream-compared-only-on-direct-edges-between-active-items.md)
 - [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](../adr/non-human-verified-accepted-not-counted-as-human.md)
 - [時刻は UTC オフセット付きで受け付けてローカルのオフセットで書き、時刻として比べる](../adr/timestamps-accepted-written-and-compared-as-instants.md)
 - [再確認待ちの item には、基準時刻より新しい上流を、上流と relation の組ごとに添える](../adr/stale-items-list-newer-upstreams.md)

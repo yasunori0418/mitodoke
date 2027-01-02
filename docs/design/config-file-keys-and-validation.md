@@ -24,7 +24,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T10:25:15+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-17T00:55:20+09:00"
@@ -318,7 +318,7 @@ YAML の読み方は、組み込む YAML のライブラリに従う。YAML 1.2 
 - [省けるキーの空の値は省いたときと同じに扱い、言語の値と間隔の日数の規則に反する設定を拒む](../adr/empty-optional-keys-and-value-rules-for-languages-and-intervals.md)
 - [導出表は軸の名前の列と値の組の行で書き、表が risk の独自のフィールドを名指すことを軸の追加の宣言にする](../adr/risk-matrix-axes-declared-by-naming-in-table.md)
 - [組み込みの型への追加は同じ id の項目に fields と allowed_targets だけを書き、mitodoke が取り出して組み込みの定義に重ねる](../adr/builtin-type-additions-under-same-id-fields-and-targets-only.md)
-- [再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む](../adr/propagating-relations-listed-at-top-level-without-builtin-unknown-or-duplicate.md)
+- [見直しの候補を伝える独自の relation は propagating_relations に並べ、組み込み・未定義・重複の名前を拒む](../adr/review-candidate-relations-listed-under-propagating-relations-key.md)
 - [組み込みのフィールドは status・stale_after・section を除いたものを指し、この 3 つは mitodoke が独自の型にも生成する](../adr/builtin-fields-exclude-status-stale-after-and-section.md)
 - [独自のフィールドに使えない名前の一覧を、組み込みの型への追加と独自の型の定義の両方に当てる](../adr/reserved-field-names-rejected-on-all-types.md)
 - [組み込みの型に加えてよい独自の relation を、direction が upstream のものに限る](../adr/builtin-types-gain-only-upstream-custom-relations.md)

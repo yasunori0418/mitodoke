@@ -4,7 +4,7 @@ type: adr
 name: "再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む"
 description: "再確認待ちを伝播させる独自の relation は propagating_relations に id を並べて宣言し、組み込みの relation、独自の定義に無い relation、2 度書いた名前を書いた設定を拒む。"
 section: model-config
-status: stable
+status: deprecated
 sources:
   - id: "issue-303"
     resource: "https://github.com/yasunori0418/mitodoke/issues/303"
@@ -29,7 +29,13 @@ verified:
 ---
 # 再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・重複の名前を拒む
 
-- ステータス: stable
+> **廃止（2027-01-02）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 再確認待ちを伝播させる独自の relation を `propagating_relations` に並べる → 見直しの候補を伝える独自の relation を並べる決定に変えて [見直しの候補を伝える独自の relation は propagating_relations に並べ、組み込み・未定義・重複の名前を拒む](review-candidate-relations-listed-under-propagating-relations-key.md)
+> - 組み込み・未定義・重複の名前を書いた設定を拒む → [見直しの候補を伝える独自の relation は propagating_relations に並べ、組み込み・未定義・重複の名前を拒む](review-candidate-relations-listed-under-propagating-relations-key.md)
+> - 伝播の向きと、`upstream` でない relation の扱いの置き場所 → [見直しの候補の伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](review-candidate-propagation-declared-only-on-upstream-custom-relations.md)
+
+- ステータス: deprecated
 - 日付: 2026-12-20
 - 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), [伝播を宣言できる独自の relation を upstream の向きのものに限り、宣言している item を下流とする](propagation-declared-only-on-upstream-custom-relations.md), [設定ファイルは入力 1 つにトップレベルのキーを 1 つ置いて英語のスネークケースで名付け、キーの一覧は設計が持つ](config-top-level-key-list-held-by-design.md), GitHub Issue #303
 - 起点: issue #303 の計画（2026-12-20）で確定。再確認待ちを伝播させる独自の relation はトップレベルの一覧に並べ、組み込み・未定義・upstream でない relation を拒む ADR を書き直した

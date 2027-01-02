@@ -12,8 +12,8 @@ sources:
 justifies:
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-12-09T17:37:53+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:14:19+09:00"
@@ -22,7 +22,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-09
-- 関連: [鮮度は上流の relation を辿って下流へ伝播させる](freshness-propagates-along-upstream-relations.md), [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](gap-and-fresh-items-ordered-by-id.md), GitHub Issue #183
+- 関連: [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md), [gap と fresh の結果の item と、fresh が添える上流は、ID の順に並べる](gap-and-fresh-items-ordered-by-id.md), GitHub Issue #183
 - 起点: issue #183 の grilling（2026-12-09）で確定
 
 ## 背景

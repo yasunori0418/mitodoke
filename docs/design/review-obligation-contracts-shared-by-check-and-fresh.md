@@ -23,7 +23,7 @@ depends_on:
   - "DSG-049eb22a-5278-4809-8407-445b21bb70d7"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T08:45:47+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-31T15:04:36+09:00"
@@ -271,8 +271,11 @@ JSON は、比べるものだけをこのモジュールが読む。
 - [基準の側の内容は 1 回の git の起動でまとめて読み、git を呼ぶ回数を item の数に依らなくする](../adr/base-side-contents-read-by-one-git-process.md)
 - [check は、読み飛ばしたファイルがあるとき、見直しの義務の 4 つを含む、item 1 つで判定できる契約だけを働かせる](../adr/check-runs-single-item-contracts-with-review-obligations-when-files-skipped.md)
 - [契約の関数は強さを持たない指摘の列を返し、強さは呼ぶ側が付ける](../adr/contract-functions-return-findings-without-strength.md)
-- [鮮度は上流の relation を辿って下流へ伝播させる](../adr/freshness-propagates-along-upstream-relations.md)
-- [再確認待ちは、設定で宣言した独自の relation も辿る](../adr/custom-relations-declare-staleness-propagation.md)
+- [再確認待ちは、refines の辺だけで判定する](../adr/stale-judged-only-on-refines-edges.md)
+- [refines のほかの伝播する relation で上流が新しくなった item は、見直しの候補として挙げるだけにする](../adr/review-candidates-only-listed-for-other-propagating-relations.md)
+- [基準時刻は、generated.at と、それ以降の verified の at のうち最も新しい時刻にする](../adr/reference-time-from-generated-at-and-later-verified.md)
+- [上流の新旧は、有効な item どうしの直接の辺だけで比べる](../adr/upstream-compared-only-on-direct-edges-between-active-items.md)
+- [見直しの候補の判定は、設定で宣言した独自の relation も辿る](../adr/declared-custom-relations-propagate-review-candidates.md)
 - [再確認待ちの item には、基準時刻より新しい上流を、上流と relation の組ごとに添える](../adr/stale-items-list-newer-upstreams.md)
 - [再確認待ちの item に添える上流は、item の info の upstreams に id・relation・at で並べる](../adr/newer-upstreams-listed-in-item-info.md)
 - [human: 以外の verified も受け付け、基準時刻には数えるが人の確認には数えない](../adr/non-human-verified-accepted-not-counted-as-human.md)

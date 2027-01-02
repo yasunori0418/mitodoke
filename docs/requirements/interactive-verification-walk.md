@@ -9,7 +9,7 @@ derives_from:
   - "UC-12a8f452-5377-4e63-8e38-4ddda1be8e72"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T13:56:25+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2026-11-28T20:59:46+09:00"
@@ -100,7 +100,7 @@ verified:
 - [verify の対話は、再確認待ちの item を確認済みとせずに確認の対象にする](../adr/interactive-verify-offers-items-awaiting-reconfirmation-as-unconfirmed.md)
 - [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](../adr/verify-starts-from-solution-adr-or-term.md)
 - [verify が起点に出す adr と用語の一覧は、ファイル名の順に並べる](../adr/verify-root-lists-ordered-by-file-name.md)
-- [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](../adr/verify-walk-targets-path-and-all-downstream.md)
+- [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](../adr/verify-walk-follows-propagating-relations-apart-from-stale-judgement.md)
 - [deprecated の item を経由してしか届かない item は、verify の対象にも候補にもしない](../adr/verify-excludes-items-reached-only-through-deprecated.md)
 - [verify は all のオプションを持たず、対話は確認済みの item を確認の対象にしない](../adr/verify-has-no-all-option-and-never-targets-confirmed-items.md)
 - [verify の対話は、item ごとに記録する・次へ進む・中断するを選ばせ、記録するときに設定のエディタを開く](../adr/verify-offers-record-skip-or-abort-and-opens-configured-editor-on-record.md)

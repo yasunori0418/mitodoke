@@ -15,10 +15,10 @@ justifies:
 supersedes:
   - "ADR-a2bcce79-68d7-4286-a9b8-d8a0f4072acc"
 references:
-  - "ADR-c715e4e8-b7d5-4729-aa09-ad44bb7214fa"
+  - "ADR-63b0da0e-80be-43dc-8be3-67dc91836910"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:36:31+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:22:10+09:00"
@@ -27,7 +27,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md), GitHub Issue #408
+- 関連: [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定。人の確認を記録する対話が再確認待ちの item を確認の対象にする ADR の、all のオプションのほかの決定を書き直した
 
 ## 背景
@@ -46,7 +46,7 @@ verified:
 - 確認済みの item は、`generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item とする
 - 再確認待ちの判定は、`fresh` が再確認待ちとして報告するのと同じ条件にする。条件は要件
   [下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md) と
-  [再確認待ちは、設定で宣言した独自の relation も辿る](custom-relations-declare-staleness-propagation.md) が持つ
+  [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md) が持つ
 - 再確認待ちの item は、候補に「確認済み」の印を付けずに出し、確認の対象に入れる
 
 確認済みの item の扱いは

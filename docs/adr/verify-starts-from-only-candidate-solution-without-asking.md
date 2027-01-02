@@ -13,10 +13,10 @@ justifies:
   - "REQ-423d8274-73e8-41d7-93d0-72bb4972e1c0"
 references:
   - "ADR-91d9d35f-bfba-47bf-b2ba-038c740a76df"
-  - "ADR-6c9fbfe1-67d5-4c69-8423-a96d912878e5"
+  - "ADR-bf8f1365-3494-4853-8d70-fa938bb0c5f1"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-01T01:35:18+09:00"
+  at: "2027-01-02T21:51:04+09:00"
 verified:
   - by: "human:yasunori0418"
     at: "2027-01-02T14:22:33+09:00"
@@ -25,7 +25,7 @@ verified:
 
 - ステータス: stable
 - 日付: 2026-12-31
-- 関連: [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](verify-starts-from-solution-adr-or-term.md), [verify の確認の対象は、根から選んだ item までの経路と、選んだ item の下流のすべてにする](verify-walk-targets-path-and-all-downstream.md), GitHub Issue #408
+- 関連: [verify の起点に選べる型を、solution・adr・ubiquitous_term にする](verify-starts-from-solution-adr-or-term.md), [verify の対話は、再確認待ちの判定とは別に、伝播する relation のすべてをたどって経路と下流を確認の対象にする](verify-walk-follows-propagating-relations-apart-from-stale-judgement.md), GitHub Issue #408
 - 起点: issue #408 の計画の grilling（2026-12-31）で確定
 
 ## 背景
