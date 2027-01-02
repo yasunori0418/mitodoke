@@ -47,7 +47,7 @@ verified:
   組み込みの名前を条件に持つ契約を独自の型に働かせるか、それ以外の契約を独自の型に働かせない。生成したモデルの
   独自の型に `status` か `stale_after` のフィールドが無く、これらを条件に持つ契約が働かない場合を含む。
   UUIDv4 でない ID の形の独自の型で、UUIDv7 の ID の置き場所を見逃すか、連番や日付の形の正しい `id` を違反にする場合も含む
-- [独自の relation は、再確認待ちを伝播させるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
+- [独自の relation は、見直しの候補を伝えるかを設定で宣言する](../requirements/staleness-propagation-declared-for-custom-relations.md):
   設定が独自の relation ごとの伝播の宣言を受け付けないか、書かれた宣言を読まない
 - [item の置き場所は、設定に持つ型ごとの置き場所と一致しなければならない](../requirements/type-locations-in-config.md):
   独自の型の置き場所を設定から読まず、一致の検査や index の見出しから漏らす。置き場所を設定に持たない独自の型の item を、

@@ -20,7 +20,7 @@ verified:
 
 ## 検証のテーマ
 
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 の基準時刻の規則で、再確認待ちの判定が、下流の `generated.at` と、`generated.at` 以降の `verified[].at`
 （actor を問わない）のうち最も新しいものを基準時刻にして、上流の `generated.at` と比べることを確かめる。
 

@@ -28,7 +28,7 @@ verified:
 
 時刻が文字列ではなく時刻として比べられ、UTC オフセットの違う時刻の順序を誤らず、表記だけが違う同じ時刻を同じと
 みなすことを確かめる。
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 は `generated.at` と `verified[].at` を時刻として読んで比べることを、
 [検査の既定の強さは、構造の契約を失敗、つながりの欠けと見直しの義務を報告とし、設定で変えられる](../../requirements/default-inspection-strength.md)
 は `generated.at` の表記だけを書き換えて同じ時刻を指すときに変わっていないとみなすことを定める。比べ方は

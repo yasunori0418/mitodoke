@@ -24,7 +24,7 @@ verified:
 再確認待ちの item が、基準時刻より新しい上流を、上流と relation の組ごとに、上流の ID・たどった relation の
 名前・上流の `generated.at` の書かれたままの値で持ち、上流の ID の順、同じ上流の中は relation の名前の順に並べることを
 確かめる。上流は、`--json` の結果で、item の `info.upstreams` の要素の `id`・`relation`・`at` に出る。
-[下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
+[refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../../requirements/staleness-judgement.md)
 は、再確認待ちの item に添える上流をこのとおりに定める。
 
 [基準時刻、辿る relation、直接の辺、deprecated の扱いを誤り、再確認待ちを見逃すか余分に報告する](../../risks/stale-item-missed-or-overreported.md)

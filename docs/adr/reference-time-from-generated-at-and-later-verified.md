@@ -12,6 +12,7 @@ sources:
 justifies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
   - "REQ-0827f299-fbdc-46ed-8a04-ca4378ad0c79"
+  - "REQ-80056465-11e5-4d3c-8b1c-03c6a45d24dd"
 supersedes:
   - "ADR-dfff5637-f0a4-4e5d-a57e-f4dd1e7dbb42"
 generated:

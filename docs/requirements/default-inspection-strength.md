@@ -108,12 +108,16 @@ exit code 2 で終わる。
 
 見直しの義務は次のものとする。
 
-- 上流の変更による再確認待ち
+- 上流の変更による再確認待ち（`refines` の辺だけで判定する）
 - generated の更新漏れ（基準のリビジョンとの差分で本文が変わったのに `generated.at` が変わっていない item）
 - 人の確認が無い high の risk
 - 人の確認が無い有効な solution と use_case
 - stale_after の期限切れ
 - stale_after の間隔の超過
+
+見直しの候補は、見直しの義務に数えない。契約名も強さも持たず、`check` の結果にも出さない。見直しの候補は
+[fresh は、refines のほかの伝播する relation で上流が新しくなった下流を、見直しの候補として列挙する](review-candidates-listed-by-fresh.md)
+が定める。
 
 基準のリビジョンは、`check` と `fresh` の `--base <リビジョン>` で渡す。2 回書いた `--base` は、引数の誤りとして拒む。
 generated の更新漏れは、基準のリビジョンと `HEAD` の merge-base のコミットと、作業ツリーを比べる。基準の

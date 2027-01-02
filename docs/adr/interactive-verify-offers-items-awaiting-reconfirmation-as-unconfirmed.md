@@ -45,7 +45,7 @@ verified:
 
 - 確認済みの item は、`generated.at` 以降の `human:` の `verified` を持ち、再確認待ちでない item とする
 - 再確認待ちの判定は、`fresh` が再確認待ちとして報告するのと同じ条件にする。条件は要件
-  [下流の item の基準時刻より上流の generated.at が新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md) と
+  [refines で指す上流の generated.at が下流の基準時刻より新しければ、下流を再確認待ちとして報告する](../requirements/staleness-judgement.md) と
   [再確認待ちは、refines の辺だけで判定する](stale-judged-only-on-refines-edges.md) が持つ
 - 再確認待ちの item は、候補に「確認済み」の印を付けずに出し、確認の対象に入れる
 
