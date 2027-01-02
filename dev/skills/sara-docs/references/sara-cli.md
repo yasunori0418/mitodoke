@@ -1,6 +1,6 @@
 # sara CLI の使い方
 
-sara（と `sara-new` / `sara-gap` / `sara-fresh` / `sara-verify`）は **PATH に通っている前提**で `sara ...` と直接叩く
+sara（と `sara-new` / `sara-gap` / `sara-fresh` / `sara-keep` / `sara-verify`）は **PATH に通っている前提**で `sara ...` と直接叩く
 （direnv 等で開発シェルが読み込まれた環境なら通っている）。通っていなければ環境構築を
 プロジェクトの規約に従って済ませてから使う。設定はカレント（リポジトリルート）の
 `sara.toml` を読むため、**リポジトリルートで実行する**。
@@ -170,7 +170,7 @@ sara-fresh --json [--base <ref>]  # {stale, generated_not_updated, unverified_hi
 | 4 | `unverified_validation` | `solution` と `use_case` のうち、`by` が `human:` で始まり `at` が `generated.at` 以降の `verified` を持たないもの |
 | 5 | `expired` | `stale_after` が現在時刻より前の item。型を問わない |
 | 6 | `stale_after_beyond_interval` | 間隔の TSV に行のある型の item のうち、`stale_after` が起点から N 日より先のもの。起点は `generated.at` 以降で `by` が `human:` で始まる `verified[].at` のうち最も新しい時刻で、無ければ `generated.at` |
-| 7 | `review_candidates` | `derives_from` / `satisfies` / `threatens` / `mitigates` / `covers` / `follows` で指している上流の `generated.at` が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない。text の行は `<フル ID>\t<file>\t<新しい上流のフル ID>` |
+| 7 | `review_candidates` | `derives_from` / `satisfies` / `threatens` / `mitigates` / `covers` / `follows` で指している上流の `generated.at` が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない。text の行は `<フル ID>\t<file>\t<新しい上流のフル ID>\t<据え置きの記録のある上流のフル ID>` |
 
 基準時刻は `generated.at` と `generated.at` 以降の `verified[].at`（actor を問わない）のうち最も新しい時刻。
 `justifies` と peer の relation（`depends_on` / `supersedes` / `references`）は辿らない。`status: deprecated` の
@@ -186,7 +186,8 @@ exit 2 で終わる。
 
 `stale` の `--json` の要素は `{id, name, file, upstreams}` で、`upstreams` は上流ごとの
 `{id, relation, at}`（`at` は上流の `generated.at`）。節 2〜6 の要素は `{id, name, file}`。
-`review_candidates` の要素は `{id, file, upstreams}` で、`upstreams` の形は `stale` と同じ。`--base` を
+`review_candidates` の要素は `{id, file, upstreams}` で、`upstreams` の形は `stale` と同じ。上流のいまの
+`generated.at` と同じ時刻の据え置きの記録があれば、`upstreams` の要素に `kept`（`{by, at, reason}`）を足す。`--base` を
 渡さないとき、`--json` に `generated_not_updated` のキーは無い。
 
 節 5 の現在時刻は環境変数 `SARA_FRESH_NOW`（UTC オフセット付きの ISO 8601）で差し替えられる。節 6 の間隔は
@@ -197,11 +198,52 @@ exit 2 で終わる。
 
 exit code は、節 1〜6 のうち出力したものがどれも空なら 0、いずれかに item があれば 1。引数の誤り、`sara check` の失敗、
 JSON 形状の異常、frontmatter を YAML として読めない item、`verified` がリストでない item、`generated.at`・
-`verified` の `at`・`stale_after` を時刻として読めない item があるとき、`SARA_FRESH_NOW` を時刻として読めない
+`verified` の `at`・`stale_after` を時刻として読めない item があるとき、据え置きの記録のファイルが決まった形でないとき、`SARA_FRESH_NOW` を時刻として読めない
 とき、`--base` で比べる対の JSON を JSON として読めないとき、`--base` の ref を解決できないとき、`--base` の ref と
 HEAD の merge-base が無いときは、一覧を出さずに 2 を返す。結果は報告に留め、`verified` は人が内容を確かめた
 ときにだけ、`sara-verify` か手で足す。CI の `sara` ジョブは pull_request で base ブランチを `--base` に渡して実行し、exit 1 では
 落ちない。
+
+## 別コマンド sara-keep による据え置きの記録
+
+```bash
+export SARA_NEW_GENERATED_BY="claude-code/<モデル ID>"
+sara-keep <フル ID かファイルのパス> --reason "<更新しない理由>"
+```
+
+見直しの候補の下流を読み、更新せずそのままにすると判断したときに使う。書き先はリポジトリの根の `.mitodoke/keep.toml` で、
+書いたら `file: <パス>` の 1 行を出す。コミットはしない。ファイルのパスは、実行したディレクトリから見たものを渡す。
+
+- 書く範囲: その item の候補の上流のうち、当たる記録の無いもののすべてに、同じ理由の記録を 1 度に書く。`refines` の再確認待ちには書かない
+- いまある記録: その item の、まだ当たっている記録は変えず、当たらない記録は置き換えるか落とす。ほかの item の記録は変えない。
+  ファイルの中のコメントは残らない
+- 理由を直すとき: まだ当たっている記録は上書きされない。その記録の表だけをファイルから消してから、もう一度書く
+
+記録 1 件が表 1 つで、下流と上流の組ごとに 1 つ持つ。表は `item`、`upstream` の順に並び、値はどれも文字列で書く。
+
+```toml
+[[records]]
+item = "<下流のフル ID>"
+upstream = "<上流のフル ID>"
+generated_at = "<判断したときの上流の generated.at>"
+by = "claude-code/<モデル ID>"
+at = "2027-01-02T12:00:00+09:00"
+reason = "<更新しない理由>"
+```
+
+次のときは、何も書かずに exit 2 で終わる。
+
+- `SARA_NEW_GENERATED_BY` が、空か、`human:` で始まるか、制御文字・二重引用符・バックスラッシュを含む
+- `--reason` が、無いか、空白だけか、改行とタブのほかの制御文字を含む
+- 見直しの候補が無い item、見つからない item、どの候補にも当たる記録がある item を渡した
+- `sara-fresh` が失敗した。記録のファイルが決まった形でないときを含む
+
+記録のファイルは、次のどれかに当たると決まった形でないとする。`sara-fresh` が stderr に挙げる箇所を直してから使う。
+
+- TOML として読めない、`records` が表の配列でない、定めていないキーがある
+- 6 つのキーのどれかが無い、`item`・`upstream`・`by`・`reason` が空か文字列でない、`reason` が空白だけである
+- `generated_at`・`at` が、文字列でないか時刻として読めない
+- 同じ `item` と `upstream` の組が 2 度ある
 
 ## 別コマンド sara-verify による人の確認の記録（対話）
 

@@ -1,6 +1,6 @@
 ---
 name: sara-docs
-description: sara ドキュメントグラフの基盤知識・規約スキル。次のコンテキストが現れたら作業前に必ず読み込む — ① sara.toml と docs/model.yaml を持つリポジトリで docs/ 配下の item（YAML frontmatter に id / type / relation を持つ Markdown）を作成・編集・削除しようとしている。② REQ- / DSG- / RISK- / TC- / CASE- / TP- / QA- / INF- / UC- / SOL- / ADR- / UBQ- 形式の ID、または threatens / mitigates / covers / follows / derives_from / satisfies / refines / justifies といった relation が依頼・ファイル・エラーに現れた。③ sara / sara-new / sara-gap / sara-fresh / sara-verify コマンドを実行しようとしている、または sara check の orphan・broken reference エラーを直そうとしている。④ 要求・要件・設計・リスク・テスト条件・テストケース・ADR を「item として起こして」と依頼された。工程スキル（テスト計画・テスト分析など）が前提とする型・relation・ID・規範の置き場所の規約の一次の参照先。sara を使わないリポジトリの Markdown ドキュメント一般は対象外。
+description: sara ドキュメントグラフの基盤知識・規約スキル。次のコンテキストが現れたら作業前に必ず読み込む — ① sara.toml と docs/model.yaml を持つリポジトリで docs/ 配下の item（YAML frontmatter に id / type / relation を持つ Markdown）を作成・編集・削除しようとしている。② REQ- / DSG- / RISK- / TC- / CASE- / TP- / QA- / INF- / UC- / SOL- / ADR- / UBQ- 形式の ID、または threatens / mitigates / covers / follows / derives_from / satisfies / refines / justifies といった relation が依頼・ファイル・エラーに現れた。③ sara / sara-new / sara-gap / sara-fresh / sara-keep / sara-verify コマンドを実行しようとしている、または sara check の orphan・broken reference エラーを直そうとしている。④ 要求・要件・設計・リスク・テスト条件・テストケース・ADR を「item として起こして」と依頼された。工程スキル（テスト計画・テスト分析など）が前提とする型・relation・ID・規範の置き場所の規約の一次の参照先。sara を使わないリポジトリの Markdown ドキュメント一般は対象外。
 license: MIT
 ---
 
@@ -129,7 +129,12 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
   `stale_after_beyond_interval` = 間隔を決めた型の item のうち、`stale_after` が起点から間隔の日数より先のもの、
   `review_candidates` = `refines` のほかの relation の上流の `generated.at` が自身の基準時刻より新しい item（情報））。
   上流の item を書き換えた後に、下流で読み直す item を探すのに使う。結果は報告に留め、`verified` は自動で付けない。
-  exit 0 = 情報の節（`review_candidates`）以外がどれも空 / 1 = それ以外 / 2 = check 失敗か frontmatter を読めない item がある、`SARA_FRESH_NOW` を時刻として読めない、または `--base` の ref を解決できないか merge-base が無い。
+  exit 0 = 情報の節（`review_candidates`）以外がどれも空 / 1 = それ以外 / 2 = check 失敗か frontmatter を読めない item がある、据え置きの記録のファイルが決まった形でない、`SARA_FRESH_NOW` を時刻として読めない、または `--base` の ref を解決できないか merge-base が無い。
+- **`sara-keep`**: 見直しの候補を更新せずそのままにする判断を、据え置きの記録として書く。`sara-keep <item> --reason <文>` で、
+  その item の候補のうち当たる記録の無い上流のすべてに 1 度に書く。`<item>` はフル ID かファイルのパス。書き先は
+  `.mitodoke/keep.toml` で、`sara-fresh` が候補に添える。上流がもう一度変わると、記録は当たらなくなる。
+  記録した者は `SARA_NEW_GENERATED_BY` から取り、`human:` で始まる値は拒む。コミットはしない。
+  exit 0 = 書いた / 2 = 引数か記録した者の誤り、`sara-fresh` の失敗、書く候補の無い item（何も書かない）。
 - **`sara-verify`**: 人の確認を記録する対話のコマンド。起点の型（`solution`・`adr`・`ubiquitous_term`）を選ぶ。
   `solution` では枝を選んで上流から順に、`adr` と `ubiquitous_term` では一覧から選んだ item を表示し、人が記録すると決めた item の
   `verified` に `human:` の要素を足して、ファイルごとにコミットする。人が端末で使うもので、エージェントは実行しない
@@ -141,3 +146,15 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
 
 CLI の詳しい使い方（`sara-new` による起票手順を含む）は
 [references/sara-cli.md](references/sara-cli.md)。
+
+### 見直しの候補を据え置く手順
+
+上流の item を変えた作業の中で、次を行う。
+
+1. `sara-fresh` の `review_candidates` から、変えた上流を指していて、その上流に据え置きの記録が無い下流を拾い、本文を読む
+2. 直すと判断した下流は、その作業の中で直し、`generated` を更新する
+3. 直さないと判断した下流は、その作業の中で `sara-keep` を、直さない理由を添えて実行する
+4. 記録のファイル `.mitodoke/keep.toml` を、上流の変更と同じ PR に含める
+
+`sara-keep` は、その item の当たる記録の無い候補の上流のすべてに同じ理由を書く。変えた上流のほかにも候補の上流があれば、
+それらも読んでから実行する。

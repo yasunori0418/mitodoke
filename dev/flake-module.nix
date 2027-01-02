@@ -75,7 +75,7 @@
         runtimeInputs = [
           inputs'.nur.packages.sara
           pkgs.jq
-          # frontmatter の generated / verified を読む yq-go（mikefarah/yq v4）。
+          # frontmatter の generated / verified と据え置きの記録を読む yq-go（mikefarah/yq v4）。
           pkgs.yq-go
           # frontmatter を 1 本の multi-document にまとめるのに使う。
           pkgs.gawk
@@ -87,6 +87,30 @@
         ];
         text = ''
           exec bash ${./scripts/sara-fresh.sh} "$@"
+        '';
+      };
+
+      # 見直しの候補を更新せずそのままにする判断を、据え置きの記録として書くコマンド。
+      #
+      #   sara-keep <item> --reason <文>
+      #
+      # 実体の dev/scripts/sara-keep.sh を PATH に載せる薄い wrapper。
+      sara-keep = pkgs.writeShellApplication {
+        name = "sara-keep";
+        runtimeInputs = [
+          # 見直しの候補の判定。
+          sara-fresh
+          pkgs.jq
+          # 記録の TOML を読み書きする yq-go（mikefarah/yq v4）。
+          pkgs.yq-go
+          pkgs.coreutils
+          # リポジトリルートの解決。
+          pkgs.git
+          # 下の text が exec するインタプリタ自身。
+          pkgs.bash
+        ];
+        text = ''
+          exec bash ${./scripts/sara-keep.sh} "$@"
         '';
       };
 
@@ -168,6 +192,8 @@
             sara-gap
             # 再検証待ちの item・generated の更新漏れ・人の確認が無い high の risk の列挙。
             sara-fresh
+            # 据え置きの記録を書くコマンド。
+            sara-keep
             # 枝を選んで人の確認を記録する対話のコマンド。
             sara-verify
             # CASE frontmatter を読む yq-go（mikefarah/yq v4）。python-yq とは別実装。
@@ -202,6 +228,7 @@
             sara-new
             sara-gap
             sara-fresh
+            sara-keep
             sara-verify
             # 以下は dev/tests/ の各テストが使う。
             pkgs.git

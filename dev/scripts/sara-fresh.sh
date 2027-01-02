@@ -5,7 +5,7 @@
 #   sara-fresh [--json] [--base <ref>]
 #
 # exit code は 0 = 見直しの候補のほかに列挙なし / 1 = 列挙あり / 2 = 引数の誤り・sara check の失敗・JSON の形の異常・
-# frontmatter を読めない item・対の JSON を読めない・SARA_FRESH_NOW を時刻として読めない・
+# frontmatter を読めない item・読めない据え置きの記録・対の JSON を読めない・SARA_FRESH_NOW を時刻として読めない・
 # --base の ref を解決できないか merge-base が無い。
 
 set -euo pipefail
@@ -29,7 +29,8 @@ sara ドキュメントグラフの item を generated / verified で確かめ�
   6. 間隔の TSV に行のある型の item のうち、stale_after が「起点 + N 日」より先のもの（間隔の超過）。
      起点は generated.at 以降の最新の human: の verified の時刻で、無ければ generated.at
   7. 見直しの候補: derives_from / satisfies / threatens / mitigates / covers / follows で指している
-     上流の generated.at が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない
+     上流の generated.at が、自身の基準時刻より新しい item。情報として出し、exit code に影響しない。
+     .mitodoke/keep.toml に、上流のいまの generated.at に対する据え置きの記録があれば添える
 
 基準時刻は generated.at と、generated.at 以降の verified[].at のうち最も新しい時刻。
 status が deprecated の item はどの節でも扱わない。
@@ -40,7 +41,7 @@ SARA_FRESH_INTERVALS で差し替えられる。ファイルが無ければ節 6
 exit code:
   0  節 1〜6 のうち出力したものがどれも空
   1  節 1〜6 のいずれかが空でない
-  2  引数の誤り・sara check の失敗・JSON の形の異常・frontmatter を読めない item・
+  2  引数の誤り・sara check の失敗・JSON の形の異常・frontmatter を読めない item・読めない据え置きの記録・
      --base で比べる対の JSON を JSON として読めない・SARA_FRESH_NOW を時刻として読めない・
      --base の ref を解決できないか HEAD との merge-base が無い
 EOF
@@ -144,8 +145,18 @@ if [ "${#files[@]}" -gt 0 ]; then
   fi
 fi
 
+# 据え置きの記録を JSON で読む。無いか空のファイルは null になる。
+# yq は日時の型の値も JSON の文字列にするため、tag が空になるその値を false に替え、文字列でない値として拒む。
+keep_file=.mitodoke/keep.toml
+keep_doc=null
+if [ -e "$keep_file" ] && ! keep_doc=$(yq -p=toml -o=json -I=0 '(.. | select(tag == "")) = false' "$keep_file"); then
+  echo "sara-fresh: 据え置きの記録を TOML として読めない: $keep_file" >&2
+  exit 2
+fi
+
 # frontmatter は item 数に比例して大きく、引数長の上限を超えるため、ファイルとして渡す。
 if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontmatter") \
+  --slurpfile keep <(printf '%s' "$keep_doc") \
   --arg now_raw "${SARA_FRESH_NOW-}" --arg intervals "$intervals" '
   # UTC オフセット付きの ISO 8601 を epoch 秒へ直す。読めない値は null。
   def epoch:
@@ -185,8 +196,23 @@ if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontma
        (.file as $file | .verified // [] | .[] | select(.ep == null) | "\($file): verified の at を時刻として読めない（実際: \(.at // "無し")）"),
        (if .stale_at != null and .stale_ep == null then "\(.file): stale_after を時刻として読めない（実際: \(.stale_at)）" else empty end)
     ] as $errors
+  # 記録の形は、表の配列 records だけを持ち、各表のキーが決まった 6 つで、2 つの時刻を読め、item と upstream の組ごとに 1 つであること。
+  | ($keep[0] // {}) as $keep_doc
+  | (if $keep_doc | has("records") then $keep_doc.records else [] end) as $keep_records
+  | ([$keep_doc | keys[] | select(. != "records") | "定めていないキー: \(.)"]
+     + (if ($keep_records | type) != "array" or any($keep_records[]; type != "object") then ["records が表の配列でない"]
+        else [$keep_records | to_entries[]
+              | select(.value | (keys == ["at", "by", "generated_at", "item", "reason", "upstream"]
+                  and ([.item, .upstream, .by, .reason] | all(type == "string" and . != ""))
+                  and (.reason | test("\\S"))
+                  and (.generated_at | epoch) != null and (.at | epoch) != null) | not)
+              | "\(.key + 1) 件めの記録のキーか値"]
+             + [$keep_records | group_by([.item, .upstream])[] | select(length > 1)
+                | "\(length) 度ある組: item \(.[0].item) と upstream \(.[0].upstream)"]
+        end)) as $keep_errors
   | if $now_ep == null then {now_error: $now_raw}
     elif ($errors | length) > 0 then {errors: $errors}
+    elif ($keep_errors | length) > 0 then {keep_errors: $keep_errors}
     else
       ($items | map(.gen_ep as $g | . + {base_ep: ([$g] + [(.verified // [])[] | .ep | select(. >= $g)]) | max})
        | map({key: .id, value: .}) | from_entries) as $by_id
@@ -223,7 +249,12 @@ if ! result=$(printf '%s' "$graph" | jq --slurpfile fm <(printf '%s\n' "$frontma
           | ([$g] + [(.verified // [])[] | select((.by | startswith("human:")) and .ep >= $g) | .ep] | max) as $origin
           | select(.stale_ep > $origin + $interval_days[$t] * 86400)
           | row] | sort_by(.id)),
-        review_candidates: (newer(candidate_relations) | map(del(.name)))
+        # 記録は、上流の generated.at が記録と同じ時刻のときだけ候補に当たる。当たっても候補は残す。
+        review_candidates: (newer(candidate_relations) | map(del(.name) | .id as $down | .upstreams |= map(
+          . as $up
+          | ([$keep_records[]
+              | select(.item == $down and .upstream == $up.id and (.generated_at | epoch) == ($up.at | epoch))][0]) as $rec
+          | if $rec then . + {kept: ($rec | {by, at, reason})} else . end)))
       }
     end'); then
   echo "sara-fresh: sara check の JSON と frontmatter を突き合わせられない" >&2
@@ -238,6 +269,12 @@ fi
 if printf '%s' "$result" | jq -e 'has("errors")' >/dev/null; then
   echo "sara-fresh: frontmatter を読めない item がある:" >&2
   printf '%s' "$result" | jq -r '.errors[] | "  " + .' >&2
+  exit 2
+fi
+
+if printf '%s' "$result" | jq -e 'has("keep_errors")' >/dev/null; then
+  echo "sara-fresh: 据え置きの記録が決まった形でない: $keep_file" >&2
+  printf '%s' "$result" | jq -r '.keep_errors[] | "  " + .' >&2
   exit 2
 fi
 
@@ -354,7 +391,7 @@ else
       [.stale_after_beyond_interval[] | "\(.id)\t\(.name)\t\(.file)"])
     + [""]
     + section("見直しの候補（refines のほかの relation で、上流の generated.at が基準時刻より新しい item）";
-      [.review_candidates[] | "\(.id)\t\(.file)\t\([.upstreams[].id] | unique | join(","))"])
+      [.review_candidates[] | "\(.id)\t\(.file)\t\([.upstreams[].id] | unique | join(","))\t\([.upstreams[] | select(.kept) | .id] | unique | join(","))"])
     | .[]'
 fi
 

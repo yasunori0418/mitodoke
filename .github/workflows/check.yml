@@ -94,6 +94,9 @@ jobs:
       - name: Run sara-verify contract test
         run: nix develop '.#sara' -c bash dev/tests/sara-verify.sh
 
+      - name: Run sara-keep contract test
+        run: nix develop '.#sara' -c bash dev/tests/sara-keep.sh
+
       # 再確認待ちの item・見直しの候補・generated の更新漏れ（pull_request のときだけ、ベースブランチと比べる）・
       # human: の verified が無い high の risk をログと Job Summary に出す。
       # 検出あり（exit 1）は成功とし、実行の失敗（exit 2 以上）か見出しの欠落だけを失敗にする。

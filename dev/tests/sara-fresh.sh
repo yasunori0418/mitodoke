@@ -455,11 +455,11 @@ assert_has "covers と follows で新しい上流を指す下流を挙げる" "^
 assert_lacks "refines で新しい上流を指す下流は挙げない" "^$UC_OLD" "$sec_candidates"
 assert_eq "節 7 は 7 件" 7 "$(grep -c '' <<<"$sec_candidates")"
 
-assert_eq "行が <フル ID>\\t<file>\\t<新しい上流の ID> の形" \
-  "$REQ_STALE"$'\t'"docs/req-stale.md"$'\t'"$UC" \
+assert_eq "行が <フル ID>\\t<file>\\t<新しい上流の ID>\\t<記録のある上流の ID> の形" \
+  "$REQ_STALE"$'\t'"docs/req-stale.md"$'\t'"$UC"$'\t' \
   "$(grep "^$REQ_STALE" <<<"$sec_candidates")"
 assert_eq "新しい上流が複数なら ID 順にカンマ区切りで並べる" \
-  "$REQ_TWO"$'\t'"docs/req-two.md"$'\t'"$UC,$UC_NEW" \
+  "$REQ_TWO"$'\t'"docs/req-two.md"$'\t'"$UC,$UC_NEW"$'\t' \
   "$(grep "^$REQ_TWO" <<<"$sec_candidates")"
 
 # --- 2. human: の verified が無い high の risk ----------------------------------
@@ -647,6 +647,46 @@ run_fresh env SARA_FRESH_ROOT="$only_stale" sara-fresh --json
 assert_eq "再確認待ちだけで exit 1" "1:$UC_OLD" \
   "$status_capture:$(jq -r '[.[] | .[].id] | join(",")' <<<"$stdout_capture" 2>/dev/null)"
 
+# --- 4b. 据え置きの記録の読み取り -----------------------------------------------
+
+kept="$work/kept"
+make_graph "$kept"
+keep_file="$kept/.mitodoke/keep.toml"
+mkdir -p "$(dirname "$keep_file")"
+# <下流の ID> <上流の ID> <上流の generated.at> の記録を出す。
+keep_entry() {
+  printf '[[records]]\nitem = "%s"\nupstream = "%s"\ngenerated_at = "%s"\nby = "claude-code/fixture"\nat = "2026-06-01T00:00:00+09:00"\nreason = "理由"\n' "$1" "$2" "$3"
+}
+# UC は同じ時刻を別のオフセットで書き、UC_NEW は上流がもう一度変わる前の時刻にする。外れた辺と、同じ上流を指す消えた item の記録も置く。
+REQ_GONE="REQ-deadbeef-0000-4000-8000-000000000000"
+{
+  keep_entry "$REQ_TWO" "$UC" "2026-02-28T15:00:00Z"
+  keep_entry "$REQ_TWO" "$UC_NEW" "2026-03-04T00:00:00+09:00"
+  keep_entry "$REQ_TWO" "$SOL" "2026-01-01T00:00:00+09:00"
+  keep_entry "$REQ_GONE" "$UC" "2026-03-01T00:00:00+09:00"
+} >"$keep_file"
+run_fresh env SARA_FRESH_ROOT="$kept" sara-fresh --json
+assert_eq "上流の generated.at と同じ時刻の記録だけを kept に添え、候補は残す" \
+  "[[\"$UC\",{\"by\":\"claude-code/fixture\",\"at\":\"2026-06-01T00:00:00+09:00\",\"reason\":\"理由\"}],[\"$UC_NEW\",null]]" \
+  "$(jq -c --arg id "$REQ_TWO" '[.review_candidates[] | select(.id == $id) | .upstreams[] | [.id, .kept]]' <<<"$stdout_capture" 2>/dev/null)"
+run_fresh env SARA_FRESH_ROOT="$kept" sara-fresh
+assert_eq "text の行の末尾に、記録のある上流の ID を出す" \
+  "$REQ_TWO"$'\t'"docs/req-two.md"$'\t'"$UC,$UC_NEW"$'\t'"$UC" "$(section_body "$h_candidates" "$stdout_capture" | grep "^$REQ_TWO")"
+assert_eq "別の下流の記録は、同じ上流でも添えない" "$REQ_STALE"$'\t'"docs/req-stale.md"$'\t'"$UC"$'\t' \
+  "$(section_body "$h_candidates" "$stdout_capture" | grep "^$REQ_STALE")"
+
+# <ラベル> <記録のファイルの中身>。記録が 0 件のファイルは、記録の無いときと同じ結果になる。
+run_fresh env SARA_FRESH_ROOT="$base" sara-fresh --json
+no_records="$status_capture:$stdout_capture"
+expect_no_records() {
+  printf '%b' "$2" >"$keep_file"
+  run_fresh env SARA_FRESH_ROOT="$kept" sara-fresh --json
+  assert_eq "$1 は記録が 0 件として受け付ける" "$no_records" "$status_capture:$stdout_capture"
+}
+expect_no_records "空の据え置きの記録" ''
+expect_no_records "コメントだけの据え置きの記録" '# 記録は無い\n'
+expect_no_records "records が空の配列の据え置きの記録" 'records = []\n'
+
 # 欠けの無いグラフで、人の確認の欠けだけが残っても exit 1 になる。
 only_unverified="$work/only-unverified"
 make_graph "$only_unverified"
@@ -725,6 +765,39 @@ sed -i 's|^stale_after: .*|stale_after: "TBD"|' "$bad_stale_after/docs/sol.md"
 expect_exit2 "stale_after を時刻として読めない item" env SARA_FRESH_ROOT="$bad_stale_after" sara-fresh
 assert_has "stale_after を読めない item のファイル名を stderr に挙げる" '^  \./docs/sol\.md: stale_after' \
   "$(env SARA_FRESH_ROOT="$bad_stale_after" sara-fresh 2>&1 >/dev/null)"
+
+# <ラベル> <記録のファイルの中身>。
+expect_bad_keep() {
+  printf '%s\n' "$2" >"$keep_file"
+  expect_exit2 "$1" env SARA_FRESH_ROOT="$kept" sara-fresh
+}
+one_entry="$(keep_entry "$REQ_TWO" "$UC" "2026-03-01T00:00:00+09:00")"
+expect_bad_keep "TOML として読めない据え置きの記録" '[[records]'
+expect_bad_keep "YAML で書いた据え置きの記録" 'records: []'
+expect_bad_keep "records が文字列の据え置きの記録" 'records = "x"'
+expect_bad_keep "records が表 1 つの据え置きの記録" "$(sed 's/^\[\[records\]\]$/[records]/' <<<"$one_entry")"
+expect_bad_keep "要素のキーが欠ける据え置きの記録" "$(grep -v '^reason' <<<"$one_entry")"
+expect_bad_keep "item が空の据え置きの記録" "$(keep_entry "" "$UC" "2026-03-01T00:00:00+09:00")"
+expect_bad_keep "upstream が空の据え置きの記録" "$(keep_entry "$REQ_TWO" "" "2026-03-01T00:00:00+09:00")"
+expect_bad_keep "by が空の据え置きの記録" "$(sed 's/^by = .*/by = ""/' <<<"$one_entry")"
+expect_bad_keep "理由が空の据え置きの記録" "$(sed 's/理由//' <<<"$one_entry")"
+expect_bad_keep "理由が空白だけの据え置きの記録" "$(sed 's/理由/ 　\\n/' <<<"$one_entry")"
+expect_bad_keep "理由が文字列でない据え置きの記録" "$(sed 's/"理由"/1/' <<<"$one_entry")"
+expect_bad_keep "時刻を読めない据え置きの記録" "$(keep_entry "$REQ_TWO" "$UC" "soon")"
+expect_bad_keep "at を時刻として読めない据え置きの記録" "$(sed 's/^at = .*/at = "soon"/' <<<"$one_entry")"
+expect_bad_keep "generated_at が日時の型の据え置きの記録" "$(sed 's/^generated_at = "\(.*\)"$/generated_at = \1/' <<<"$one_entry")"
+expect_bad_keep "at が日時の型の据え置きの記録" "$(sed 's/^at = "\(.*\)"$/at = \1/' <<<"$one_entry")"
+expect_bad_keep "トップレベルに定めていないキーを持つ据え置きの記録" "$(printf 'note = "x"\n%s' "$one_entry")"
+expect_bad_keep "records が無く、定めていないキーを持つ据え置きの記録" 'record = []'
+expect_bad_keep "同じ下流と上流の組を 2 度持つ据え置きの記録" "$one_entry"$'\n'"$(keep_entry "$REQ_TWO" "$UC" "2026-03-02T00:00:00+09:00")"
+assert_has "重なる組を stderr に挙げる" "item $REQ_TWO と upstream $UC" \
+  "$(env SARA_FRESH_ROOT="$kept" sara-fresh 2>&1 >/dev/null)"
+# 消えた item への記録も、形は確かめる。
+expect_bad_keep "消えた item への記録に定めていないキーを持つ据え置きの記録" \
+  "$one_entry"$'\n'"$(keep_entry "$REQ_GONE" "$UC" "2026-03-01T00:00:00+09:00")"$'\nnote = "x"'
+bad_keep_err="$(env SARA_FRESH_ROOT="$kept" sara-fresh 2>&1 >/dev/null)"
+assert_has "決まった形でない記録は stderr にファイルのパスを挙げる" '\.mitodoke/keep\.toml' "$bad_keep_err"
+assert_has "決まった形でない記録は stderr に何件めかを挙げる" '^  2 件め' "$bad_keep_err"
 
 expect_exit2 "時刻として読めない SARA_FRESH_NOW" env SARA_FRESH_ROOT="$base" SARA_FRESH_NOW="tomorrow" sara-fresh
 assert_has "読めない SARA_FRESH_NOW は stderr でその旨を知らせる" 'SARA_FRESH_NOW' \
