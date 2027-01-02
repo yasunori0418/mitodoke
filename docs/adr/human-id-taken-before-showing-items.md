@@ -20,6 +20,8 @@ generated:
 verified:
   - by: "human:yasunori0418"
     at: "2026-12-12T01:13:12+09:00"
+  - by: "human:yasunori0418"
+    at: "2027-01-02T14:22:10+09:00"
 ---
 # 人の識別子は、端末からの実行であることを確かめたあと、item を表示する前に取る
 
