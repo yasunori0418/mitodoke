@@ -9,7 +9,7 @@ mitigates:
   - "RISK-5114590f-1567-4729-a5e4-dd8bd44bb07f"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:45:44+09:00"
+  at: "2027-01-02T23:50:31+09:00"
 ---
 # keep は、理由が無いときと、当たる記録の無い見直しの候補が無い item では、何も書かずに exit code 2 で終わる
 

@@ -9,7 +9,7 @@ mitigates:
   - "RISK-d540e9a3-d52e-48b4-905b-fd6fe7311d8d"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2027-01-02T23:45:44+09:00"
+  at: "2027-01-02T23:50:31+09:00"
 ---
 # 見直しの候補は fresh の result.info に下流の ID の順で並び、item にも exit code にも check の結果にも出ない
 
